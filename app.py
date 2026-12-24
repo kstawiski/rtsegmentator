@@ -3333,7 +3333,9 @@ def list_jobs(batch_id: str | None = None):
                 continue
             found.append({"id":data["id"],"status":data["status"],"created":data.get("created",0),
                           "report_status":data.get("report_status"), "report_reason":data.get("report_reason", ""),
-                          **{key: data.get(key) for key in ("batch_id", "batch_index", "batch_size", "series")}})
+                          **{key: data.get(key) for key in ("batch_id", "batch_index", "batch_size")},
+                          "series": data.get("series") and {key: value for key, value in data["series"].items()
+                                                            if key not in {"instances", "hbv_options"}}})
         except Exception: pass
     groups = {}
     for data in found:

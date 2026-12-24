@@ -373,3 +373,12 @@ def test_a_prompt_that_the_job_record_cannot_show_is_refused(portal, prompt):
     with pytest.raises(portal.HTTPException) as refused:
         portal.validate_assessed_prompt(list(items), items, {'modality': 'CT', 'rows': 32, 'columns': 32, 'slices': 12}, prompt)
     assert refused.value.status_code == 400
+
+
+def test_the_job_list_leaves_out_the_record_of_every_mr_image(portal):
+    # About 900 bytes for each slice, in every refresh of the list, for up to 100 jobs.
+    series = {'key': 'k', 'modality': 'MR', 'description': 'T2', 'hbv_options': [], 'instances': [{'sop_uid': '1.2.3'}]}
+    make_job(portal, 'mr-job', series=series)
+    client = TestClient(portal.app)
+    assert client.get('/api/v1/jobs').json()['jobs'][0]['series'] == {'key': 'k', 'modality': 'MR', 'description': 'T2'}
+    assert client.get('/api/v1/jobs/mr-job').json()['series'] == series
