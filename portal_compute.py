@@ -44,7 +44,8 @@ CONSENT = {
         "attributes that identify the patient, such as name, patient number and birth date. It puts them back into "
         "the finished contours on this computer.",
         "The pictures themselves are not changed. Text that is burned into an image and the face in a head scan "
-        "are uploaded and can still identify a person.",
+        "are uploaded and can still identify a person. So can an overlay that an older scanner stored inside the "
+        "pixel data. The app sends it too and does not show it.",
         "Google processes the images in your own Google account and under the terms you have with Google.",
         "Google Colab can cost money. A session uses compute units from your account until it ends. The app ends "
         "its session when the job ends.",
@@ -218,11 +219,12 @@ class ComputeService:
             gpu = self.settings()["gpu"]
             text = f"The next job runs on Google Colab with {'a' if gpu == 'T4' else 'an'} {gpu} GPU."
             return "colab", text + (f" {local}" if local else "")
+        connect = "accept the conditions" if self.account.status()["connected"] and not self.consented() else "connect Google Colab"
         advice = {"local": "Finish the setup or choose Google Colab", "colab": "Finish the setup or choose this computer",
-                  "auto": "Set up the local models or connect Google Colab"}[setting]
+                  "auto": f"Set up the local models or {connect}"}[setting]
         if setting == "auto" and not self.runtime.hardware()["capable"]:
-            advice = "Connect Google Colab" + (" or choose this computer to try it anyway"
-                                               if self.runtime.status()["state"] == "ready" else "")
+            advice = connect[0].upper() + connect[1:] + (" or choose this computer to try it anyway"
+                                                         if self.runtime.status()["state"] == "ready" else "")
         raise NoBackend(" ".join([*dict.fromkeys(filter(None, (local, colab))), f"{advice}{where}."]))
 
     def require(self, tasks):

@@ -56,6 +56,9 @@ for review. The program never requests replacements.
 
 ## Portal administration
 
+In the [desktop app](desktop.md), the Admin page opens without a password, because only the app's own window can
+reach it. Enter the endpoint, model and API key there. The rest of this section about passwords applies to servers.
+
 The portal's Admin page holds the same settings for the web interface. Set its password on the server first:
 
     python portal_llm.py set-admin-password --data /data

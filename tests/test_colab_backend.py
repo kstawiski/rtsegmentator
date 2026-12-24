@@ -7,6 +7,7 @@ import threading
 import time
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
@@ -350,7 +351,8 @@ import nibabel as nib, numpy as np
 option = lambda name: sys.argv[sys.argv.index(name) + 1]
 task, home = option('--task'), os.environ.get('TOTALSEG_HOME_DIR')
 if home:
-    assert json.load(open(home + '/config.json'))['send_usage_stats'] is False
+    config = json.load(open(home + '/config.json'))
+    assert config['send_usage_stats'] is False and config['statistics_disclaimer_shown'] is True
 if task == 'body':
     raise SystemExit('RuntimeError: the model broke')
 image = nib.load(option('-i')); data = np.asarray(image.dataobj)
@@ -491,6 +493,22 @@ def test_cancelling_during_the_work_releases_the_machine(google, account, models
     assert failure(run, account, job, stop, report).code == "cancelled"
     assert time.monotonic() - moment[0] < 5
     assert not google.machines and not records(account) and not list(job.glob(".colab-*"))
+
+
+def test_a_model_shows_as_running_only_when_the_results_before_it_are_here(job, tmp_path, monkeypatch):
+    running = {"status": "running", "progress": {"stage": "running model inference", "stage_key": "inference", "stage_started": 0}}
+    done, rest = {"status": "done", "files": []}, {"text": "last lines", "offset": 10}
+    answers = [{"state": {"phase": "running", "tasks": {"total": done, "body": running}}, "logs": {"total": rest}},
+               {"state": {"phase": "running", "tasks": {"total": done, "body": running}}},
+               {"state": {"phase": "finished", "tasks": {"total": done, "body": done}}}]
+    machine = SimpleNamespace(stop=threading.Event(), keep_alive=lambda: None, persistent=lambda function, *args: function(*args),
+                              call=lambda *_: {"now": 0, "alive": True, **answers.pop(0)})
+    monkeypatch.setattr(colab_backend, "fetch_results", lambda *_: None)
+    seen = []
+    colab_backend.follow(machine, "", job, ["total", "body"], SimpleNamespace(restore_text=str), tmp_path,
+                         lambda detail, progress=None, **fields: seen.append((fields.get("current_task"), fields["status"])),
+                         lambda task, outcome, message: seen.append((task, outcome)))
+    assert seen == [("total", "retrieving"), ("total", "done"), ("body", "processing"), ("body", "retrieving"), ("body", "done")]
 
 
 def test_cancelling_does_not_wait_for_google_to_find_a_machine(google, account, job):

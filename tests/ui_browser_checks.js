@@ -416,6 +416,8 @@ async function runUiBrowserChecks(frame) {
     if(url!=='/api/v1/upload-sessions/ui-fixture')return reply;
     const data=await reply.json();
     data.result.series=data.result.series.map(s=>s.key==='synthetic-localiser'?{...s,unavailable_reason:'Series assessment rejected 1 image'}:s);
+    data.result.series.push({...data.result.series.find(s=>s.key==='synthetic-mr'),key:'synthetic-mixed',description:'Synthetic mixed b-values',
+      volume_problem:'The series has 48 images but only 24 slice positions',hbv_options:[{b_value:1000}]});
     return new win.Response(JSON.stringify(data));
   };
   win.location.hash='new';await settle();
@@ -423,7 +425,9 @@ async function runUiBrowserChecks(frame) {
   $('files').files=again.files;$('files').dispatchEvent(new win.Event('change'));
   await waitFor(()=>!$('seriesStep').hidden);
   $('selectAllSeries').click();
-  assert(selectedSeries().join(',')==='synthetic-ct,synthetic-mr','Select all leaves out a series that cannot be processed');
+  assert(selectedSeries().join(',')==='synthetic-ct,synthetic-mr','Select all leaves out a series that cannot be processed or is not one volume');
+  const mixed=doc.querySelector('input[value="synthetic-mixed"]');
+  assert(mixed.disabled&&mixed.closest('.series-card').textContent.includes('The series has 48 images but only 24 slice positions. You can still choose its diffusion images'),'A series that is not one volume shows the reason and cannot be selected');
   doc.querySelector('input[value="synthetic-mr"]').click();$('toModels').click();await settle();
   doc.querySelector('input[name=models][value="synthetic_prompt"]').click();$('toReview').click();await settle();
   $('promptColumn').value=5;$('promptRow').value=6;$('addPoint').click();

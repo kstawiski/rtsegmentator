@@ -180,7 +180,7 @@ viewer = ViewerService(globals())
 app.include_router(viewer.router)
 targets = TargetService(viewer, PORTAL_PYTHON)
 app.include_router(targets.router)
-llm = LLMService(BASE)
+llm = LLMService(BASE, password=WORKER_MODE != "desktop")
 app.include_router(llm.router)
 app.include_router(report_router(viewer, llm))
 compute = ComputeService(globals(), BASE) if WORKER_MODE == "desktop" else None
@@ -3457,7 +3457,7 @@ def retry_job(jid: str):
         job_stops.pop(jid, None)
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
                       completed_models=completed, empty_models=[task for task in data.get("empty_models", []) if task in settled],
-                      cancel_requested=None, cancel_reason="", partial_results=False,
+                      cancel_requested=None, cancel_reason="", partial_results=False, app_closed=False,
                       recovery_count=0 if compute else int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
         # Durations and automatic stall retries start again; models with a kept result keep their timing.
@@ -3931,6 +3931,12 @@ def startup():
 def leave_running_job(timeout=TASK_STOP_GRACE_SECONDS + 20):
     """Stop the local model or release the Colab session before the desktop app ends."""
     app_closing.set()
+    for job in BASE.iterdir():
+        # Also the waiting jobs: a quit is no failure and must not use up their automatic restarts.
+        try:
+            if recoverable_job(job) and metadata(job).get("status") in ACTIVE_JOB_STATUSES: save_metadata(job, app_closed=True)
+        except (OSError, ValueError, HTTPException):
+            logger.warning("Could not mark job %s before the app ends", job.name, exc_info=True)
     current = queue_current
     if current:
         job_stop(current[0]).set()

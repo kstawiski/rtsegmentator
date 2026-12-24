@@ -8,7 +8,7 @@ const desktop=window.desktopState={
   account:{connected:false,email:null,detail:'Not signed in to Google Colab.'},settings:{backend:'auto',gpu:'T4'},gpus:['T4','L4','A100'],
   consent:{version:1,accepted:false,accepted_at:null,points:[
     'The images of every job that runs on Google Colab are uploaded to Google. The app first removes the DICOM attributes that identify the patient.',
-    'The pictures themselves are not changed. Text that is burned into an image and the face in a head scan are uploaded.',
+    'The pictures themselves are not changed. Text that is burned into an image and the face in a head scan are uploaded and can still identify a person. So can an overlay that an older scanner stored inside the pixel data. The app sends it too and does not show it.',
     'Google processes the images in your own Google account.','Google Colab can cost money.','You need the right to send these images to Google.']},active:{}};
 const desktopJob=(id,extra)=>({id,created:Date.now()/1000-300,updated:Date.now()/1000,models:['total','lung_vessels'],completed_models:['total'],
   model_total:2,task_timings:{total:{status:'done',duration:120}},...extra});

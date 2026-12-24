@@ -754,7 +754,8 @@ def follow(machine, folder, job, tasks, identity, workspace, report, on_result):
                     log.write(identity.restore_text(logs[task]["text"]))
         for index, task in enumerate(tasks, 1):
             record = state["tasks"].get(task, {})
-            if record.get("status") == "running":
+            # A model shows as running only when the results before it are here, because cancelling keeps just those.
+            if record.get("status") == "running" and settled.issuperset(tasks[:index - 1]):
                 fields = {name: value for name, value in record["progress"].items() if name.startswith("stage")}
                 fields["stage_started"] += time.time() - answer["now"]  # That computer has its own clock.
                 report(task_detail(task, index, total, fields), None, status="processing", current_task=task,

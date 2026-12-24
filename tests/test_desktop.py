@@ -423,7 +423,14 @@ from pathlib import Path
 from desktop import processes, settings
 root = Path(sys.argv[1])
 settings.configure(root)
-os.environ["LOCAL_RUNNER"] = str(root / "runner.py")
+import local_runtime
+class Ready(local_runtime.LocalRuntime):
+    def hardware(self): return {"capable": True, "reason": "", "device": "cpu", "gpu": None}
+    def status(self): return {"state": "ready", "device": "cpu"}
+    def python(self): return Path(sys.executable)
+    def environment(self): return {}
+    def cancel(self): pass
+local_runtime.LocalRuntime = Ready
 from desktop.instance import Instance
 from desktop.shell import Shell
 instance = Instance(root)
@@ -431,6 +438,7 @@ assert instance.acquire()
 processes.tie_children()
 shell = Shell(root, instance)
 import app
+app.compute.app_root = root  # Holds the stand-in for run_task.py.
 job, runs = app.BASE / "job-1", root / "runs.txt"
 earlier = len(runs.read_text().splitlines()) if runs.exists() else 0
 new = not job.exists()
@@ -453,7 +461,7 @@ os._exit(0)
 
 
 def test_quitting_stops_the_model_and_the_next_start_runs_the_job_again(tmp_path):
-    (tmp_path / "runner.py").write_text("import os, time\nfrom pathlib import Path\n"
+    (tmp_path / "run_task.py").write_text("import os, time\nfrom pathlib import Path\n"
                                         "with open(Path(__file__).with_name('runs.txt'), 'a') as runs: runs.write(f'{os.getpid()}\\n')\n"
                                         "time.sleep(600)\n")
     for start in (1, 2):
@@ -467,7 +475,8 @@ def test_quitting_stops_the_model_and_the_next_start_runs_the_job_again(tmp_path
             time.sleep(0.1)
         assert processes.process_identity(int(runs[-1])) is None
         job = json.loads((tmp_path / "data/job-1/job.json").read_text())
-        assert job["status"] == "processing" and job.get("recovery_count", 0) == start - 1, job
+        assert job["status"] == "processing" and job["current_task"] == "total" and job["execution_backend"] == "local", job
+        assert job["app_closed"] and not job.get("completed_models") and job.get("recovery_count", 0) == 0, job
 
 
 # The bundled interpreter ------------------------------------------------------------------------
