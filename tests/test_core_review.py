@@ -101,3 +101,12 @@ def test_restart_fails_an_interrupted_assessment(portal, monkeypatch):
         assert client.get(f'/api/v1/upload-sessions/{waiting}').json()['status'] == 'receiving'
     finally:
         portal.stop_watchdog()
+
+
+def test_watchdog_ignores_folders_that_are_not_jobs(portal, caplog):
+    client = TestClient(portal.app)
+    client.post('/api/v1/upload-sessions')
+    (portal.BASE / '20200101-000000-0123abcd/input').mkdir(parents=True)  # a direct upload still arriving
+    (portal.BASE / 'quotes').mkdir()
+    portal.watchdog_once(time.time() + 10 * portal.RTSEG_STALL_SECONDS)
+    assert 'watchdog could not inspect' not in caplog.text

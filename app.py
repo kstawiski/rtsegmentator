@@ -3557,8 +3557,10 @@ def cleanup_loop():
         time.sleep(3600)
 
 def recoverable_job(job):
-    """Recovery builds worker paths from the folder name, so it accepts only names a job can have."""
-    return (job.is_dir() and not job.name.startswith("upload-")
+    """Recovery builds worker paths from the folder name, so it accepts only names a job can have.
+
+    Uploads, settings folders and direct submissions that are still arriving have no job.json."""
+    return ((job / "job.json").is_file() and not job.name.startswith("upload-")
             and re.fullmatch(r"[A-Za-z0-9-]+", job.name) is not None)
 
 
