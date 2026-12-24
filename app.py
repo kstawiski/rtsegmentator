@@ -43,7 +43,7 @@ from viewer import ViewerService
 from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
-from portal_compute import LICENSED_TASKS, ComputeRefused, ComputeService, refused
+from portal_compute import LICENSED_TASKS, NEW_TASKS, ComputeRefused, ComputeService, refused
 from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
                         resolve_roles, input_directories, input_identity)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
@@ -2387,7 +2387,7 @@ def build_catalog():
         remote=json.loads(cp.stdout.strip().splitlines()[-1]); licensed=set(remote["licensed"])
         internal={"test","total_highres_test","total_v1","vertebrae_pp","vertebrae_pp_refined"}
         names=[n for n in remote["tasks"] if n not in internal and not n.endswith("_auxiliary")]
-    except Exception: names=FALLBACK_TASKS; licensed=LICENSED_TASKS if compute else set()
+    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute else (FALLBACK_TASKS,set())
     preflight = {}
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):

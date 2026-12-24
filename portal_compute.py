@@ -34,6 +34,8 @@ LICENSED_TASKS = frozenset({
     "tissue_4_types", "face", "face_mr", "brain_structures", "thigh_shoulder_muscles", "thigh_shoulder_muscles_mr",
     "coronary_arteries", "coronary_arteries_LEGACY", "aortic_sinuses", "renal_arteries", "aorta_annulus",
     "aortic_dissection", "pulmonary_artery_landmarks"})
+# Tasks of the same version without a key that the older built-in list of the server does not name.
+NEW_TASKS = ("abdominal_muscles", "craniofacial_structures", "teeth")
 # A new version asks every user again.
 CONSENT = {
     "version": 1,

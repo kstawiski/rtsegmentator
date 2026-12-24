@@ -506,6 +506,8 @@ def test_catalogue_follows_the_backend(desktop, client):
     catalog = models()  # nothing is set up: the built-in list
     assert catalog["total"]["enabled"] and catalog["vertebrae_body"]["enabled"]
     assert catalog["face"]["status"] == "license_key_required" and not catalog["face"]["enabled"]
+    assert catalog["teeth"]["enabled"] and catalog["teeth"]["structure_kind"] == "fixed"
+    assert {name for name, item in catalog.items() if item["status"] == "license_key_required"} >= {"face_mr", "renal_arteries"}
     assert catalog["nv_reason_ct_report"]["status"] == "server_installation_required"
     assert "RTsegmentator server" in catalog["nv_reason_ct_report"]["status_note"]
     assert catalog["segrap2023_gtv"]["status"] == "requires_paired_ct"
