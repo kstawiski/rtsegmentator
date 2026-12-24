@@ -290,7 +290,7 @@ def test_an_installation_of_the_model_software_counts_as_work(shell):
     import io
     state = {"runtime": {"state": "installing"}}
     shell.files = types.SimpleNamespace(fetch=lambda path, timeout: io.StringIO(json.dumps(state)))
-    assert "still being installed" in shell.busy()
+    assert "still being set up" in shell.busy()
     state["runtime"]["state"] = "ready"
     assert shell.busy() is None
 
@@ -355,6 +355,59 @@ def test_children_end_with_the_app(tmp_path):
             return
         time.sleep(0.1)
     raise AssertionError(f"{child} still runs: {state}")
+
+
+RUN = """
+import json, os, sys, time
+from pathlib import Path
+from desktop import processes, settings
+root = Path(sys.argv[1])
+settings.configure(root)
+os.environ["LOCAL_RUNNER"] = str(root / "runner.py")
+from desktop.instance import Instance
+from desktop.shell import Shell
+instance = Instance(root)
+assert instance.acquire()
+processes.tie_children()
+shell = Shell(root, instance)
+import app
+job, runs = app.BASE / "job-1", root / "runs.txt"
+earlier = len(runs.read_text().splitlines()) if runs.exists() else 0
+new = not job.exists()
+shell.start_portal()
+if new:
+    (job / "input").mkdir(parents=True)
+    (job / "input/synthetic.txt").write_text("synthetic")
+    (job / "output").mkdir()
+    (job / "job.json").write_text(json.dumps(dict(id=job.name, models=["total"], status="queued", created=1, updated=time.time(),
+                                                  input_manifest=app.job_input_manifest(job))))
+    app.enqueue_jobs([job])
+for _ in range(600):
+    if runs.exists() and len(runs.read_text().splitlines()) > earlier:
+        break
+    time.sleep(0.05)
+assert shell.busy().startswith("A job is still running.")
+shell.finish()
+os._exit(0)
+"""
+
+
+def test_quitting_stops_the_model_and_the_next_start_runs_the_job_again(tmp_path):
+    (tmp_path / "runner.py").write_text("import os, time\nfrom pathlib import Path\n"
+                                        "with open(Path(__file__).with_name('runs.txt'), 'a') as runs: runs.write(f'{os.getpid()}\\n')\n"
+                                        "time.sleep(600)\n")
+    for start in (1, 2):
+        run = subprocess.run([sys.executable, "-c", RUN, str(tmp_path)], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        assert run.returncode == 0, run.stderr[-3000:]
+        runs = (tmp_path / "runs.txt").read_text().split()
+        assert len(runs) == start
+        for _ in range(50):
+            if processes.process_identity(int(runs[-1])) is None:
+                break
+            time.sleep(0.1)
+        assert processes.process_identity(int(runs[-1])) is None
+        job = json.loads((tmp_path / "data/job-1/job.json").read_text())
+        assert job["status"] == "processing" and job.get("recovery_count", 0) == start - 1, job
 
 
 # The bundled interpreter ------------------------------------------------------------------------

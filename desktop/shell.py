@@ -50,7 +50,7 @@ class Shell:
         if portal.targets.pending or portal.targets.running:
             return "Targets are still being built. If you quit now, this stops. You can build them again later."
         if self.installing():
-            return "The model software is still being installed. If you quit now, this stops. You can start it again later."
+            return "The local models are still being set up. If you quit now, this stops. You can start the setup again later."
         return None
 
     def installing(self):
