@@ -128,3 +128,13 @@ def test_a_single_image_without_thickness_is_refused_before_a_model_runs(portal,
     without(make_series(synthetic_ct, source, count=1), ["SliceThickness", "SpacingBetweenSlices"], "removed")
     series, = portal.inspect_upload(source)["series"]
     assert "no slice thickness" in series["unavailable_reason"]
+
+
+def test_a_single_image_keeps_its_slice_thickness(synthetic_ct, tmp_path):
+    # ITK gave the image 1 mm, so the export refused the finished prediction.
+    source = tmp_path / "source"
+    without(make_series(synthetic_ct, source, count=1), ["SpacingBetweenSlices"], "removed")
+    image_path, prediction, _ = inputs(source, tmp_path, np.pad(np.ones((8, 8, 1), np.uint8), ((9, 31), (9, 15), (0, 0))))
+    assert nib.load(image_path).header.get_zooms()[2] == 2
+    result, _ = convert(source, tmp_path, image_path, prediction)
+    assert result.returncode == 0, result.stderr
