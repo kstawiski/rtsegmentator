@@ -19,7 +19,8 @@ from guideline_registry.quotations import QuotationError, quotes_path, without_f
 from guideline_registry.source_sections import clinician_locator
 from plan_targets import load_protocol
 from guideline_registry.resolver import resolve_validated, step_refs
-from target_engine.spec import model_for, spec_hash
+from target_engine.models import model_for
+from target_engine.spec import spec_hash
 
 
 _PLACE_FILE = re.compile(r"[\w.-]+\.txt")

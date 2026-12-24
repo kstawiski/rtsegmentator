@@ -5003,7 +5003,7 @@
     ],
     "count": 117,
     "source": "TotalSegmentator task class map",
-    "note": "Newer version of the whole-body CT model. It has no separate first sacral vertebra. It can draw a sixth lumbar vertebra (vertebrae_L6), which most people do not have. Do not treat its sacrum as the same structure as the sacrum from total."
+    "note": "Newer version of the whole-body CT model. The first sacral vertebra is part of its sacrum, so do not exchange the sacrum of the two models. It can draw a sixth lumbar vertebra (vertebrae_L6), which most people do not have."
   },
   "totalsegmentator2d_projection_ct": {
     "kind": "unresolved",

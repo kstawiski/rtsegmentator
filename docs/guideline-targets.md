@@ -41,8 +41,9 @@ same structures. When a job has both results, the portal uses `total_v3`. The in
 the plan, the result and the manifest name the model that supplied each structure.
 
 Three spine names are never exchanged: `sacrum`, `vertebrae_S1` and `vertebrae_L6`.
-They may not mean the same in both models. A protocol that asks for one of them from
-`total` needs a `total` result. No indexed protocol asks for them.
+In `total_v3` the first sacral vertebra is part of `sacrum`. In `total` it is a
+structure of its own. A protocol that asks for one of these names from `total` needs a
+`total` result. No indexed protocol asks for them.
 
 ## Targets tab
 

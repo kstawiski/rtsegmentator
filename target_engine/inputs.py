@@ -9,7 +9,7 @@ from pydicom.uid import RTStructureSetStorage
 from rtstruct_roundtrip import read_rtstruct, source_plane_geometry
 
 from .contours import ROUNDING_MM, plane_pixels, rasterize
-from .spec import model_for
+from .models import model_for
 
 DECLARATIONS = ("outside_field_of_view", "anatomically_absent", "not_supported", "failed")
 
