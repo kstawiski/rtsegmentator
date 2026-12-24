@@ -9,6 +9,8 @@ from pathlib import Path
 
 from desktop import notice, processes, settings
 
+TEST_SECONDS = 300  # Then a test writes where every thread waits, and ends.
+
 
 def options(argv):
     parser = argparse.ArgumentParser(prog=settings.NAME)
@@ -27,14 +29,15 @@ def start_log(root):
     folder = root / "logs"
     folder.mkdir(parents=True, exist_ok=True)
     if sys.stdout is None or sys.stderr is None:  # A Windows program without a console has neither.
-        sys.stdout = sys.stderr = (folder / "output.log").open("w", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = (folder / "output.log").open("a", encoding="utf-8", buffering=1)
     path = folder / "rtsegmentator.log"
     handler = logging.handlers.RotatingFileHandler(path, maxBytes=2_000_000, backupCount=3, encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     logging.getLogger().addHandler(handler)
     logging.getLogger().setLevel(logging.INFO)
-    faulthandler.enable((folder / "crash.log").open("w"))
-    return path
+    crash = (folder / "crash.log").open("a")  # A second start must not erase the log of the first.
+    faulthandler.enable(crash)
+    return path, crash
 
 
 def run(choice, root):
@@ -60,9 +63,12 @@ def run(choice, root):
 def main(argv=None):
     choice = options(sys.argv[1:] if argv is None else argv)
     root = (choice.data or settings.data_root()).absolute()
-    log = None
+    log, testing = None, False
     try:
-        log = start_log(root)
+        log, crash = start_log(root)
+        testing = choice.self_test or choice.window_test or choice.dialog_test
+        if testing:
+            faulthandler.dump_traceback_later(TEST_SECONDS, file=crash, exit=True)
         settings.configure(root)
         from rtseg_version import __version__
         logging.info("RTsegmentator %s starts", __version__)
@@ -72,7 +78,7 @@ def main(argv=None):
         code = 1
         text = (f"RTsegmentator could not start.\n\n{exc or type(exc).__name__}"
                 + (f"\n\nDetails are in this file:\n{log}" if log else ""))
-        if choice.self_test or choice.window_test or choice.dialog_test:
+        if testing:
             print(text, file=sys.stderr)
         else:
             notice.error(text)

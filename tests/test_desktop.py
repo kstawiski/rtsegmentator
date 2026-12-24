@@ -281,6 +281,34 @@ def test_closing_during_a_job_asks_first(shell):
     assert shell.window.destroyed and shell.closing() is True and len(shell.window.questions) == 2
 
 
+def test_showing_the_window_never_sets_it_on_top(shell, monkeypatch):
+    """On Windows that call can wait forever for the window's thread, which froze the app at a second start."""
+    class Window:
+        def __init__(self):
+            object.__setattr__(self, "calls", [])
+
+        def __setattr__(self, name, value):
+            raise AssertionError(f"set {name}")
+
+        def show(self):
+            self.calls.append("show")
+
+        def restore(self):
+            self.calls.append("restore")
+    monkeypatch.setattr("desktop.shell.sys", types.SimpleNamespace(platform="win32"))
+    shell.window, shell.minimized = Window(), True
+    shell.show()
+    assert shell.window.calls == ["restore", "show"]
+
+
+def test_a_second_start_keeps_the_crash_log(program, tmp_path, monkeypatch):
+    monkeypatch.setattr(launcher, "run", lambda *_: 0)
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs/crash.log").write_text("Fatal Python error\n")
+    launcher.main(["--data", str(tmp_path)])
+    assert program.codes == [0] and "Fatal" in (tmp_path / "logs/crash.log").read_text()
+
+
 def test_a_target_build_counts_as_work(shell):
     shell.portal.targets.running.add("job")
     assert "Targets are still being built" in shell.busy()

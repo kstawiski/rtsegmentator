@@ -53,7 +53,7 @@ def main():
         print("FAIL", text, flush=True)
 
     with tempfile.TemporaryDirectory(prefix="rtseg-check-", ignore_cleanup_errors=True) as temporary:
-        def test(name, *arguments, seconds=900, expected=0):
+        def test(name, *arguments, seconds=400):
             data, started = Path(temporary) / name, time.monotonic()
             command = [str(program), *arguments, "--data", str(data), "--report", str(output / f"{name}.json"),
                        "--screenshots", str(output / "screenshots")]
@@ -66,7 +66,7 @@ def main():
             if report.is_file():
                 for item in json.loads(report.read_text(encoding="utf-8"))["checks"]:
                     print(f"  {'ok  ' if item['ok'] else 'FAIL'} {item['name']} ({item['seconds']} s): {item['detail'] or ''}")
-            if code != expected:
+            if code:
                 fail(f"{name} ended with {code}")
                 for log in sorted((data / "logs").glob("*.log")):
                     print(f"--- {log.name}\n{log.read_text(encoding='utf-8', errors='replace')[-12000:]}", flush=True)
@@ -78,7 +78,7 @@ def main():
         test("window-test", "--window-test")
         if not options.quick:
             for dialog in ("folder", "files", "save", "print", "quit", "browser"):
-                test(f"dialog-{dialog}", "--dialog-test", dialog, seconds=240)
+                test(f"dialog-{dialog}", "--dialog-test", dialog)
             crash(program, Path(temporary) / "crash", fail)
             unusable(program, Path(temporary) / "unusable", output / "screenshots/start-failure.png", fail)
     if failures:

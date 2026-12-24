@@ -354,7 +354,13 @@ class Checks:
         if kind == "print":
             assert wait(lambda: self.js("1 + 1"), 30, "the page after printing") == 2
         elif kind in ("folder", "files"):
-            self.shown("!document.getElementById('seriesStep').hidden")
+            done = "!document.getElementById('seriesStep').hidden"
+            try:
+                self.shown(done, 15)
+            except AssertionError:  # The dialog may only have gone to the folder.
+                self.screenshot(f"dialog-{kind}-open")
+                type_keys("", 1)
+                self.shown(done)
             return self.js("document.getElementById('assessment').textContent")
         elif kind == "save":
             wait(saved.is_file, 30, f"the saved file in {saved.parent}: {[path.name for path in saved.parent.iterdir()]}")

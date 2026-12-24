@@ -158,10 +158,8 @@ class Shell:
             return processes.open_browser(self.guard.link())
         if self.minimized:
             self.window.restore()
+        # Never window.on_top: on Windows it can wait for the window's thread while that one waits for Python.
         self.window.show()
-        if sys.platform == "win32":
-            self.window.on_top = True
-            self.window.on_top = False
 
     def menu(self, webview):
         from webview.menu import Menu, MenuAction, MenuSeparator
