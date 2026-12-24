@@ -127,16 +127,6 @@ def folder_size(path) -> int:
     return total
 
 
-def plain_path(path: Path) -> Path:
-    """The short name of an existing Windows folder such as C:\\Users\\Łukasz, which SimpleITK cannot open for NIfTI files.
-    The path itself when it needs no change or Windows has no short name for it."""
-    if WINDOWS and not str(path).isascii():
-        buffer = ctypes.create_unicode_buffer(32768)
-        if ctypes.WinDLL("kernel32").GetShortPathNameW(str(path), buffer, len(buffer)) and buffer.value.isascii():
-            return Path(buffer.value)
-    return Path(path)
-
-
 def clean_environment() -> dict[str, str]:
     environment = {name: value for name, value in os.environ.items()
                    if name.upper() not in FOREIGN and not name.upper().startswith(("UV_", "PIP_"))}
@@ -605,6 +595,9 @@ class LocalRuntime:
         device = device or found["device"]
         if not found["installable"]:
             raise Problem(found["reason"])
+        if device == "cpu" and found["os"] == "macos":
+            # A 3D convolution of 128 x 128 x 128 voxels took 74 s on the processor of a GitHub runner, 0.6 s on its GPU.
+            raise Problem("On a Mac the models run on the Apple GPU only. The processor is far too slow for them.")
         if device not in ("cpu", {"cuda": "gpu", "mps": "mps"}.get(found["gpu"]["kind"])):
             raise Problem(f"This computer has no graphics card for the setting \"{device}\". {found['reason']}")
         if not self._uv or not Path(self._uv).is_file():

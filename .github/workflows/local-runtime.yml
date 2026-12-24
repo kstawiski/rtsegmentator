@@ -25,6 +25,8 @@ concurrency:
 env:
   UV_VERSION: "0.13.6"
   TASK: ${{ github.event.inputs.task || 'body' }}
+  IMAGE_FILE: tests/reference_files/example_ct_sm.nii.gz
+  IMAGE: totalsegmentator/tests/reference_files/example_ct_sm.nii.gz
   PYTHONUTF8: "1"
 
 defaults:
@@ -43,13 +45,22 @@ jobs:
         # "inspected" sends everything through a proxy that replaces the certificates, as many hospital networks do.
         network: [direct, inspected]
         include:
-          - {system: windows-2025, root: "~/AppData/Local/RTsegmentator Łódź/runtime"}
-          - {system: macos-15, root: "~/Library/Application Support/RTsegmentator/runtime"}
-          - {system: ubuntu-24.04, root: "~/.local/share/RTsegmentator/runtime"}
+          - {system: windows-2025, device: cpu, root: "~/AppData/Local/RTsegmentator Łódź/runtime"}
+          - {system: macos-15, device: mps, root: "~/Library/Application Support/RTsegmentator/runtime"}
+          - {system: ubuntu-24.04, device: cpu, root: "~/.local/share/RTsegmentator/runtime"}
     env:
       ROOT: ${{ matrix.root }}
+      DEVICE: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch a small public CT
+        uses: actions/checkout@v4
+        with:
+          repository: wasserth/TotalSegmentator
+          ref: v2.17.0
+          path: totalsegmentator
+          sparse-checkout: ${{ env.IMAGE_FILE }}
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -72,7 +83,7 @@ jobs:
       - name: Without its certificate the installation must fail with advice
         if: matrix.network == 'inspected'
         env: {HTTPS_PROXY: "http://127.0.0.1:8899"}
-        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --expect-failure "certificate to this computer"
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device "$DEVICE" --expect-failure "certificate to this computer"
       - name: Trust the proxy's certificate
         if: matrix.network == 'inspected'
         run: |
@@ -84,44 +95,11 @@ jobs:
       - name: Install and segment through the inspecting proxy
         if: matrix.network == 'inspected'
         env: {HTTPS_PROXY: "http://127.0.0.1:8899"}
-        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --task "$TASK"
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device "$DEVICE" --task "$TASK" --image "$IMAGE"
 
-      - name: Segment on the Apple GPU of the runner, which may be unusable
-        if: matrix.network == 'direct' && runner.os == 'macOS'
-        continue-on-error: true
-        run: python scripts/check_local_runtime.py --root "$ROOT-mps" --device mps --task "$TASK"
-      - name: TEMPORARY speed of one patch
-        if: matrix.network == 'direct'
-        continue-on-error: true
-        run: |
-          python - <<'PY'
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, ".")
-          import local_runtime
-          r = local_runtime.LocalRuntime(Path(os.environ["ROOT"] + "-speed").expanduser(), Path("."))
-          r.install("cpu"); r._thread.join(); print(r.status())
-          code = """
-          import time, torch, os
-          print(torch.__config__.show()); print(torch.get_num_threads(), os.cpu_count())
-          for name in ["cpu"] + (["mps"] if torch.backends.mps.is_available() else []):
-              for size, ci, co in ((64, 32, 32), (128, 32, 32)):
-                  try:
-                      net = torch.nn.Conv3d(ci, co, 3, padding=1).to(name); x = torch.randn(1, ci, size, size, size, device=name)
-                      with torch.inference_mode():
-                          t = time.time(); y = net(x).sum().item(); print(name, size, round(time.time() - t, 2), "s", flush=True)
-                  except Exception as e: print(name, size, e)
-          """
-          import textwrap
-          subprocess.run([str(r.python()), "-c", textwrap.dedent(code)], env={**os.environ, **r.environment()})
-          PY
       - name: Install with one interruption, segment and remove
         if: matrix.network == 'direct'
-        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --cancel-at 30 --task "$TASK"
-      - name: TEMPORARY a job folder with other letters
-        if: matrix.network == 'direct' && runner.os == 'Windows'
-        continue-on-error: true
-        run: rm -rf "${ROOT/#\~/$HOME}/../check"; python scripts/check_local_runtime.py --root "$ROOT" --device cpu --task "$TASK" --long-names
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device "$DEVICE" --cancel-at 30 --task "$TASK" --image "$IMAGE"
       - name: Remove everything
         if: matrix.network == 'direct'
         run: python scripts/check_local_runtime.py --root "$ROOT" --remove
@@ -151,9 +129,17 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch a small public CT
+        uses: actions/checkout@v4
+        with:
+          repository: wasserth/TotalSegmentator
+          ref: v2.17.0
+          path: totalsegmentator
+          sparse-checkout: ${{ env.IMAGE_FILE }}
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           architecture: x64
       - run: pip install -r requirements.txt "uv==$UV_VERSION"
-      - run: python scripts/check_local_runtime.py --root ~/runtime --device cpu --task "$TASK"
+      - run: python scripts/check_local_runtime.py --root ~/runtime --device cpu --task "$TASK" --image "$IMAGE"

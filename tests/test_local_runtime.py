@@ -210,10 +210,12 @@ def test_macs(computer, arch, ram, version, device, capable, installable, reason
     assert reason in found["reason"]
     if not installable:
         assert "cannot be installed on this computer" in runtime.status()["detail"]
-        runtime.install("cpu")
-        status = finish(runtime)
-        assert status["state"] == "failed" and reason in status["error"]
-        assert not computer.calls("uv")
+    runtime.install("cpu")
+    status = finish(runtime)
+    assert status["state"] == "failed" and (reason if not installable else "Apple GPU only") in status["error"]
+    assert not computer.calls("uv")
+    if installable:
+        assert installed(runtime)["device"] == runtime.environment()["RTSEG_DEVICE"] == "mps"
 
 
 @pytest.mark.parametrize("name, installable", [("windows", True), ("linux", False)])
@@ -245,19 +247,6 @@ def test_the_hardware_check_never_raises(computer):
     computer.patch.setattr(local_runtime, "system", lambda: 1 / 0)
     found = computer.runtime().hardware()
     assert not found["capable"] and "could not be checked" in found["reason"]
-
-
-def test_short_names_replace_letters_that_simpleitk_cannot_open(tmp_path):
-    assert local_runtime.plain_path(tmp_path) == tmp_path
-    folder = tmp_path / "Łukasz"
-    folder.mkdir()
-    (folder / "job").mkdir()
-    short = local_runtime.plain_path(folder / "job")
-    assert short.samefile(folder / "job")
-    if not local_runtime.WINDOWS:
-        assert short == folder / "job"
-    elif os.environ.get("GITHUB_ACTIONS"):
-        assert str(short).isascii()
 
 
 def test_this_computer_can_be_examined():

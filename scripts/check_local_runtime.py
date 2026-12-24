@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Install the desktop app's model environment for real and segment a small public CT with it.
 
-For CI runners (.github/workflows/local-runtime.yml). The CT is TotalSegmentator's own test image. It is written as a
-DICOM series with a synthetic identity, segmented by run_task.py and checked as an RTSTRUCT."""
+For CI runners (.github/workflows/local-runtime.yml). The CT is a test image of TotalSegmentator (NIfTI). It is written
+as a DICOM series with a synthetic identity, segmented by run_task.py and checked as an RTSTRUCT."""
 import argparse
 import json
 import os
@@ -16,7 +16,6 @@ sys.path.insert(0, str(ROOT))
 import local_runtime  # noqa: E402
 from platform_support import group_options, stop_group  # noqa: E402
 
-IMAGE = "https://raw.githubusercontent.com/wasserth/TotalSegmentator/v2.17.0/tests/reference_files/example_ct_sm.nii.gz"
 FAKE_CARD = "NVIDIA GeForce {name}, 12288, 591.86, GPU-00000000-0000-0000-0000-000000000000, {compute}"
 
 
@@ -107,17 +106,11 @@ def outside(runtime):
     return {name for name in names if not str(runtime.root).startswith(name)}
 
 
-def segment(runtime, work, task, plain, minutes):
+def segment(runtime, work, task, image, minutes):
     python, environment = str(runtime.python()), {**os.environ, **runtime.environment(), "RTSEG_APP_ROOT": str(ROOT)}
     job = work / f"job {task}"
     (job / "output").mkdir(parents=True)
-    if plain:
-        job = local_runtime.plain_path(job)
-    nifti = work / "example_ct.nii.gz"
-    if not nifti.exists():
-        with runtime._opener().open(IMAGE) as response:
-            nifti.write_bytes(response.read())
-    subprocess.run([python, __file__, "--write-series", str(nifti), str(job / "input")], env=environment, check=True)
+    subprocess.run([python, __file__, "--write-series", str(image), str(job / "input")], env=environment, check=True)
     result = job / "output" / f"{task}_RTSTRUCT.dcm"
     started = time.monotonic()
     with open(job / "task.log", "w+b") as log:
@@ -151,10 +144,10 @@ def main():
     parser.add_argument("--root", type=Path)
     parser.add_argument("--device")
     parser.add_argument("--task", action="append", default=[])
+    parser.add_argument("--image", type=Path, help="CT for --task, a NIfTI file")
     parser.add_argument("--cancel-at", type=int, help="cancel once at this progress, then continue")
     parser.add_argument("--expect-failure", help="the installation must fail with this text")
     parser.add_argument("--fake-card", choices=("cu128", "cu126"), help="pretend that this computer has an NVIDIA card")
-    parser.add_argument("--long-names", action="store_true", help="do not shorten a Windows path with other letters")
     parser.add_argument("--minutes", type=int, default=30, help="time limit of one segmentation")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--write-series", nargs=2, type=Path)
@@ -198,7 +191,7 @@ def main():
     work = root.parent / "check"
     work.mkdir(exist_ok=True)
     for task in options.task:
-        segment(runtime, work, task, not options.long_names, options.minutes)
+        segment(runtime, work, task, options.image.absolute(), options.minutes)
     settings = json.loads((root / "totalsegmentator" / "config.json").read_text(encoding="utf-8"))
     assert settings["send_usage_stats"] is False and settings["prediction_counter"] >= len(options.task), settings
     left = sorted(name for name in outside(runtime) - before if not name.startswith(str(work.parent)))
