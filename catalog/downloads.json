@@ -10294,7 +10294,7 @@
    ]
   },
   "urinary_oars_t2_mr": {
-   "unavailable": "The published version 1.0.0 contains only source code, no model file."
+   "unavailable": "Zenodo record 17749267 has only source code. The later record 17749634 has a model file, but RTsegmentator has no program for it yet."
   },
   "uwlair_hntsmrg_pre_t2": {
    "files": [
