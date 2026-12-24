@@ -483,8 +483,10 @@ const AdminSettings = (() => {
     }
     return session.signed_in ? settings(host) : signIn(host);
   }
-  function signIn(host) {
-    const form = el('form'), message = el('p', null, 'error');
+  // With `status`, the session ended during a step: the form behind it stays and reports there.
+  function signIn(host, status = null) {
+    const kept = status && [...host.children];
+    const form = el('form'), message = el('p', kept && 'The session has ended. Sign in again. Your entries are kept.', 'error');
     message.setAttribute('role', 'alert');
     const password = labelled(form, 'Administrator password', input('password'));
     password.autocomplete = 'current-password';
@@ -499,7 +501,9 @@ const AdminSettings = (() => {
       try {
         await request('/api/v1/admin/login', json('POST', {password:password.value}));
         password.value = '';
-        await mount(host);
+        if (!kept) return await mount(host);
+        host.replaceChildren(...kept);
+        status.textContent = 'Signed in. Repeat the last step.';
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -580,7 +584,7 @@ const AdminSettings = (() => {
           model.oninput();
         };
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, listed);
         listed.textContent = error.message;
       } finally {
         list.disabled = false;
@@ -607,7 +611,7 @@ const AdminSettings = (() => {
         key.value = '';
         await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         save.disabled = false;
@@ -617,8 +621,10 @@ const AdminSettings = (() => {
       test.disabled = true;
       status.textContent = 'Sending an invented note to the saved endpoint…';
       try { status.textContent = testText(await request('/api/v1/admin/llm/test', json('POST'))); }
-      catch (error) { status.textContent = error.message; }
-      finally { test.disabled = false; }
+      catch (error) {
+        if (error.status === 401) return signIn(host, status);
+        status.textContent = error.message;
+      } finally { test.disabled = false; }
     };
     out.onclick = async () => {
       try { await request('/api/v1/admin/logout', json('POST')); } catch (_) { /* the session ends anyway */ }
@@ -651,7 +657,7 @@ const AdminSettings = (() => {
         old.value = fresh.value = again.value = '';
         status.textContent = 'Password changed. Every other session has ended.';
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         change.disabled = false;

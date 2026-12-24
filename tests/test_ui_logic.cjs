@@ -1850,6 +1850,33 @@ test('admin · change the password', async t => {
   assert.deepEqual([old.value,fresh.value,again.value],['','','']);
 });
 
+test('admin · an ended session asks for the password and keeps the entries', async t => {
+  let ended = false;
+  const refuse = answer => () => ended ? [{detail:'Sign in as administrator.'},401] : [answer];
+  const {host,requests,button,event} = await adminPage(t,{
+    'POST /api/v1/admin/login':() => { ended = false; return [{signed_in:true}]; },
+    'POST /api/v1/admin/llm/test':refuse({ok:true,model:'m',seconds:1,statuses:{not_found:1}}),
+    'POST /api/v1/admin/llm/models':refuse({ok:true,models:[]}),
+    'PUT /api/v1/admin/password':refuse({signed_in:true}),
+    'PUT /api/v1/admin/llm':refuse({notices:[]})});
+  const model = host.find('input')[1], [settings, password] = host.find('form');
+  model.value = 'typed-model';
+  for (const act of [() => settings.onsubmit(event),() => button('Test connection').onclick(),() => button('List models').onclick(),
+    () => { for (const field of password.find('input')) field.value = 'new passphrase'; return password.onsubmit(event); }]) {
+    ended = true;
+    await act();
+    assert.match(host.textContent,/The session has ended\. Sign in again\. Your entries are kept\./);
+    assert.equal(host.find('input').length,1);
+    host.find('input')[0].value = 'right password';
+    await host.find('form')[0].onsubmit(event);
+    assert.equal(host.find('input')[1],model);
+    assert.equal(model.value,'typed-model');
+    assert.match(settings.textContent + password.textContent,/Signed in\. Repeat the last step\./);
+  }
+  await settings.onsubmit(event);
+  assert.equal(requests.filter(r => r.method === 'PUT').at(-1).body.model,'typed-model');
+});
+
 const reportDraft = require('../static/report-draft.js');
 const settled = () => new Promise(resolve => setImmediate(resolve));
 function reportPage(t, status, replies) {
