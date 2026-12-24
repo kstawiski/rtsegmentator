@@ -2596,6 +2596,19 @@ def finish_session_assessment(session: Path, data: dict):
             time.sleep(0.01)
 
 
+def fail_interrupted_assessments():
+    """An assessment ends with the process that ran it; its session would report "assessing" for ever."""
+    for path in BASE.glob("session-*"):
+        try:
+            with upload_session(path.name) as (session, data):
+                if data["status"] != "assessing": continue
+                data.update(status="failed", result=None,
+                            error="The portal restarted while it checked these files; upload the files again")
+                save_session(session, data)
+        except (HTTPException, OSError):
+            logger.warning("Could not update interrupted upload %s", path.name, exc_info=True)
+
+
 @app.post("/api/upload-sessions/{session_id}/assess", status_code=202)
 @app.post("/api/v1/upload-sessions/{session_id}/assess", status_code=202, tags=["automation"])
 def assess_upload_session(session_id: str):
@@ -3722,6 +3735,7 @@ def startup():
     targets.recover(BASE)
     refresh_catalog_in_background()  # Warm the catalog; log and expose any initial failure.
     recover_interrupted_jobs()
+    fail_interrupted_assessments()
     threading.Thread(target=cleanup_loop,daemon=True).start()
     watchdog_stop.clear()
     threading.Thread(target=watchdog_loop,daemon=True).start()

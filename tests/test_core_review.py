@@ -83,3 +83,21 @@ def test_ssh_recovery_stops_the_abandoned_model_on_the_worker(portal, monkeypatc
     assert len(commands) == 2
     assert 'SIGTERM' in commands[0] and commands[0].endswith(f'{remote} total')
     assert commands[1] == f'rm -rf -- {remote}'
+
+
+def test_restart_fails_an_interrupted_assessment(portal, monkeypatch):
+    # The client polls "assessing" until it changes, and assess itself is idempotent, so it never ended.
+    client = TestClient(portal.app)
+    sid = client.post('/api/v1/upload-sessions').json()['session_id']
+    waiting = client.post('/api/v1/upload-sessions').json()['session_id']
+    record = portal.BASE / sid / 'session.json'
+    record.write_text(json.dumps({**json.loads(record.read_text()), 'status': 'assessing', 'operation': 'assess'}))
+    monkeypatch.setattr(portal, 'refresh_catalog_in_background', lambda: None)
+    monkeypatch.setattr(portal, 'cleanup_loop', lambda: None)
+    portal.startup()
+    try:
+        state = client.get(f'/api/v1/upload-sessions/{sid}').json()
+        assert state['status'] == 'failed' and 'upload the files again' in state['error']
+        assert client.get(f'/api/v1/upload-sessions/{waiting}').json()['status'] == 'receiving'
+    finally:
+        portal.stop_watchdog()
