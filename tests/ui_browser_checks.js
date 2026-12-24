@@ -434,6 +434,17 @@ async function runUiBrowserChecks(frame) {
   doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
   $('toModels').click();await settle();doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
   assert(!JSON.parse($('promptJson').value).positive_points.length,'Choosing another series clears the prompt');
+  // The server deleted the upload before Start.
+  let sessions=0;const kept=win.fetch;
+  win.fetch=async(url,options)=>{
+    if(String(url).endsWith('/uploads/ui-fixture/jobs'))return new win.Response('{"detail":"Upload not found or expired"}',{status:404});
+    if(url==='/api/v1/upload-sessions')sessions++;
+    return kept(url,options);
+  };
+  $('toModels').click();await settle();$('restoreDefaults').click();$('toReview').click();await settle();$('startJob').click();await settle();
+  assert(!$('uploadStep').hidden&&$('uploadError').textContent.includes('no longer has this upload')&&!$('resumeUpload').hidden,'An expired upload says what to do and offers to send the files again');
+  $('resumeUpload').click();await waitFor(()=>!$('seriesStep').hidden);
+  assert(sessions===1,'The same files are sent again after an expired upload');
   win.fetch=inspected;
   assert(win.uiFixtureErrors.length===0,'No browser script errors or unexpected API requests');
   return {passed:results.length,results,errors:win.uiFixtureErrors};

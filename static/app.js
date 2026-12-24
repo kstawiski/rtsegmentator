@@ -2154,7 +2154,11 @@ if (typeof document !== 'undefined') {
   $('gtrcPsmaThreshold').oninput=()=>{state.psmaEdited=true;showError($('gtrcOptionsError'),'');};
   $('gtrcCtCompanion').onchange=()=>showError($('gtrcOptionsError'),'');
   function routeStartError(message){
-    if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
+    if(message==='Upload not found or expired'){
+      uploads.seg.session=null;goStep(0);$('resumeUpload').hidden=false;
+      showError(uploads.seg.error,'The server no longer has this upload. If you have already started it, look in Jobs. Otherwise send the same files again with Retry upload / inspection.');
+    }
+    else if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
     else if(/SUV|threshold|companion CT|gtrc/i.test(message)&&!$('gtrcOptionsPanel').hidden){showError($('gtrcOptionsError'),message);$('gtrcOptionsError').scrollIntoView({block:'center'});}
     else if(/prompt|point|corner|coordinate|VoxTell|MedSAM|PAM|SAT3D/i.test(message)&&prompted().length){showError($('promptError'),message);$('promptError').scrollIntoView({block:'center'});}
     else if(/series|paired|same Study|CBCT/i.test(message)){goStep(1);showError($('seriesError'),message);}
