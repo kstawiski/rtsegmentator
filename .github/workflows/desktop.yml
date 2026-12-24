@@ -3,20 +3,12 @@ name: desktop
 # Windows and macOS apps. release.yml calls this workflow for a tag, after it has published the release.
 on:
   push:
-    branches: ["v12/shell"]
+    # Until the apps are part of main, where pull requests build them.
+    branches: ["feature/desktop-apps", "v12/shell"]
   pull_request:
-    paths:
-      - "*.py"
-      - "*.json"
-      - "requirements*"
-      - ".github/workflows/desktop.yml"
-      - "catalog/**"
-      - "desktop/**"
-      - "packaging/**"
-      - "static/**"
-      - "target_engine/**"
-      - "guideline_registry/**"
-      - "clinical_llm/**"
+    # What the app does not contain.
+    paths-ignore: ["**.md", "docs/**", "tests/**", "deploy/**", "docker/**", "scripts/**", "Dockerfile", "compose*.yaml",
+                   "mkdocs.yml", "CITATION.cff", "codemeta.json", ".github/workflows/test.yml", ".github/workflows/docs.yml"]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -163,9 +155,71 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  other-systems:
+    # The same files on the neighbours of the build systems. Server 2022 has the core of Windows 10.
+    name: ${{ matrix.name }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-2022 }
+          - { name: windows-x64, os: windows-11-arm }
+          - { name: macos-arm64, os: macos-26 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: files
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem files/*-portable.zip).FullName app
+          python packaging/check_artifact.py app\RTsegmentator\RTsegmentator.exe checks
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach files/*.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume"
+          ditto "$RUNNER_TEMP/volume/RTsegmentator.app" "$HOME/Applications/RTsegmentator.app"
+          python packaging/check_artifact.py "$HOME/Applications/RTsegmentator.app/Contents/MacOS/RTsegmentator" checks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.name }}-${{ matrix.os }}
+          path: checks
+          if-no-files-found: ignore
+
+  checksums:
+    needs: [build, other-systems]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          path: files
+          merge-multiple: true
+      - name: Write the checksums
+        run: |
+          cd files
+          ls -l
+          test "$(ls | wc -l)" = 4
+          sha256sum * | tee ../SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-checksums
+          path: SHA256SUMS.txt
+          if-no-files-found: error
+
   publish:
     if: inputs.tag != ''
-    needs: build
+    needs: checksums
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -177,16 +231,10 @@ jobs:
           pattern: app-*
           path: files
           merge-multiple: true
-      - name: Write the checksums
-        run: |
-          cd files
-          test "$(ls | wc -l)" = 4
-          sha256sum * > ../SHA256SUMS.txt
-          mv ../SHA256SUMS.txt .
-          cat SHA256SUMS.txt
+      - run: cd files && sha256sum --check SHA256SUMS.txt
       - uses: actions/attest-build-provenance@v4
         with:
-          subject-path: files/RTsegmentator-*
+          subject-checksums: files/SHA256SUMS.txt
       - name: Attach the files to the release
         env:
           GH_TOKEN: ${{ github.token }}
