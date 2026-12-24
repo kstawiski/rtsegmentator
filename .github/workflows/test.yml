@@ -67,7 +67,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Make room for the image
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache && df -h /
+        run: |
+          # Runners have disks of different sizes. The image needs about 20 GB while it is built.
+          if [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -lt 45 ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          fi
+          df -h /
       - run: docker build --tag rtsegmentator:test . && df -h /
       - name: Start the compute server without a GPU
         run: |

@@ -18,7 +18,8 @@ case "${1:-portal}" in
   compute)
     umask 077
     chown worker:worker /data
-    export HOME=/home/worker
+    HOME=~worker
+    export HOME
     exec setpriv --reuid=worker --regid=worker --init-groups /opt/rtsegmentator/venv/bin/python /app/compute_server.py
     ;;
   *) exec "$@" ;;

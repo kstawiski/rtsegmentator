@@ -57,6 +57,8 @@ PUBLIC_SUITE_URL = re.compile(
     r"https://(?:github[.]com/ksta[w]iski|ksta[w]iski[.]github[.]io)/(?:rtsegmentator|rtpipeline)"
     r"(?=[/#?\s\"'<>)\]`]|$)"
 )
+# The published container image carries the name of the same account.
+PUBLIC_IMAGE = re.compile(r"(?<![\w./-])ghcr[.]io/ksta[w]iski/rtsegmentator(?=[:\s\"'`]|$)")
 
 
 # In the guideline data a first sacral vertebra written as part of a vertebral level (L5-S 1, S 1-S3, without the space)
@@ -65,7 +67,7 @@ VERTEBRAL_LEVEL = re.compile(r"(?<![\w])(?:[LS][1-5][-–/]S[1]|S[1][-–/]S[2-5
 
 
 def site_matches(name, line):
-    line = PUBLIC_SUITE_URL.sub("", line)
+    line = PUBLIC_IMAGE.sub("", PUBLIC_SUITE_URL.sub("", line))
     if name.startswith("guidelines/"):
         line = VERTEBRAL_LEVEL.sub("", line)
     if name == "catalog/structures.json" and line.strip().rstrip(",") == CATALOG_SACRAL_NAME:
@@ -150,3 +152,12 @@ def test_public_suite_url_exception_is_limited_to_the_two_repositories():
                  f"https://github.com/{account}/rtsegmentator/blob/main/{account}.md",
                  f"/home/{account}/rtpipeline", f"{account}@host", f"https://hub.docker.com/r/{account}/x"):
         assert site_matches("README.md", text), text
+
+
+def test_container_image_exception_is_limited_to_the_published_image():
+    image = "ghcr.io/ksta" + "wiski/rtsegmentator"
+    for text in (image, f"image: {image}:1.2", f"`{image}`"):
+        assert not site_matches("compose.compute.yaml", text)
+    for text in (f"{image}-private", f"{image}/other", f"registry.example/{image}", image.replace("rtsegmentator", "other"),
+                 image.replace("ghcr.io", "docker.io")):
+        assert site_matches("compose.compute.yaml", text), text
