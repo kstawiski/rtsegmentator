@@ -349,7 +349,8 @@ import nibabel as nib, numpy as np
 option = lambda name: sys.argv[sys.argv.index(name) + 1]
 task, home = option('--task'), os.environ.get('TOTALSEG_HOME_DIR')
 if home:
-    assert json.load(open(home + '/config.json'))['send_usage_stats'] is False
+    config = json.load(open(home + '/config.json'))
+    assert config['send_usage_stats'] is False and config['statistics_disclaimer_shown'] is True
 if task == 'body':
     raise SystemExit('RuntimeError: the model broke')
 image = nib.load(option('-i')); data = np.asarray(image.dataobj)

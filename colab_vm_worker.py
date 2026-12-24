@@ -165,8 +165,10 @@ class Worker:
             raise RuntimeError(f"PyTorch cannot use a GPU on this machine. {probe.stdout.strip()} {probe.stderr[-2000:]}")
         home = self.root / "settings"
         home.mkdir()
-        # TotalSegmentator writes this file itself when it is absent, with its usage statistics switched on.
-        write_json(home / "config.json", {"totalseg_id": "", "send_usage_stats": False, "prediction_counter": 0})
+        # TotalSegmentator writes this file itself when it is absent, with its usage statistics switched on. Without
+        # the last entry it writes into the log that it sends them.
+        write_json(home / "config.json", {"totalseg_id": "", "send_usage_stats": False, "prediction_counter": 0,
+                                          "statistics_disclaimer_shown": True})
         return dict(os.environ, RTSEG_APP_ROOT=str(self.app), RTSEG_MODEL_ROOT=str(self.root / "models"),
                     RTSEG_RUNTIME_ROOT=str(self.root / "models"), RTSEG_SCRATCH_ROOT="/tmp/rtseg", RTSEG_DEVICE="gpu",
                     TOTALSEG_HOME_DIR=str(home), PYTHONUNBUFFERED="1")
