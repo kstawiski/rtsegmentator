@@ -549,6 +549,8 @@ def test_pins(path):
     versions = dict(item["requirement"].split("==") for item in pins.files)
     build = path.stem.rsplit("-", 1)[1]
     assert versions["torch"] == "2.8.0" + (f"+{build}" if build in ("cu126", "cu128") or path.stem == "linux-x64-cpu" else "")
+    # 2.8.0 leaves a thread behind when the graphics card runs out of memory, and TotalSegmentator then never ends.
+    assert local_runtime.numbers(versions["nnunetv2"]) >= (2, 8, 1)
     # The models give the same result on the server only with the same versions.
     for line in (ROOT / "requirements-worker.txt").read_text().splitlines():
         if "==" in line:

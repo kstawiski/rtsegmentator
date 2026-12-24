@@ -1,6 +1,6 @@
 # Model environment of the desktop app: linux-x64-cpu. Written by scripts/lock_local_runtime.py.
 # python 3.12.13
-# installed 2180429306
+# installed 2180421851
 # longest 115
 # 32793 https://files.pythonhosted.org/packages/4b/e0/0b858362a82ee62c86460a6182ef514fec66aaa5be767fb9abde9ef2c1fc/acvl_utils-0.2.8-py3-none-any.whl
 acvl-utils==0.2.8 --hash=sha256:aeaf5628ff6046bcc854f76b53cb1978ebf6bb40f758c0351b53d93526ad9448
@@ -134,8 +134,8 @@ ndindex==1.10.1 --hash=sha256:03cf1e6cdac876bd8fc92d3b65bb223496b1581d10eab3ba11
 networkx==3.7 --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0
 # 3300985 https://files.pythonhosted.org/packages/3b/d7/601b6396b33536811668935faa790112266c70661be94555999be431f86f/nibabel-5.4.2-py3-none-any.whl
 nibabel==5.4.2 --hash=sha256:553482c5f1e1034fc312edf6fb7f32236c0056439845d1c29293b7e8c98d4854
-# 293106 https://files.pythonhosted.org/packages/f4/83/e54effdc7bf724e43308478b6c1de809335b387d827dec45727cfc8c73fc/nnunetv2-2.8.0-py3-none-any.whl
-nnunetv2==2.8.0 --hash=sha256:1ca592a5d87b86d152910b80f7365b57d2bec35861cd779004b2b49a06156502
+# 291096 https://files.pythonhosted.org/packages/b3/0a/1102f1362b290d06aaf3a92163fb424e7499dbde407230d61d2617b355f2/nnunetv2-2.8.1-py3-none-any.whl
+nnunetv2==2.8.1 --hash=sha256:58aeb5719c9ee7bdac4b420106940cf3b21ea08a28a494802b0921ca14fde63f
 # 15720599 https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
 # 79247133 https://files.pythonhosted.org/packages/f8/a1/c7f78207d0fcc2d655b9a15598d64da14edf0808db2a86df24459d31cc56/opencv_python-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl
