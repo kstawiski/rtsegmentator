@@ -214,13 +214,15 @@ def index_series(paths):
         gaps = np.diff([item.position for item in slices])
         if len({item.uid for item in slices}) != len(slices) or np.any(gaps < 1e-4):
             raise ValueError("Duplicate image UIDs or coincident slice planes are not supported")
-        nominal = abs(float(getattr(first, "SpacingBetweenSlices", getattr(first, "SliceThickness", 1))))
+        # Both attributes can be present without a value.
+        between = getattr(first, "SpacingBetweenSlices", None)
+        nominal = abs(float(between if between is not None else getattr(first, "SliceThickness", None) or 1))
         if not math.isfinite(nominal) or nominal <= 0:
             nominal = 1.0
         slice_spacing = float(np.median(gaps)) if len(gaps) else nominal
         # Do not stretch matching tolerance across missing slices. No interpolation.
         matching_spacing = float(gaps.min()) if len(gaps) else nominal
-        if hasattr(first, "SpacingBetweenSlices"):
+        if between is not None:
             matching_spacing = min(matching_spacing, nominal)
         tolerance = matching_spacing / 2
         dominant = int(np.argmax(np.abs(reference_normal)))

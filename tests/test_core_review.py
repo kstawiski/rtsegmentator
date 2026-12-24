@@ -164,3 +164,14 @@ def test_expanded_size_limit_covers_all_archives_of_an_upload(portal, monkeypatc
     monkeypatch.setattr(portal, 'tasks', lambda: {'tasks': [{'name': 'total', 'enabled': True, 'modality': 'CT'}]})
     assert client.post('/api/v1/jobs', data={'models': 'total'}, files=files).status_code == 400
     assert max(peak) <= 1_000_000
+
+
+def test_empty_slice_thickness_does_not_stop_the_viewer(portal, synthetic_ct):
+    # Slice Thickness is a Type 2 attribute: it may be present without a value.
+    for path in synthetic_ct.iterdir():
+        ds = pydicom.dcmread(path)
+        ds.SliceThickness = None
+        ds.save_as(path, enforce_file_format=True)
+    from viewer import index_series
+    series = index_series(sorted(synthetic_ct.iterdir()))
+    assert series.info['slices'] == 12 and series.info['slice_spacing'] == 2
