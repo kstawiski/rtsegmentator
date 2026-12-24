@@ -2,9 +2,9 @@
 
 ## Upload and model selection
 
-Upload DICOM files, a folder, or ZIP archives. The portal groups images by Study, Series and modality. Select one assessed series and compatible models. The recommended starting models are `total` for CT and `total_mr` for MR. In “What do you want?”, select Segment structures, AI draft report (NV-Reason-CT), or both. The segmentation action adds the displayed default; “Choose other models…” opens the grouped catalog. No action is selected automatically. AI reports are restricted to diagnostic CT; MR, PET and detected CBCT remain disabled with reasons. PET1 ISRT tasks require CT in the same Study and Frame of Reference. Do not treat this check as image registration.
+Upload DICOM files, a folder, or ZIP archives. The portal groups images by series and modality. Select one assessed series and compatible models. A series that is not one volume, for example with two phases at the same slice positions, cannot be selected, and the portal says why. The recommended starting models are `total` for CT and `total_mr` for MR. In “What do you want?”, select Segment structures, AI draft report (NV-Reason-CT), or both. The segmentation action adds the displayed default; “Choose other models…” opens the grouped catalog. No action is selected automatically. AI reports are restricted to diagnostic CT; MR, PET and detected CBCT remain disabled with reasons. PET1 ISRT tasks require CT in the same Study and Frame of Reference. Do not treat this check as image registration.
 
-The browser uses resumable sessions with requests up to 32 MiB. A resumed chunk must use the server's expected byte offset. The receiving request times out after 60 seconds without new data. Session assessment runs in the background. Restart recovery marks interrupted jobs and sessions for review or retry; retention cleanup removes expired data.
+The browser uses resumable sessions with requests up to 32 MiB. A resumed chunk must use the server's expected byte offset. The receiving request times out after 60 seconds without new data. Session assessment runs in the background. After a restart the portal runs an interrupted job again, at most three times. A session whose assessment was interrupted fails and asks for a new upload. Retention cleanup removes expired data.
 
 ## Shared input orientation
 
