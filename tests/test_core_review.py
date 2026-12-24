@@ -360,7 +360,7 @@ def test_hidden_files_of_a_mac_do_not_make_an_mr_series_unavailable(portal, synt
 @pytest.mark.parametrize('zipped', [False, True])
 def test_images_with_very_long_names_can_be_uploaded(portal, synthetic_ct, zipped):
     # A stored name is longer than the uploaded one, so a name near the limit of the file system failed.
-    payload = {'n' * 240 + p.name: p.read_bytes() for p in sorted(synthetic_ct.iterdir())}
+    payload = {'n' * 243 + p.name: p.read_bytes() for p in sorted(synthetic_ct.iterdir())}
     if zipped:
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w') as z:

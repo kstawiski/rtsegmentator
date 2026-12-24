@@ -3785,8 +3785,8 @@ def watchdog_loop():
 def startup():
     targets.recover(BASE)
     refresh_catalog_in_background()  # Warm the catalog; log and expose any initial failure.
-    recover_interrupted_jobs()
     fail_interrupted_assessments()
+    recover_interrupted_jobs()
     threading.Thread(target=cleanup_loop,daemon=True).start()
     watchdog_stop.clear()
     threading.Thread(target=watchdog_loop,daemon=True).start()
