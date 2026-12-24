@@ -27,8 +27,8 @@ test('each state of the local models offers the action that fits it',()=>{
   assert(view('ready').remove&&!view('ready').action);
   assert.deepEqual([view('failed',{error:'No connection.'}).error,view('failed').action],['No connection.','Try the setup again']);
   assert.equal(view('outdated').action,'Update local models');
-  const kept=view('ready',{detail:'TotalSegmentator 2.17.0.',error:'The update failed.'});
-  assert.deepEqual([kept.label,kept.error,kept.text],['Ready','The update failed.','The local models are set up. TotalSegmentator 2.17.0.']);
+  const kept=view('ready',{detail:'TotalSegmentator 2.18.0.',error:'The update failed.'});
+  assert.deepEqual([kept.label,kept.error,kept.text],['Ready','The update failed.','The local models are set up. TotalSegmentator 2.18.0.']);
   assert.equal(view('absent',{detail:'Not installed. The download is 3 GB.'}).text,'Not installed. The download is 3 GB.');
   const impossible=view('absent',{},{...weak,installable:false});
   assert.deepEqual([impossible.action,impossible.text],[undefined,'Connect a compute server or Google Colab to run the models.']);

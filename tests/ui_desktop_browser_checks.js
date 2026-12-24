@@ -62,7 +62,7 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
   await waitFor(()=>shown('runtimeError'),'the failed setup');
   assert($('runtimeInstall').textContent==='Try the setup again','A failed setup can be repeated');
   await widths('compute-failed');
-  Object.assign(desktop.runtime,{state:'ready',device:'cuda',size_bytes:7.4*1024**3,error:null,detail:'TotalSegmentator 2.17.0 and PyTorch 2.7.1.'});
+  Object.assign(desktop.runtime,{state:'ready',device:'cuda',size_bytes:7.4*1024**3,error:null,detail:'TotalSegmentator 2.18.0 and PyTorch 2.7.1.'});
   await waitFor(()=>$('localState').textContent==='Ready','the local models');
   assert($('computeEffect').textContent==='The next job runs on this computer with Synthetic RTX 4070.','The present effect is one sentence');
 

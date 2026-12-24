@@ -37,7 +37,7 @@ REVOKE = "https://oauth2.googleapis.com/revoke"
 COLAB_SCOPE = "https://www.googleapis.com/auth/colaboratory"
 SCOPES = ("openid", "https://www.googleapis.com/auth/userinfo.email", COLAB_SCOPE)
 GPUS = ("T4", "L4", "G4", "A100", "H100")
-# TotalSegmentator 2.17.0 tasks without a licence key and without internal and auxiliary tasks.
+# TotalSegmentator 2.18.0 tasks without a licence key and without internal and auxiliary tasks.
 TASKS = frozenset({
     "abdominal_muscles", "body", "body_mr", "brain_aneurysm", "breasts", "cerebral_bleed", "craniofacial_structures",
     "head_glands_cavities", "head_muscles", "headneck_bones_vessels", "headneck_muscles", "hip_implant",

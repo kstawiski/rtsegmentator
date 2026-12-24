@@ -29,7 +29,7 @@ GPUS = ("T4", "L4", "A100")
 PLACES = {"local": "this computer", "server": "your compute server", "colab": "Google Colab"}  # in the automatic order
 PAGE = "/#compute"
 SERVER_GUIDE = "https://kstawiski.github.io/rtsegmentator/compute-server/"
-# TotalSegmentator 2.17 tasks whose weights need a licence key. The installed runtime replaces this list.
+# TotalSegmentator 2.18 tasks whose weights need a licence key. The installed runtime replaces this list.
 LICENSED_TASKS = frozenset({
     "heartchambers_highres", "appendicular_bones", "appendicular_bones_mr", "tissue_types", "tissue_types_mr",
     "tissue_4_types", "face", "face_mr", "brain_structures", "thigh_shoulder_muscles", "thigh_shoulder_muscles_mr",

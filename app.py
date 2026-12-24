@@ -1527,8 +1527,7 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
 
 def level_notes(manifest) -> list[str]:
     """Ask for a check of the spine when the newer whole-body CT model drew a sixth lumbar vertebra."""
-    return ["Please check the vertebrae, because total_v3 drew a sixth lumbar vertebra (L6), most people have five, "
-            "and the levels above it may be counted wrongly."
+    return ["Check the vertebral levels: total_v3 drew a sixth lumbar vertebra (L6), which most people do not have."
             for model in manifest["models"] if model["name"] == "total_v3"
             and "vertebrae_L6" in model.get("rtstruct", {}).get("roi_names", [])]
 
