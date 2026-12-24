@@ -21,6 +21,6 @@ Read-only model support uses per-job directory mirrors for CADS and selected nnU
 
 ## Offline transfer
 
-`scripts/export-offline-bundle.sh` and `scripts/import-offline-bundle.sh` transfer a separately prepared bundle. Run them on storage with enough space for the archive and extraction. Keep published source, private images, checkpoints, medical images and credentials in separate artifacts. Preserve symlinks and verify checksums before changing mounts. Inspect the scripts' arguments before use; they do not download missing weights or grant licenses.
+`scripts/export-offline-bundle.sh` and `scripts/import-offline-bundle.sh` transfer a separately prepared bundle. Run them on storage with enough space for the archive and extraction. Keep published source, private images, checkpoints, medical images and credentials in separate artifacts. Preserve symlinks and verify checksums before changing mounts. Inspect the scripts' arguments before use; they do not download missing weights or grant licenses. To download missing weights, use `rtseg-models` in a separate container with a writable model folder, as [Model downloads](model-downloads.md) shows.
 
 The supplied source Dockerfile and tests have no GPU acceptance result from this synchronization. Existing model-ledger measurements describe earlier runs on their stated fixtures.

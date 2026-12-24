@@ -76,6 +76,7 @@ nav:
     - Target construction from the command line: target-construction.md
   - Models:
     - Model catalog: models.md
+    - Model downloads: model-downloads.md
     - Model ledger: external-models.md
     - Prostate models: PROSTATE_MODELS.md
     - GTRC-Net PET/CT: GTRC_NET.md

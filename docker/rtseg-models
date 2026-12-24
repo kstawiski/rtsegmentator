@@ -1,0 +1,3 @@
+#!/bin/sh
+# Download the files of catalog models: docker run --rm -v /srv/models:/models IMAGE rtseg-models list
+exec /opt/rtsegmentator/venv/bin/python /app/model_download.py "$@"

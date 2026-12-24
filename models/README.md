@@ -2,7 +2,7 @@
 
 This directory is a mount point and contains no patient data, credentials, license keys, or redistributed checkpoints.
 
-The base image installs TotalSegmentator 2.18.0. Configure its license through the official TotalSegmentator mechanism where required. External model checkpoints must be obtained under their upstream terms and placed in the paths documented in `EXTERNAL_MODELS.md` and `run_task.py`.
+The base image installs TotalSegmentator 2.18.0. Configure its license through the official TotalSegmentator mechanism where required. The command `rtseg-models` downloads the files of the other models from their publishers and puts them into the paths that `run_task.py` expects. [Model downloads](https://github.com/kstawiski/rtsegmentator/blob/main/docs/model-downloads.md) lists every model with its size, licence and source. For a model that the command cannot download, `EXTERNAL_MODELS.md` names the source and the path.
 
 For an offline installation, populate this directory on a licensed online staging machine, verify the files, then transfer it alongside the saved container image. Never publish a populated bundle without checking every model's redistribution license.
 

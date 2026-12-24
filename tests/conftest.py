@@ -15,7 +15,7 @@ if sys.platform != "linux":  # The MCP server is a program of its own and not pa
     collect_ignore += ["test_mcp_server.py"]
 if sys.platform == "win32":  # These models run in environments of their own, which exist only for Linux.
     collect_ignore += [f"test_{name}.py" for name in (
-        "biomedparse", "cads_research", "held_mri", "lnctvseg", "monai_bundle", "nodal_dispatch", "nv_segment_audit",
+        "biomedparse", "cads_research", "held_mri", "lnctvseg", "model_download", "monai_bundle", "nodal_dispatch", "nv_segment_audit",
         "nv_segment_integration", "prostate_review", "prostate_runners")]
 
 

@@ -53,6 +53,19 @@ belong to one of these groups.
 - TotalSegmentator is now version 2.18.0. Every week a check looks for a newer version, so
   that the next release can include it.
 
+### Model files
+
+- TotalSegmentator still downloads its files at the first use of a model. For the other
+  models of the catalog, the new command `rtseg-models` downloads the files from their
+  publishers, checks them and puts them into the right folder. It covers 207 models.
+- [Model downloads](https://kstawiski.github.io/rtsegmentator/model-downloads/) gives the
+  size, licence and source of each model. It also names the 17 models that cannot be
+  downloaded, with the reason.
+- Every week a check asks all addresses whether the files are still there.
+- The container image now contains the manifests of the models. Without them, the portal
+  could not enable the CADS research, LNQ atlas, LNCTVSeg and HD-CTBET models in the
+  container.
+
 ### Windows and macOS apps
 
 - Download the app for Windows, for a Mac with Apple silicon or for a Mac with an Intel
