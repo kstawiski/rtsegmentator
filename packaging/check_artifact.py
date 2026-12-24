@@ -77,7 +77,7 @@ def main():
             test("self-test", "--self-test")
         test("window-test", "--window-test")
         if not options.quick:
-            for dialog in ("folder", "files", "save", "print", "quit", "browser"):
+            for dialog in ("folder", "files", "save", "print", "quit", "browser", "stalled"):
                 test(f"dialog-{dialog}", "--dialog-test", dialog)
             crash(program, Path(temporary) / "crash", fail)
             unusable(program, Path(temporary) / "unusable", output / "screenshots/start-failure.png", fail)

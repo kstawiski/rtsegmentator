@@ -371,15 +371,18 @@ class Checks:
 
     def browser(self):
         """Without a web view the page opens in the web browser, next to a message that ends the app."""
-        guard = wait(lambda: self.shell.guard, 60, "the server")
+        wait(lambda: self.shell.in_browser, 60, "the web browser")
+        guard = self.shell.guard
         allowed, asked = guard.signed_in, []
         guard.signed_in = lambda headers: allowed(headers) and (asked.append(1) or True)
         wait(lambda: len(asked) > 5, 60, "the page in the web browser")
         time.sleep(5)
-        self.screenshot("dialog-browser")
-        if sys.platform != "win32":
-            return type_keys("", 1)
-        # A new web browser first shows its own welcome page in front, so close the message directly.
+        self.screenshot("dialog-" + self.choice.dialog_test)
+        # The web browser may be in front with a page of its own, so answer the message directly.
+        if sys.platform == "darwin":
+            import AppKit
+            from PyObjCTools import AppHelper
+            return AppHelper.callAfter(AppKit.NSApplication.sharedApplication().stopModalWithCode_, AppKit.NSAlertFirstButtonReturn)
         import ctypes
         message = ctypes.windll.user32.FindWindowW(None, settings.NAME)
         assert message, "no message next to the web browser"
@@ -432,8 +435,10 @@ def run(shell, choice):
         with zipfile.ZipFile(folder / "study.zip", "w") as archive:
             for path in (folder / "ct").iterdir():
                 archive.write(path, path.name)
-        if choice.dialog_test == "browser":
-            shell_module.has_web_view = lambda: False
+        if choice.dialog_test in ("browser", "stalled"):  # No web view, or one that never shows the page.
+            if choice.dialog_test == "browser":
+                shell_module.has_web_view = lambda: False
+            shell_module.READY_SECONDS = 0
             thread = threading.Thread(target=checks.step, args=("dialog", checks.browser))
             thread.start()
             code = shell.run_window()

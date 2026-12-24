@@ -135,7 +135,7 @@ class Shell:
                 threading.Thread(target=self.ask, args=(reason,), daemon=True).start()
             return False
         self.leaving = True
-        if sys.platform == "darwin":
+        if sys.platform == "darwin" and not self.in_browser:
             # Quit in the app menu ends the process without returning from webview.start.
             self.window.native.orderOut_(None)
             self.finish()
@@ -199,7 +199,7 @@ class Shell:
         while True:
             if sys.platform == "win32":
                 notice.show(IN_BROWSER + " Choose OK to quit RTsegmentator.")
-            elif not notice.confirm(IN_BROWSER + " Choose Quit when you are done."):
+            elif not notice.confirm(IN_BROWSER + " Choose Quit when you are done.", "Open Page"):
                 self.show()
                 continue
             reason = self.busy()

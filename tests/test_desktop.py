@@ -281,6 +281,18 @@ def test_closing_during_a_job_asks_first(shell):
     assert shell.window.destroyed and shell.closing() is True and len(shell.window.questions) == 2
 
 
+def test_the_server_outlives_a_window_that_never_showed_the_page(shell, monkeypatch):
+    """On a Mac closing the window ends the app, but not when the web browser takes over."""
+    stopped, hidden = [], []
+    monkeypatch.setattr("desktop.shell.sys", types.SimpleNamespace(platform="darwin"))
+    monkeypatch.setattr(shell, "finish", lambda: stopped.append(1))
+    shell.window.native = types.SimpleNamespace(orderOut_=hidden.append)
+    shell.in_browser = True
+    assert shell.closing() is True and not stopped
+    shell.in_browser = False
+    assert shell.closing() is True and stopped
+
+
 def test_showing_the_window_never_sets_it_on_top(shell, monkeypatch):
     """On Windows that call can wait forever for the window's thread, which froze the app at a second start."""
     class Window:
