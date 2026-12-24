@@ -2810,7 +2810,9 @@ def validate_assessed_prompt(models, items, selected, prompt_json):
     prompt_models = [name for name in models if items[name].get("prompt")]
     prompt_data = None
     if prompt_models:
-        try: prompt_data = json.loads(prompt_json)
+        try:
+            prompt_data = json.loads(prompt_json)
+            json.dumps(prompt_data, ensure_ascii=False, allow_nan=False).encode()  # As the job record is served.
         except Exception: raise HTTPException(400,"Prompt JSON is required and must be valid JSON")
         if not isinstance(prompt_data, dict):
             raise HTTPException(400,"Prompt JSON must be an object")

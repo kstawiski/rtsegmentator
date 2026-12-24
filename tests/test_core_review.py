@@ -364,3 +364,12 @@ def test_a_mac_folder_with_hidden_files_and_long_names_can_be_segmented(portal, 
         reply = client.post(f"/api/v1/uploads/{state['result']['upload_id']}/jobs",
                             data={'models': 'total_mr', 'series_keys': series['key']})
     assert reply.status_code == 202, reply.text
+
+
+@pytest.mark.parametrize('prompt', ['{"text": "liver", "note": NaN}', '{"text": "liver \\ud800"}'])
+def test_a_prompt_that_the_job_record_cannot_show_is_refused(portal, prompt):
+    # The job was accepted, and every request for its status then answered 500.
+    items = {'voxtell_v1_1_text_prompted': {'prompt': 'text'}}
+    with pytest.raises(portal.HTTPException) as refused:
+        portal.validate_assessed_prompt(list(items), items, {'modality': 'CT', 'rows': 32, 'columns': 32, 'slices': 12}, prompt)
+    assert refused.value.status_code == 400
