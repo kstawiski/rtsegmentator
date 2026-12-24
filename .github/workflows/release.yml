@@ -64,3 +64,15 @@ jobs:
           else
             gh release create "$TAG" --target "$GITHUB_SHA" --title "$(cat release-title.txt)" --notes-file release-notes.md
           fi
+
+  desktop:
+    # The tag exists now in both flows. Run this workflow again with the same tag to replace the files.
+    needs: release
+    uses: ./.github/workflows/desktop.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
