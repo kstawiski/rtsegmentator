@@ -94,7 +94,8 @@ container, set `FORWARDED_ALLOW_IPS` to its address as described under [TLS prox
 Otherwise all users share one address and its limit, and the administrator's cookie lacks the `Secure` attribute.
 
 With an endpoint and model saved, the Targets tab offers **Propose answers from a clinical note**.
-Each proposed answer appears with its excerpts and changes nothing until you choose **Use this answer**.
+Each proposed answer appears with its excerpts, marked inside the sentences around them, and changes nothing
+until you choose **Use this answer**.
 An accepted answer that you leave unchanged is recorded in the facts `basis` as `note-proposal:` and
 the first 16 characters of the proposal digest. The portal neither stores nor logs the note.
 Unless the administrator ticks **This endpoint is approved for patient data**, the portal sends only notes

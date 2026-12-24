@@ -924,7 +924,17 @@ const GuidelineTargets = (() => {
       const card = node('article', null, 'target-card');
       card.append(node('h4', questionText(fact)));
       line(card, 'Proposed answer: ' + proposalValue(fact, row.value));
-      for (const excerpt of row.excerpts) card.append(node('blockquote', excerpt.text));
+      for (const excerpt of row.excerpts) {
+        if (!excerpt.places.length) card.append(node('blockquote', excerpt.text));
+        // The sentences around it show whom the words are about and whether they are denied.
+        for (const place of excerpt.places) {
+          const context = [...place.context], start = place.start - place.context_start, end = place.end - place.context_start;
+          const quote = node('blockquote');
+          quote.append(node('span', context.slice(0, start).join('')), node('mark', context.slice(start, end).join('')),
+            node('span', context.slice(end).join('')));
+          card.append(quote);
+        }
+      }
       const apply = button('Use this answer', () => {
         use(fact.key, row.value);
         apply.disabled = true;

@@ -1530,6 +1530,17 @@ targetTest('a note proposal sets an answer only when the clinician accepts it', 
   clear();
 });
 
+targetTest('a proposed answer shows its excerpt inside the sentences around it', host => {
+  // Offsets count characters, not the UTF-16 units of a JavaScript string.
+  const before = '𝟙. Family history: the father had ', found = 'nodal metastases', after = '. The patient has none.';
+  const start = 100 + [...before].length;
+  targets.renderProposal(host,{semantic_limit:'Check.',facts:{nodes:{status:'proposed',value:true,excerpts:[
+    {text:found,places:[{start,end:start + found.length,context:before + found + after,context_start:100}]}]}}},
+  [{key:'nodes',type:'boolean',question:'Nodes?'}],() => {});
+  const [quote] = host.find('blockquote');
+  assert.deepEqual(quote.children.map(part => [part.tag,part.label]),[['span',before],['mark',found],['span',after]]);
+});
+
 targetTest('no note box without a configured model, and an approved model needs no confirmation', async (host, t) => {
   const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
   const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
