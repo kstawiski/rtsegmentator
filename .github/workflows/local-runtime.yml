@@ -57,7 +57,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wasserth/TotalSegmentator
-          ref: v2.17.0
+          ref: v2.18.0
           path: totalsegmentator
           sparse-checkout: ${{ env.IMAGE_FILE }}
           sparse-checkout-cone-mode: false
@@ -133,7 +133,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: wasserth/TotalSegmentator
-          ref: v2.17.0
+          ref: v2.18.0
           path: totalsegmentator
           sparse-checkout: ${{ env.IMAGE_FILE }}
           sparse-checkout-cone-mode: false
