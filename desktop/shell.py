@@ -16,7 +16,7 @@ READY_SECONDS = 90
 STARTING = """<!doctype html><meta charset="utf-8"><title>RTsegmentator</title>
 <body style="font:18px system-ui;display:grid;place-items:center;height:95vh;margin:0;color:#00525c;background:#f7faf9">
 <p role="status">Starting RTsegmentator…</p>"""
-IN_BROWSER = ("RTsegmentator is open in your web browser, because this computer has no web view for its own window. "
+IN_BROWSER = ("RTsegmentator is open in your web browser, because its own window does not work on this computer. "
               "Keep this message open while you work.")
 
 
