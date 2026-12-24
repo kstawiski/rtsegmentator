@@ -167,7 +167,16 @@ const DicomUI = (() => {
       this.el('in').onclick = () => this.zoom(1.25); this.el('out').onclick = () => this.zoom(.8);
       this.el('retry').onclick = () => this.load(this.base, true);
       const stage = this.el('stage');
-      stage.addEventListener('wheel', e => { if (!this.info || !e.deltaY) return; e.preventDefault(); this.setSlice(this.index + Math.sign(e.deltaY)); }, {passive:false});
+      let turned = 0, turnedAt = -Infinity, way = 0;
+      stage.addEventListener('wheel', e => {
+        if (!this.info || !e.deltaY) return;
+        e.preventDefault();
+        // A trackpad sends many small steps for one swipe: 40 px of them move one slice.
+        const sign = Math.sign(e.deltaY), first = e.timeStamp - turnedAt > 200 || sign !== way;
+        turned += Math.abs(e.deltaY); turnedAt = e.timeStamp; way = sign;
+        if (!first && !e.deltaMode && turned < 40) return;
+        turned = 0; this.setSlice(this.index + sign);
+      }, {passive:false});
       stage.addEventListener('keydown', e => {
         if (!this.info || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.shiftKey && ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.key)) {
