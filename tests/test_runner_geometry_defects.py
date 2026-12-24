@@ -151,6 +151,7 @@ def test_missing_sct_mask_is_reported_on_the_job(portal, synthetic_ct, tmp_path,
     assert output.is_file() and note == f"{task}: the model wrote no mask for {missing}."
 
 
+@pytest.mark.skipif(os.name == "nt", reason="HD-CTBET runs in its own Linux environment")
 def test_hd_ctbet_dispatch_writes_training_log_in_job_mirror(tmp_path):
     # Execute the actual dispatcher branch with only inference replaced.
     tree = ast.parse((ROOT / "run_task.py").read_text())

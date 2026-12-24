@@ -23,7 +23,7 @@ import target_planning as planning
 from rtstruct_geometry import dicom_grid
 from target_engine.geometry import Grid
 from target_engine.inputs import MaskLoader
-from test_portal_targets import (api, job, slow, CASE, DATA, EMPTY, ready, submit,
+from test_portal_targets import (api, job, slow, CASE, CHILD, DATA, EMPTY, ready, submit,
                                  supplied, upload, wait)
 
 ROOT = DATA.parents[2]
@@ -210,7 +210,7 @@ def test_global_limits(api, job, slow, monkeypatch):
 def test_exit_and_bounded_log(api, job, slow, portal, caplog):
     client, base = api
     slow.log_limit = 128
-    Path(slow.python).write_text("#!/bin/sh\nsleep 120 &\necho $!\nprintf '%0100000d' 0\necho END\nexit 1\n")
+    service.BUILDER.write_text(CHILD + "sys.stdout.buffer.write(b'0' * 100000 + b'END\\n')\nsys.stdout.flush()\nsys.exit(1)\n")
     marker = "PrivateBasis-75"
     case = dict(CASE, declarations={"seed": {"status": "failed", "basis": marker}})
     bad = client.post(base, json=dict(case, note=marker))
@@ -505,9 +505,9 @@ def test_route_outcomes_and_evidence(api, portal, job, tmp_path):
 
 
 def test_successful_builder_group(api, job, slow, portal):
-    import sys
     client, base = api
-    Path(slow.python).write_text(f'#!/bin/sh\nsleep 120 &\necho $!\nexec "{sys.executable}" "$@"\n')
+    real = Path(service.__file__).with_name("build_targets.py")
+    service.BUILDER.write_text(CHILD + f"sys.exit(subprocess.call([sys.executable, {str(real)!r}, *sys.argv[1:]]))\n")
     record = wait(client, submit(client, base))
     assert record["state"] == "complete" and not slow.readers
     log = job/"targets"/record["id"]/"build.log"

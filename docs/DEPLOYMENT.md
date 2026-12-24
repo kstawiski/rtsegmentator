@@ -70,12 +70,15 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 | `RTSEG_MODEL_ROOT` | Model assets; default `/models` |
 | `RTSEG_RUNTIME_ROOT` | Isolated runtimes; runner fallback is the model root, examples explicitly `/runtimes` |
 | `RTSEG_SCRATCH_ROOT` | Optional runner scratch; unset creates a per-job `rtseg-*` directory under system temp and removes it at exit. An unwritable setting falls back to short system temp. A writable path over 60 bytes retains scratch/cache placement but uses short system temp for `TMPDIR`/`TEMP`/`TMP`. Examples use `/scratch` |
+| `RTSEG_DEVICE` | Device for the TotalSegmentator tasks: `gpu` (default), `mps` on an Apple silicon Mac, or `cpu` |
+| `LOCAL_PYTHON` | Python interpreter that runs the models in local mode; default the portal's own |
+| `PORTAL_PYTHON` | Python interpreter for the portal's own CPU scripts, such as the guideline target builder; default `LOCAL_PYTHON` |
 | `ENABLED_EXTERNAL_MODELS` | Comma-separated external tasks allowed in local mode |
 | `ENABLED_MODELS_FILE` | Additional task names, one per line; default `<PORTAL_DATA>/enabled-models.txt`; blank/comment lines ignored |
 | `CATALOG_TTL_SECONDS` | Cache lifetime, default 600; enabled-file changes also trigger refresh |
 | `PREFLIGHT_TIMEOUT_SECONDS` | Model preflight timeout, default 900 |
 | `TASK_TIME_LIMIT_SECONDS` | Local/SSH task time limit, default 43200 |
-| `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45 |
+| `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45. Windows ends a stopped task at once |
 | `MAX_UPLOAD_BYTES` | Upload limit, default 8589934592 bytes |
 | `RETENTION_HOURS` | Job/upload retention, default 24. Retention leaves other folders in `PORTAL_DATA` alone |
 | `RTSEG_ORIENTATION_VALIDATION` | Portal fallback marker directory; default `<RTSEG_MODEL_ROOT>/orientation-validation` |

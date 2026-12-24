@@ -277,7 +277,7 @@ def test_volumes_are_measured_once_and_only_for_finished_jobs(portal, synthetic_
     os.utime(job, (job.stat().st_atime, job.stat().st_mtime - 3600))
     before = job.stat().st_mtime_ns
     first = ready(http, url).json()
-    assert stored.stat().st_mode & 0o777 == 0o600
+    assert os.name == "nt" or stored.stat().st_mode & 0o777 == 0o600  # Windows has no file modes.
     assert [s["name"] for s in first["structures"]] == ["liver"] and job.stat().st_mtime_ns == before
     monkeypatch.setattr(portal_report, "measure", None)
     assert http.get(url).json() == first

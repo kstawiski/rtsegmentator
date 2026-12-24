@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 import pytest
+import platform_support
 from job_progress import LOG_BYTE_CAP, TaskActivity, log_lines, parse_progress, tail_log
 from task_progress import Progress, command_stage
 
@@ -161,6 +162,7 @@ def test_remote_stall_stops_remote_and_local_process_and_clears_only_task(portal
     assert remote_stops == [('/jobs/synthetic', 'total')] * 2 and cleanup == ['total']
 
 
+@pytest.mark.skipif(not platform_support.PROC, reason='Only Linux has /proc; test_platform_support samples real processes')
 def test_proc_cpu_sampling_counts_children_and_checks_start_time(portal, monkeypatch):
     monkeypatch.setattr(portal, 'process_tree', lambda root: {11: '123', 12: '456', 13: 'old'})
     original = Path.read_text
