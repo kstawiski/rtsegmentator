@@ -194,8 +194,9 @@ def test_effective_backend(desktop, backend, state, capable, connected, expected
     if connected: connect(desktop)
     effective = desktop.compute.effective()
     assert effective["backend"] == expected
-    assert expected or "Compute page" in effective["text"]
+    assert expected or effective["text"].endswith(("Google Colab.", "this computer.", "try it anyway."))
     if not capable and expected != "local": assert "no suitable graphics card" in effective["text"]
+    if (backend, state, expected) == ("auto", "ready", None): assert "choose this computer to try it anyway" in effective["text"]
 
 
 def test_consent_is_required_besides_the_account(desktop):

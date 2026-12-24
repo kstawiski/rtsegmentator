@@ -201,7 +201,7 @@ class ComputeService:
                     else "You have not accepted the conditions for Google Colab.")
         return self.unsupported("colab", tasks)
 
-    def choose(self, tasks=()):
+    def choose(self, tasks=(), where=" on the Compute page"):
         """(backend, sentence) for the next job, or NoBackend with what to do."""
         setting = self.settings()["backend"]
         local = None if setting == "colab" else self.local_problem(tasks, insist=setting == "local")
@@ -213,12 +213,15 @@ class ComputeService:
             return "local", text + (" It uses the processor, which is slow." if device == "cpu" else "")
         colab = None if setting == "local" else self.colab_problem(tasks)
         if setting != "local" and colab is None:
-            text = f"The next job runs on Google Colab with a {self.settings()['gpu']} GPU."
+            gpu = self.settings()["gpu"]
+            text = f"The next job runs on Google Colab with {'a' if gpu == 'T4' else 'an'} {gpu} GPU."
             return "colab", text + (f" {local}" if local else "")
-        advice = {"local": "Finish the setup on the Compute page or choose Google Colab there.",
-                  "colab": "Finish the setup on the Compute page or choose this computer there.",
-                  "auto": "Open the Compute page. Set up the local models or connect Google Colab there."}[setting]
-        raise NoBackend(" ".join([*dict.fromkeys(filter(None, (local, colab))), advice]))
+        advice = {"local": "Finish the setup or choose Google Colab", "colab": "Finish the setup or choose this computer",
+                  "auto": "Set up the local models or connect Google Colab"}[setting]
+        if setting == "auto" and not self.runtime.hardware()["capable"]:
+            advice = "Connect Google Colab" + (" or choose this computer to try it anyway"
+                                               if self.runtime.status()["state"] == "ready" else "")
+        raise NoBackend(" ".join([*dict.fromkeys(filter(None, (local, colab))), f"{advice}{where}."]))
 
     def require(self, tasks):
         """Refuse a job that could not run, before any of its files are moved."""
@@ -229,7 +232,7 @@ class ComputeService:
 
     def effective(self):
         try:
-            backend, text = self.choose()
+            backend, text = self.choose(where="")
             return {"backend": backend, "text": text}
         except NoBackend as exc:
             return {"backend": None, "text": str(exc)}
@@ -497,7 +500,7 @@ class ComputeService:
             try:
                 return function(*args)
             except ColabError as exc:
-                raise HTTPException(502 if exc.code == "network" else 400, str(exc)) from None
+                raise HTTPException({"network": 502, "busy": 409}.get(exc.code, 400), str(exc)) from None
 
         @r.get("")
         def compute():

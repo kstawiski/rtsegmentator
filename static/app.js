@@ -174,7 +174,7 @@ function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_repor
   const reasons = [];
   if (series?.unavailable_reason) reasons.push(series.unavailable_reason);
   if (task.enabled === false) {
-    reasons.push(task.status || 'unavailable');
+    reasons.push(task.status_note || task.status || 'unavailable');
     if (task.missing?.length) reasons.push(`Missing: ${Array.isArray(task.missing) ? task.missing.join('; ') : task.missing}`);
     if (task.remote_preflight_error) reasons.push(task.remote_preflight_error);
   }
@@ -242,6 +242,11 @@ function groupBatchJobs(jobs) {
   return [...groups.values()].sort((a,b)=>Math.max(...b.map(j=>j.created||0))-Math.max(...a.map(j=>j.created||0)))
     .flatMap(group=>group.sort((a,b)=>(a.batch_index||0)-(b.batch_index||0)));
 }
+// Only the desktop app writes compute_note. A server that uses Colab calls it the worker.
+function ownColab(job) { return job.execution_backend==='colab' && job.compute_note!==undefined; }
+function hasResults(job) { return job.status === 'complete' || (job.status === 'cancelled' && Boolean(job.partial_results)); }
+function canRetry(job) { return ['failed', 'cancelled'].includes(job.status); }
+function cancelling(job) { return Boolean(job.cancel_requested) && !TERMINAL.has(job.status); }
 function canDeleteJob(job) { return !!job && TERMINAL.has(job.status); }
 // Catalog flags describe separate licence requirements; descriptive text is not a flag.
 function licenceBadges(task) {
@@ -321,7 +326,7 @@ function executesRemotely(task, config, health) {
 function cropSupported(series, selected, catalog, config, health) {
   const mode = config?.worker_mode || health?.worker_mode;
   const remote = [...(config?.remote_gpu_tasks || []), ...(health?.remote_gpu_tasks || [])];
-  return series?.modality === 'CT' && selected.has('total') && mode === 'local' &&
+  return series?.modality === 'CT' && selected.has('total') && ['local', 'desktop'].includes(mode) &&
     catalog.find(t => t.name === 'total')?.execution_backend !== 'ssh' && !remote.includes('total');
 }
 function validatePrompt(value, tasks, series) {
@@ -386,6 +391,7 @@ function jobProgress(job, now = Date.now()/1000, title = name => name) {
   const stageTime=runningStage&&job.stage_started?`stage ${duration(end-job.stage_started)}`:'';
   const last=runningStage&&age!==null?`last activity ${age} s ago`:'';
   const warning=runningStage&&(job.stall_warning||(age!==null&&age>=(job.stall_threshold||1200)))?
+    ownColab(job)?`No answer from Google Colab for ${duration(age||0)}. The app keeps trying to reach it.`:
     `No ${job.task_remote?'worker log':'log or CPU'} activity for ${duration(age||0)}. Automatic recovery is pending.`:'';
   return {text,elapsed,stageTime,last,warning,activeStage:runningStage,
     percent:known?Math.max(0,Math.min(100,100*job.stage_done/job.stage_total)):
@@ -396,15 +402,16 @@ function modelChecklist(job, now = Date.now()/1000, title = name => name) {
     const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
-    const status=done?'done':running?'running':failed?'failed':'waiting';
+    const status=done?'done':running?'running':failed?'failed':job.status==='cancelled'?'not finished':'waiting';
+    const place=(job.task_backends||{})[name],where={local:'this computer',colab:'Google Colab'}[place];
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
-    return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}`};
+    return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}${where?' · '+where:''}`};
   });
 }
 function transferText(job) {
   if(!job.total_bytes)return '';
-  const sent=job.transferred_bytes||0;
-  return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to the worker`:`${formatBytes(job.total_bytes)} sent to the worker`;
+  const sent=job.transferred_bytes||0,to=ownColab(job)?'Google Colab':'the worker';
+  return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to ${to}`:`${formatBytes(job.total_bytes)} sent to ${to}`;
 }
 function jobCount(jobs) {
   const active=jobs.filter(j=>j.status&&!TERMINAL.has(j.status)).length;
@@ -412,6 +419,7 @@ function jobCount(jobs) {
 }
 // Green: the worker answers. Amber: something is limited. Red: no worker.
 function workerStatus(h) {
+  if(h.worker_mode==='desktop')return {text:[h.worker,h.catalog_error&&'Model list could not be refreshed'].filter(Boolean).join(' · '),level:h.status==='ok'?'good':'warning'};
   const known=h.gpu_total_mb>0,colab=h.worker_mode==='colab',gib=mb=>(mb/1024).toFixed(1),pieces=[];
   if(known)pieces.push(`${h.worker_mode==='ssh'?'Worker reachable · GPU memory':'GPU available ·'} ${gib(h.gpu_free_mb)} / ${gib(h.gpu_total_mb)} GiB free`);
   else if(h.worker_mode==='local')pieces.push('GPU unavailable / memory not reported');
@@ -429,7 +437,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function request(url, options={}) {
   const response=await fetch(url,options), text=await response.text(); let body;
   try { body=JSON.parse(text); } catch (_) { body={detail:text || `HTTP ${response.status}`}; }
-  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;error.detail=body.detail;throw error;}
+  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;error.detail=body.detail;error.code=body.code;throw error;}
   return body;
 }
 
@@ -1699,22 +1707,23 @@ if (typeof document !== 'undefined') {
     const match = /^jobs\/([A-Za-z0-9-]+)$/.exec(area);
     const id = match?.[1] || null;
     if(match) area='detail';
-    if(!['new','jobs','tools','detail','admin'].includes(area)) area='new';
+    if(!['new','jobs','tools','detail','admin','compute'].includes(area)) area='new';
     if(detailId !== id){
       hideTargets();
       detailId=id; ++detailToken; detailLoaded=false; detailLoading=false; detailInfo=null; detailReport=null;
       jobViewer?.destroy();jobViewer=null;$('jobResults').hidden=true;showError($('jobDetailError'),'');
       $('batchSiblings').replaceChildren();$('batchSiblings').hidden=true;
       $('deleteJob').disabled=true;$('jobDetailTitle').textContent='Job details';$('jobDetailMeta').textContent=id||'';
-      $('jobDetailModels').replaceChildren();$('jobDetailLog').textContent='';$('jobDetailStall').hidden=true;$('jobDetailLiveLog').hidden=true;$('jobDetailStatus').textContent='Loading…';$('jobDetailProgress').textContent='';$('jobDetailReportStatus').textContent='';$('jobDetailErrors').hidden=true;$('retryDetail').hidden=true;$('jobDetailBar').removeAttribute('value');
+      $('jobDetailModels').replaceChildren();$('jobDetailLog').textContent='';$('jobDetailStall').hidden=true;$('jobDetailLiveLog').hidden=true;$('jobDetailStatus').textContent='Loading…';$('jobDetailProgress').textContent='';$('jobDetailReportStatus').textContent='';$('jobDetailErrors').hidden=true;$('retryDetail').hidden=true;showError($('retryDetailError'),'');$('cancelJob').hidden=true;$('jobDetailCompute').hidden=true;$('jobDetailBar').removeAttribute('value');
       selectResultTab('report');
     }
-    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('adminPage').hidden=area!=='admin';$('jobDetailPage').hidden=area!=='detail';
+    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('adminPage').hidden=area!=='admin';$('computePage').hidden=area!=='compute';$('jobDetailPage').hidden=area!=='detail';
     $('moreTools').open=false;
     document.querySelectorAll('[data-area]').forEach(a=>{if(a.dataset.area===(area==='detail'?'jobs':area))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(area==='detail')refreshDetail();
     if(area==='admin')AdminSettings.mount($('adminContent'));
-    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):area==='admin'?$('adminTitle'):$('toolsTitle')).focus();
+    Compute.show(area==='compute');
+    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):area==='admin'?$('adminTitle'):area==='compute'?$('computeTitle'):$('toolsTitle')).focus();
   }
   window.addEventListener('hashchange',()=>setArea(location.hash.slice(1),true));
   function steps(){
@@ -1735,7 +1744,7 @@ if (typeof document !== 'undefined') {
   $('toSeries').onclick=()=>goStep(1);
   $('toModels').onclick=()=>{if(!state.seriesKeys.length){showError($('seriesError'),'Select at least one image series.');return;}goStep(2);};
   $('toReview').onclick=()=>{if(!state.selected.size){showError($('modelError'),'Choose segmentation, an AI draft report, or both.');return;}goStep(3);};
-  function uploadStatus(c,text){c.progress.hidden=false;c.text.textContent=text;}
+  function uploadStatus(c,text){c.progress.hidden=false;c.text.textContent=Compute.say(text);}
   function uploadBusy(c,busy){c.busy=busy;c.buttons.forEach(b=>b.disabled=busy);c.filesInput.disabled=busy;c.folderInput.disabled=busy;c.drop.setAttribute('aria-busy',String(busy));}
   async function entryFiles(entry){
     if(!entry)return[];
@@ -1945,7 +1954,7 @@ if (typeof document !== 'undefined') {
     steps();
   }
   async function loadCatalog(){
-    $('catalogStatus').textContent='Loading model catalog. Worker checks can take a few minutes…';$('reloadCatalog').hidden=true;
+    $('catalogStatus').textContent=Compute.say('Loading model catalog. Worker checks can take a few minutes…');$('reloadCatalog').hidden=true;
     try{const data=await request('/api/v1/models');state.catalog=data.tasks;state.catalogReady=true;
       const previous=$('clinicalFilter').value;$('clinicalFilter').innerHTML='<option value="">All tumour sites</option>'+(data.clinical_tags||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');$('clinicalFilter').value=previous;
       applyDefaults();
@@ -2124,8 +2133,8 @@ if (typeof document !== 'undefined') {
       result.ids.forEach(id=>{rememberJob(id);newJobs.add(id);});$('jobNotice').textContent=result.ids.length===1?'Job queued. Follow progress and download results here.':`${result.ids.length} jobs queued from one upload; they run one after another`;$('jobNotice').hidden=false;
       state.upload=null;state.series=null;state.seriesKeys=[];state.roles={};state.modelsEdited=false;state.psmaEdited=false;state.selected.clear();$('gtrcFdgThreshold').value='';$('gtrcPsmaThreshold').value='3.0';$('gtrcCtCompanion').value='';seriesViewer?.destroy();seriesViewer=null;uploads.seg.files=[];uploads.seg.session=null;uploads.seg.selection.textContent='No files selected';uploads.seg.progress.hidden=true;$('assessment').textContent='';$('toSeries').hidden=true;resetPrompt();
       location.hash=result.ids.length===1?'jobs/'+encodeURIComponent(result.ids[0]):'jobs';pollJobs();
-    }catch(error){failure=error.message;}
-    finally{state.starting=false;$('startJob').disabled=false;steps();if(!state.upload)goStep(0,false);else renderReview();if(failure)routeStartError(failure);}
+    }catch(error){failure=error;}
+    finally{state.starting=false;$('startJob').disabled=false;steps();if(!state.upload)goStep(0,false);else renderReview();if(failure&&!(failure.code==='compute'&&Compute.explain($('startError'),failure)))routeStartError(failure.message);}
   };
   $('cropForm').onsubmit=async e=>{
     e.preventDefault();const c=uploads.crop;if(c.busy)return;showError(c.error,'');
@@ -2148,7 +2157,7 @@ if (typeof document !== 'undefined') {
     field('title').href=field('open').href='#jobs/'+encodeURIComponent(j.id);
     const elapsed=(busy?Date.now()/1000:(j.finished||j.completed||j.updated||j.created))-j.created;
     updateText(field('meta'),`${new Date(j.created*1000).toLocaleString()} · ${busy?'Elapsed':'Duration'} ${duration(elapsed)} · ${j.batch_size>1?`Series ${j.batch_index} of ${j.batch_size} · `:''}${j.id}`);
-    updateText(field('status'),humanize(j.status));field('status').className='pill '+(TERMINAL.has(j.status)||['processing','transferring','retrieving','queued'].includes(j.status)?j.status:'');
+    updateText(field('status'),humanize(cancelling(j)?'cancelling':j.status));field('status').className='pill '+(TERMINAL.has(j.status)||['processing','transferring','retrieving','queued'].includes(j.status)?j.status:'');
     const stage=jobProgress(j,undefined,modelTitle),hasStage=stage.activeStage;updateText(field('stage'),hasStage?[stage.text,stage.stageTime,stage.warning||stage.last].filter(Boolean).join(' · '):'');field('stage').classList.toggle('stall-warning',Boolean(stage.warning));field('detail').hidden=hasStage;
     updateText(field('models'),models.map(modelTitle).join(' · '));updateText(field('detail'),titledDetail(j,modelTitle));
     field('progressWrap').hidden=!busy&&pct===null;if(pct===null)field('progress').removeAttribute('value');else field('progress').value=pct;
@@ -2157,11 +2166,11 @@ if (typeof document !== 'undefined') {
     if(pct!==null)progress.push(`${Math.round(pct)}%`);updateText(field('progressText'),progress.join(' · '));
     field('report').hidden=!j.report_status;updateText(field('report'),reportStatusText(j,reportTask()));
     field('errors').hidden=!j.error;updateText(field('error'),j.error||'');
-    field('download').hidden=j.status!=='complete';field('download').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/result`;
+    field('download').hidden=!hasResults(j);field('download').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/result`;
     const hasReport=j.status==='complete'&&['generated','not_generated'].includes(j.report_status);
     field('viewReport').hidden=!hasReport;field('viewReport').href=`/jobs/${encodeURIComponent(j.id)}/report`;
     field('reportJson').hidden=!hasReport;field('reportJson').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/report`;
-    field('retry').hidden=j.status!=='failed';return row;
+    field('retry').hidden=!canRetry(j);return row;
   }
   async function pollJobs(){
     if(polling)return;polling=true;let summaries=[],listSucceeded=false;
@@ -2177,7 +2186,7 @@ if (typeof document !== 'undefined') {
       if(detailId)refreshDetail();
     }finally{polling=false;}
   }
-  async function retryJob(id,row){const button=row.querySelector('[data-field=retry]'),error=row.querySelector('[data-field=retryError]');button.disabled=true;showError(error,'');try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});await pollJobs();}catch(e){showError(error,e.message);}finally{button.disabled=false;}}
+  async function retryJob(id,row){const button=row.querySelector('[data-field=retry]'),error=row.querySelector('[data-field=retryError]');button.disabled=true;showError(error,'');try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});await pollJobs();}catch(e){Compute.explain(error,e);}finally{button.disabled=false;}}
   $('refreshJobs').onclick=pollJobs;
   let clearTargets;
   function hideTargets(){
@@ -2233,7 +2242,7 @@ if (typeof document !== 'undefined') {
       }
       $('batchSiblings').hidden=!siblings.length;
       $('batchSiblings').innerHTML=siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join('');
-      $('jobDetailStatus').textContent=humanize(job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
+      $('jobDetailStatus').textContent=humanize(cancelling(job)?'cancelling':job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
       const progress=jobProgress(job,undefined,modelTitle);
       $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,transferText(job)].filter(Boolean).join(' · ');
       if(progress.percent!==null)$('jobDetailBar').value=progress.percent;else $('jobDetailBar').removeAttribute('value');
@@ -2242,19 +2251,23 @@ if (typeof document !== 'undefined') {
       $('jobDetailModels').replaceChildren(...modelChecklist(job,undefined,modelTitle).map(item=>{
         const li=document.createElement('li');li.textContent=item.text;li.title=item.name;li.dataset.status=item.status;return li;
       }));
+      const place=[TERMINAL.has(job.status)?'':Compute.placeText(job),(job.detail||'').includes(job.compute_note)?'':titledDetail({...job,detail:job.compute_note},modelTitle)].filter(Boolean).join(' ');
+      $('jobDetailCompute').textContent=place;$('jobDetailCompute').hidden=!place;
+      $('cancelJob').hidden=TERMINAL.has(job.status)||job.status==='staging'||Boolean(job.tool);$('cancelJob').disabled=cancelling(job);
+      if($('cancelDialog').open&&TERMINAL.has(job.status))$('cancelDialog').close();
       $('jobDetailLiveLog').hidden=!job.current_task;
       if($('jobDetailLiveLog').open)refreshLiveLog(job,token);
       $('jobDetailReportStatus').textContent=reportStatusText(job,reportTask());
       $('jobDetailErrors').hidden=!job.error;$('jobDetailFailure').textContent=job.error||'';
-      $('retryDetail').hidden=job.status!=='failed';$('deleteJob').disabled=deleting||!canDeleteJob(job);
+      $('retryDetail').hidden=!canRetry(job);$('deleteJob').disabled=deleting||!canDeleteJob(job);
       $('deleteJob').title=canDeleteJob(job)?'Delete job and its files':'Deletion is available after the job stops running';
       if($('deleteDialog').open)$('confirmDelete').disabled=deleting||!canDeleteJob(job);
-      $('jobResults').hidden=job.status!=='complete';
+      $('jobResults').hidden=!hasResults(job);
       if (job.status === 'complete' && !job.tool) $('targetsTab').hidden = false;
       else hideTargets();
       ReportDraft.show($('reportDraft'), job, request);
-      if(job.status==='complete'&&!detailLoaded&&!detailLoading)loadResults(job,token);
-      if(job.status!=='complete'&&detailLoaded){detailLoaded=false;jobViewer?.destroy();jobViewer=null;}
+      if(hasResults(job)&&!detailLoaded&&!detailLoading)loadResults(job,token);
+      if(!hasResults(job)&&detailLoaded){detailLoaded=false;jobViewer?.destroy();jobViewer=null;}
     }catch(error){if(token===detailToken&&serial===detailRequest){showError($('jobDetailError'),`Could not load this job: ${error.message}`);$('deleteJob').disabled=true;}}
   }
   let logRequest=0;
@@ -2337,15 +2350,21 @@ if (typeof document !== 'undefined') {
   }
   $('refreshDetail').onclick=()=>{detailLoaded=false;refreshDetail();};
   $('retryDetail').onclick=async()=>{
-    const id=detailId,token=detailToken;$('retryDetail').disabled=true;
+    const id=detailId,token=detailToken;$('retryDetail').disabled=true;showError($('retryDetailError'),'');
     try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});if(token===detailToken){detailLoaded=false;refreshDetail();}pollJobs();}
-    catch(error){if(token===detailToken)showError($('jobDetailError'),error.message);}
+    catch(error){if(token===detailToken)Compute.explain($('retryDetailError'),error);}
     finally{$('retryDetail').disabled=false;}
   };
   $('markdownDownload').onclick=()=>{
     if(!detailReport)return;
     const url=URL.createObjectURL(new Blob([reportMarkdown(detailReport)],{type:'text/markdown;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download=`${detailId}-report.md`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  $('cancelJob').onclick=()=>{showError($('cancelError'),'');$('cancelDialog').dataset.job=detailId;$('confirmCancel').disabled=false;$('cancelDialog').showModal();};
+  $('confirmCancel').onclick=async()=>{
+    $('confirmCancel').disabled=true;
+    try{await request(`/api/v1/jobs/${encodeURIComponent($('cancelDialog').dataset.job)}/cancel`,{method:'POST'});$('cancelDialog').close();await refreshDetail();pollJobs();$('jobDetailTitle').focus();}
+    catch(error){showError($('cancelError'),error.message);$('confirmCancel').disabled=false;}
   };
   $('deleteJob').onclick=()=>{
     if(!canDeleteJob(jobData.get(detailId)))return;
@@ -2367,12 +2386,13 @@ if (typeof document !== 'undefined') {
     try{const h=await request('/api/v1/health'),worker=workerStatus(h);state.health=h;
       $('health').textContent=worker.text;$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
       if(state.step===3){const crop=cropAvailable();$('postprocessPanel').hidden=!crop;if(!crop)$('prostatePostprocess').checked=false;}
-    }catch(error){$('health').textContent='Worker status unavailable';$('health').className='health pill bad';}
+    }catch(error){$('health').textContent=Compute.say('Worker status unavailable');$('health').className='health pill bad';}
   }
   async function loadConfig(){
     try{state.config=await request('/api/v1/config');const c=state.config;if(Number.isFinite(c.retention_hours))$('retention').textContent=`Uploads and results are deleted automatically after ${c.retention_hours} hours.`;
       if(Number.isFinite(c.max_upload_bytes))$('uploadLimit').textContent=`Maximum upload: ${formatBytes(c.max_upload_bytes)}. Transfers resume after interrupted chunks.`;
       if(c.version)$('version').textContent=c.version;
+      Compute.init(c,{request,changed:()=>{refreshHealth();loadCatalog();}});
     }catch(_){/* Older servers keep the explicit configured-retention fallback. */}
   }
   async function initialize(){
@@ -2382,4 +2402,4 @@ if (typeof document !== 'undefined') {
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
