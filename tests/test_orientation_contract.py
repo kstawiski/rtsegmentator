@@ -224,7 +224,7 @@ def test_pet_suv_and_crop_restore_before_dicom_export(synthetic_ct, tmp_path):
         ds.ImageOrientationPatient = [-1, 0, 0, 0, -1, 0]
         ds.Modality = 'PT'
         ds.Units, ds.PatientWeight = 'BQML', 70
-        ds.SeriesDate, ds.SeriesTime = '20000101', '120000'
+        ds.SeriesDate, ds.SeriesTime, ds.DecayCorrection = '20000101', '120000', 'START'
         radio = Dataset()
         radio.RadionuclideTotalDose, radio.RadionuclideHalfLife = 70000000, 3600
         radio.RadiopharmaceuticalStartTime = '120000'

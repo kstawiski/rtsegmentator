@@ -133,7 +133,7 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
-Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or an explicit no-selected-ROI note.
+Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
 
 ## Cancel and retry
 
@@ -220,8 +220,12 @@ for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
 
 A model needs one image for each slice position. A series with several phases, echoes
-or b-values, with mixed orientations or image sizes, or with enhanced multi-frame images
+or b-values, with mixed orientations, image sizes or studies, or with enhanced multi-frame images
 gets a `volume_problem` that names the cause, and no job can use it as its main series.
+The same applies to a series without the values that contours need: image position,
+image orientation, pixel spacing, SOP Class UID, Study Instance UID, Frame of Reference UID,
+and the slice thickness if the series has only one image.
+Study date, study time, study ID and patient data may be missing. They stay empty in the RTSTRUCT.
 A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
 it can still supply the high-b-value images for another series. An image that was
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
