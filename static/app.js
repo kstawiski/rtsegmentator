@@ -481,6 +481,7 @@ const AdminSettings = (() => {
     let session;
     try { session = await request('/api/v1/admin/session'); }
     catch (error) { host.replaceChildren(el('p', error.message, 'error')); return; }
+    if (session.own_settings) return settings(host, '', false, true);
     if (!session.password_set) {
       host.replaceChildren(el('h2', 'No administrator password'),
         el('p', 'Set the first password on the portal server. Sign in there with the account that runs the portal, go to the portal program folder and run this command with the Python that runs the portal:'),
@@ -527,7 +528,8 @@ const AdminSettings = (() => {
     item.tabIndex = -1;
     item.focus();
   }
-  async function settings(host, notice = '', opened = false) {
+  // `own`: the desktop app. Its only user needs no password, so there is nothing to sign out of.
+  async function settings(host, notice = '', opened = false, own = false) {
     let current;
     try { current = await request('/api/v1/admin/llm'); }
     catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
@@ -536,9 +538,9 @@ const AdminSettings = (() => {
     form.autocomplete = 'off';
     for (const warning of current.warnings || []) form.append(el('p', warning, 'notice'));
     if (current.source === 'environment')
-      form.append(el('p', 'The portal now uses the server environment settings. Saving here replaces them.', 'small muted'));
+      form.append(el('p', (own ? 'The app now uses the settings of its environment.' : 'The portal now uses the server environment settings.') + ' Saving here replaces them.', 'small muted'));
     const base = labelled(form, 'Endpoint address', input('url', current.base_url),
-      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this server.');
+      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this ' + (own ? 'computer.' : 'server.'));
     const model = labelled(form, 'Model', input('text', current.model), 'The model name exactly as the endpoint lists it.');
     const list = el('button', 'List models'), found = el('div'), listed = el('p', null, 'small');
     list.type = 'button';
@@ -557,7 +559,7 @@ const AdminSettings = (() => {
     const chars = labelled(form, 'Maximum input length (characters)', input('number', current.max_input_chars));
     Object.assign(chars, {min:1, required:true});
     const approved = labelled(form, 'This endpoint is approved for patient data', input('checkbox'),
-      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the portal sends only text the user marks as invented.');
+      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the ' + (own ? 'app sends only text that you mark' : 'portal sends only text the user marks') + ' as invented.');
     approved.checked = current.patient_data_approved;
     const withdrawn = el('p', null, 'small');
     withdrawn.setAttribute('role', 'status');
@@ -609,7 +611,7 @@ const AdminSettings = (() => {
     save.type = 'submit';
     test.type = out.type = 'button';
     const row = el('div', null, 'button-row');
-    row.append(save, test, out);
+    row.append(save, test, ...(own ? [] : [out]));
     form.append(row, status);
     if (current.updated) form.append(el('p', 'Last saved ' + current.updated + '.', 'small muted'));
     form.onsubmit = async event => {
@@ -624,7 +626,7 @@ const AdminSettings = (() => {
       try {
         const saved = await request('/api/v1/admin/llm', json('PUT', body));
         key.value = '';
-        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
+        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '), false, own);
       } catch (error) {
         if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
@@ -646,7 +648,7 @@ const AdminSettings = (() => {
       signIn(host);
     };
     const title = el('h2', 'Language model');
-    host.replaceChildren(title, form, el('h2', 'Administrator password'), passwordForm(host));
+    host.replaceChildren(title, form, ...(own ? [] : [el('h2', 'Administrator password'), passwordForm(host)]));
     if (notice || opened) focus(notice ? status : title);
   }
   function passwordForm(host) {
@@ -1557,9 +1559,10 @@ const GuidelineTargets = (() => {
     }
     const post = body => ({method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     function proposals(box, current, questions) {
+      const who = llm.own_settings ? 'You' : 'The administrator';
       line(box, 'Model: ' + (llm.model || 'configured by the administrator') + '.');
-      line(box, llm.patient_data_approved ? 'The administrator approved this model for patient data.' :
-        'The administrator has not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
+      line(box, llm.patient_data_approved ? who + ' approved this model for patient data.' :
+        who + (llm.own_settings ? ' have' : ' has') + ' not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
       const text = field(box, 'Clinical note', node('textarea'));
       text.rows = 6;
       let invented = null;

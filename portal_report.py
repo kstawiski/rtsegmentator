@@ -70,12 +70,7 @@ def report_router(viewer, llm):
 
     @router.post("/llm/draft-report")
     def draft(data=Depends(submitted), synthetic: bool = False):
-        client = llm.client(synthetic=synthetic)
-        if client is None:
-            raise HTTPException(409, "No language model is configured. Ask the administrator.")
-        if not synthetic and not llm.approved():
-            raise HTTPException(403, "The administrator has not approved this model for patient data. "
-                                     "Use only invented findings and tick “The findings are invented”.")
+        client = llm.require_client(synthetic, "invented findings and tick “The findings are invented”")
         try:
             return draft_record(client, data)
         except ValueError as exc:

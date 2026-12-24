@@ -218,7 +218,7 @@ const ReportDraft = (() => {
       try {
         const llm = await request('/api/v1/llm/status');
         if (llm.configured) form(llm);
-        else body.replaceChildren(node('p', 'No language model is configured. The administrator can set one on the Admin page.', 'notice'), button('Check again', load));
+        else body.replaceChildren(node('p', 'No language model is configured. ' + (llm.own_settings ? 'Set one' : 'The administrator can set one') + ' on the Admin page.', 'notice'), button('Check again', load));
       } catch (error) {
         body.replaceChildren(node('p', error.message, 'target-warning'), button('Try again', load));
       }
@@ -235,9 +235,10 @@ const ReportDraft = (() => {
         if (result.childElementCount) stale.textContent = 'The findings changed after this draft. Draft the report again.';
       };
       el.oninput = el.onchange = changed;
+      const who = llm.own_settings ? 'You' : 'The administrator';
       el.append(node('p', 'Model: ' + (llm.model || 'configured by the administrator') + '. ' + (llm.patient_data_approved ?
-        'The administrator approved this model for patient data.' :
-        'The administrator has not approved this model for patient data. Enter only invented findings.'), llm.patient_data_approved ? '' : 'target-warning'),
+        who + ' approved this model for patient data.' :
+        who + (llm.own_settings ? ' have' : ' has') + ' not approved this model for patient data. Enter only invented findings.'), llm.patient_data_approved ? '' : 'target-warning'),
       node('p', 'The portal sends only what you enter here. It does not store or log findings or drafts. Reloading the page clears them.', 'small muted'));
       const examination = node('fieldset');
       examination.append(node('legend', 'Examination'));

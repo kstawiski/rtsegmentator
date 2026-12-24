@@ -12,7 +12,12 @@ import jsonschema
 import pytest
 from fastapi.testclient import TestClient
 
+from portal_llm import hash_password
+from system_helpers import is_private
+
 ROOT = Path(__file__).parents[1]
+REPORT = {"schema": "rtsegmentator.report-findings", "schema_version": "1.0", "examination": {"modality": "CT", "body_region": "pelvis", "technique": "Axial CT"},
+          "findings": [{"id": "F1", "text": "Synthetic finding."}]}
 RUNNER = '''
 import pathlib, sys, time
 job, task = pathlib.Path(sys.argv[1]), sys.argv[2]
@@ -498,11 +503,6 @@ def test_closing_the_app_pauses_the_job(start, synthetic_ct, colab, backend):
     assert data["status"] == "complete" and data["recovery_count"] == 0
 
 
-# Catalogue and routes -------------------------------------------------------------------------------
-
-def test_catalogue_follows_the_backend(desktop, client):
-    def models(): return {item["name"]: item for item in client.get("/api/v1/models").json()["tasks"]}
-    desktop.compute.runtime.state = "absent"
 def test_quitting_often_never_uses_up_the_automatic_restarts(start, synthetic_ct):
     """Neither for the job that runs nor for the one behind it, which never began."""
     portal = start()
@@ -535,6 +535,11 @@ def test_a_crash_after_a_quit_counts_again(start, synthetic_ct, colab):
         assert (data["recovery_count"], data["app_closed"]) == (count, closed)
 
 
+# Catalogue and routes -------------------------------------------------------------------------------
+
+def test_catalogue_follows_the_backend(desktop, client):
+    def models(): return {item["name"]: item for item in client.get("/api/v1/models").json()["tasks"]}
+    desktop.compute.runtime.state = "absent"
     catalog = models()  # nothing is set up: the built-in list
     assert catalog["total"]["enabled"] and catalog["vertebrae_body"]["enabled"]
     assert catalog["face"]["status"] == "license_key_required" and not catalog["face"]["enabled"]
@@ -641,6 +646,24 @@ def test_damaged_settings_fall_back_to_the_defaults(desktop):
         assert desktop.compute.settings() == {"backend": "auto", "gpu": "T4", "colab_consent": None}
 
 
+def test_the_admin_page_needs_no_password_in_the_desktop_app(desktop, client):
+    """The guard of the window already keeps everybody else out."""
+    assert client.get("/api/v1/admin/session").json() == {"password_set": False, "signed_in": True, "own_settings": True}
+    assert client.get("/api/v1/admin/llm").json()["api_key_set"] is False
+    refused = client.post("/api/v1/llm/draft-report", json=REPORT)
+    assert refused.status_code == 409 and refused.json()["detail"].endswith("Set one on the Admin page.")
+    change = {"base_url": "https://api.example.test/v1", "model": "m", "api_key": "synthetic-key-0123"}
+    assert client.put("/api/v1/admin/llm", content=json.dumps(change), headers={"Content-Type": "text/plain"}).status_code in (415, 422)
+    saved = client.put("/api/v1/admin/llm", json=change)
+    assert saved.status_code == 200 and saved.json()["api_key_hint"] == "…0123" and "synthetic-key" not in saved.text
+    assert is_private(desktop.llm.settings_path)
+    assert client.get("/api/v1/llm/status").json()["own_settings"]
+    refused = client.post("/api/v1/llm/draft-report", json=REPORT)
+    assert refused.status_code == 403 and refused.json()["detail"].startswith("You have not approved this model")
+    for method, path in (("post", "login"), ("put", "password"), ("post", "logout")):
+        assert getattr(client, method)("/api/v1/admin/" + path, json={}).status_code == 404
+
+
 # Server modes ---------------------------------------------------------------------------------------
 
 def test_server_modes_have_no_compute_routes(portal):
@@ -648,6 +671,28 @@ def test_server_modes_have_no_compute_routes(portal):
     assert portal.compute is None
     assert client.get("/api/v1/compute").status_code == 404
     assert client.post("/api/v1/compute/runtime").status_code in {404, 405}
+
+
+@pytest.mark.parametrize("mode", ["local", "ssh", "colab", "auto"])
+def test_server_modes_keep_the_administrator_password(tmp_path, monkeypatch, mode):
+    monkeypatch.setenv("PORTAL_DATA", str(tmp_path / "jobs"))
+    monkeypatch.setenv("WORKER_MODE", mode)
+    monkeypatch.delenv("PORTAL_CONFIG_DIR", raising=False)
+    spec = importlib.util.spec_from_file_location("server_portal", ROOT / "app.py")
+    portal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(portal)
+    client = TestClient(portal.app)
+    assert client.get("/api/v1/admin/session").json() == {"password_set": False, "signed_in": False}
+    assert client.get("/api/v1/llm/status").json() == {"configured": False, "model": None, "patient_data_approved": False}
+    assert client.get("/api/v1/admin/llm").status_code == client.put("/api/v1/admin/llm", json={}).status_code == 409
+    login = lambda password: client.post("/api/v1/admin/login", json={"password": password}).status_code
+    assert login("synthetic password") == 409
+    portal.llm.save(portal.llm.admin_path, hash_password("synthetic password"))
+    assert client.get("/api/v1/admin/llm").status_code == 401
+    monkeypatch.setattr("portal_llm.time.sleep", lambda _: None)
+    assert login("wrong") == 401 and login("synthetic password") == 200
+    assert client.get("/api/v1/admin/llm").status_code == client.post("/api/v1/admin/logout", json={}).status_code == 200
+    assert client.get("/api/v1/admin/llm").status_code == 401
 
 
 def server_job(portal, *models, **changes):

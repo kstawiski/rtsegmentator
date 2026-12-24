@@ -180,7 +180,7 @@ viewer = ViewerService(globals())
 app.include_router(viewer.router)
 targets = TargetService(viewer, PORTAL_PYTHON)
 app.include_router(targets.router)
-llm = LLMService(BASE)
+llm = LLMService(BASE, password=WORKER_MODE != "desktop")
 app.include_router(llm.router)
 app.include_router(report_router(viewer, llm))
 compute = ComputeService(globals(), BASE) if WORKER_MODE == "desktop" else None
