@@ -34,7 +34,7 @@ class Server:
         except BaseException as exc:
             self.error = exc
 
-    def stop(self, timeout=20):
+    def stop(self, timeout=70):  # app.leave_running_job may need 65 s to release a Colab session.
         if self.thread and self.thread.is_alive():
             self.uvicorn.should_exit = True
             self.thread.join(timeout)

@@ -1699,6 +1699,10 @@ traitlets==5.16.1 \
     #   jupyter-core
     #   jupyter-kernel-client
     #   nbformat
+truststore==0.10.5 ; sys_platform == 'darwin' or sys_platform == 'win32' \
+    --hash=sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd \
+    --hash=sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c
+    # via -r packaging/../requirements.txt
 typer==0.29.5 \
     --hash=sha256:10a9806f2b03a5579ab2ebce39c5daba9c268b61b1a3e485db040ea0e1342e68 \
     --hash=sha256:4faa8363dddaf3637e17aa3c172ae6d8e036da07cf8956d405e9acaff78d737b

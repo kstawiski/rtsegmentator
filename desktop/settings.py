@@ -4,8 +4,7 @@ import sys
 from pathlib import Path
 
 NAME = "RTsegmentator"
-# The one place to change once app.py knows WORKER_MODE=desktop.
-WORKER_MODE = "local"
+WORKER_MODE = "desktop"
 RETENTION_HOURS = "720"
 
 FROZEN = bool(getattr(sys, "frozen", False))

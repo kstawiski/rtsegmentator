@@ -56,11 +56,12 @@ extra_javascript:
 
 nav:
   - Home: index.md
-  - Desktop app: desktop.md
+  - Desktop app:
+    - Install and use the app: desktop.md
+    - Local models: local-inference.md
+    - Google Colab: colab.md
   - Using the portal:
     - Operations and safety: OPERATIONS.md
-    - Local models in the desktop app: local-inference.md
-    - Google Colab in the desktop app: colab.md
     - Automation API: API.md
     - Python client: client.md
     - MCP server: mcp-server.md

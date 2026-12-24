@@ -2499,7 +2499,7 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
     total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
-            name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(short_name(Path(upload.filename or "upload").name)); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -2819,7 +2819,7 @@ def assess_upload(files: list[UploadFile]=File(...)):
     total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
-            name=stored_name(Path(upload.filename or "upload").name); target=stage/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(short_name(Path(upload.filename or "upload").name)); target=stage/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -3356,7 +3356,7 @@ def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), p
     total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
-            name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(short_name(Path(upload.filename or "upload").name)); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -3935,5 +3935,7 @@ def leave_running_job(timeout=TASK_STOP_GRACE_SECONDS + 20):
 @app.on_event("shutdown")
 def stop_watchdog():
     watchdog_stop.set()
-    if compute: leave_running_job()
+    if compute:
+        compute.runtime.cancel()
+        leave_running_job()
     targets.shutdown()
