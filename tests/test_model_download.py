@@ -344,11 +344,11 @@ def test_no_acceptance_record_is_ever_a_target():
 def test_a_chain_of_links_cannot_leave_the_folder(tmp_path):
     archive = tmp_path / "a.tar"
     with tarfile.open(archive, "w") as target:
-        for name, goal in (("p/a/b/s1", ".."), ("p/a/b/s2", "s1/.."), ("p/a/b/s3", "s2/.."), ("p/a/b/s4", "s3/.."), ("p/a/b/s5", "s4/..")):
+        for name, goal in (("p/a/b/up1", ".."), ("p/a/b/up2", "up1/.."), ("p/a/b/up3", "up2/.."), ("p/a/b/up4", "up3/.."), ("p/a/b/up5", "up4/..")):
             link = tarfile.TarInfo(name)
             link.type, link.linkname = tarfile.SYMTYPE, goal
             target.addfile(link)
-        target.addfile(tarfile.TarInfo("p/a/b/s5/escaped.txt"), io.BytesIO())
+        target.addfile(tarfile.TarInfo("p/a/b/up5/escaped.txt"), io.BytesIO())
     staged = tmp_path / "work/staged"
     with pytest.raises(md.DownloadError, match="outside"):
         md.unpack_tar(archive, staged, {"p": "weights/p"}, strip=False)
