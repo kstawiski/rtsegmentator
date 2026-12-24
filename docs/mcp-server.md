@@ -34,7 +34,7 @@ Set `RTSEG_MCP_ALLOW_SUBMIT=1` only to enable DICOM submission under a configure
 | `rtseg_models` | List short records with model ID (`name`), title, modality and structures. Optional `query` matches all words across ID and title, ignoring case. Optional `modality` matches a catalog modality. Models that this portal cannot run come last with `available` false. |
 | `rtseg_job_status` | Use `job_id` to check progress and completion. |
 | `rtseg_protocols` | List every protocol with its source, last check, stale flag, index attention, report completeness, currency status, newer source count, evidence verification and question count. |
-| `rtseg_target_sources` | Use `job_id` to see required and available contours for every protocol. A null availability means the portal did not report it, as for clinician-supplied contours. |
+| `rtseg_target_sources` | Use `job_id` to see required and available contours for every protocol. A null availability means the portal did not report it, as for clinician-supplied contours. The whole-body CT model is `total_v3` or `total`, whichever the job has. |
 | `rtseg_protocol_questions` | Use `protocol_id` to read questions, notes, allowed answers, parameter choices, contour requirements and full source records. |
 | `rtseg_plan_targets` | Supply `job_id`, `protocol_id`, `answers` and `selected_values` to preview the plan and get a token. Use empty objects for omitted selections. |
 | `rtseg_plan_structure` | Repeat the preview inputs with the exact `structure_name` of one volume or organ to read its full portal record. |

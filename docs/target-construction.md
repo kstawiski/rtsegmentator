@@ -19,7 +19,7 @@ An invalid specification, unusable source grid or foreign RTSTRUCT requested by 
 
 ## Inputs
 
-Use `--model-rtstruct TASK=FILE` once per task to read model contours on the acquired DICOM grid. The same reference and contour checks apply as for `--rtstruct`, which supplies only explicitly declared supplied contours. A mapped NIfTI takes precedence for the same task and ROI. Without NIfTI masks, omit `--model-input` and `--masks-json`. Each resolved input records `source_kind` and the file’s SHA-256.
+Use `--model-rtstruct TASK=FILE` once per task to read model contours on the acquired DICOM grid. The same reference and contour checks apply as for `--rtstruct`, which supplies only explicitly declared supplied contours. A mapped NIfTI takes precedence for the same task and ROI. A specification that asks for a structure from `total` also accepts `total_v3`, except for [three spine names](guideline-targets.md#whole-body-ct-models). `target_result.json` names the model that was used. Without NIfTI masks, omit `--model-input` and `--masks-json`. Each resolved input records `source_kind` and the file’s SHA-256.
 
 In `synthetic_masks.json`, map each model task to ROI names and each ROI name to a NIfTI path. Relative paths start at the mapping file’s directory.
 

@@ -12,6 +12,10 @@ only structures found in a scan are written), *variable* tasks name ROIs from th
 tasks segment the target given by points, a box or text, and *report* tasks produce a document instead
 of contours. *Unresolved* entries have no exporter label contract and cannot be run.
 
+`total_v3` is the newer whole-body CT model of TotalSegmentator, and the page preselects it. `total` is the
+earlier version. `total_v3` has no separate first sacral vertebra (`vertebrae_S1`). Do not treat `sacrum`
+as the same structure in both.
+
 | Role | Tasks |
 | --- | ---: |
 | informational or blocked | 55 |
