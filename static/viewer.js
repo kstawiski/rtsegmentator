@@ -38,16 +38,25 @@ const DicomUI = (() => {
     return {left:directionLabel(right.map(v => -v)), right:directionLabel(right),
       top:directionLabel(down.map(v => -v)), bottom:directionLabel(down)};
   }
-  function imageTransform(columns, rows, width, height, view = {zoom:1, x:0, y:0}, display = identity()) {
-    const {a,b,c,d} = display;
-    const displayColumns = Math.abs(a)*columns + Math.abs(c)*rows;
-    const displayRows = Math.abs(b)*columns + Math.abs(d)*rows;
-    const scale = Math.min(width / displayColumns, height / displayRows) * view.zoom;
+  // Pixel edges on the display, relative to the shorter edge. DICOM gives the row spacing first.
+  function pixelShape(display, spacing) {
+    const [row, column] = spacing?.length === 2 && spacing.every(v => Number.isFinite(v) && v > 0) ? spacing : [1,1];
+    const shorter = Math.min(row, column), {a,b,c,d} = display;
+    return {a:a*column/shorter, b:b*column/shorter, c:c*row/shorter, d:d*row/shorter};
+  }
+  function displaySize(columns, rows, display, spacing) {
+    const {a,b,c,d} = pixelShape(display, spacing);
+    return [Math.abs(a)*columns + Math.abs(c)*rows, Math.abs(b)*columns + Math.abs(d)*rows];
+  }
+  function imageTransform(columns, rows, width, height, view = {zoom:1, x:0, y:0}, display = identity(), spacing = null) {
+    const {a,b,c,d} = pixelShape(display, spacing);
+    const [displayWidth, displayHeight] = displaySize(columns, rows, display, spacing);
+    const scale = Math.min(width / displayWidth, height / displayHeight) * view.zoom;
     const minX = Math.min(0,a*(columns-1)) + Math.min(0,c*(rows-1));
     const minY = Math.min(0,b*(columns-1)) + Math.min(0,d*(rows-1));
     return {scale, a:a*scale, b:b*scale, c:c*scale, d:d*scale,
-      x:(width - displayColumns*scale)/2 + view.x + scale/2 - minX*scale,
-      y:(height - displayRows*scale)/2 + view.y + scale/2 - minY*scale};
+      x:(width - displayWidth*scale)/2 + view.x + (Math.abs(a)+Math.abs(c))*scale/2 - minX*scale,
+      y:(height - displayHeight*scale)/2 + view.y + (Math.abs(b)+Math.abs(d))*scale/2 - minY*scale};
   }
   function pixelToScreen(point, transform) {
     const {a,b,c,d,x,y} = transform;
@@ -58,10 +67,10 @@ const DicomUI = (() => {
     return [(d*(point[0]-x)-c*(point[1]-y))/determinant, (-b*(point[0]-x)+a*(point[1]-y))/determinant];
   }
   function zoomAt(view, factor, anchor, geometry) {
-    const {columns, rows, width, height, display} = geometry;
-    const pixel = screenToPixel(anchor, imageTransform(columns, rows, width, height, view, display));
+    const {columns, rows, width, height, display, pixel_spacing} = geometry;
+    const pixel = screenToPixel(anchor, imageTransform(columns, rows, width, height, view, display, pixel_spacing));
     const next = {...view, zoom:Math.max(.5, Math.min(8, view.zoom * factor))};
-    const moved = pixelToScreen(pixel, imageTransform(columns, rows, width, height, next, display));
+    const moved = pixelToScreen(pixel, imageTransform(columns, rows, width, height, next, display, pixel_spacing));
     next.x += anchor[0] - moved[0]; next.y += anchor[1] - moved[1];
     return next;
   }
@@ -146,10 +155,10 @@ const DicomUI = (() => {
       this.el('window').onchange = () => { this.window = this.el('window').value; this.schedule(); };
       this.el('standard').onchange = () => {
         const g = this.geometry(), anchor = [g.width/2,g.height/2];
-        const pixel = this.info ? screenToPixel(anchor, imageTransform(g.columns,g.rows,g.width,g.height,this.view,g.display)) : null;
+        const pixel = this.info ? screenToPixel(anchor, imageTransform(g.columns,g.rows,g.width,g.height,this.view,g.display,g.pixel_spacing)) : null;
         this.standard = this.el('standard').checked;
         if (pixel) {
-          const moved = pixelToScreen(pixel, imageTransform(g.columns,g.rows,g.width,g.height,this.view,displayOrientation(this.info.series,this.standard)));
+          const moved = pixelToScreen(pixel, imageTransform(g.columns,g.rows,g.width,g.height,this.view,displayOrientation(this.info.series,this.standard),g.pixel_spacing));
           this.view.x += anchor[0]-moved[0]; this.view.y += anchor[1]-moved[1];
         }
         this.draw();
@@ -386,7 +395,7 @@ const DicomUI = (() => {
       const displayedWindow = this.displayed?.window || this.window;
       const p = this.info.series.window_presets.find(p => p.id === displayedWindow);
       this.el('readout').textContent = `${this.info.series.modality} · ${this.info.series.orientation} · ${g.columns} × ${g.rows} · ${p?.label || this.window} · C ${p?.center ?? '—'} / W ${p?.width ?? '—'} · Zoom ${Math.round(this.view.zoom * 100)}%`;
-      const t = imageTransform(g.columns, g.rows, g.width, g.height, this.view, g.display), ctx = this.ctx;
+      const t = imageTransform(g.columns, g.rows, g.width, g.height, this.view, g.display, g.pixel_spacing), ctx = this.ctx;
       const markers = orientationMarkers(this.info.series,g.display);
       const corners = [[-.5,-.5],[g.columns-.5,-.5],[-.5,g.rows-.5],[g.columns-.5,g.rows-.5]].map(p => pixelToScreen(p,t));
       const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
@@ -398,11 +407,13 @@ const DicomUI = (() => {
         el.style.top = `${Math.max(14,Math.min(g.height-14,positions[edge][1]))}px`;
       }
       if (!this.image) return;
-      ctx.setTransform(t.a * ratio, t.b * ratio, t.c * ratio, t.d * ratio, t.x * ratio, t.y * ratio);
+      const place = () => ctx.setTransform(t.a * ratio, t.b * ratio, t.c * ratio, t.d * ratio, t.x * ratio, t.y * ratio);
+      const uneven = Math.hypot(t.a, t.b) !== Math.hypot(t.c, t.d);
+      place();
       ctx.drawImage(this.image, -.5, -.5, g.columns, g.rows);
       // Image and contour pixel centres share this signed affine, including clipping.
       ctx.beginPath(); ctx.rect(-.5, -.5, g.columns, g.rows); ctx.clip();
-      ctx.lineWidth = 1.6 / t.scale; ctx.lineJoin = 'round';
+      ctx.lineWidth = uneven ? 1.6 : 1.6 / t.scale; ctx.lineJoin = 'round';
       ctx.globalAlpha = Number(this.el('opacity').value) / 100;
       for (const roi of this.paths) {
         if (!this.visible.has(roi.key)) continue;
@@ -410,7 +421,10 @@ const DicomUI = (() => {
         ctx.beginPath();
         for (const path of roi.paths) { path.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath(); }
         if (this.el('mode').value === 'filled') ctx.fill('evenodd');
+        // A line drawn under an uneven transform would be thicker in one direction.
+        if (uneven) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.stroke();
+        if (uneven) place();
       }
       const displayedIndex = this.displayed?.index ?? this.index;
       canvas.setAttribute('data-slice-index', String(displayedIndex));
@@ -485,6 +499,6 @@ const DicomUI = (() => {
     }
     destroy() { ++this.token; this.clearRequests(); this.info = null; this.image = null; this.displayed = null; this.paths = []; this.rois = []; this.resize.disconnect(); this.host.replaceChildren(); }
   }
-  return {Viewer, roiLabel, LRU, prefetchIndices, displayOrientation, directionLabel, orientationMarkers, imageTransform, pixelToScreen, screenToPixel, zoomAt, visibility, setVisible, middleSlice};
+  return {Viewer, roiLabel, LRU, prefetchIndices, displayOrientation, directionLabel, orientationMarkers, displaySize, imageTransform, pixelToScreen, screenToPixel, zoomAt, visibility, setVisible, middleSlice};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DicomUI;

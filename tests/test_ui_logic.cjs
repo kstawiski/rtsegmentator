@@ -131,6 +131,37 @@ test('viewer fits the stored pixel grid, with contours at pixel centres and no i
   assert.deepEqual(viewer.pixelToScreen([10,12],panned),[-81,30]);
 });
 
+test('pixels of unequal height and width are drawn in their real proportions, with even contour lines',()=>{
+  // Row spacing 4 mm and column spacing 2 mm: 128 columns and 64 rows cover a square.
+  for(const swap of [false,true]) {
+    const display=swap?{a:0,b:-1,c:1,d:0}:{a:1,b:0,c:0,d:1},spacing=[4,2];
+    const t=viewer.imageTransform(128,64,400,300,undefined,display,spacing);
+    const [a,b]=[[-.5,-.5],[127.5,63.5]].map(p=>viewer.pixelToScreen(p,t));
+    near(Math.abs(b[0]-a[0]),300);near(Math.abs(b[1]-a[1]),300);
+    near((a[0]+b[0])/2,200);near((a[1]+b[1])/2,150);
+    const back=viewer.screenToPixel(viewer.pixelToScreen([31,7],t),t);near(back[0],31);near(back[1],7);
+    const g={columns:128,rows:64,width:400,height:300,display,pixel_spacing:spacing},anchor=[210,90];
+    const pixel=viewer.screenToPixel(anchor,t),view=viewer.zoomAt({zoom:1,x:0,y:0},2,anchor,g);
+    const moved=viewer.pixelToScreen(pixel,viewer.imageTransform(128,64,400,300,view,display,spacing));
+    near(moved[0],anchor[0]);near(moved[1],anchor[1]);
+  }
+  for(const spacing of [[1,1],[],[0,2],[NaN,1],undefined,null])
+    assert.deepEqual(viewer.imageTransform(100,50,400,300,undefined,undefined,spacing),viewer.imageTransform(100,50,400,300));
+  const priorWindow=global.window;global.window={devicePixelRatio:2};
+  try {
+    const series={columns:128,rows:64,slices:3,modality:'MR',orientation:'coronal',pixel_spacing:[4,2],window_presets:[]};
+    const elements=Object.fromEntries(['canvas','top','bottom','left','right','readout','opacity','mode'].map(k=>[k,{style:{},setAttribute(){}}]));
+    elements.opacity.value='80';elements.mode.value='outline';
+    let matrix;const strokes=[];
+    const ctx={setTransform(...m){matrix=m;},drawImage(){},beginPath(){},rect(){},clip(){},moveTo(){},lineTo(){},closePath(){},
+      stroke(){strokes.push([ctx.lineWidth*Math.hypot(matrix[0],matrix[1]),ctx.lineWidth*Math.hypot(matrix[2],matrix[3])]);}};
+    viewer.Viewer.prototype.draw.call({el:k=>elements[k],geometry:()=>({...series,width:400,height:300,display:{a:1,b:0,c:0,d:1}}),info:{series},
+      window:'auto',index:1,view:{zoom:1,x:0,y:0},ctx,image:{},paths:['a','b'].map(key=>({key,paths:[[[2,1],[4,1],[4,3]]]})),
+      visible:new Set(['a','b']),rois:[]});
+    assert.deepEqual(strokes,[[3.2,3.2],[3.2,3.2]]);
+  } finally {global.window=priorWindow;}
+});
+
 test('viewer inverse transform and zoom preserve the image point under the chosen anchor',()=>{
   for(const [columns,rows,width,height] of [[512,512,600,400],[48,32,537,333],[32,48,1024,300]]){
     const g = {columns,rows,width,height}, view={zoom:1.7,x:-21,y:38},anchor=[123.25,222.5];

@@ -2083,9 +2083,9 @@ if (typeof document !== 'undefined') {
     if(promptSeriesKey!==`${state.upload?.upload_id}/${s.key}`)return;
     const display=DicomUI.displayOrientation(promptSeries,$('promptStandard').checked);
     const width=$('promptCanvas').getBoundingClientRect().width;if(!width)return;
-    const height=width*(Math.abs(display.b)*s.columns+Math.abs(display.d)*s.rows)/(Math.abs(display.a)*s.columns+Math.abs(display.c)*s.rows);
+    const spacing=promptSeries.pixel_spacing,[across,down]=DicomUI.displaySize(s.columns,s.rows,display,spacing),height=width*down/across;
     $('promptCanvas').style.height=`${height}px`;
-    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display);
+    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display,spacing);
     Object.assign($('promptImage').style,{position:'absolute',left:'0',top:'0',width:`${s.columns}px`,height:`${s.rows}px`,transformOrigin:'0 0',
       transform:`matrix(${t.a},${t.b},${t.c},${t.d},${t.x-.5*(t.a+t.c)},${t.y-.5*(t.b+t.d)})`});
     if($('promptImage').complete&&$('promptImage').naturalWidth)$('promptImage').style.visibility='visible';
