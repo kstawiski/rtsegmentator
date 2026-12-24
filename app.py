@@ -1649,16 +1649,21 @@ def process_prostate_sbrt_crop(job: Path):
         incoming.unlink(missing_ok=True)
         save_metadata(job, status="failed", detail="Cropping failed", error=str(exc), progress=None)
 
-def safe_extract(archive: Path, destination: Path, budget: int = MAX_BYTES):
+def expanded_limit_error():
+    return ValueError(f"The unpacked upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB; send fewer studies at a time")
+
+def safe_extract(archive: Path, destination: Path, budget: int):
+    """Unpack within the budget that earlier files of the same upload left over; returns the expanded size."""
     with zipfile.ZipFile(archive) as z:
         expanded = sum(i.file_size for i in z.infolist() if not i.is_dir())
-        if expanded > budget: raise ValueError("Expanded ZIP exceeds the configured 8 GiB limit")
+        if expanded > budget: raise expanded_limit_error()
         for info in z.infolist():
             if info.is_dir(): continue
             name = Path(info.filename).name
             if not name or name.startswith("."): continue
             target = destination / f"{secrets.token_hex(4)}_{name}"
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
+    return expanded
 
 def inspect_upload(input_dir: Path) -> dict:
     groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}
@@ -2401,15 +2406,13 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
             if zipfile.is_zipfile(target):
-                with zipfile.ZipFile(target) as archive:
-                    size=sum(i.file_size for i in archive.infolist() if not i.is_dir())
-                safe_extract(target, inp, MAX_BYTES-expanded); expanded+=size; target.unlink()
+                expanded+=safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
             else:
                 expanded+=target.stat().st_size
-                if expanded>MAX_BYTES: raise ValueError("Expanded upload exceeds configured 8 GiB limit")
+                if expanded>MAX_BYTES: raise expanded_limit_error()
                 shutil.move(target, inp/(secrets.token_hex(4)+"_"+name))
         (job/"job.json").write_text(json.dumps({"id":jid,"status":"queued","detail":"Prostate SBRT crop queued on CPU",
             "input_manifest": job_input_manifest(job),
@@ -2498,7 +2501,7 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
         # Reconcile a write whose metadata commit was interrupted before a retry.
         previous = record["received"] if record else 0
         total = data["received_bytes"] + received - previous + len(body)
-        if total > MAX_BYTES or size > MAX_BYTES: raise HTTPException(413, "Upload exceeds configured 8 GiB limit")
+        if total > MAX_BYTES or size > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
         if not record:
             data["files"][key] = {"name":name, "size":size, "received":received}
             save_session(session, data)
@@ -2557,18 +2560,15 @@ def complete_session_files(session: Path, data: dict):
         raise HTTPException(409, "Upload session has no files or incomplete files")
 
 
-def stage_session_files(session: Path, data: dict, stage: Path, crop: bool = False):
+def stage_session_files(session: Path, data: dict, stage: Path):
     inp = stage / "input"; expanded = 0
     for key, item in data["files"].items():
         target = session / "files" / key
         if zipfile.is_zipfile(target):
-            with zipfile.ZipFile(target) as archive:
-                size = sum(i.file_size for i in archive.infolist() if not i.is_dir())
-            safe_extract(target, inp, MAX_BYTES-expanded if crop else MAX_BYTES)
-            expanded += size; target.unlink()
+            expanded += safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
         else:
             expanded += target.stat().st_size
-            if crop and expanded > MAX_BYTES: raise ValueError("Expanded upload exceeds configured 8 GiB limit")
+            if expanded > MAX_BYTES: raise expanded_limit_error()
             shutil.move(target, inp / (key + "_" + item["name"]))
 
 
@@ -2635,7 +2635,7 @@ def process_prepared_session(job: Path, ready: Event):
 
 def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: Event | None = None):
     try:
-        stage_session_files(session, data, job, crop)
+        stage_session_files(session, data, job)
         if crop:
             save_metadata(job, status='queued', input_manifest=job_input_manifest(job))
             process_prostate_sbrt_crop(job)
@@ -2714,17 +2714,20 @@ async def create_session_job(session_id: str, models: list[str]=Form(...), postp
 @app.post("/api/uploads")
 def assess_upload(files: list[UploadFile]=File(...)):
     uid="upload-"+time.strftime("%Y%m%d-%H%M%S-")+secrets.token_hex(4); stage=BASE/uid; inp=stage/"input"; inp.mkdir(parents=True)
-    total=0
+    total=0; expanded=0
     try:
         for upload in files:
             name=Path(upload.filename or "upload").name; target=stage/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
-            if zipfile.is_zipfile(target): safe_extract(target,inp,MAX_BYTES); target.unlink()
-            else: shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+            if zipfile.is_zipfile(target): expanded+=safe_extract(target,inp,MAX_BYTES-expanded); target.unlink()
+            else:
+                expanded+=target.stat().st_size
+                if expanded>MAX_BYTES: raise expanded_limit_error()
+                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
         report=inspect_upload(inp)
         if not report["series"]: raise ValueError("No valid CT/MR/PET DICOM image series were found")
         private={"id":uid,"created":time.time(),**report}; (stage/"upload.json").write_text(json.dumps(private,indent=2))
@@ -3236,17 +3239,20 @@ def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), p
     postprocessing = validate_postprocess(postprocess, models)
     items = validate_job_selection(models, tasks())
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; out=job/"output"; inp.mkdir(parents=True); out.mkdir()
-    total=0
+    total=0; expanded=0
     try:
         for upload in files:
             name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
-            if zipfile.is_zipfile(target): safe_extract(target,inp); target.unlink()
-            else: shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+            if zipfile.is_zipfile(target): expanded+=safe_extract(target,inp,MAX_BYTES-expanded); target.unlink()
+            else:
+                expanded+=target.stat().st_size
+                if expanded>MAX_BYTES: raise expanded_limit_error()
+                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
         slices, modality=validate_series(inp)
         selected = inspect_upload(inp)["series"][0]
         validate_job_series(models, selected, items)

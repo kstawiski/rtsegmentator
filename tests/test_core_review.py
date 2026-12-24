@@ -138,3 +138,29 @@ def test_direct_uploads_do_not_block_other_requests(portal, synthetic_ct, monkey
             await pending
     asyncio.run(scenario())
     assert answered == [True], 'the event loop was blocked'
+
+
+def test_expanded_size_limit_covers_all_archives_of_an_upload(portal, monkeypatch, tmp_path):
+    client = TestClient(portal.app)
+    monkeypatch.setattr(portal, 'MAX_BYTES', 1_000_000)
+    archive = tmp_path / 'zeros.zip'
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as target:
+        target.writestr('a.dcm', bytes(700_000))
+    payload = archive.read_bytes()
+    peak = []
+    original = portal.safe_extract
+    def watched(source, destination, *args):
+        try: return original(source, destination, *args)
+        finally: peak.append(sum(p.stat().st_size for p in destination.iterdir()))
+    monkeypatch.setattr(portal, 'safe_extract', watched)
+    state = upload(client, {'a.zip': payload, 'b.zip': payload, 'c.zip': payload})
+    assert state['status'] == 'failed' and 'limit' in state['error']
+    assert max(peak) <= 1_000_000
+    peak.clear()
+    files = [('files', (name, payload)) for name in ('a.zip', 'b.zip', 'c.zip')]
+    assert client.post('/api/uploads', files=files).status_code == 400
+    assert max(peak) <= 1_000_000
+    peak.clear()
+    monkeypatch.setattr(portal, 'tasks', lambda: {'tasks': [{'name': 'total', 'enabled': True, 'modality': 'CT'}]})
+    assert client.post('/api/v1/jobs', data={'models': 'total'}, files=files).status_code == 400
+    assert max(peak) <= 1_000_000
