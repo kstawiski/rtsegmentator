@@ -398,7 +398,7 @@ def comparable(path):
                  "StructureSetDate", "StructureSetTime"):
         assert ds[name].value
         del ds[name]
-    del ds.file_meta.MediaStorageSOPInstanceUID
+    del ds.file_meta.MediaStorageSOPInstanceUID, ds.file_meta.FileMetaInformationGroupLength  # The length of the UID varies.
     return ds.to_json_dict(), ds.file_meta.to_json_dict()
 
 
