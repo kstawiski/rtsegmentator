@@ -40,7 +40,11 @@ def parse_datetime(date: str, time: str) -> dt.datetime:
 
 def decay_seconds() -> float:
     """Time from the injection to the moment the pixel values are corrected to."""
-    correction = str(getattr(ds, "DecayCorrection", "") or "START").upper()
+    correction = str(getattr(ds, "DecayCorrection", "") or "").upper()
+    if not correction:
+        raise SystemExit("The PET series does not say to which time its values are corrected for decay "
+                         "(DecayCorrection is missing), so SUV cannot be calculated. "
+                         "Export the original series of the scanner again.")
     if correction == "ADMIN":
         return 0.0
     if correction != "START":

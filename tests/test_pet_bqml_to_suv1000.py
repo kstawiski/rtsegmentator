@@ -63,6 +63,8 @@ def test_suv_matches_the_dose_that_is_left_at_the_reference_time(synthetic_ct, t
     ('injection time', {'RadiopharmaceuticalStartDateTime': '20260105130000'}, {}),
     ('later than its acquisition', {}, {'SeriesTime': '150000'}),
     ('DecayCorrection=NONE', {}, {'DecayCorrection': 'NONE'}),
+    # START and ADMIN images of the same patient differ by the decay during the uptake, 1.46 times after an hour.
+    ('DecayCorrection is missing', {}, {'DecayCorrection': None}),
     ('probably in MBq', {'RadionuclideTotalDose': 300}, {}),
     ('no PatientWeight', {}, {'PatientWeight': None}),
     ('no PatientWeight', {}, {'PatientWeight': 0}),
