@@ -35,3 +35,14 @@ def test_repeated_slice_positions_are_refused(synthetic_ct, tmp_path, volumes):
     assert (f"The series has {12 if volumes else 7} images but only 6 slice positions" in result.stderr
             and "Upload a series with one image" in result.stderr)
     assert not (tmp_path / "input.nii.gz").exists()
+
+
+def test_multi_frame_file_is_refused_with_the_next_step(synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    path, = make_series(synthetic_ct, source, count=1)
+    ds = pydicom.dcmread(path)
+    ds.NumberOfFrames, ds.PixelData = 3, ds.PixelData * 3
+    ds.save_as(path, enforce_file_format=True)
+    result = convert(source, tmp_path / "input.nii.gz")
+    assert result.returncode != 0
+    assert "Export it with one image per file" in result.stderr
