@@ -14,6 +14,14 @@ from .results import REVIEW, bounded
 PREVIEW = "Preview the plan with these answers first."
 INVALID = "The portal returned an invalid response."
 CONNECTION = "The portal could not be reached."
+# Fixed sentences of the portal that say what to do. Any other text may hold a path or a name.
+SENTENCES = ("Job not found", "Data not found or expired", "Build not found",
+             "Targets require a completed segmentation job",
+             "The contours of this job are still being read. Try again in a minute.",
+             "The plan changed after the preview. Preview it again.",
+             "The selected distance is larger than the image.", "Target queue full",
+             "All build slots are active", "Build is not complete")
+FIELDS = dict(kind=r"[a-z_]+", task=r"[a-z0-9_]+", reason=r"[a-z]+(_[a-z0-9]+)+", roi=r"[\w .+-]{1,64}")
 
 
 def canonical(value):
@@ -26,16 +34,18 @@ def token(job, facts, digest):
 
 def portal_error(exc):
     if exc.status is None:
-        return CONNECTION if exc.payload is None else "The portal operation failed."
-    if isinstance(exc.payload, dict) and exc.payload.get("detail") in (
-            "The plan changed after the preview. Preview it again.",
-            "The selected distance is larger than the image."):
-        return exc.payload["detail"]
+        return dict(error=CONNECTION if exc.payload is None else "The portal operation failed.")
     if 400 <= exc.status < 500:
-        return "The portal rejected the request."
+        detail = exc.payload.get("detail") if isinstance(exc.payload, dict) else None
+        if detail in SENTENCES:
+            return dict(error=detail)
+        fields = detail if isinstance(detail, dict) else dict(reason=detail)
+        return dict(error="The portal rejected the request.",
+                    **{key: fields[key] for key, pattern in FIELDS.items()
+                       if isinstance(fields.get(key), str) and re.fullmatch(pattern, fields[key])})
     if 500 <= exc.status < 600:
-        return "The portal reported a server error."
-    return INVALID
+        return dict(error="The portal reported a server error.")
+    return dict(error=INVALID)
 
 
 def check_build(record):
@@ -77,7 +87,10 @@ class Tools:
         except (portal.ManifestError, BadZipFile):
             message = "Target ZIP verification failed."
         except portal.ClientError as exc:
-            message = portal_error(exc)
+            data = portal_error(exc)
+            if len(canonical(data)) <= self.limit:
+                return data, True
+            message = data["error"]
         except (ConnectionError, TimeoutError):
             message = CONNECTION
         except FileExistsError:

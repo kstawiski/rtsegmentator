@@ -81,7 +81,7 @@ The tool requires `confirmed_by` on one line of at most 200 printable characters
 
 Send newline-delimited JSON over standard input. The server rejects lines over 1 MiB including the line ending. It ignores blank lines and client responses. It accepts `ping` before initialization. It accepts batches only after negotiating `2024-11-05` or `2025-03-26`.
 
-Each tool reply contains one JSON text item. Version `2025-06-18` also returns the object in `structuredContent`. Read `review` when present before interpreting structure results. Tool failures set `isError` to true.
+Each tool reply contains one JSON text item. Version `2025-06-18` also returns the object in `structuredContent`. Read `review` when present before interpreting structure results. Tool failures set `isError` to true. When the portal rejects a request, `error` repeats the portal's own sentence if it is one of a fixed list, for example that the job was not found. Otherwise `reason` gives the portal's code, with the `task` or `roi` it concerns.
 
 `RTSEG_MCP_MAX_RESULT_CHARS` limits the JSON text to 60,000 characters by default (minimum 64). Protocol lists contain every short record or return an error. A compact plan always travels with its token.
 
