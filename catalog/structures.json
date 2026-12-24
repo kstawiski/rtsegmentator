@@ -4306,6 +4306,7 @@
   "sct_rootlets": {
     "kind": "fixed",
     "names": [
+      "Rootlets_C1",
       "Rootlets_C2",
       "Rootlets_C3",
       "Rootlets_C4",
@@ -4313,8 +4314,7 @@
       "Rootlets_C6",
       "Rootlets_C7",
       "Rootlets_C8",
-      "Rootlets_T1",
-      "Rootlets_Other"
+      "Rootlets_T1"
     ],
     "count": 9,
     "source": "SCT exporter label map",

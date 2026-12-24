@@ -205,8 +205,51 @@ def validate_roi_completeness(rois, contours, expected_names):
 
 
 
+def _runs(row):
+    return np.flatnonzero(np.diff(row, prepend=0, append=0)).reshape(-1, 2)
+
+
+def _areas(plane):
+    """Cut the outlined area between pixel rows into simple polygons without holes.
+
+    Between two rows the area lies beside each run of pixels set in both of them.
+    Strips that continue each other form one polygon. Returns the pixels covered.
+    """
+    pieces, above = [], []
+    covered = np.zeros_like(plane)
+    for y in range(len(plane) - 1):
+        rows = plane[y:y+2]
+        current = []
+        for x, stop in _runs(rows[0] & rows[1]):
+            left = [x - (x > 0 and row[x-1]) for row in rows]
+            right = [stop - 1 + (stop < len(row) and row[stop]) for row in rows]
+            if left == right:
+                continue
+            for k in (0, 1):
+                covered[y+k, left[k]:right[k]+1] = 1
+            i = next((i for i, (a, b) in enumerate(above)
+                      if max(a[-1][0], left[0]) < min(b[-1][0], right[0])), None)
+            if i is None:
+                piece = [], []
+                pieces.append(piece)
+            else:
+                piece = above.pop(i)
+            for side, ends in zip(piece, (left, right)):
+                side.extend([(ends[0], y), (ends[1], y+1)])
+            current.append(piece)
+        above = current
+    polygons = []
+    for left, right in pieces:
+        points = np.array(left + right[::-1], dtype=np.int32)
+        points = points[np.any(points != np.roll(points, 1, axis=0), axis=1)]
+        before, after = (np.sign(step) for step in (points - np.roll(points, 1, axis=0),
+                                                    np.roll(points, -1, axis=0) - points))
+        polygons.append(points[np.any(before != after, axis=1)][:, None, :])
+    return polygons, covered
+
+
 def _simple_pieces(plane, polygons):
-    """Split pinches and shared walls into disjoint pixel-centre boxes.
+    """Split pinches and shared walls into simple pieces that enclose the same area.
 
     OpenCV may visit a boundary pixel twice, even on a straight segment
     compressed by CHAIN_APPROX_SIMPLE. Such outlines are ambiguous under
@@ -230,12 +273,13 @@ def _simple_pieces(plane, polygons):
     points = np.concatenate(points)
     if len(np.unique(points[:, 1] * plane.shape[1] + points[:, 0])) == len(points):
         return polygons
+    pieces, covered = _areas(plane)
+    # The other pixels enclose nothing. They remain points and straight lines.
     boxes = []
     previous = {}
-    for y, row in enumerate(plane):
-        runs = np.flatnonzero(np.diff(row, prepend=0, append=0)).reshape(-1, 2)
+    for y, row in enumerate(plane & ~covered & 1):
         current = {}
-        for x, stop in runs:
+        for x, stop in _runs(row):
             key = (x, stop)
             if key in previous:
                 box = previous[key]
@@ -245,8 +289,8 @@ def _simple_pieces(plane, polygons):
                 boxes.append(box)
             current[key] = box
         previous = current
-    return [np.array(list(dict.fromkeys([(x, y), (u, y), (u, v), (x, v)])), dtype=np.int32)[:, None, :]
-            for x, y, u, v in boxes]
+    return pieces + [np.array(list(dict.fromkeys([(x, y), (u, y), (u, v), (x, v)])), dtype=np.int32)[:, None, :]
+                     for x, y, u, v in boxes]
 
 
 def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_geometry=None,
