@@ -1,4 +1,4 @@
-; Installer for one user, without administrator rights. packaging/build.py passes Version and Source.
+; Installer for one user, without administrator rights. packaging/build.py passes Version, Source and Icon.
 [Setup]
 AppId={{6D0C2B6E-5C0B-4B0E-9E0C-3B1B7D7C4A51}
 AppName=RTsegmentator
@@ -15,7 +15,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 AppMutex=RTsegmentator-running
-SetupIconFile=icon.ico
+SetupIconFile={#Icon}
 UninstallDisplayIcon={app}\RTsegmentator.exe
 UninstallDisplayName=RTsegmentator
 WizardStyle=modern

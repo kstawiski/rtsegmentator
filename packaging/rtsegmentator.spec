@@ -57,15 +57,15 @@ def program(script, name, console):
     return EXE(
         pyz, [entry for entry in analysis.scripts if entry[0] not in others], [("X utf8", None, "OPTION")],
         exclude_binaries=True, name=name, console=console, upx=False,
-        icon=str(HERE / ("icon.icns" if MAC else "icon.ico")), version=str(build.version_file(name)) if WINDOWS else None,
+        icon=str(WORK / ("icon.icns" if MAC else "icon.ico")), version=str(build.version_file(name)) if WINDOWS else None,
         codesign_identity=identity, entitlements_file=str(HERE / "entitlements.plist") if identity else None)
 
 
 collected = COLLECT(program("__main__", "RTsegmentator", False), program("interpreter", "rtseg-python", True),
                     analysis.binaries, analysis.datas, name="RTsegmentator", upx=False)
 if MAC:
-    BUNDLE(collected, name="RTsegmentator.app", icon=str(HERE / "icon.icns"),
-           bundle_identifier="io.github.kstawiski.rtsegmentator", version=build.VERSION,
+    BUNDLE(collected, name="RTsegmentator.app", icon=str(WORK / "icon.icns"),
+           bundle_identifier="rtsegmentator.desktop", version=build.VERSION,
            codesign_identity=identity, entitlements_file=str(HERE / "entitlements.plist") if identity else None,
            info_plist={
                "CFBundleDisplayName": "RTsegmentator", "CFBundleVersion": build.VERSION,

@@ -20,6 +20,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import make_icons
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 WORK = ROOT / "build/desktop"
@@ -60,6 +62,7 @@ def prepare():
     if not compileall.compile_dir(TREE, quiet=1, invalidation_mode=__import__("py_compile").PycInvalidationMode.UNCHECKED_HASH,
                                   stripdir=str(TREE)):
         sys.exit("A script of the portal does not compile")
+    make_icons.write(WORK)
     fetch_uv()
 
 
@@ -146,7 +149,7 @@ def package_windows(folder):
     zip_folder(folder, OUT / f"RTsegmentator-{VERSION}-windows-x64-portable.zip")
     compiler = shutil.which("ISCC") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
     installer = f"RTsegmentator-{VERSION}-windows-x64-setup"
-    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DSource={folder}", f"/O{OUT}", f"/F{installer}", HERE / "installer.iss")
+    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DSource={folder}", f"/DIcon={WORK / 'icon.ico'}", f"/O{OUT}", f"/F{installer}", HERE / "installer.iss")
     sign_windows(OUT / f"{installer}.exe")
 
 

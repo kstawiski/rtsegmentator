@@ -1,4 +1,4 @@
-"""Draw icon.ico and icon.icns from the logo in static/index.html. Run it again when the logo changes."""
+"""Draw icon.ico and icon.icns from the logo in static/index.html."""
 import re
 from pathlib import Path
 
@@ -90,9 +90,9 @@ def draw(size, margin):
     return image.resize((size, size), Image.LANCZOS)
 
 
-if __name__ == "__main__":
+def write(folder):
     sizes = [16, 24, 32, 48, 64, 128, 256]
     icons = [draw(size, 0.02) for size in sizes]
-    icons[-1].save(HERE / "icon.ico", sizes=[(size, size) for size in sizes], append_images=icons[:-1])
+    icons[-1].save(folder / "icon.ico", sizes=[(size, size) for size in sizes], append_images=icons[:-1])
     # Apple leaves about ten percent around the tile for the shadow.
-    draw(1024, 0.1).save(HERE / "icon.icns")
+    draw(1024, 0.1).save(folder / "icon.icns")
