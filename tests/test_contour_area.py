@@ -4,6 +4,7 @@ import numpy as np
 import pydicom
 import pytest
 
+from nv_reason_ct_report import rtstruct_summary
 from rtstruct_geometry import _simple_pieces
 from test_rtstruct_geometry import convert, inputs
 from test_viewer import make_series
@@ -40,6 +41,21 @@ def test_spur_of_single_pixels_keeps_the_organ_area(synthetic_ct, tmp_path, inde
     contours = pydicom.dcmread(output).ROIContourSequence[0].ContourSequence
     area = sum(shoelace(np.reshape(c.ContourData, (-1, 3))[:, :2]) for c in contours)
     assert area == pytest.approx(outlined(mask[:, :, 2]) * 2 * .5, rel=1e-6)
+
+
+def test_reported_volume_leaves_out_a_hole(synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source, iop=(.8, .6, 0, 0, 0, -1), spacing=(2, .5))
+    mask = np.zeros((48, 32, 6), dtype=bool)
+    mask[4:40, 4:28, 1:5] = True
+    mask[10:34, 8:24, 1:5] = False
+    mask[18:26, 12:20, 1:3] = True  # an island in the hole
+    image_path, prediction, _ = inputs(source, tmp_path, mask)
+    result, output = convert(source, tmp_path, image_path, prediction)
+    assert result.returncode == 0, result.stdout + result.stderr
+    roi, = rtstruct_summary(output, slice_positions=[0, 2, 4, 6, 8, 10], normal=np.cross((.8, .6, 0), (0, 0, -1)))["rois"]
+    expected = sum(outlined(mask[:, :, k]) for k in range(6)) * 2 * .5 * 2 / 1000
+    assert roi["approx_volume_ml"] == pytest.approx(expected, abs=1e-3)
 
 
 def test_pieces_enclose_the_outlined_area():
