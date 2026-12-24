@@ -1,5 +1,6 @@
 'use strict';
 // The desktop app for the UI test harness. Loaded after ui_fixture.js for /__ui_fixture?desktop.
+fixtureModels.push(model('hnlnl_2d3d',{enabled:false,status:'server_installation_required',status_note:'Needs an RTsegmentator server. The desktop app does not include it.'}));
 const desktopRequests=window.desktopRequests=[];
 const desktop=window.desktopState={
   hardware:{os:'windows',arch:'x64',ram_gb:31.8,disk_free_gb:212.4,gpu:{kind:'cuda',name:'Synthetic RTX 4070',memory_mb:12282},device:'gpu',capable:true,installable:true,reason:'Synthetic RTX 4070 with 12 GB of graphics memory.'},

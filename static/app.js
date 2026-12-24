@@ -1892,6 +1892,8 @@ if (typeof document !== 'undefined') {
     const visible=compatible.filter(t=>(show||t.enabled!==false)&&(!site||(t.clinical_tags||[]).some(x=>x.id===site))&&(!q||[t.name,meta(t).title,meta(t).purpose,t.description,t.structures,...(t.structure_names||[]),...(t.clinical_tags||[]).map(x=>x.label)].join(' ').toLowerCase().includes(q)));
     const closed=new Set([...$('modelGroups').querySelectorAll('details[data-group]:not([open])')].map(el=>el.dataset.group));
     const nodalCatalog=state.catalog.filter(t=>meta(t).nodalRegions.length&&(!site||(t.clinical_tags||[]).some(x=>x.id===site))&&(!q||[t.name,meta(t).title,meta(t).purpose,t.description,...(t.structure_names||[])].join(' ').toLowerCase().includes(q)));
+    // The desktop app has no nodal model of its own, so this long group waits behind Show unavailable models.
+    if(!show&&state.config?.worker_mode==='desktop'&&nodalCatalog.every(t=>t.enabled===false))nodalCatalog.length=0;
     const regionalTasks=nodalCatalog.filter(t=>meta(t).nodalRegions.includes(state.nodalRegion));
     const groups=GROUPS.map(([id,title])=>({id,title,tasks:id==='nodal'?regionalTasks:visible.filter(t=>meta(t).group===id)})).filter(g=>g.tasks.length||(g.id==='nodal'&&nodalCatalog.length));
     $('modelResults').textContent=state.catalogReady?`${counted(new Set([...visible,...regionalTasks].map(t=>t.name)).size,'model')} shown · ${available.length} available for selected series · ${compatible.length-available.length} unavailable`:'';

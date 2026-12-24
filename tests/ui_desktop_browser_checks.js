@@ -31,7 +31,11 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
   const transfer=new win.DataTransfer();transfer.items.add(new win.File(['synthetic'],'synthetic.dcm'));
   $('files').files=transfer.files;$('files').dispatchEvent(new win.Event('change'));
   await waitFor(()=>!$('seriesStep').hidden,'the series');
-  $('toModels').click();$('toReview').click();
+  $('toModels').click();await settle();
+  assert(!doc.querySelector('[data-group=nodal]'),'Models that need a server do not fill the list');
+  $('showUnavailable').click();await settle();
+  assert(doc.querySelector('[data-group=nodal]').textContent.includes('Needs an RTsegmentator server.'),'Show unavailable models lists them with the reason');
+  $('showUnavailable').click();$('toReview').click();
   assert(shown('computeSetup')&&!shown('reviewCompute'),'The hint stays in view until a job can run');
   $('startJob').click();
   await waitFor(()=>shown('startError'),'the refusal');
