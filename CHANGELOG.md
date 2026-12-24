@@ -3,9 +3,10 @@
 ## 1.2.0 — 2026-12-24
 
 RTsegmentator is now also an app for Windows and macOS. It runs the TotalSegmentator
-models on your own computer or, if the computer is not suitable, on a GPU in your own
-Google Colab account. This release also corrects errors in contours, structure names
-and PET values. The next section lists the earlier results to repeat.
+models on your own computer or, if the computer is not suitable, on your own compute
+server or on a GPU in your own Google Colab account. This release also corrects errors in
+contours, structure names and PET values. The next section lists the earlier results to
+repeat.
 
 RTsegmentator is research software. Review every contour, target volume and report draft
 against the source images. The export checks do not show that a contour is anatomically
@@ -36,6 +37,21 @@ belong to one of these groups.
   calculates too small a volume.
 - **AI report draft for CT.** The volumes of structures with a hole were too large.
 
+### Newer whole-body CT model
+
+- The page now preselects `total_v3`, the newer whole-body CT model of TotalSegmentator.
+  The earlier model `total` stays in the list, and API requests for `total` still run it.
+- `total_v3` draws no separate first sacral vertebra (`vertebrae_S1`). Select `total` if
+  you need it, for example as a landmark. In our two test scans, about 90% of this vertebra
+  was part of the sacrum of `total_v3`. Do not compare the sacrum of one model with the
+  sacrum of the other.
+- `total_v3` can draw a sixth lumbar vertebra (L6), which most people do not have. It drew
+  none in our two test scans of people with five. If it draws one, the job asks you to
+  check the vertebral levels.
+- The guideline targets accept both models and name the one they used.
+- TotalSegmentator is now version 2.18.0. Every week a check looks for a newer version, so
+  that the next release can include it.
+
 ### Windows and macOS apps
 
 - Download the app for Windows, for a Mac with Apple silicon or for a Mac with an Intel
@@ -44,7 +60,7 @@ belong to one of these groups.
 - Windows and macOS warn at the first start, because the files have no commercial
   certificate yet. The guide explains how to open the app and how to check the download.
 - The app has the same pages as the portal. It keeps your images on your computer unless
-  you choose Google Colab or connect a language model.
+  you choose a compute server or Google Colab, or connect a language model.
 - On the Compute page you choose where the models run. The automatic choice prefers your
   own computer.
 - The app runs the TotalSegmentator tasks that need no licence key. The other models of
@@ -57,6 +73,15 @@ belong to one of these groups.
 - One button installs the model software in the app's own folder, without administrator
   rights. See
   [Local models](https://kstawiski.github.io/rtsegmentator/local-inference/).
+
+### Your own compute server
+
+- A computer with an NVIDIA graphics card can now run the models for the app. Start one
+  Docker container on it and enter its address and access key on the Compute page. The
+  [guide](https://kstawiski.github.io/rtsegmentator/compute-server/) shows each step.
+- Several people can use one server. It runs one job at a time, and the others wait.
+- The app sends the images without the patient's identity, as it does for Google Colab. The
+  server deletes them after the job.
 
 ### Google Colab
 

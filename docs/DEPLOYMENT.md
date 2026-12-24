@@ -113,6 +113,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 
 - Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri` and `umambamtl_cspca_bpmri` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again.
 - Copy the new program files to the SSH worker together with the portal. The conversion and the ISRT models run there.
+- Install TotalSegmentator 2.18.0 and nnU-Net from `requirements-worker.txt` on each GPU worker. The page now preselects `total_v3`, and TotalSegmentator downloads its weights before the first job that uses it. On a worker without internet access, install them before the update with `totalseg_download_weights -t total_v3`.
 - The portal now refuses a series that is not one volume, for example with two phases at the same slice positions. Scripts that sent such series get an error. Send each phase as its own series.
 - `MAX_UPLOAD_BYTES` now also limits the unpacked size of all ZIP archives of one upload. Raise it if your users send larger archives.
 - Keep `WORKER_MODE` as it is. The new value `desktop` is only for the [desktop app](desktop.md).
