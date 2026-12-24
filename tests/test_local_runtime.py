@@ -216,11 +216,16 @@ def test_macs(computer, arch, ram, version, device, capable, installable, reason
         assert not computer.calls("uv")
 
 
-@pytest.mark.parametrize("name", ["windows", "linux"])
-def test_other_processors_get_no_installation(computer, name):
+@pytest.mark.parametrize("name, installable", [("windows", True), ("linux", False)])
+def test_arm_processors(computer, name, installable):
     computer.is_a(name, "arm64")
-    found = computer.runtime().hardware()
-    assert not found["capable"] and not found["installable"] and "processor" in found["reason"]
+    runtime = computer.runtime()
+    found = runtime.hardware()
+    assert (found["device"], found["capable"], found["installable"]) == ("cpu", False, installable)
+    assert "processor" in found["reason"]
+    if installable:
+        assert installed(runtime)["device"] == "cpu"
+        assert computer.calls("uv")[0]["arguments"][-1] == "cpython-3.12.13-windows-x86_64-none"
 
 
 def test_little_memory_or_disk_makes_a_good_card_insufficient(computer):
@@ -240,6 +245,19 @@ def test_the_hardware_check_never_raises(computer):
     computer.patch.setattr(local_runtime, "system", lambda: 1 / 0)
     found = computer.runtime().hardware()
     assert not found["capable"] and "could not be checked" in found["reason"]
+
+
+def test_short_names_replace_letters_that_simpleitk_cannot_open(tmp_path):
+    assert local_runtime.plain_path(tmp_path) == tmp_path
+    folder = tmp_path / "Łukasz"
+    folder.mkdir()
+    (folder / "job").mkdir()
+    short = local_runtime.plain_path(folder / "job")
+    assert short.samefile(folder / "job")
+    if not local_runtime.WINDOWS:
+        assert short == folder / "job"
+    elif os.environ.get("GITHUB_ACTIONS"):
+        assert str(short).isascii()
 
 
 def test_this_computer_can_be_examined():

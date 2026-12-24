@@ -9,11 +9,13 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import local_runtime  # noqa: E402
+from platform_support import group_options, stop_group  # noqa: E402
+
 IMAGE = "https://raw.githubusercontent.com/wasserth/TotalSegmentator/v2.17.0/tests/reference_files/example_ct_sm.nii.gz"
 FAKE_CARD = "NVIDIA GeForce {name}, 12288, 591.86, GPU-00000000-0000-0000-0000-000000000000, {compute}"
 
@@ -105,38 +107,31 @@ def outside(runtime):
     return {name for name in names if not str(runtime.root).startswith(name)}
 
 
-def segment(runtime, work, task):
+def segment(runtime, work, task, plain, minutes):
     python, environment = str(runtime.python()), {**os.environ, **runtime.environment(), "RTSEG_APP_ROOT": str(ROOT)}
     job = work / f"job {task}"
     (job / "output").mkdir(parents=True)
+    if plain:
+        job = local_runtime.plain_path(job)
     nifti = work / "example_ct.nii.gz"
     if not nifti.exists():
-        with urllib.request.urlopen(IMAGE) as response:
+        with runtime._opener().open(IMAGE) as response:
             nifti.write_bytes(response.read())
     subprocess.run([python, __file__, "--write-series", str(nifti), str(job / "input")], env=environment, check=True)
     result = job / "output" / f"{task}_RTSTRUCT.dcm"
     started = time.monotonic()
-    run = subprocess.run([python, str(ROOT / "run_task.py"), str(job), task], env=environment, stderr=subprocess.PIPE,
-                         text=True, encoding="utf-8", errors="replace")
-    print(run.stderr[-6000:], flush=True)
-    way = "run_task.py"
-    if run.returncode and sys.platform == "win32" and "fcntl" in run.stderr:
-        # Until run_task.py works on Windows, its four steps for a TotalSegmentator task are called directly.
-        way = "the direct steps (run_task.py needs POSIX)"
-        model_input, prediction, labels = job / "input.nii.gz", job / "prediction.nii.gz", job / "labels.json"
-        class_map = ("import json,sys; from totalsegmentator.map_to_binary import class_map; "
-                     "open(sys.argv[2],'w').write(json.dumps({str(k): v for k, v in class_map[sys.argv[1]].items()}))")
-        for command in (
-                [python, "-c", class_map, task, labels],
-                [python, ROOT / "dicom_series_to_nifti.py", job / "input", model_input],
-                [Path(python).with_name("TotalSegmentator.exe"), "-i", model_input, "-o", prediction, "--task", task,
-                 "--ml", "--device", environment["RTSEG_DEVICE"], "--nr_thr_saving", "1"],
-                [python, ROOT / "keep_labels.py", prediction, labels],
-                [python, ROOT / "convert_validate_rtstruct.py", "--prediction", prediction, "--model-input", model_input,
-                 "--dicom", job / "input", "--output", result, "--labels", labels]):
-            subprocess.run([str(part) for part in command], env=environment, check=True)
-    elif run.returncode:
-        raise SystemExit(f"run_task.py failed for {task}")
+    with open(job / "task.log", "w+b") as log:
+        process = subprocess.Popen([python, str(ROOT / "run_task.py"), str(job), task], env=environment, stdout=log,
+                                   stderr=subprocess.STDOUT, **group_options())
+        try:
+            code = process.wait(minutes * 60)
+        except subprocess.TimeoutExpired:
+            stop_group(process, 5)
+            code = f"no result after {minutes} minutes"
+        log.seek(0)
+        print(log.read().decode("utf-8", "replace").replace("\r", "\n")[-6000:], flush=True)
+    if code:
+        raise SystemExit(f"run_task.py failed for {task}: {code}")
     seconds = time.monotonic() - started
     names = subprocess.run([python, __file__, "--read-result", str(result)], env=environment, check=True,
                            capture_output=True, text=True).stdout.strip()
@@ -147,7 +142,7 @@ def segment(runtime, work, task):
         import resource
         peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * (1 if sys.platform == "darwin" else 1024) / 1e9
         peak = f", largest process {peak:.1f} GB"
-    note(f"`{task}` through {way} on `{environment['RTSEG_DEVICE']}`: validated RTSTRUCT in {seconds:.0f} s"
+    note(f"`{task}` through run_task.py on `{environment['RTSEG_DEVICE']}`: validated RTSTRUCT in {seconds:.0f} s"
          f" with the weight download{peak}. Contours per structure: {names}")
 
 
@@ -159,7 +154,8 @@ def main():
     parser.add_argument("--cancel-at", type=int, help="cancel once at this progress, then continue")
     parser.add_argument("--expect-failure", help="the installation must fail with this text")
     parser.add_argument("--fake-card", choices=("cu128", "cu126"), help="pretend that this computer has an NVIDIA card")
-    parser.add_argument("--emulated", action="store_true", help="try the x64 packages on a Windows computer with ARM")
+    parser.add_argument("--long-names", action="store_true", help="do not shorten a Windows path with other letters")
+    parser.add_argument("--minutes", type=int, default=30, help="time limit of one segmentation")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--write-series", nargs=2, type=Path)
     parser.add_argument("--read-result", type=Path)
@@ -169,7 +165,6 @@ def main():
     if options.read_result:
         return read_result(options.read_result)
 
-    import local_runtime
     if options.fake_card:
         name, compute = {"cu128": ("RTX 5070", "12.0"), "cu126": ("GTX 1080 Ti", "6.1")}[options.fake_card]
         local_runtime.nvidia_programs = lambda: ["nvidia-smi"]
@@ -181,9 +176,6 @@ def main():
     started = time.monotonic()
     hardware = runtime.hardware()
     note(f"### {sys.platform}, `{options.device or 'default'}`\n`{json.dumps(hardware)}` in {time.monotonic() - started:.1f} s")
-    if options.emulated:
-        assert not hardware["installable"]
-        runtime._hardware.update(installable=True)
     before = outside(runtime)
     print(runtime.status())
     if runtime.python() is None:
@@ -206,7 +198,7 @@ def main():
     work = root.parent / "check"
     work.mkdir(exist_ok=True)
     for task in options.task:
-        segment(runtime, work, task)
+        segment(runtime, work, task, not options.long_names, options.minutes)
     settings = json.loads((root / "totalsegmentator" / "config.json").read_text(encoding="utf-8"))
     assert settings["send_usage_stats"] is False and settings["prediction_counter"] >= len(options.task), settings
     left = sorted(name for name in outside(runtime) - before if not name.startswith(str(work.parent)))

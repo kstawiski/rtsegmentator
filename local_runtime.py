@@ -34,8 +34,9 @@ import uuid
 import zipfile
 from pathlib import Path
 
+from platform_support import WINDOWS, group_options, replace_file, stop_group
+
 logger = logging.getLogger(__name__)
-WINDOWS = sys.platform == "win32"
 # docs/local-inference.md gives the source of each limit.
 MIN_DRIVER = {"windows": (528, 33), "linux": (525, 60, 13)}
 MIN_GPU_MB = 5500        # a 6 GB card
@@ -50,7 +51,6 @@ FOREIGN = ("PYTHONHOME", "PYTHONPATH", "PYTHONSTARTUP", "PYTHONUSERBASE", "PYTHO
            "__PYVENV_LAUNCHER__", "VIRTUAL_ENV", "CONDA_PREFIX", "_MEIPASS", "_MEIPASS2", "TCL_LIBRARY", "TK_LIBRARY",
            "_PYI_APPLICATION_HOME_DIR", "_PYI_ARCHIVE_FILE", "_PYI_PARENT_PROCESS_LEVEL",
            "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH", "DYLD_INSERT_LIBRARIES")
-NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {}
 STATISTICS_OFF = {"totalseg_id": "rtsegmentator", "send_usage_stats": False, "prediction_counter": 0,
                   "statistics_disclaimer_shown": True}
 
@@ -127,15 +127,14 @@ def folder_size(path) -> int:
     return total
 
 
-def replace(source: Path, target: Path):
-    """os.replace, repeated while a virus scanner holds the new file open on Windows."""
-    for attempt in range(20):
-        try:
-            return os.replace(source, target)
-        except PermissionError:
-            if not WINDOWS or attempt == 19:
-                raise
-            time.sleep(0.25)
+def plain_path(path: Path) -> Path:
+    """The short name of an existing Windows folder such as C:\\Users\\Łukasz, which SimpleITK cannot open for NIfTI files.
+    The path itself when it needs no change or Windows has no short name for it."""
+    if WINDOWS and not str(path).isascii():
+        buffer = ctypes.create_unicode_buffer(32768)
+        if ctypes.WinDLL("kernel32").GetShortPathNameW(str(path), buffer, len(buffer)) and buffer.value.isascii():
+            return Path(buffer.value)
+    return Path(path)
 
 
 def clean_environment() -> dict[str, str]:
@@ -149,7 +148,7 @@ def clean_environment() -> dict[str, str]:
 def output_of(command, timeout=10) -> str | None:
     try:
         result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace",
-                                timeout=timeout, env=clean_environment(), **NO_WINDOW)
+                                timeout=timeout, env=clean_environment(), **group_options())
     except (OSError, subprocess.SubprocessError):
         return None
     return result.stdout.strip() if result.returncode == 0 else None
@@ -229,7 +228,9 @@ def detect() -> dict:
     if name == "macos":
         return detect_mac(found)
     if arch != "x64":
-        found["reason"] = ("PyTorch has no version for the graphics cards of Windows computers with an ARM processor."
+        # Windows 11 runs the packages for x64 processors on ARM, but no NVIDIA driver goes with them.
+        found["installable"] = name == "windows"
+        found["reason"] = ("PyTorch cannot use the graphics of Windows computers with an ARM processor."
                            if name == "windows" else "Local models need a processor of the Intel or AMD type (x64).")
         return found
     found["installable"] = True
@@ -541,7 +542,7 @@ class LocalRuntime:
         folder.mkdir(parents=True, exist_ok=True)
         partial = folder / f"config-{uuid.uuid4().hex}.partial"
         partial.write_text(json.dumps(STATISTICS_OFF), encoding="utf-8")
-        replace(partial, path)
+        replace_file(partial, path)
 
     def _tidy(self):
         """Remove what an interrupted installation, an update or a stopped weight download left behind."""
@@ -653,7 +654,7 @@ class LocalRuntime:
             "python": python.relative_to(self.root).as_posix(), "variant": pins.path.stem, "pins": pins.id,
             "device": device, "torch": result["torch"], "totalsegmentator": result["totalsegmentator"],
             "size_bytes": size}), encoding="utf-8")
-        replace(partial, self.root / "current.json")
+        replace_file(partial, self.root / "current.json")
         delete(self.root / "downloads")
 
     def _finish_packages(self, python: Path):
@@ -712,7 +713,8 @@ class LocalRuntime:
     def _run(self, command, environment, *, timeout, tick=None) -> tuple[int, str]:
         self._log("$ " + subprocess.list2cmdline("..." if part is CHECK else part for part in command))
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, encoding="utf-8", errors="replace", env=environment, cwd=self.root, **NO_WINDOW)
+                                   text=True, encoding="utf-8", errors="replace", env=environment, cwd=self.root,
+                                   **group_options())
         deadline = time.monotonic() + timeout
         try:
             while True:
@@ -728,7 +730,7 @@ class LocalRuntime:
                         tick()
         finally:
             if process.poll() is None:
-                process.kill()
+                stop_group(process, 0)
                 process.communicate()
         self._log(output)
         return process.returncode, output
@@ -793,7 +795,7 @@ class LocalRuntime:
                         self._stop_if(halt)
                         digest.update(chunk)
                 if digest.hexdigest() == item["sha256"]:
-                    return replace(partial, target)
+                    return replace_file(partial, target)
                 damaged += 1
                 if damaged == 2:
                     delete(partial)
