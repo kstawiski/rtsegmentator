@@ -24,6 +24,7 @@ from test_dicom_deidentify import identified, secrets_of  # noqa: E402
 
 ROOT = Path(__file__).parents[1]
 CODE = "4/0Good-Code_x"
+plays_linux = pytest.mark.skipif(sys.platform != "linux", reason="plays a Linux machine")
 
 
 @pytest.fixture
@@ -405,7 +406,7 @@ def portal_module(portal, monkeypatch):
     return portal
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="plays a Linux machine")
+@plays_linux
 def test_colab_result_equals_a_local_run(google, account, models, job, tmp_path, portal_module, monkeypatch, caplog):
     import subprocess
     caplog.set_level("DEBUG")
@@ -479,6 +480,7 @@ def run(account, job, stop=None, report=lambda *a, **k: None, results=None, task
               on_result=lambda *result: (results if results is not None else []).append(result), **options)
 
 
+@plays_linux
 def test_cancelling_during_the_work_releases_the_machine(google, account, models, job):
     stop, moment = threading.Event(), []
 
@@ -543,6 +545,7 @@ def test_unexpected_result_files_are_not_published(google, machine, tmp_path, na
     assert not list(job.rglob("*"))
 
 
+@plays_linux
 def test_one_unusable_result_does_not_stop_the_other_tasks(google, account, models, job, portal_module, monkeypatch):
     from dicom_deidentify import DeidentificationError, SeriesIdentity
     original, seen = SeriesIdentity.restore_rtstruct, []
@@ -559,6 +562,7 @@ def test_one_unusable_result_does_not_stop_the_other_tasks(google, account, mode
     assert "refers to no image" in results[0][2] and not list(job.rglob("*RTSTRUCT.dcm*"))
 
 
+@plays_linux
 @pytest.mark.parametrize("version,available", [("9.9", False), ("1.0", True)])
 def test_a_machine_without_its_gpu_or_its_torch_ends_the_session(google, account, models, job, version, available):
     Path(models["PYTHONPATH"], "torch/__init__.py").write_text(
@@ -568,6 +572,7 @@ def test_a_machine_without_its_gpu_or_its_torch_ends_the_session(google, account
     assert not google.machines and not records(account)
 
 
+@plays_linux
 def test_a_vanished_worker_is_reported(google, account, models, job):
     def report(detail, progress=None, **fields):
         if "Installing" in detail:

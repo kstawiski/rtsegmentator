@@ -24,6 +24,15 @@ def show(text, *, error=False):
         print(text, file=sys.stderr)
 
 
+def boxes():
+    """The open messages of this app on Windows. Other windows can have the same title."""
+    import ctypes
+    found = []
+    while box := ctypes.windll.user32.FindWindowExW(None, found[-1] if found else None, "#32770", NAME):
+        found.append(box)
+    return found
+
+
 def confirm(text, other="Cancel"):
     """Ask before quitting, on the main thread. True means quit."""
     if sys.platform == "win32":

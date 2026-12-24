@@ -30,6 +30,11 @@ def reply(code=200, value=None, content=b""):
     return SimpleNamespace(status_code=code, text=text, content=content or text.encode())
 
 
+def local(path):
+    """The file behind a path of the machine. On Windows the path starts with a drive."""
+    return Path(path.lstrip("/") if os.name == "nt" else path)
+
+
 class Google:
     """answers[(method, path)] holds replies or exceptions that come before the normal behaviour."""
 
@@ -113,7 +118,7 @@ class Google:
                 return reply(201, self.kernels[-1])
             return reply(200, self.kernels)
         if method == "PUT":
-            target = Path(path.removeprefix("/api/contents"))
+            target = local(path.removeprefix("/api/contents"))
             assert self.folder in target.parents
             if value["type"] == "directory":
                 target.mkdir(parents=True)
@@ -122,7 +127,7 @@ class Google:
                 self.uploaded.append((target.name, content))
                 target.write_bytes(content)
             return reply(201, {})
-        target = Path(path.removeprefix("/files"))
+        target = local(path.removeprefix("/files"))
         assert self.folder in target.parents
         return reply(200, content=target.read_bytes()) if target.is_file() else reply(404)
 

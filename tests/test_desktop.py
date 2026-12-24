@@ -106,6 +106,26 @@ def test_the_start_link_works_once_and_sets_a_strict_cookie(guard, outside):
     assert outside.get(link).status_code == 403
 
 
+def test_the_web_browser_gets_a_host_name_of_its_own_on_windows(portal, monkeypatch):
+    """Browsers send a cookie to every port of its host, so 127.0.0.1 would share the session with other servers."""
+    guard = Guard(portal.app, 8123, page=lambda: b"window", on_show=lambda: None)
+    before = guard.link()
+    monkeypatch.setattr("desktop.guard.sys.platform", "win32")
+    guard.leave_window()
+    assert re.fullmatch(r"http://rtsegmentator-[0-9a-f]{16}\.localhost:8123", guard.origin) and not guard.page
+    with TestClient(guard, base_url="http://127.0.0.1:8123", follow_redirects=False) as window:
+        assert window.get(before).status_code == 403
+        window.cookies.set(guard.cookie, guard.session)
+        assert window.get("/api/v1/jobs").status_code == 403
+        assert window.post("/desktop/show", headers={"X-RTsegmentator-Key": guard.show_key}).status_code == 204
+    with TestClient(guard, base_url=guard.origin, follow_redirects=False) as browser:
+        assert browser.get(guard.link()).status_code == 303 and browser.get("/api/v1/jobs").status_code == 200
+    monkeypatch.setattr("desktop.guard.sys.platform", "darwin")
+    guard = Guard(portal.app, 8123)
+    guard.leave_window()
+    assert guard.origin == "http://127.0.0.1:8123"
+
+
 def test_the_start_link_expires(guard, outside, monkeypatch):
     link = guard.link()
     now = time.monotonic()

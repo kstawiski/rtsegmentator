@@ -114,7 +114,7 @@ class Shell:
             self.window.load_url(self.guard.link())
             if not self.files.page["ready"].wait(READY_SECONDS):
                 logger.error("The page did not load in the window; using the web browser")
-                self.guard.page, self.in_browser = None, True
+                self.in_browser = True
                 return self.close()
             if after:
                 after(self)
@@ -195,6 +195,7 @@ class Shell:
     # Web browser instead of a window ----------------------------------------------------------
     def run_browser(self):
         self.in_browser = True
+        self.guard.leave_window()
         processes.open_browser(self.guard.link())
         while True:
             if sys.platform == "win32":

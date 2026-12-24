@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.skipif(not hasattr(os, "O_DIRECTORY"), reason="the ISRT models run on Linux")
 def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeypatch):
     job, folds = tmp_path / 'job', []
     (job / 'input').mkdir(parents=True)

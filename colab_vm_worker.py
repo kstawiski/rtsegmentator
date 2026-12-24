@@ -79,6 +79,10 @@ def start(root):
         process = subprocess.Popen([sys.executable, "-u", str(root / "worker.py"), str(root)], stdin=subprocess.DEVNULL,
                                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     write_json(root / "pid.json", process.pid)
+    for _ in range(500):  # Linux shows the command line, which alive() reads, a moment after the start.
+        if alive(root) or process.poll() is not None:
+            break
+        time.sleep(0.01)
     return {"started": True}
 
 
