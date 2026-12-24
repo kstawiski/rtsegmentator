@@ -373,9 +373,14 @@ class Checks:
         """Without a web view the page opens in the web browser, next to a message that ends the app."""
         wait(lambda: self.shell.in_browser, 60, "the web browser")
         guard = self.shell.guard
-        allowed, asked = guard.signed_in, []
-        guard.signed_in = lambda headers: allowed(headers) and (asked.append(1) or True)
-        wait(lambda: len(asked) > 5, 60, "the page in the web browser")
+        portal, asked = guard.app, []
+
+        async def watched(scope, receive, send):
+            asked.append(scope["path"])
+            await portal(scope, receive, send)
+        guard.app = watched
+        # The scripts of the page ask for this list, so the page runs in the browser with its cookie.
+        wait(lambda: "/api/v1/jobs" in asked, 60, "the page in the web browser")
         time.sleep(5)
         self.screenshot("dialog-" + self.choice.dialog_test)
         # The web browser may be in front with a page of its own, so answer the message directly.
