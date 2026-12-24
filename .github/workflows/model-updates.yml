@@ -1,7 +1,8 @@
 name: model-updates
 
-# TotalSegmentator brings newer models only with a newer version. This check opens one issue when PyPI
+# TotalSegmentator brings newer models only with a newer version. The first check opens one issue when PyPI
 # has a newer version than the one that RTsegmentator pins. Nothing is updated without tests.
+# The second check opens or updates one issue when a publisher has removed or changed a file of another model.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -32,3 +33,21 @@ jobs:
           1. Read the [changes](https://github.com/wasserth/TotalSegmentator/blob/master/CHANGELOG.md) and compare the task and weight tables.
           2. Update \`requirements-worker.txt\` and \`requirements-local/requirements.in\`, then run \`scripts/lock_local_runtime.py\`.
           3. Run the tests and one job for each changed model before a release."
+
+  model-files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask every address in catalog/downloads.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 model_download.py check --report report.md && exit 0
+          test -s report.md
+          title="Model files that are gone or changed"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi
