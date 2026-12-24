@@ -58,17 +58,18 @@ and run `python model_download.py`.
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
 publisher states no licence, ask the publisher before you use the model.
 
-A stopped download continues when you run the same command again. A file with a wrong checksum is deleted. The
-command moves a model into its folder only when all its files are complete, and it does not change models that are
-already there. It needs the program `7z` for two models, COALA and HNLNL.
+A stopped download continues when you run the same command again. A file with a wrong checksum is deleted. Files go
+into the model folder only after they are complete and verified. A model can have several packages, and the command
+installs them one after the other. It does not change files that are already there. To download a model again, delete
+its folder first. Two models, COALA and HNLNL, need the program `7z`.
 
 BiomedParse needs a Hugging Face account. Accept its terms on the
 [model page](https://huggingface.co/microsoft/BiomedParse), create a token there and pass it with `-e HF_TOKEN`.
 
 ## After the download
 
-The files alone do not make a model ready. After each download the command runs the same check as the portal and
-lists what is missing. This is usually the Python environment of the model. The [last table](#environments) lists the
+The files alone do not make a model ready. After the last download the command runs the same check as the portal once
+and lists what is missing. This is usually the Python environment of the model. The [last table](#environments) lists the
 environments and the two scripts that build one. Most models also need the record of a test on your computer, a file in
 the folder `validation`. The command never writes this record. The [model ledger](external-models.md) describes the
 tests that were done.

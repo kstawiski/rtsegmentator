@@ -7892,7 +7892,7 @@
     {
      "url": "https://drive.usercontent.google.com/download?id=1tlv79tgK5ETBFUB3_vgipBPOwZLmpbi8&export=download&confirm=t",
      "bytes": 1180747049,
-     "sha256": "99966571eec06aa843a5312eb6386bd05292483177e483f8d05dfe6e4f127ad4",
+     "sha256": "99966571c068d63c3d22ea5faf10f3b07d75a840353b32380f6bad8c13a86a1f",
      "unpack": "zip",
      "place": {
       "HaN_OAR/1": "testdata/medlsam-structseg-han/HaN_OAR/1",
