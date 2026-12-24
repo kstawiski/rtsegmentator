@@ -2,7 +2,7 @@
 
 RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and keeps your images on your computer. It is research software. Review every contour and every draft against the source images.
 
-The download holds no model software and no model weights.
+The download has 120 to 210 MB and the installed app needs about 500 MB. It holds no model software and no model weights.
 
 ## Download
 

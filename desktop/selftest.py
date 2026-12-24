@@ -377,7 +377,13 @@ class Checks:
         wait(lambda: len(asked) > 5, 60, "the page in the web browser")
         time.sleep(5)
         self.screenshot("dialog-browser")
-        type_keys("", 1)
+        if sys.platform != "win32":
+            return type_keys("", 1)
+        # A new web browser first shows its own welcome page in front, so close the message directly.
+        import ctypes
+        message = ctypes.windll.user32.FindWindowW(None, settings.NAME)
+        assert message, "no message next to the web browser"
+        ctypes.windll.user32.PostMessageW(message, 0x10, 0, 0)  # WM_CLOSE
 
     def close_by_hand(self):
         native = self.shell.window.native
