@@ -1552,6 +1552,34 @@ targetTest('guidelines appear before the contours of the job are checked', async
   clear();
 });
 
+targetTest('guidelines do not wait for the language model, whose note box follows when it answers', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},model_sources:[],supplied_sources:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],parameters:[]};
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  let answer;
+  const reply = data => ({ok:true,text:async () => JSON.stringify(data)});
+  global.fetch = url => url === '/api/v1/llm/status' ? new Promise(resolve => { answer = resolve; }) :
+    Promise.resolve(reply(url.endsWith('/protocols') ? [protocol] : []));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [picker] = host.find('select');
+  assert.ok(picker,'the list is shown');
+  picker.value = 'example';
+  picker.onchange();
+  const answered = host.find('select')[1];
+  answered.value = 'yes';
+  answer(reply({configured:true,model:'m',patient_data_approved:true}));
+  await settle();
+  assert.match(host.textContent,/Propose answers from a clinical note/);
+  assert.equal(host.find('select')[1],answered);
+  assert.equal(answered.value,'yes');
+  clear();
+});
+
 test('admin · sign in, save without echoing the key, test and sign out', async t => {
   global.document = {createElement:tag => new TargetElement(tag)};
   const previous = global.fetch;

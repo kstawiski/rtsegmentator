@@ -1427,7 +1427,7 @@ const GuidelineTargets = (() => {
       el.setAttribute('aria-live','polite');
     }
     const gate = planGate();
-    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {};
+    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {}, offerNote = () => {};
     const planButton = button('Review plan', review);
     const buildButton = button('Start build', build, 'primary');
     planButton.disabled = buildButton.disabled = true;
@@ -1450,13 +1450,12 @@ const GuidelineTargets = (() => {
       controls.replaceChildren();
       protocol = read = null;
       planButton.disabled = true;
-      const status = request('/api/v1/llm/status', {signal}).then(value => { llm = value; }, () => { llm = null; });
+      request('/api/v1/llm/status', {signal}).then(value => { llm = value; offerNote(); }, () => { llm = null; });
       // Checking the contours of a job can take many seconds. The guidelines appear before that.
       const checked = api('/protocols');
       const listed = request('/api/v1/guidelines/protocols', {signal}).catch(() => checked);
       try {
         items = await Promise.race([checked, listed]);
-        await status;
         catalog.replaceChildren();
         if (!items.length) return line(catalog, 'No guidelines available.');
         picker = select(catalog, 'Guideline', items.map(p => [p.id, p.title]), 'Choose a guideline');
@@ -1480,7 +1479,8 @@ const GuidelineTargets = (() => {
             controls.append(button('Clear file', () => { file.value = ''; invalidate(); }));
           }
           accepted = {};
-          const noteBox = llm?.configured && protocol.facts.length ? details(controls, 'Propose answers from a clinical note') : null;
+          const current = protocol, note = node('div');
+          controls.append(note);
           controls.append(node('h3', 'Questions'));
           const questions = protocol.facts.map(f => [f.key, question(controls, f)]);
           const parameters = protocol.parameters.map(p => [p.name, parameter(controls, p)]);
@@ -1492,7 +1492,11 @@ const GuidelineTargets = (() => {
             if (Object.keys(basis).length) record.basis = basis;
             return record;
           };
-          if (noteBox) proposals(noteBox, protocol, questions);
+          offerNote = () => {
+            if (llm?.configured && current.facts.length && !note.childElementCount)
+              proposals(details(note, 'Propose answers from a clinical note'), current, questions);
+          };
+          offerNote();
         };
         const complete = await checked;
         for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
