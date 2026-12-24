@@ -3351,7 +3351,7 @@ def queue_ready_job(job: Path, data: dict):
 def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
     postprocessing = validate_postprocess(postprocess, models)
     items = validate_job_selection(models, tasks())
-    await run_in_threadpool(require_compute, models)
+    require_compute(models)
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; out=job/"output"; inp.mkdir(parents=True); out.mkdir()
     total=0; expanded=0; files=visible_files(files)
     try:

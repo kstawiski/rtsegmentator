@@ -195,7 +195,7 @@ def test_zip_members_with_forbidden_names_keep_every_image(portal, synthetic_ct,
             target.write(path, f"study/con/IM:{index}")
     received = tmp_path / "received"
     received.mkdir()
-    portal.safe_extract(archive, received)
+    portal.safe_extract(archive, received, portal.MAX_BYTES)
     series, = portal.inspect_upload(received)["series"]
     assert series["slices"] == 12
 
