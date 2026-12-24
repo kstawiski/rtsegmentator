@@ -376,14 +376,17 @@ def sentences(answer, section, sources, structures, report=False, findings=None)
             kept.append(dict(text=text, ids=ids))
             words = missing(spell_sides(text), "\n".join(map(stated, cited))) if cited else []
             if words:
-                kept[-1]["not_in_findings"] = words
+                kept[-1]["not_in_examination" if section == "technique" else "not_in_findings"] = words
     return kept, rejected
+
+
+NEW_WORDS = dict(not_in_findings="Not in the cited findings", not_in_examination="Not in the examination entered")
 
 
 def bullets(kept):
     return [f"- {escape(row['text'])} [{', '.join(map(escape, row['ids']))}]" +
-            (f"\n  - Not in the cited findings: {escape(', '.join(row['not_in_findings']))}."
-             if "not_in_findings" in row else "") for row in kept]
+            "".join(f"\n  - {note}: {escape(', '.join(row[key]))}." for key, note in NEW_WORDS.items() if key in row)
+            for row in kept]
 
 
 def finish(lines, rejected):
@@ -412,7 +415,8 @@ def draft_record(client, data):
     kept, rejected = {}, []
     for section in sections:
         if section == "technique":
-            evidence, group = {"examination": display(data["examination"])}, None
+            evidence = {"examination": display(data["examination"])}
+            group = {k: dict(text=text) for k, text in evidence.items()}
         else:
             evidence, group = sources, findings
         kept[section], failed = sentences(answer, section, evidence, names, report=True, findings=group)

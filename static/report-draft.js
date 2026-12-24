@@ -19,8 +19,8 @@ const ReportDraft = (() => {
     'unsupported number':'It gives a number that the findings it cites do not contain.',
     'measurement of the other side':'It gives a measurement that the findings it cites state for the other side.',
     'unsupported dimensions':'It gives dimensions that no single finding it cites contains.',
-    'lost negation':'The findings it cites only say what is absent, but the sentence does not.',
-    'added negation':'It denies something that the findings it cites state.'
+    'lost negation':'The items it cites only say what is absent, but the sentence does not.',
+    'added negation':'It denies something that the items it cites state.'
   };
   const reasonText = code => Object.hasOwn(reasons, code) ? reasons[code] : code;
 
@@ -64,7 +64,8 @@ const ReportDraft = (() => {
     (id === 'examination' ? examinationText(data.examination) : findingText(data.findings.find(f => f.id === id)));
 
   const newWords = sentence => sentence.not_in_findings ?
-    'Not in the cited findings: ' + sentence.not_in_findings.join(', ') + '.' : '';
+    'Not in the cited findings: ' + sentence.not_in_findings.join(', ') + '.' : sentence.not_in_examination ?
+    'Not in the examination entered: ' + sentence.not_in_examination.join(', ') + '.' : '';
 
   function plainText(draft) {
     return ['DRAFT. ' + NOTICE, ...Object.entries(sections).filter(([key]) => draft.sections[key].length)

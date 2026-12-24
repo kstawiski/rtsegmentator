@@ -275,7 +275,8 @@ character limit on the Admin page. The portal sends only the document and stores
 ```
 
 A kept sentence of the findings or the impression can also have `not_in_findings`, the list of its words
-that the cited findings do not contain.
+that the cited findings do not contain. A kept sentence of the technique can have `not_in_examination`, the words
+that the examination does not contain.
 
 `ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
 

@@ -1929,6 +1929,8 @@ test('report draft · copy leaves out rejected sentences and Markdown keeps ever
     '## Findings not used in the draft\n\n- Finding 2: Two &lt;b&gt;.','- Clinical question: Why?','## Limits of the checks\n\nLimits.'])
     assert.ok(markdown.includes(part),part);
   assert.doesNotMatch(markdown,/## Technique/);
+  draft.sections.technique = [{text:'A liver mass.',ids:['examination'],not_in_examination:['liver','mass']}];
+  assert.ok(reportDraft.markdown(draft,data).includes('- A liver mass. [Examination]\n  - Not in the examination entered: liver, mass.\n'));
 });
 
 test('report draft · nothing is stored and model text never becomes HTML', () => {

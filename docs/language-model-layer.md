@@ -301,7 +301,8 @@ decision. “No enlarged nodes” passes for “Small nodes”, because it denie
 Under a kept sentence of the findings or the impression, the draft lists the words that none of its findings
 contain, for example *Not in the cited findings: hepatic, metastases.* Words are compared by their beginning, and
 common report words are left out. The list is a hint, because an impression can name a diagnosis that the
-findings do not contain. Check these words first.
+findings do not contain. Check these words first. A sentence of the technique is compared with the examination in
+the same way, and its words follow *Not in the examination entered*.
 
 The checks compare citations, numbers, units, codes, structure names and words for direction, side, limit, obligation and build state with the cited items. In a report draft they also reject a measurement that the cited findings give only for the other side, dimensions that no single cited finding contains, and a sentence that loses or adds a negation when the cited findings are all negative or all positive. Below a kept sentence the draft lists the words that the cited findings do not contain. They can be correct, for example in a diagnosis. The checks cannot detect every changed negation, and in a plan explanation they detect none. They also cannot detect two sides exchanged within one sentence, a wrong relation between two true items, a wrong inference from true findings, a wrong synonym or anatomical term, omission of an important item or misplaced emphasis.
 
