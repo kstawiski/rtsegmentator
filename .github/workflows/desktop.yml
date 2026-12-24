@@ -2,9 +2,6 @@ name: desktop
 
 # Windows and macOS apps. release.yml calls this workflow for a tag, after it has published the release.
 on:
-  push:
-    # Until the apps are part of main, where pull requests build them.
-    branches: ["feature/desktop-apps", "v12/shell"]
   pull_request:
     # What the app does not contain.
     paths-ignore: ["**.md", "docs/**", "tests/**", "deploy/**", "docker/**", "scripts/**", "Dockerfile", "compose*.yaml",

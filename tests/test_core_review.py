@@ -13,12 +13,15 @@ import time
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pydicom
 import pytest
+import SimpleITK as sitk
 from fastapi.testclient import TestClient
 from pydicom.uid import generate_uid
 
 import rtseg_client
+from dicom_series import ordered_dicom_files, series_reader
 
 
 def make_job(portal, name, created=1, status='queued', **extra):
@@ -216,7 +219,17 @@ def other_size(files):
                                 PixelData=bytes(2 * 16 * 32))}
 
 
+def other_spacing(files):
+    return {'coarse.dcm': edited(files[0], SOPInstanceUID=generate_uid(), ImagePositionPatient=[0, 0, 100],
+                                 PixelSpacing=[2, 2])}
+
+
+def repeated_uid_with_other_spacing(files):
+    return {'again.dcm': edited(files[0], PixelSpacing=[2, 2])}
+
+
 @pytest.mark.parametrize('extra,reason', [
+    (other_spacing, 'different pixel spacing'), (repeated_uid_with_other_spacing, 'SOP Instance UID'),
     (second_phase, '24 images but only 12 slice positions'), (localizer, 'image orientations'),
     (multi_frame, 'multi-frame'), (repeated_uid, 'SOP Instance UID'), (other_size, 'different size')])
 def test_a_series_that_is_not_one_volume_is_refused_before_a_job_starts(portal, synthetic_ct, monkeypatch, extra, reason):
@@ -231,6 +244,29 @@ def test_a_series_that_is_not_one_volume_is_refused_before_a_job_starts(portal, 
                         files=[('files', (name, data)) for name, data in payload.items()])
     assert reply.status_code == 400 and reason in reply.json()['detail']
     assert not list(portal.BASE.glob('*/job.json'))
+
+
+@pytest.mark.parametrize('change', [
+    {'ImageOrientationPatient': [1, 0, 0, 0, -1, 0]}, {'PixelSpacing': [2, 2]}, {'FrameOfReferenceUID': '1.2.3'}])
+def test_conversion_refuses_images_that_are_not_one_volume(synthetic_ct, change):
+    # The first image gave all others its orientation and pixel size.
+    path = sorted(synthetic_ct.iterdir())[5]
+    path.write_bytes(edited(path, **change))
+    with pytest.raises(ValueError, match='mixes images'):
+        ordered_dicom_files(synthetic_ct)
+
+
+@pytest.mark.parametrize('first,second', [
+    ((-5, '<i2'), (50000, '<u2')), ((5, '<u2'), (-5, '<i2')), ((5, 'u1'), (500, '<u2'))])
+def test_images_that_store_their_pixels_differently_keep_their_values(synthetic_ct, first, second):
+    files = sorted(synthetic_ct.iterdir())[:2]
+    for path, (value, kind) in zip(files, (first, second)):
+        pixels = np.full((32, 32), value, kind)
+        bits = pixels.itemsize * 8
+        path.write_bytes(edited(path, BitsAllocated=bits, BitsStored=bits, HighBit=bits - 1,
+                                PixelRepresentation=int(kind == '<i2'), PixelData=pixels.tobytes()))
+    volume = sitk.GetArrayFromImage(series_reader([str(path) for path in files]).Execute())
+    assert [volume[0].max(), volume[1].max()] == [first[0], second[0]]
 
 
 @pytest.mark.parametrize('b_values', [False, True])

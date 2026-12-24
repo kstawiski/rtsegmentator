@@ -1,5 +1,123 @@
 # Changelog
 
+## 1.2.0 — 2026-12-24
+
+RTsegmentator is now also an app for Windows and macOS. It runs the TotalSegmentator
+models on your own computer or, if the computer is not suitable, on a GPU in your own
+Google Colab account. This release also corrects errors in contours, structure names
+and PET values. The next section lists the earlier results to repeat.
+
+RTsegmentator is research software. Review every contour, target volume and report draft
+against the source images. The export checks do not show that a contour is anatomically
+or clinically correct.
+
+### Repeat these earlier results
+
+Repeat the job with this version if you use results of version 1.1.0 or earlier that
+belong to one of these groups.
+
+- **Spinal nerve rootlets (`sct_rootlets`).** Every rootlet had the name of the next
+  level down. The C5 rootlets were called C6.
+- **ISRT models with PET.** The SUV was wrong if the PET was corrected for decay to the
+  injection time, if the series time was that of a later reconstruction, or if the
+  injection time was given in another time zone than the scan. An FDG PET corrected to the injection
+  time gave an SUV 1.46 times too high one hour after the injection.
+- **ISRT CT models.** If one of the three folds gave no result, the previous fold was
+  counted twice.
+- **Series that are not one volume.** A series with two phases or two images at the same
+  slice position could give contours on a distorted or mirrored volume. The export checks
+  did not notice this.
+- **Images with their own rescale values.** If the first image of a series had a rescale
+  slope of 1, the values of the other images could be rounded or wrong. This concerns
+  mainly PET. The same could happen if the images of one series stored their pixels in
+  different formats.
+- **Structures with thin walls or single-pixel spurs.** The RTSTRUCT could enclose too
+  little area on such a slice, in our tests up to 61% less. A planning system then
+  calculates too small a volume.
+- **AI report draft for CT.** The volumes of structures with a hole were too large.
+
+### Windows and macOS apps
+
+- Download the app for Windows, for a Mac with Apple silicon or for a Mac with an Intel
+  processor from this release. The
+  [installation guide](https://kstawiski.github.io/rtsegmentator/desktop/) shows each step.
+- Windows and macOS warn at the first start, because the files have no commercial
+  certificate yet. The guide explains how to open the app and how to check the download.
+- The app has the same pages as the portal. It keeps your images on your computer unless
+  you choose Google Colab or connect a language model.
+- On the Compute page you choose where the models run. The automatic choice prefers your
+  own computer.
+- The app runs the TotalSegmentator tasks that need no licence key. The other models of
+  the catalog need a server installation.
+
+### Models on your own computer
+
+- The app checks the computer and says whether it can run the models. It needs a suitable
+  NVIDIA graphics card or a Mac with Apple silicon, and 16 GB of memory.
+- One button installs the model software in the app's own folder, without administrator
+  rights. See
+  [Local models](https://kstawiski.github.io/rtsegmentator/local-inference/).
+
+### Google Colab
+
+- Sign in with your Google account and accept the conditions. The app then starts a GPU
+  session for each job, saves each result and ends the session. No terminal or notebook is
+  needed.
+- Before the upload, the app builds new DICOM files without the patient's name, number,
+  dates, institution and descriptions, and with random UIDs. It puts the original
+  identifiers back into the RTSTRUCT on your computer.
+- Text drawn into the images and the surface of the face stay in the pixels. The app
+  refuses series that are marked as having burned-in text.
+  [Google Colab](https://kstawiski.github.io/rtsegmentator/colab/) lists every attribute
+  that is sent.
+
+### Jobs
+
+- You can cancel a queued or running job on the page, through the API and with
+  `rtseg_client.py cancel`. Models that finished before keep their results.
+- The portal refuses a series that is not one volume, or that lacks the position, spacing
+  or identifiers that contours need, before the job starts. It names the cause. Such jobs
+  used to fail after the model had run.
+- Missing patient data, dates or descriptions and stray files such as an RTSTRUCT, a dose
+  or a localizer no longer stop a job.
+- The portal also refuses a series whose images differ in pixel spacing or whose spacing
+  between slices is given as 0.
+- The ISRT models with PET refuse a series that does not say how its decay was corrected,
+  or that names the time zone of the injection but not the one of the scan.
+- A tilted CT no longer fails a job with the prostate crop. The segmentation stays, and a
+  note says why there is no crop.
+- A folder copied from a Mac, a file name of any length and an image that was uploaded
+  twice no longer cause errors.
+- The portal starts even if the SSH worker does not answer. Before it runs an interrupted
+  job again, it stops the model that is still running on the worker.
+- An upload check that a restart interrupted ends with a message. It used to wait for ever.
+- `MAX_UPLOAD_BYTES` now also limits the unpacked size of all ZIP archives of one upload.
+- A damaged file of one external model no longer makes all external models unavailable.
+
+### Page, targets and report drafts
+
+- The viewer shows images with non-square pixels in their real proportions.
+- The Targets tab opens faster after a restart, and it keeps your answers if the check of
+  the contours fails.
+- A proposed answer now shows the sentences around the quoted words.
+- The technique of a report draft passes the same checks as the other sentences. The
+  draft lists its words that the examination does not contain.
+- The job page keeps the keyboard focus and selected text while it refreshes. The Admin
+  page keeps your entries if the session ends.
+
+### Client and MCP server
+
+- `rtseg_client.py` downloads a result again if the connection ends early. It used to save
+  the incomplete file. A failed download no longer stops the rest of a batch.
+- An assistant sees which models cannot run and why the portal rejected a request.
+
+### Installation
+
+- The test suite now also runs on Windows, on macOS and with Python 3.12.
+- The Compose files now name the image `rtsegmentator:1.2`.
+- [Upgrade notes for 1.2.0](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#from-110-to-120)
+  list the models that need a new acceptance test on your worker.
+
 ## 1.1.0 — 2026-12-24
 
 After a segmentation job, the portal can now build draft target volumes and organs at

@@ -214,6 +214,7 @@ html{scroll-padding-bottom:var(--selection-tray-space,0px)}
 .review-card li{margin-bottom:.75rem}
 .review-card li:last-child{margin-bottom:0}
 .review-card .small{display:block}
+.review-card button{margin-top:1rem}
 .sequence-roles{min-width:0;margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:.75rem}
 .sequence-roles legend{font-weight:700;padding:0 .4rem}
 .sequence-roles label{display:block;margin:.9rem 0 .35rem;font-weight:600}
@@ -429,7 +430,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 /* Several series share one selection; preview and processing selection stay distinct. */
 .series-card.is-previewed{outline:2px solid var(--coral);outline-offset:3px}
 .series-card .series-warning{margin:.4rem 0;color:var(--teal-deep)}
-.series-card button{margin-top:.5rem;padding:.25rem .7rem;font-size:.8rem}
+.series-card button{display:block;margin-top:.5rem;padding:.25rem .7rem;font-size:.8rem}
 .model-row{padding:.55rem .8rem;gap:.6rem}
 .model-row>div{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .7rem}
 .model-row .model-title{font-size:.9rem;flex:0 1 auto}

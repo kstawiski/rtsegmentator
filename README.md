@@ -1,8 +1,8 @@
 # RTsegmentator
 
-RTsegmentator is a DICOM RT segmentation portal and API. Upload DICOM CT, MR or PET series, select compatible segmentation models, and download RTSTRUCT contours checked against the source images. Run the portal with a local GPU or an SSH GPU worker.
+RTsegmentator is a DICOM RT segmentation portal and API. Upload DICOM CT, MR or PET series, select compatible segmentation models, and download RTSTRUCT contours checked against the source images. Run the portal with a local GPU or an SSH GPU worker, or install the [desktop app](docs/desktop.md) for Windows or macOS.
 
-[Documentation](https://kstawiski.github.io/rtsegmentator/) · [Model catalog](docs/models.md) · [Automation API](docs/API.md) · [Python client](docs/client.md) · [Changelog](CHANGELOG.md)
+[Download the app](https://github.com/kstawiski/rtsegmentator/releases/latest) · [Documentation](https://kstawiski.github.io/rtsegmentator/) · [Model catalog](docs/models.md) · [Automation API](docs/API.md) · [Python client](docs/client.md) · [Changelog](CHANGELOG.md)
 
 > **Research use only.** Review every contour before clinical use. Technical execution and geometry checks do not establish clinical accuracy or manuscript readiness.
 
@@ -35,6 +35,17 @@ Segmentation, export and jobs:
 - Submit series in batch and verify downloaded packages with `rtseg_client.py`, a standard-library Python client and command-line tool ([client](docs/client.md)).
 
 The committed metadata describes 279 tasks ([model catalog](docs/models.md)). One captured deployment catalog contained 253 tasks, 182 enabled. These are snapshot counts, not guarantees for a fresh installation. The installed TotalSegmentator version, model assets, enabled list and orientation markers determine `/api/v1/models`. Disabled models remain visible with their restrictions.
+
+## Desktop app for Windows and macOS
+
+Download the app from the [latest release](https://github.com/kstawiski/rtsegmentator/releases/latest) and follow the [installation guide](docs/desktop.md). It opens the portal in its own window and needs no server, terminal or administrator rights.
+
+The app runs the TotalSegmentator tasks that need no licence key, in one of two places:
+
+- on your own computer, if it has a suitable NVIDIA graphics card or Apple silicon ([local models](docs/local-inference.md));
+- on a GPU in your own Google Colab account. The app removes the patient's identity from the DICOM files before the upload ([Google Colab](docs/colab.md)).
+
+The other models of the catalog need a server installation.
 
 ## Quick start: local GPU container
 
@@ -78,7 +89,7 @@ Build the documentation website with `pip install -r requirements-docs.txt` and 
 
 Run the browser UI regression checks with `python3 tests/ui_browser_server.py`, open `http://127.0.0.1:18743/__qa`, and choose **Run checks**. The harness serves synthetic API responses and checks the real UI at 1024, 1280 and 1440 pixels. It does not run models. Add `?desktop` to the address for the checks of the desktop app. Run it in a foreground tab or a headless browser: background tabs pause the ResizeObserver that reserves space for the selection tray, so the tray checks fail there.
 
-CPU tests use synthetic images. Inference needs the separate model/runtime bundle and compatible GPU software. Colab and automatic fallback code are retained for compatibility; the documented deployment examples use local or SSH workers.
+CPU tests use synthetic images. Inference needs the separate model/runtime bundle and compatible GPU software. The server modes `WORKER_MODE=colab` and `auto` are retained for compatibility; the documented deployment examples use local or SSH workers. The desktop app has its own Colab connection.
 
 ## Source and documentation
 
@@ -89,6 +100,8 @@ CPU tests use synthetic images. Inference needs the separate model/runtime bundl
 - `crop_prostate_sbrt.py`: standalone CPU crop tool.
 - `catalog/`, `labels/`, `models/manifests/`, `models/patches/`: task definitions, labels and upstream compatibility records.
 - `result_manifest.py`, `schemas/result-manifest-1.0.schema.json`: the result manifest and its JSON Schema.
+- `desktop/`, `packaging/`: the desktop app and its build for Windows and macOS.
+- `portal_compute.py`, `local_runtime.py`, `colab_backend.py`, `colab_vm_worker.py`, `dicom_deidentify.py`: where the app runs the models, the installation of the local models, and the Google Colab connection.
 - `rtseg_client.py`: standard-library API client and command-line tool (vendored unchanged by RTpipeline).
 - `guidelines/`, `guideline_registry/`, `plan_targets.py`, `guideline_watch.py`: guideline protocols and sources, the planner and the search for newer guidelines.
 - `target_engine/`, `build_targets.py`, `portal_targets.py`: construction of target volumes and the Targets tab routes.

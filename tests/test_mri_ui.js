@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {roleCandidates,reviewedRole,roleOptionLabel,seriesPlan,roleChoicesForSubmit}=require('../static/app.js');
+const {blockedReason,preselectSeries,roleCandidates,reviewedRole,roleOptionLabel,seriesPlan,roleChoicesForSubmit}=require('../static/app.js');
 const roles=[{role:'t2w',modality:'MR',label:'T2W',required:true},{role:'adc',modality:'MR',label:'ADC map',required:true},{role:'hbv',modality:'MR',label:'High b-value DWI',required:true}];
 const primary={key:'t2',modality:'MR',study_uid:'study',frame_uid:'frame',description:'T2 axial',rows:8,columns:8,slices:3};
 const adc={...primary,key:'adc',description:'ADC map',is_adc:true};
@@ -104,6 +104,19 @@ test('assessment failure blocks reference and companion selection with a reason'
   assert.match(plan.reason,/assessment/);
 });
 
+
+test('a series that is not one volume is never the main series but still supplies diffusion images',()=>{
+  const problem='The series has 6 images but only 3 slice positions';
+  const mixed={...dwi,slices:24,volume_problem:problem},mixedAdc={...adc,volume_problem:problem};
+  assert.deepEqual(preselectSeries([mixed]),[]);
+  assert.deepEqual(preselectSeries([{...primary,slices:24},mixed]),['t2']);
+  assert.equal(blockedReason(single,mixed,[mixed]),problem);
+  assert.equal(reviewedRole(primary,[primary,adc,mixed],roles[2]).choice.b_value,1400);
+  assert.deepEqual(roleCandidates(primary,[primary,mixedAdc,mixed],roles[1]),[]);
+  assert.equal(reviewedRole(primary,[primary,mixedAdc,mixed],roles[1],{adc:{series_key:'adc'}}).reason,problem);
+  const [plan]=seriesPlan([primary],new Set([multi.name]),[multi],[primary,adc,mixed]);
+  assert.deepEqual(plan.models,[multi]);
+});
 
 test('submitting suggested roles preserves automatic versus user selection',()=>{
   assert.deepEqual(roleChoicesForSubmit(roles,{}),{});

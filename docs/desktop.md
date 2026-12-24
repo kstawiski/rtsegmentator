@@ -1,6 +1,6 @@
 # Desktop app
 
-RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and stores your images on your computer. Data leaves the computer only through functions that you set up yourself, such as a language model. RTsegmentator is research software. Review every contour and every draft against the source images.
+RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and stores your images on your computer. Data leaves the computer only through functions that you set up yourself, such as Google Colab or a language model. RTsegmentator is research software. Review every contour and every draft against the source images.
 
 The download has 120 to 210 MB and the installed app needs about 500 MB. It holds no model software and no model weights.
 
@@ -49,6 +49,19 @@ The **Tools** menu prints the page, opens the [automation API](API.md) and shows
 RTsegmentator runs once per user. Opening it again brings its window to the front. If you close the window during a job, the app asks first. If you quit anyway, the job stops and starts again when you next open the app.
 
 The window needs Microsoft Edge WebView2, which is part of Windows 11 and of most Windows 10 computers. Without it, RTsegmentator opens in your web browser and shows a small message. Keep that message open while you work, and choose **OK** there to quit. To get the window, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and start the app again.
+
+## Choose where the models run
+
+Open the **Compute** page before the first job. The app runs the models in one of two places:
+
+- **On this computer.** No image leaves it. You need a suitable NVIDIA graphics card or a Mac with Apple silicon, and the app downloads the model software once. See [Local models](local-inference.md).
+- **On Google Colab.** The app uses a GPU in your own Google account and removes the patient's identity from the DICOM files before the upload. See [Google Colab](colab.md).
+
+With the automatic choice, the app uses this computer if it can and Google Colab otherwise. It never uses Google Colab before you sign in and accept the conditions.
+
+The app offers the TotalSegmentator tasks that need no licence key. The other models of the [catalog](models.md) need a [server installation](DEPLOYMENT.md).
+
+The **Targets** tab can use only the contours that a job has. TotalSegmentator does not draw most of the structures that the [guidelines](guideline-targets.md) ask for. Draw the missing ones in your planning system and supply them there as an RTSTRUCT.
 
 ## Where your data is
 

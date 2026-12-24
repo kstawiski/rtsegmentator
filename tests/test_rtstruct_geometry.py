@@ -120,11 +120,13 @@ def test_regular_stack_equivalence_to_rt_utils(synthetic_ct, tmp_path, iop, spac
 def test_per_slice_origin_orientation_and_spacing(synthetic_ct, tmp_path):
     source = tmp_path / "source"
     paths = make_series(synthetic_ct, source)
-    # Modify a middle slice: the NIfTI header still describes the first slice.
+    # A middle slice differs as much as one volume allows. The NIfTI header still describes the first slice.
     ds = pydicom.dcmread(paths[3])
+    column, row = np.array([np.cos(.008), np.sin(.008), 0]), np.array([-np.sin(.008), np.cos(.008), 0])
+    height, width = np.asarray(ds.PixelSpacing, dtype=float) * 1.0008
     ds.ImagePositionPatient = [34.25, -61.5, 18.0]
-    ds.ImageOrientationPatient = [0.8, 0.6, 0, -0.6, 0.8, 0]
-    ds.PixelSpacing = [2.3, 0.7]
+    ds.ImageOrientationPatient = [*column, *row]
+    ds.PixelSpacing = [height, width]
     ds.save_as(paths[3], enforce_file_format=True)
     image_path, prediction, mask = inputs(source, tmp_path)
     result, output = convert(source, tmp_path, image_path, prediction)
@@ -132,9 +134,9 @@ def test_per_slice_origin_orientation_and_spacing(synthetic_ct, tmp_path):
     contour = next(c for c in pydicom.dcmread(output).ROIContourSequence[0].ContourSequence
                    if c.ContourImageSequence[0].ReferencedSOPInstanceUID == ds.SOPInstanceUID)
     points = np.asarray(contour.ContourData).reshape(-1, 3) - np.asarray(ds.ImagePositionPatient)
-    xy = np.column_stack((points @ np.array([0.8, 0.6, 0]) / .7,
-                          points @ np.array([-.6, .8, 0]) / 2.3))
-    assert np.array_equal(rasterize([xy], (32, 48)), mask[:, :, 3].T)
+    xy = np.column_stack((points @ column / width, points @ row / height))
+    assert np.allclose(xy, np.round(xy), atol=2e-3)  # The geometry of the first slice is 0.3 pixels off here.
+    assert np.array_equal(rasterize([np.round(xy)], (32, 48)), mask[:, :, 3].T)
 
 
 @pytest.mark.parametrize("corruption", ["spacing", "off-plane", "wrong-uid", "reflection", "missing-polygon"])

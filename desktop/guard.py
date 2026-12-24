@@ -5,6 +5,7 @@ expected Host and, when it changes something, the expected Origin.
 """
 import hmac
 import secrets
+import sys
 import time
 from pathlib import Path
 from urllib.parse import parse_qs
@@ -22,11 +23,22 @@ def own_path(path):
 class Guard:
     def __init__(self, app, port, *, page=None, on_show=None):
         self.app, self.page, self.on_show = app, page, on_show
-        self.host = f"127.0.0.1:{port}"
+        self.address = self.host = f"127.0.0.1:{port}"
         self.origin = f"http://{self.host}"
         self.cookie = f"rtsegmentator_{port}"
         self.session, self.show_key = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         self.tickets = {}
+
+    def leave_window(self):
+        """The page continues in the web browser, which sends cookies to every port of a host.
+
+        A name of its own keeps the session away from the other local servers that the person opens. Browsers on
+        Windows take every name under localhost for this computer. Safari does not.
+        """
+        self.page = None
+        if sys.platform == "win32":
+            self.host = f"rtsegmentator-{secrets.token_hex(8)}.localhost:{self.address.partition(':')[2]}"
+            self.origin = f"http://{self.host}"
 
     def link(self, path="/"):
         """A link that opens `path` once, within two minutes."""
@@ -50,7 +62,7 @@ class Guard:
             return
         headers = {key.decode("latin-1").lower(): value.decode("latin-1") for key, value in scope["headers"]}
         path, method = scope["path"], scope["method"]
-        if headers.get("host") != self.host:
+        if headers.get("host") != self.host and (path, headers.get("host")) != (SHOW, self.address):
             return await reply(send, 403, REFUSED)
         if path == START:
             ticket = parse_qs(scope["query_string"].decode("latin-1")).get("ticket", [""])[0]

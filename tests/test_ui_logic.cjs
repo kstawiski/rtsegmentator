@@ -848,9 +848,10 @@ targetTest('a 409 build refusal clears the preview until the plan is reviewed ag
     return {ok:true,text:async () => JSON.stringify(route === '/abc' ? record : [])};
   };
   const settle = () => new Promise(resolve => setImmediate(resolve));
-  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name);
+  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name,
+    name => name === 'test_task' ? 'Needs an RTsegmentator server.' : '');
   await settle();
-  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model/);
+  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model\. Needs an RTsegmentator server\./);
   const [form] = host.find('form');
   const [picker] = host.find('select');
   picker.value = 'example';
@@ -1553,7 +1554,8 @@ targetTest('no note box without a configured model, and an approved model needs 
     url.endsWith('/protocols') ? [protocol] : [])});
   const settle = () => new Promise(resolve => setImmediate(resolve));
   for (const [state, box, confirm] of [[status,false,false],
-    [{configured:true,model:'m',patient_data_approved:true},true,false]]) {
+    [{configured:true,model:'m',patient_data_approved:true},true,false],
+    [{configured:true,model:'m',patient_data_approved:false,own_settings:true},true,true]]) {
     status = state;
     const clear = targets.mount(host,'example',() => {});
     await settle();
@@ -1562,7 +1564,7 @@ targetTest('no note box without a configured model, and an approved model needs 
     picker.onchange();
     assert.equal(/Propose answers from a clinical note/.test(host.textContent),box);
     assert.equal(/The note is invented/.test(host.textContent),confirm);
-    if (box) assert.match(host.textContent,/approved this model for patient data/);
+    if (box) assert.match(host.textContent,state.own_settings ? /You have not approved this model/ : /The administrator approved this model for patient data/);
     clear();
   }
 });
@@ -1746,6 +1748,23 @@ test('admin · without a password the page explains how to set one', async t => 
   assert.doesNotMatch(host.textContent,/--data PORTAL_DATA/);
 });
 
+test('admin · the desktop app opens the settings without a password', async t => {
+  const {host,requests,button,event} = await adminPage(t,{
+    'GET /api/v1/admin/session':() => [{password_set:false,signed_in:true,own_settings:true}],
+    'PUT /api/v1/admin/llm':() => [{notices:[]}]},{source:'environment'});
+  const check = () => {
+    assert.equal(button('Sign out'),undefined);
+    assert.deepEqual(host.find('h2').map(h => h.label),['Language model']);
+    assert.doesNotMatch(host.textContent,/dministrator|portal|server/);
+    assert.match(host.textContent,/only for a model on this computer\./);
+  };
+  check();
+  await host.find('form')[0].onsubmit(event);
+  assert.match(host.textContent,/Saved\./);
+  check();
+  assert.deepEqual(requests.map(r => r.url),['/api/v1/admin/session',...Array(3).fill('/api/v1/admin/llm')]);
+});
+
 async function adminPage(t, routes, change = {}) {
   global.document = {createElement:tag => new TargetElement(tag)};
   const previous = global.fetch;
@@ -1919,9 +1938,13 @@ test('report draft · without a model the page says so and offers no form', asyn
   await settled();
   assert.match(host.textContent,/No language model is configured\. The administrator can set one on the Admin page\./);
   assert.equal(host.find('form').length,0);
+  Object.assign(status,{own_settings:true});
+  await press('Check again');
+  assert.match(host.textContent,/No language model is configured\. Set one on the Admin page\./);
   Object.assign(status,{configured:true,model:'m'});
   await press('Check again');
   assert.equal(host.find('form').length,1);
+  assert.match(host.textContent,/You have not approved this model for patient data\./);
 });
 
 test('report draft · sends the entered items, shows sources, rejections and unused findings', async t => {

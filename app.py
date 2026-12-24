@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, JSONResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
-from crop_prostate_sbrt import NoSelectedROIError, crop_ct_rtstruct, discover_dicom
+from crop_prostate_sbrt import NonAxialCTError, NoSelectedROIError, crop_ct_rtstruct, discover_dicom
 import platform_support
 from platform_support import (KILL, NO_WINDOW, WINDOWS, kill_survivors, kill_tree, lock_file, open_folder_lock,
                               process_identity as proc_stat, process_tree, read_text, remove_folder_lock,
@@ -180,7 +180,7 @@ viewer = ViewerService(globals())
 app.include_router(viewer.router)
 targets = TargetService(viewer, PORTAL_PYTHON)
 app.include_router(targets.router)
-llm = LLMService(BASE)
+llm = LLMService(BASE, password=WORKER_MODE != "desktop")
 app.include_router(llm.router)
 app.include_router(report_router(viewer, llm))
 compute = ComputeService(globals(), BASE) if WORKER_MODE == "desktop" else None
@@ -1666,7 +1666,7 @@ def postprocess_prostate_crop(job: Path):
         crop_ct_rtstruct(ct_files, [job / "output" / "total_RTSTRUCT.dcm"],
                          job / "output" / "prostate_sbrt_crop", roi_mode="prostate",
                          margin_mm=150, keep_uids=False)
-    except NoSelectedROIError as exc:
+    except (NoSelectedROIError, NonAxialCTError) as exc:
         note_prostate_not_cropped(job, str(exc))
 
 @tracked_job_worker
@@ -1722,7 +1722,8 @@ def safe_extract(archive: Path, destination: Path, budget: int):
     return expanded
 
 def inspect_upload(input_dir: Path) -> dict:
-    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set()
+    from rtstruct_geometry import image_problem
+    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set(); export_problems = {}
 
     def image_evidence(ds):
         if any(tag in ds for tag in ("PixelData", "FloatPixelData", "DoubleFloatPixelData")):
@@ -1786,6 +1787,7 @@ def inspect_upload(input_dir: Path) -> dict:
                 ignored += 1; continue
             if sop_uid in known: repeated_uids.add(g["key"])
             known[sop_uid] = geometry
+            export_problems[g["key"]] = export_problems.get(g["key"]) or image_problem(ds)
             g.update(rows=rows, columns=columns)
             g["image_type"] = list(dict.fromkeys(g["image_type"] + image_types(ds)))
             check = detect_cbct(ds)
@@ -1834,7 +1836,10 @@ def inspect_upload(input_dir: Path) -> dict:
         if g["modality"] == "MR":
             finish_mr_series(g)
         if images.get(g["key"]) and not g.get("unavailable_reason"):
-            problem = primary_volume_problem(list(images[g["key"]].values()), g["key"] in repeated_uids)
+            problem = export_problems[g["key"]] or primary_volume_problem(list(images[g["key"]].values()),
+                                                                          g["key"] in repeated_uids)
+            if not problem and len(g["files"]) == 1:
+                problem = image_problem(pydicom.dcmread(input_dir / g["files"][0], stop_before_pixels=True), alone=True)
             if problem:
                 g["volume_problem"] = problem
                 # MR images that are not one volume can still hold the diffusion images of another series.
@@ -3452,7 +3457,7 @@ def retry_job(jid: str):
         job_stops.pop(jid, None)
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
                       completed_models=completed, empty_models=[task for task in data.get("empty_models", []) if task in settled],
-                      cancel_requested=None, cancel_reason="", partial_results=False,
+                      cancel_requested=None, cancel_reason="", partial_results=False, app_closed=False,
                       recovery_count=0 if compute else int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
         # Durations and automatic stall retries start again; models with a kept result keep their timing.
@@ -3926,6 +3931,12 @@ def startup():
 def leave_running_job(timeout=TASK_STOP_GRACE_SECONDS + 20):
     """Stop the local model or release the Colab session before the desktop app ends."""
     app_closing.set()
+    for job in BASE.iterdir():
+        # Also the waiting jobs: a quit is no failure and must not use up their automatic restarts.
+        try:
+            if recoverable_job(job) and metadata(job).get("status") in ACTIVE_JOB_STATUSES: save_metadata(job, app_closed=True)
+        except (OSError, ValueError, HTTPException):
+            logger.warning("Could not mark job %s before the app ends", job.name, exc_info=True)
     current = queue_current
     if current:
         job_stop(current[0]).set()

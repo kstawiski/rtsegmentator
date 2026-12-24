@@ -1,15 +1,19 @@
 """No identifier leaves the computer, and everything a converter reads stays the same."""
 import io
 
+import nibabel as nib
 import numpy as np
 import pydicom
 import pytest
+from pydicom.dataelem import RawDataElement
 from pydicom.dataset import Dataset
 from pydicom.encaps import encapsulate
+from pydicom.tag import Tag
 from pydicom.uid import RLELossless
 
 import dicom_deidentify
 from dicom_deidentify import DeidentificationError, deidentify_series
+from rtstruct_geometry import create_rtstruct
 
 SECRETS = ("Zażółć", "KOWALSKI", "MRN-4711", "19610203", "20240229", "093000", "Wojewódzki", "SCANNER-99", "Dr Strange",
            "ACC-55", "PRIVATE-NOTE", "059Y", "Series for Kowalski", "OVERLAY-TEXT", "192.0.2.44")
@@ -162,3 +166,21 @@ def test_other_files_are_not_sent(synthetic_ct):
     (synthetic_ct / "empty").write_bytes(b"")
     identity, sent = collect(synthetic_ct)
     assert len(sent) == len(identity.files) == 12 and not any(b"MRN-4711" in content for content in sent.values())
+
+
+def test_a_result_is_restored_when_the_original_has_an_unreadable_weight(synthetic_ct, tmp_path):
+    # The run on the other computer had finished before the weight of the original stopped the job.
+    for path in synthetic_ct.iterdir():
+        ds = pydicom.dcmread(path)
+        ds[0x00101030] = RawDataElement(Tag(0x00101030), "DS", 4, b"80,5", 0, False, True)
+        ds.save_as(path)
+    identity, sent = collect(synthetic_ct)
+    copies = tmp_path / "copies"
+    copies.mkdir()
+    for name, content in sent.items():
+        (copies / name).write_bytes(content)
+    structures = create_rtstruct(copies, nib.Nifti1Image(np.zeros((32, 32, 12)), np.diag([-1., -1., 2., 1.])))
+    structures.save(str(tmp_path / "result.dcm"))
+    identity.restore_rtstruct(tmp_path / "result.dcm", tmp_path / "restored.dcm")
+    restored = pydicom.dcmread(tmp_path / "restored.dcm")
+    assert restored.PatientID == "SYNTHETIC" and not restored.PatientWeight

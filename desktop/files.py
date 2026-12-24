@@ -144,8 +144,8 @@ class DesktopFiles:
         return {**created, "files": copies, "folder": folder.name}
 
     def fetch(self, path, timeout=600):
-        request = urllib.request.Request(self.guard.origin + path, headers={
-            "Cookie": f"{self.guard.cookie}={self.guard.session}"})
+        request = urllib.request.Request(f"http://{self.guard.address}{path}", headers={
+            "Host": self.guard.host, "Cookie": f"{self.guard.cookie}={self.guard.session}"})
         try:
             return local.open(request, timeout=timeout)
         except urllib.error.HTTPError as exc:

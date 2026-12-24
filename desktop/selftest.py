@@ -389,9 +389,9 @@ class Checks:
             from PyObjCTools import AppHelper
             return AppHelper.callAfter(AppKit.NSApplication.sharedApplication().stopModalWithCode_, AppKit.NSAlertFirstButtonReturn)
         import ctypes
-        message = ctypes.windll.user32.FindWindowW(None, settings.NAME)
-        assert message, "no message next to the web browser"
-        ctypes.windll.user32.PostMessageW(message, 0x10, 0, 0)  # WM_CLOSE
+        from desktop import notice
+        for message in wait(notice.boxes, 30, "the message next to the web browser"):
+            ctypes.windll.user32.PostMessageW(message, 0x10, 0, 0)  # WM_CLOSE
 
     def close_by_hand(self):
         native = self.shell.window.native

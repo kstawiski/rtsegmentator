@@ -26,8 +26,9 @@ def options(argv):
 
 
 def start_log(root):
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
     folder = root / "logs"
-    folder.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(exist_ok=True)
     if sys.stdout is None or sys.stderr is None:  # A Windows program without a console has neither.
         sys.stdout = sys.stderr = (folder / "output.log").open("a", encoding="utf-8", buffering=1)
     path = folder / "rtsegmentator.log"

@@ -132,10 +132,12 @@ function validateGtrcOptions(selected, seriesList, allSeries = seriesList, value
   }
   return { error: '', taskOptions };
 }
+// Images that are not one volume cannot be segmented. MR images can still hold the diffusion volume of another series.
+function seriesProblem(series) { return series?.unavailable_reason || series?.volume_problem || ''; }
 function roleCandidates(primary, allSeries, role) {
   const options=[];
   for(const s of allSeries){
-    if(s.key===primary.key||!primary.study_uid||s.study_uid!==primary.study_uid||s.modality!==(role.modality||'MR')||s.metadata_consistent===false||s.unavailable_reason)continue;
+    if(s.key===primary.key||!primary.study_uid||s.study_uid!==primary.study_uid||s.modality!==(role.modality||'MR')||s.metadata_consistent===false||(role.role==='hbv'?s.unavailable_reason:seriesProblem(s)))continue;
     if(role.role==='hbv'){
       for(const volume of s.hbv_options||[])options.push({series:s,choice:{series_key:s.key,b_value:volume.b_value},score:volume.b_value,volume});
     }else{
@@ -153,7 +155,7 @@ function reviewedRole(primary, allSeries, role, choices={}) {
   const automatic=options[0]?.score>0&&(role.role!=='adc'||options[0].series.is_adc);
   if(!explicit)choice=automatic&&!ambiguous?options[0].choice:null;
   const selected=options.find(o=>o.choice.series_key===choice?.series_key&&(role.role!=='hbv'||o.choice.b_value===choice?.b_value));
-  const rejected=allSeries.find(s=>s.key===choice?.series_key)?.unavailable_reason;
+  const rejected=seriesProblem(allSeries.find(s=>s.key===choice?.series_key));
   const evidence=role.role==='adc'&&!explicit&&options[0]?.score===1?'ADC requires ImageType ADC evidence or an explicit user choice':'';
   const reason=selected||role.required===false?'':rejected||evidence||`${ambiguous?'Ambiguous':'Missing'} ${role.label||role.role}; select a series`;
   return {options,choice:selected?.choice||null,selected,reason};
@@ -172,7 +174,7 @@ function roleOptionLabel(option, primary) {
 }
 function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_report') {
   const reasons = [];
-  if (series?.unavailable_reason) reasons.push(series.unavailable_reason);
+  if (seriesProblem(series)) reasons.push(seriesProblem(series));
   if (task.enabled === false) {
     reasons.push(task.status_note || task.status || 'unavailable');
     if (task.missing?.length) reasons.push(`Missing: ${Array.isArray(task.missing) ? task.missing.join('; ') : task.missing}`);
@@ -185,7 +187,7 @@ function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_repor
 }
 const DEFAULT_MODELS = {CT:['total','nv_segment_ctmr_ct_body'], MR:['total_mr','nv_segment_ctmr_mri_body']};
 function preselectSeries(series) {
-  series=series.filter(s=>!s.unavailable_reason);
+  series=series.filter(s=>!seriesProblem(s));
   if(series.length===1)return [series[0].key];
   return series.filter(s=>['CT','MR'].includes(s.modality)&&s.slices>=20&&
     !/locali[sz]er|scout|surview|topogram/i.test([s.description,...(s.image_type||[])].join(' '))).map(s=>s.key);
@@ -479,6 +481,7 @@ const AdminSettings = (() => {
     let session;
     try { session = await request('/api/v1/admin/session'); }
     catch (error) { host.replaceChildren(el('p', error.message, 'error')); return; }
+    if (session.own_settings) return settings(host, '', false, true);
     if (!session.password_set) {
       host.replaceChildren(el('h2', 'No administrator password'),
         el('p', 'Set the first password on the portal server. Sign in there with the account that runs the portal, go to the portal program folder and run this command with the Python that runs the portal:'),
@@ -525,7 +528,8 @@ const AdminSettings = (() => {
     item.tabIndex = -1;
     item.focus();
   }
-  async function settings(host, notice = '', opened = false) {
+  // `own`: the desktop app. Its only user needs no password, so there is nothing to sign out of.
+  async function settings(host, notice = '', opened = false, own = false) {
     let current;
     try { current = await request('/api/v1/admin/llm'); }
     catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
@@ -534,9 +538,9 @@ const AdminSettings = (() => {
     form.autocomplete = 'off';
     for (const warning of current.warnings || []) form.append(el('p', warning, 'notice'));
     if (current.source === 'environment')
-      form.append(el('p', 'The portal now uses the server environment settings. Saving here replaces them.', 'small muted'));
+      form.append(el('p', (own ? 'The app now uses the settings of its environment.' : 'The portal now uses the server environment settings.') + ' Saving here replaces them.', 'small muted'));
     const base = labelled(form, 'Endpoint address', input('url', current.base_url),
-      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this server.');
+      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this ' + (own ? 'computer.' : 'server.'));
     const model = labelled(form, 'Model', input('text', current.model), 'The model name exactly as the endpoint lists it.');
     const list = el('button', 'List models'), found = el('div'), listed = el('p', null, 'small');
     list.type = 'button';
@@ -555,7 +559,7 @@ const AdminSettings = (() => {
     const chars = labelled(form, 'Maximum input length (characters)', input('number', current.max_input_chars));
     Object.assign(chars, {min:1, required:true});
     const approved = labelled(form, 'This endpoint is approved for patient data', input('checkbox'),
-      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the portal sends only text the user marks as invented.');
+      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the ' + (own ? 'app sends only text that you mark' : 'portal sends only text the user marks') + ' as invented.');
     approved.checked = current.patient_data_approved;
     const withdrawn = el('p', null, 'small');
     withdrawn.setAttribute('role', 'status');
@@ -607,7 +611,7 @@ const AdminSettings = (() => {
     save.type = 'submit';
     test.type = out.type = 'button';
     const row = el('div', null, 'button-row');
-    row.append(save, test, out);
+    row.append(save, test, ...(own ? [] : [out]));
     form.append(row, status);
     if (current.updated) form.append(el('p', 'Last saved ' + current.updated + '.', 'small muted'));
     form.onsubmit = async event => {
@@ -622,7 +626,7 @@ const AdminSettings = (() => {
       try {
         const saved = await request('/api/v1/admin/llm', json('PUT', body));
         key.value = '';
-        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
+        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '), false, own);
       } catch (error) {
         if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
@@ -644,7 +648,7 @@ const AdminSettings = (() => {
       signIn(host);
     };
     const title = el('h2', 'Language model');
-    host.replaceChildren(title, form, el('h2', 'Administrator password'), passwordForm(host));
+    host.replaceChildren(title, form, ...(own ? [] : [el('h2', 'Administrator password'), passwordForm(host)]));
     if (notice || opened) focus(notice ? status : title);
   }
   function passwordForm(host) {
@@ -799,7 +803,7 @@ const GuidelineTargets = (() => {
     }
     return text.trim();
   }
-  let modelTitle = name => name;
+  let modelTitle = name => name, modelNote = () => '';
   // The build takes the first source that has the contour. The plan cannot know which one that is.
   function copyText(model, organ) {
     const supplied = source => source?.kind === 'supplied_rtstruct';
@@ -859,7 +863,7 @@ const GuidelineTargets = (() => {
       line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (s.status === null ? 'Contours not checked. Model to run · ' + modelTitle(s.task) :
         !s.status ? 'Checking the contours of this job…' :
         available ? 'Available from ' + modelTitle(s.task) :
-        humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
+        [humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task), modelNote(s.task)].filter(Boolean).join('. ')), s.status && !available);
     }
     for (const s of p.supplied_sources) {
       line(entry, 'Supplied ROI ' + s.roi + ' (' + role(s) + ')');
@@ -1445,8 +1449,9 @@ const GuidelineTargets = (() => {
       token() { return accepted === revision ? accepted : null; }
     };
   }
-  function mount(host, jobId, reloadViewer, titleOf) {
+  function mount(host, jobId, reloadViewer, titleOf, noteOf) {
     if (titleOf) modelTitle = titleOf;
+    if (noteOf) modelNote = noteOf;
     const base = '/api/v1/jobs/' + encodeURIComponent(jobId) + '/targets';
     const controller = new AbortController();
     const {signal} = controller;
@@ -1555,9 +1560,10 @@ const GuidelineTargets = (() => {
     }
     const post = body => ({method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     function proposals(box, current, questions) {
+      const who = llm.own_settings ? 'You' : 'The administrator';
       line(box, 'Model: ' + (llm.model || 'configured by the administrator') + '.');
-      line(box, llm.patient_data_approved ? 'The administrator approved this model for patient data.' :
-        'The administrator has not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
+      line(box, llm.patient_data_approved ? who + ' approved this model for patient data.' :
+        who + (llm.own_settings ? ' have' : ' has') + ' not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
       const text = field(box, 'Clinical note', node('textarea'));
       text.rows = 6;
       let invented = null;
@@ -1872,7 +1878,7 @@ if (typeof document !== 'undefined') {
   $('resumeUpload').onclick=inspect;
   function previewURL(s,index){return `/api/uploads/${encodeURIComponent(state.upload.upload_id)}/preview?series_key=${encodeURIComponent(s.key)}&index=${index}`;}
   function seriesWarning(s){
-    if(s.unavailable_reason)return s.unavailable_reason;
+    if(seriesProblem(s))return seriesProblem(s).replace(/\.?$/,'.')+(!s.unavailable_reason&&s.hbv_options?.length?' You can still choose its diffusion images for a model that runs on another series.':'');
     if(s.cbct)return `AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`;
     if(s.modality!=='PT')return '';
     const ct=pairedCT(s,state.upload.series);
@@ -1882,7 +1888,7 @@ if (typeof document !== 'undefined') {
   function renderSeries(){
     const focused=document.activeElement,focusKey=focused?.name==='series_keys'?focused.value:null,focusPreview=focused?.dataset.preview;
     $('seriesCount').textContent=`${state.seriesKeys.length} of ${state.upload.series.length} series selected`;
-    $('series').innerHTML=state.upload.series.map((s,i)=>`<article class="series-card ${state.series?.key===s.key?'is-previewed':''}" data-series-index="${i}"><input type="checkbox" name="series_keys" value="${esc(s.key)}" aria-label="Select ${esc(s.description||s.modality+' series')}" ${state.seriesKeys.includes(s.key)?'checked':''} ${s.unavailable_reason?'disabled':''}><div class="series-info"><span class="pill">${esc(modalityName(s.modality))}</span>${s.cbct?' <span class="badge license">CBCT detected</span>':''}<strong>${esc(s.description||'No series description')}</strong><span>${counted(s.slices,'image')} · ${s.rows} × ${s.columns}</span><br><small class="muted">Study date ${esc(studyDate(s.study_date))}</small>${seriesWarning(s)?`<p class="small series-warning">${esc(seriesWarning(s))}</p>`:''}<button type="button" data-preview="${i}" aria-pressed="${state.series?.key===s.key}">${state.series?.key===s.key?'Previewing':'Preview'}</button></div></article>`).join('');
+    $('series').innerHTML=state.upload.series.map((s,i)=>`<article class="series-card ${state.series?.key===s.key?'is-previewed':''}" data-series-index="${i}"><input type="checkbox" name="series_keys" value="${esc(s.key)}" aria-label="Select ${esc(s.description||s.modality+' series')}" ${state.seriesKeys.includes(s.key)?'checked':''} ${seriesProblem(s)?'disabled':''}><div class="series-info"><span class="pill">${esc(modalityName(s.modality))}</span>${s.cbct?' <span class="badge license">CBCT detected</span>':''}<strong>${esc(s.description||'No series description')}</strong><span>${counted(s.slices,'image')} · ${s.rows} × ${s.columns}</span><br><small class="muted">Study date ${esc(studyDate(s.study_date))}</small>${seriesWarning(s)?`<p class="small series-warning">${esc(seriesWarning(s))}</p>`:''}<button type="button" data-preview="${i}" aria-pressed="${state.series?.key===s.key}">${state.series?.key===s.key?'Previewing':'Preview'}</button></div></article>`).join('');
     $('series').querySelectorAll('input').forEach(input=>input.onchange=()=>{
       state.seriesKeys=state.upload.series.filter(s=>s.key===input.value?input.checked:state.seriesKeys.includes(s.key)).map(s=>s.key);
       selectionChanged();
@@ -1900,7 +1906,7 @@ if (typeof document !== 'undefined') {
     applyDefaults();$('prostatePostprocess').checked=false;resetPrompt();
     showError($('seriesError'),'');renderSeries();renderSelection();
   }
-  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)&&!s.unavailable_reason).map(s=>s.key);selectionChanged();};
+  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)&&!seriesProblem(s)).map(s=>s.key);selectionChanged();};
   $('clearSeries').onclick=()=>{state.seriesKeys=[];selectionChanged();};
   function loadSeriesViewer(){
     if(!state.series||!state.upload)return;
@@ -2039,7 +2045,7 @@ if (typeof document !== 'undefined') {
     return `<fieldset class="sequence-roles"><legend>MRI inputs</legend><p class="small">Reference: ${esc(series.description||'Selected primary series')}. Choose companion volumes from this examination.</p>${roles.map(role=>{
       const review=reviewedRole(series,state.upload.series,role,state.roles[series.key]||{}),id=`role-${state.upload.series.indexOf(series)}-${role.role}`;
       const difference=review.selected&&review.selected.series.frame_uid!==series.frame_uid;
-      const unavailable=state.upload.series.filter(s=>s.modality==='MR'&&s.key!==series.key&&s.study_uid===series.study_uid&&(s.unavailable_reason||(role.role==='hbv'&&!review.options.length&&s.hbv_unavailable_reason))).map(s=>`${s.description}: ${s.unavailable_reason||s.hbv_unavailable_reason}`).join(' · ');
+      const unavailable=state.upload.series.filter(s=>s.modality==='MR'&&s.key!==series.key&&s.study_uid===series.study_uid&&(role.role==='hbv'?s.unavailable_reason||(!review.options.length&&s.hbv_unavailable_reason):seriesProblem(s))).map(s=>`${s.description}: ${s.unavailable_reason||(role.role==='hbv'?s.hbv_unavailable_reason:s.volume_problem)}`).join(' · ');
       return `<label for="${esc(id)}">${esc(role.label||role.role)}${role.required===false?' (optional)':''}</label><select id="${esc(id)}" data-role="${esc(role.role)}" data-primary="${esc(series.key)}"><option value="" ${!review.selected?'selected':''}>${esc(review.reason||'No companion selected')}</option>${review.options.map((o,i)=>`<option value="${i}" ${o===review.selected?'selected':''}>${esc(roleOptionLabel(o,series))}</option>`).join('')}</select>${review.selected?`<p class="small muted">${esc(roleOptionLabel(review.selected,series))}</p>`:''}${difference?'<p class="series-warning">Frame of Reference differs. Check the source images for alignment.</p>':''}${unavailable?`<p class="small">${esc(unavailable)}</p>`:''}`;
     }).join('')}</fieldset>`;
   }
@@ -2268,7 +2274,10 @@ if (typeof document !== 'undefined') {
           if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
         });
         if (buildId) selectResultTab('structures', true);
-      }, name => meta({name}).title);
+      }, name => meta({name}).title, name => {
+        const task = state.catalog.find(t => t.name === name);
+        return task?.status === 'server_installation_required' ? task.status_note : '';
+      });
     }
     document.querySelectorAll('[data-result-tab]').forEach(button=>{
       const selected=button.dataset.resultTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;

@@ -102,7 +102,7 @@ def unusable(program, data, picture, fail):
             pass
         # Another program can be in front, so the answer goes to the message itself.
         import ctypes
-        ctypes.windll.user32.PostMessageW(ctypes.windll.user32.FindWindowW(None, "RTsegmentator"), 0x10, 0, 0)  # WM_CLOSE
+        ctypes.windll.user32.PostMessageW(ctypes.windll.user32.FindWindowW("#32770", "RTsegmentator"), 0x10, 0, 0)  # WM_CLOSE
     else:
         subprocess.run(["/usr/sbin/screencapture", "-x", str(picture)], check=True)
         subprocess.run(["/usr/bin/osascript", "-e", 'tell application "System Events" to keystroke return'], check=True)

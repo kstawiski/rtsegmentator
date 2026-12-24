@@ -27,7 +27,9 @@ The page with the code mentions `gcloud`. You do not need that program.
 
 The app asks for two permissions, your e-mail address and Colab. It does not ask for Google Drive or Google Cloud. The
 sign-in is stored in the app's private data folder in a file that only your user account can read. Signing out deletes
-the file and withdraws the permission at Google.
+the file and withdraws the permission at Google. If the app cannot reach Google at that moment, it deletes only the file.
+Then remove the access of "Google Auth Library" on the [connections page](https://myaccount.google.com/connections) of
+your Google account.
 
 ## What leaves your computer
 
@@ -57,6 +59,8 @@ then refers to your original images, as it does after a run on your own computer
 - **Text in the pixels.** Some images have a name or a date drawn into the picture. The app refuses a series that is
   marked as having burned-in text. Many series lack this mark, so look at the images first. Scanned documents, screenshots
   and secondary captures are the usual cases.
+- **Overlays inside the pixel data.** Some older images keep an overlay, which can contain text, in the unused bits of the
+  pixel data. It is sent too, because the pixel data is sent unchanged. The app does not show it.
 - **The face.** A head scan shows the surface of the face, and a face can be reconstructed from it. Treat a head scan as
   identifiable.
 - **Unusual anatomy.** A rare finding, an implant or an amputation can identify a person to someone who knows them.
@@ -73,8 +77,8 @@ The work continues on Google's side when your connection drops or your computer 
 connects again and goes on with the same session. It gives up after 30 minutes without an answer while your computer is
 awake.
 
-Cancelling a job ends the session. So does the end of a job or an error. If the app is closed or crashes, it ends the
-session at its next start. If the app does not come back, the session ends itself 45 minutes after the last model.
+Cancelling a job ends the session. So does the end of a job, an error or quitting the app, which can take a minute. After
+a crash, the app ends the session at its next start. If the app does not come back, the session ends itself 45 minutes after the last model.
 The app touches only sessions that it started, so your own notebooks are safe. You can check in Colab under
 **Runtime > Manage sessions**.
 

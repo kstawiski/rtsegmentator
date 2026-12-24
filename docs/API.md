@@ -27,7 +27,7 @@ Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned a
 
 Other routes:
 
-- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.1.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
+- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.2.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
 - `GET /api/v1/health` — portal mode, worker reachability, `catalog_built_at` (Unix timestamp of the last successful build, or `null`), `catalog_refreshing` (boolean), and `catalog_error` (`null` or a short failure summary). A refresh error makes health `degraded`; the last good catalog remains available. Errors clear after a successful refresh. The models endpoint returns HTTP `503` if the first build fails. `gpu_free_mb` and `gpu_total_mb` give GPU memory in MiB, or `null` if it is not known. They describe the one GPU that jobs use, on the SSH worker or in local mode on the portal host: the first one in `CUDA_VISIBLE_DEVICES`, otherwise GPU 0. In SSH mode the portal asks the worker at most every 20 seconds. If a check takes longer than 1.5 seconds, health returns the previous answer when that is less than 2 minutes old. After 8 seconds without a result, health reports the worker as not reachable.
 - `GET /api/v1/models` — model catalog, modalities, outputs, availability, and curated `clinical_tags` for tumor-site discovery. Tags mean a model may be useful in that planning workflow; they do not imply tumor-segmentation capability or a clinical indication.
   Each task includes `structure_kind` (`fixed`, `variable`, `prompted`, `report`, or `unresolved`),
@@ -133,7 +133,7 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
-Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or an explicit no-selected-ROI note.
+Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
 
 ## Cancel and retry
 
@@ -220,8 +220,12 @@ for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
 
 A model needs one image for each slice position. A series with several phases, echoes
-or b-values, with mixed orientations or image sizes, or with enhanced multi-frame images
+or b-values, with mixed orientations, image sizes or studies, or with enhanced multi-frame images
 gets a `volume_problem` that names the cause, and no job can use it as its main series.
+The same applies to a series without the values that contours need: image position,
+image orientation, pixel spacing, SOP Class UID, Study Instance UID, Frame of Reference UID,
+and the slice thickness if the series has only one image.
+Study date, study time, study ID and patient data may be missing. They stay empty in the RTSTRUCT.
 A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
 it can still supply the high-b-value images for another series. An image that was
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
