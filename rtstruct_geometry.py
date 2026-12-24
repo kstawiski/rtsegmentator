@@ -38,6 +38,14 @@ def slice_geometry(ds):
     return origin, column * spacing[1], row * spacing[0]
 
 
+# An RTSTRUCT is of no use without these. The export reads them from every image.
+NEEDED_ATTRIBUTES = {
+    "SOPInstanceUID": "SOP Instance UID", "SOPClassUID": "SOP Class UID", "StudyInstanceUID": "Study Instance UID",
+    "SeriesInstanceUID": "Series Instance UID", "FrameOfReferenceUID": "Frame of Reference UID",
+    "ImagePositionPatient": "Image Position (Patient)", "ImageOrientationPatient": "Image Orientation (Patient)",
+    "PixelSpacing": "Pixel Spacing"}
+
+
 def dicom_grid(source, reference):
     """Return the original GDCM grid and acquired planes without reading pixels."""
     from dicom_series import ordered_dicom_files
@@ -58,7 +66,7 @@ def acquired_grid(slices):
     if len(set(uids)) != len(uids):
         raise ValueError("Duplicate source SOP Instance UIDs")
     for ds in slices:
-        if (int(getattr(ds, "NumberOfFrames", 1)) != 1
+        if (int(getattr(ds, "NumberOfFrames", None) or 1) != 1
                 or hasattr(ds, "PerFrameFunctionalGroupsSequence")
                 or (int(ds.Columns), int(ds.Rows)) != shape[:2]
                 or ds.FrameOfReferenceUID != first.FrameOfReferenceUID):
@@ -88,6 +96,20 @@ def acquired_grid(slices):
     return shape, affine, slices
 
 
+# rt_utils.ds_helper copies these from the first image. An RTSTRUCT may have them empty.
+COPIED_ATTRIBUTES = ("StudyDate", "SeriesDate", "StudyTime", "SeriesTime", "StudyDescription", "SeriesDescription",
+                     "StudyID", "PatientName", "PatientID", "PatientBirthDate", "PatientSex", "PatientAge",
+                     "PatientSize", "PatientWeight")
+
+
+def copy_optional(target, source, name):
+    """Copy a value that an RTSTRUCT may have empty. A missing or unreadable one, as a weight of "80,5", becomes empty."""
+    try:
+        setattr(target, name, getattr(source, name, ""))
+    except (TypeError, ValueError):
+        setattr(target, name, "")
+
+
 def create_rtstruct(source, model_input):
     shape, affine, slices = dicom_grid(source, model_input)
     if model_input.shape != shape:
@@ -95,14 +117,14 @@ def create_rtstruct(source, model_input):
     if not np.allclose(model_input.affine, affine, atol=1e-3, rtol=0):
         raise ValueError("model input affine does not match the DICOM/GDCM source grid")
 
-    uids = [str(ds.SOPInstanceUID) for ds in slices]
-    from rt_utils import RTStructBuilder
-    rt = RTStructBuilder.create_new(dicom_series_path=str(source))
-    if {str(ds.SOPInstanceUID) for ds in rt.series_data} != set(uids):
-        raise ValueError("rt-utils did not load every DICOM source image")
-    # Do not depend on rt-utils sorting: use the exact reader used for inference.
-    rt.series_data = slices
-    return rt
+    from rt_utils import ds_helper
+    from rt_utils.rtstruct import RTStruct
+    # The headers are enough. The reader of rt-utils also decodes the pixels and drops an image that it cannot decode,
+    # although the model has already read it.
+    header = Dataset()
+    for name in (*NEEDED_ATTRIBUTES, *COPIED_ATTRIBUTES):
+        copy_optional(header, slices[0], name)
+    return RTStruct(slices, ds_helper.create_rtstruct_dataset([header, *slices[1:]]))
 
 
 RTSTRUCT_STAGING_PREFIX = ".rtstruct-partial-"

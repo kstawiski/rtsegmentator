@@ -53,7 +53,7 @@ class SeriesIdentity:
 
     def restore_rtstruct(self, source, target):
         """Give a structure set the identity that a run on the original images writes."""
-        from rtstruct_geometry import validate_reference_identity
+        from rtstruct_geometry import copy_optional, validate_reference_identity
         dataset = pydicom.dcmread(source)
         try:
             study = dataset.ReferencedFrameOfReferenceSequence[0].RTReferencedStudySequence[0]
@@ -66,7 +66,7 @@ class SeriesIdentity:
             raise DeidentificationError("The structure set refers to an image that was not sent.")
         images = {uid: pydicom.dcmread(path, stop_before_pixels=True) for uid, path in self.files.items()}
         for name in RESTORED:
-            setattr(dataset, name, getattr(images[originals[first]], name, ""))
+            copy_optional(dataset, images[originals[first]], name)
         # The other computer has another clock and time zone.
         now = datetime.datetime.now()
         dataset.InstanceCreationDate = dataset.StructureSetDate = now.strftime("%Y%m%d")
