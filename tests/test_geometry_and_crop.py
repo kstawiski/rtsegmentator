@@ -124,3 +124,32 @@ def test_direct_mapping_roundtrip_for_asymmetric_mask(synthetic_ct, tmp_path):
     assert report["valid"]
     assert report["physical_roundtrip"]["asymmetric_target"]["roundtrip_dice"] == 1.0
     assert report["geometry_bbox_max_delta_mm"] == 0
+
+
+def test_tilted_ct_keeps_the_segmentation_and_notes_the_missing_crop(portal, synthetic_ct):
+    # The crop came after the model and failed the whole job, although total_RTSTRUCT.dcm was ready.
+    c, s = np.cos(np.radians(2)), np.sin(np.radians(2))
+    for k, path in enumerate(sorted(synthetic_ct.iterdir())):
+        ds = pydicom.dcmread(path)
+        ds.ImageOrientationPatient = [1, 0, 0, 0, float(c), float(s)]
+        ds.ImagePositionPatient = [0, float(-s * 2 * k), float(c * 2 * k)]
+        ds.save_as(path)
+    job = portal.BASE / "tilted"
+    (job / "output").mkdir(parents=True)
+    make_targets(synthetic_ct, job / "output/total_RTSTRUCT.dcm", {"prostate": range(4, 7)})
+    synthetic_ct.rename(job / "input")
+    (job / "job.json").write_text(json.dumps({"id": job.name, "status": "processing", "models": ["total"]}))
+    portal.postprocess_prostate_crop(job)
+    note, = portal.metadata(job)["postprocess_notes"]
+    assert "tilted by more than 1 degree" in note
+    assert (job / "output/prostate_sbrt_crop/NOT_CROPPED.txt").read_text(encoding="utf-8").strip() == note
+
+
+def test_crop_accepts_an_empty_number_of_frames(synthetic_ct, tmp_path):
+    path = tmp_path / "struct.dcm"
+    make_struct(synthetic_ct, path)
+    for image in synthetic_ct.iterdir():
+        ds = pydicom.dcmread(image)
+        ds.NumberOfFrames = None
+        ds.save_as(image)
+    assert crop_ct_rtstruct(synthetic_ct.iterdir(), [path], tmp_path / "output", margin_mm=2)["slices_kept"] == 5

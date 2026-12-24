@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, JSONResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
-from crop_prostate_sbrt import NoSelectedROIError, crop_ct_rtstruct, discover_dicom
+from crop_prostate_sbrt import NonAxialCTError, NoSelectedROIError, crop_ct_rtstruct, discover_dicom
 import platform_support
 from platform_support import (KILL, NO_WINDOW, WINDOWS, kill_survivors, kill_tree, lock_file, open_folder_lock,
                               process_identity as proc_stat, process_tree, read_text, remove_folder_lock,
@@ -1666,7 +1666,7 @@ def postprocess_prostate_crop(job: Path):
         crop_ct_rtstruct(ct_files, [job / "output" / "total_RTSTRUCT.dcm"],
                          job / "output" / "prostate_sbrt_crop", roi_mode="prostate",
                          margin_mm=150, keep_uids=False)
-    except NoSelectedROIError as exc:
+    except (NoSelectedROIError, NonAxialCTError) as exc:
         note_prostate_not_cropped(job, str(exc))
 
 @tracked_job_worker

@@ -133,7 +133,7 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
-Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or an explicit no-selected-ROI note.
+Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
 
 ## Cancel and retry
 
