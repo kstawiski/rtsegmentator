@@ -6,9 +6,11 @@ import io
 import json
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import zipfile
+from pathlib import Path
 
 import pydicom
 import pytest
@@ -382,3 +384,18 @@ def test_the_job_list_leaves_out_the_record_of_every_mr_image(portal):
     client = TestClient(portal.app)
     assert client.get('/api/v1/jobs').json()['jobs'][0]['series'] == {'key': 'k', 'modality': 'MR', 'description': 'T2'}
     assert client.get('/api/v1/jobs/mr-job').json()['series'] == series
+
+
+def test_staging_a_series_keeps_images_with_the_same_name_in_different_folders(synthetic_ct, tmp_path):
+    # Media exports restart their names in every folder; the later images were lost, and the count hid it.
+    source = tmp_path / 'media'
+    for index, path in enumerate(sorted(synthetic_ct.iterdir())):
+        folder = source / f'DIR{index // 6}'; folder.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path, folder / f'IM{index % 6}')
+    uid = pydicom.dcmread(source / 'DIR0/IM0', stop_before_pixels=True).SeriesInstanceUID
+    script = Path(__file__).parents[1] / 'stage_dicom_series.py'
+    for _ in range(2):  # A second run into the same folder adds nothing.
+        done = subprocess.run([sys.executable, script, source, tmp_path / 'staged', uid], capture_output=True, text=True, check=True)
+        assert done.stdout.strip() == '12'
+        staged = [pydicom.dcmread(p, stop_before_pixels=True) for p in (tmp_path / 'staged').iterdir()]
+        assert len({ds.SOPInstanceUID for ds in staged}) == len(staged) == 12
