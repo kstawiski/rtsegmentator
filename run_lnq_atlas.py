@@ -560,6 +560,17 @@ def predict_probabilities(model, channels):
         del checkpoint, parameters, probabilities
 
 
+def straight_lps(image):
+    import numpy as np
+    import SimpleITK as sitk
+    canonical=sitk.DICOMOrient(image,'LPS')
+    if not np.allclose(np.array(canonical.GetDirection()).reshape(3,3),np.eye(3),atol=1e-5):
+        raise SystemExit('This model accepts only a CT with straight slices. The slices of this series are tilted or '
+                         'rotated. Upload a straight axial reconstruction of the same scan, or choose another '
+                         'lymph node model.')
+    return canonical
+
+
 def run(args):
     sys.dont_write_bytecode=True
     # CUBLAS_WORKSPACE_CONFIG is read when CUDA initialises. Set it before torch.
@@ -586,9 +597,7 @@ def run(args):
     os.environ['nnUNet_results']=str(args.weights/'nnUNet_results')
     os.environ['nnUNet_compile']=DETERMINISTIC_CONTRACT['nnunet_compile']
     original=sitk.ReadImage(str(args.input))
-    canonical=sitk.DICOMOrient(original,'LPS')
-    if not np.allclose(np.array(canonical.GetDirection()).reshape(3,3),np.eye(3),atol=1e-5):
-        raise ValueError('Upstream atlas registration requires axis-aligned LPS CT; oblique input needs a separately reviewed resampling policy')
+    canonical=straight_lps(original)
     canonical_path=args.work/'canonical.nii.gz';sitk.WriteImage(canonical,str(canonical_path))
     total=args.work/'total-v1.nii.gz'
     weights_root=Path(args.total_weights)
