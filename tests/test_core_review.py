@@ -110,3 +110,31 @@ def test_watchdog_ignores_folders_that_are_not_jobs(portal, caplog):
     (portal.BASE / 'quotes').mkdir()
     portal.watchdog_once(time.time() + 10 * portal.RTSEG_STALL_SECONDS)
     assert 'watchdog could not inspect' not in caplog.text
+
+
+@pytest.mark.parametrize('route', ['/api/v1/jobs', '/api/uploads', '/api/v1/tools/prostate-sbrt-crop'])
+def test_direct_uploads_do_not_block_other_requests(portal, synthetic_ct, monkeypatch, route):
+    # A cold catalog can take minutes and unpacking a study can too; the portal must keep answering meanwhile.
+    entered, release, answered = threading.Event(), threading.Event(), []
+    def slow(*args, **kwargs):
+        entered.set()
+        answered.append(release.wait(3))
+        raise ValueError('synthetic end')
+    monkeypatch.setattr(portal, 'tasks', (lambda: slow()) if route.endswith('jobs') else (lambda: {'tasks': []}))
+    monkeypatch.setattr(portal, 'inspect_upload', slow)
+    monkeypatch.setattr(portal, 'safe_extract', slow)
+    archive = shutil.make_archive(str(portal.BASE / '.synthetic'), 'zip', synthetic_ct)
+    import httpx
+    async def scenario():
+        transport = httpx.ASGITransport(app=portal.app, raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url='http://portal') as client:
+            with open(archive, 'rb') as handle:
+                payload = handle.read()
+            pending = asyncio.create_task(client.post(route, data={'models': 'total'}, files=[('files', ('s.zip', payload))]))
+            while not entered.is_set():
+                await asyncio.sleep(.01)
+            assert (await client.get('/api/v1/config')).status_code == 200
+            release.set()
+            await pending
+    asyncio.run(scenario())
+    assert answered == [True], 'the event loop was blocked'

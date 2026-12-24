@@ -2386,9 +2386,10 @@ def build_catalog():
     return {"tasks":catalog, "clinical_tags":[{"id": key, "label": value["label"]}
                                                 for key, value in CLINICAL_TAGS.items()]}
 
+# Routes that copy, unpack or read a study are plain functions: they run in worker threads, not on the event loop.
 @app.post("/api/tools/prostate-sbrt-crop", status_code=202)
 @app.post("/api/v1/tools/prostate-sbrt-crop", status_code=202, tags=["automation"])
-async def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: float=Form(150.0), keep_uids: bool=Form(False)):
+def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: float=Form(150.0), keep_uids: bool=Form(False)):
     if not np.isfinite(margin_mm) or margin_mm < 0:
         raise HTTPException(400, "margin_mm must be finite and non-negative")
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; inp.mkdir(parents=True)
@@ -2398,7 +2399,7 @@ async def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm
         for upload in files:
             name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
                     if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
                     dst.write(chunk)
@@ -2711,14 +2712,14 @@ async def create_session_job(session_id: str, models: list[str]=Form(...), postp
 
 
 @app.post("/api/uploads")
-async def assess_upload(files: list[UploadFile]=File(...)):
+def assess_upload(files: list[UploadFile]=File(...)):
     uid="upload-"+time.strftime("%Y%m%d-%H%M%S-")+secrets.token_hex(4); stage=BASE/uid; inp=stage/"input"; inp.mkdir(parents=True)
     total=0
     try:
         for upload in files:
             name=Path(upload.filename or "upload").name; target=stage/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
                     if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
                     dst.write(chunk)
@@ -3231,7 +3232,7 @@ def queue_ready_job(job: Path, data: dict):
 
 @app.post("/api/jobs")
 @app.post("/api/v1/jobs", status_code=202, tags=["automation"])
-async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
+def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
     postprocessing = validate_postprocess(postprocess, models)
     items = validate_job_selection(models, tasks())
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; out=job/"output"; inp.mkdir(parents=True); out.mkdir()
@@ -3240,7 +3241,7 @@ async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(.
         for upload in files:
             name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
                     if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
                     dst.write(chunk)
@@ -3249,7 +3250,7 @@ async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(.
         slices, modality=validate_series(inp)
         selected = inspect_upload(inp)["series"][0]
         validate_job_series(models, selected, items)
-        await run_in_threadpool(queue_ready_job, job,
+        queue_ready_job(job,
             {"id":jid,"status":"queued","detail":f"{slices} {modality} DICOM slices received",
              "models":ordered_tasks(models),"report_status":"pending" if REPORT_TASK in models else None,
              "error":None,"postprocess":postprocessing, **single_series_batch(selected)})
