@@ -2167,7 +2167,7 @@ if (typeof document !== 'undefined') {
   };
   let remembered=[];try{const saved=JSON.parse(localStorage.getItem('dicomJobs')||'[]');if(Array.isArray(saved))remembered=saved.filter(x=>typeof x==='string'&&/^[A-Za-z0-9-]+$/.test(x));}catch(_){}
   function rememberJob(id){remembered=[id,...remembered.filter(x=>x!==id)].slice(0,100);try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){} }
-  const jobRows=new Map(),jobData=new Map(),newJobs=new Set();let polling=false;
+  const jobRows=new Map(),jobData=new Map(),newJobs=new Set(),deletedJobs=new Set();let polling=false;
   function updateJob(j){
     let row=jobRows.get(j.id);if(!row){row=$('jobTemplate').content.firstElementChild.cloneNode(true);row.dataset.job=j.id;jobRows.set(j.id,row);row.querySelector('[data-field=retry]').onclick=()=>retryJob(j.id,row);}
     const field=name=>row.querySelector(`[data-field="${name}"]`),busy=!TERMINAL.has(j.status),models=j.models||[],total=j.model_total||models.length,pct=jobProgress(j).percent;
@@ -2194,13 +2194,13 @@ if (typeof document !== 'undefined') {
     if(polling)return;polling=true;let summaries=[],listSucceeded=false;
     try{try{const result=await request('/api/v1/jobs');summaries=result.jobs;listSucceeded=true;showError($('jobsError'),'');}catch(error){showError($('jobsError'),'Could not refresh jobs: '+error.message);summaries=remembered.map(id=>({id}));}
       let next=0,failed=0;const jobs=[];
-      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));jobData.set(j.id,j);jobs.push(j);}catch(_){failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
-      const grouped=groupBatchJobs(jobs);jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
+      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));if(!deletedJobs.has(j.id))jobData.set(j.id,j);jobs.push(j);}catch(error){if(error.status===404)continue;failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
+      const grouped=groupBatchJobs(jobs.filter(j=>!deletedJobs.has(j.id)));jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
       if(listSucceeded){for(const [id,row] of jobRows){if(!present.has(id)){row.remove();jobRows.delete(id);jobData.delete(id);}}}
       if(failed)showError($('jobsError'),`${failed} job detail request${failed===1?'':'s'} failed. Retained rows may be out of date; the next refresh will retry.`);
       if(jobs.length){$('jobs').querySelector('.empty')?.remove();jobs.forEach((j,i)=>{const row=updateJob(j),current=$('jobs').children[i];if(current!==row)$('jobs').insertBefore(row,current||null);});}
       else if(listSucceeded&&!failed&&!jobRows.size)$('jobs').innerHTML='<p class="empty panel">No jobs yet. Start with a study in New job.</p>';
-      const count=jobCount(listSucceeded?summaries:jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
+      const count=jobCount(listSucceeded?summaries.filter(j=>!deletedJobs.has(j.id)):jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
       if(detailId)refreshDetail();
     }finally{polling=false;}
   }
@@ -2384,7 +2384,7 @@ if (typeof document !== 'undefined') {
     deleting=true;$('confirmDelete').disabled=true;$('cancelDelete').disabled=true;$('deleteJob').disabled=true;
     try{
       await request(`/api/v1/jobs/${encodeURIComponent(id)}`,{method:'DELETE'});
-      jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
+      deletedJobs.add(id);jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
       try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){}
       $('deleteDialog').close();$('jobNotice').textContent=`Deleted job ${id} and its files.`;$('jobNotice').hidden=false;location.hash='jobs';pollJobs();
     }catch(error){showError($('deleteError'),error.message);}

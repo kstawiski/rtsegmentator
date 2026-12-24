@@ -377,6 +377,29 @@ async function runUiBrowserChecks(frame) {
   win.location.hash='jobs/qa-earlier';await waitFor(()=>$('jobDetailFailure').textContent==='Synthetic test failure');
   $('jobDetailErrors').open=true;win.getSelection().selectAllChildren($('jobDetailFailure'));await refresh();
   assert(win.getSelection().toString()==='Synthetic test failure','A refresh keeps the selected text of an error');
+  // A poll that started before a deletion must not bring the deleted job back.
+  win.location.hash='jobs/qa-report';await waitFor(()=>!$('deleteJob').disabled);
+  await waitFor(()=>$('jobs').querySelector('[data-job="qa-report"]'));
+  let release,deleted=false;const held=new Promise(resolve=>{release=resolve;}),normalFetch=win.fetch;
+  win.fetch=async(url,options)=>{
+    const path=String(url).split('?')[0];
+    if(options?.method==='DELETE'){deleted=true;return new win.Response('{}');}
+    if(path==='/api/v1/jobs'){
+      const data=await(await normalFetch(url,options)).json();
+      if(deleted)data.jobs=data.jobs.filter(j=>j.id!=='qa-report');
+      return new win.Response(JSON.stringify(data));
+    }
+    const reply=await normalFetch(url,options);
+    if(path==='/api/v1/jobs/qa-active'&&!deleted)await held;
+    return reply;
+  };
+  await new Promise(r=>setTimeout(r,4200)); // The next poll reads the job and then waits.
+  $('deleteJob').click();$('confirmDelete').click();
+  await waitFor(()=>win.location.hash==='#jobs');
+  assert(!$('jobs').querySelector('[data-job="qa-report"]'),'A deleted job leaves the list at once');
+  release();await settle();await settle();
+  assert(!$('jobs').querySelector('[data-job="qa-report"]'),'A poll that was running during the deletion does not bring the job back');
+  win.fetch=normalFetch;
   win.location.hash='jobs/qa-archived-0';await waitFor(()=>$('batchSiblings').textContent.includes('Archived Synthetic MR'));
   assert($('batchSiblings').querySelectorAll('a').length===2,'Direct link to an older job retrieves siblings outside the recent-jobs list');
   assert($('targetsTab').hidden&&!$('targetsContent').childElementCount,'Leaving the job clears the form and hides Targets');
