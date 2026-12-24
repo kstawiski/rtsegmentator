@@ -403,7 +403,10 @@ def test_a_user_of_the_server_never_gets_colab(desktop, client, synthetic_ct, co
     assert client.post(f"/api/v1/jobs/{data['id']}/retry").status_code == 202
     data = wait_for(desktop, data["id"])
     assert data["status"] == "failed" and data["error"].count("Your compute server: The job is gone.")
-    assert [run[2] for run in colab.runs] == ["server"]
+    colab.outcomes = {"total": ColabError("session_lost", "Your compute server no longer has this job.")}
+    client.post(f"/api/v1/jobs/{data['id']}/retry")
+    assert wait_for(desktop, data["id"])["error"].startswith("Your compute server no longer has this job.")
+    assert [run[2] for run in colab.runs] == ["server", "server"]
 
 
 def test_other_local_errors_do_not_reach_colab(desktop, client, synthetic_ct, colab):

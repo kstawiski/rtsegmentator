@@ -547,7 +547,8 @@ class ComputeService:
             except colab_backend.ColabError as exc:
                 p["check_stop"](job)
                 advice = " Open the Compute page, then retry the job." if exc.code in {"not_signed_in", "consent"} else ""
-                raise RuntimeError(f"{capital(name)}: {exc}{advice}") from exc
+                named = place == "server" and name in str(exc).lower()
+                raise RuntimeError(f"{'' if named else capital(name) + ': '}{exc}{advice}") from exc
             missing = [task for task in tasks if task not in reported]
             if missing:
                 p["check_stop"](job)

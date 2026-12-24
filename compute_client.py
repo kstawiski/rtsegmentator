@@ -207,7 +207,8 @@ class Server(Remote):
         self.persistent(lambda: self.request("PUT", f"/jobs/{folder}/parts/{name}", data=content))
 
     def call(self, folder, function, *offsets):
-        answer = body(self.request("POST", f"/jobs/{folder}/{function}", json={"offsets": offsets[0]} if offsets else {}))
+        answer = body(self.request("POST", f"/jobs/{folder}/{function}", json={"offsets": offsets[0]} if offsets else {},
+                                   timeout=(15, 30)))  # Short, so that a dead connection is soon replaced.
         if not answer:
             raise ColabError("network", "Your compute server did not return a complete answer.", answered=True)
         return answer
