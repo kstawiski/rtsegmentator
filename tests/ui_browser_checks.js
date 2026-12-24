@@ -418,6 +418,16 @@ async function runUiBrowserChecks(frame) {
   await waitFor(()=>!$('seriesStep').hidden);
   $('selectAllSeries').click();
   assert(selectedSeries().join(',')==='synthetic-ct,synthetic-mr','Select all leaves out a series that cannot be processed');
+  doc.querySelector('input[value="synthetic-mr"]').click();$('toModels').click();await settle();
+  doc.querySelector('input[name=models][value="synthetic_prompt"]').click();$('toReview').click();await settle();
+  $('promptColumn').value=5;$('promptRow').value=6;$('addPoint').click();
+  assert(JSON.parse($('promptJson').value).positive_points.length===1,'A point is added to the prompt');
+  doc.querySelector('[data-step="1"]').click();await settle();doc.querySelector('[data-preview="1"]').click();await settle();
+  doc.querySelector('[data-step="3"]').click();await settle();
+  assert(JSON.parse($('promptJson').value).positive_points.length===1,'Looking at another series keeps the prompt of the chosen series');
+  doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
+  $('toModels').click();await settle();doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
+  assert(!JSON.parse($('promptJson').value).positive_points.length,'Choosing another series clears the prompt');
   win.fetch=inspected;
   assert(win.uiFixtureErrors.length===0,'No browser script errors or unexpected API requests');
   return {passed:results.length,results,errors:win.uiFixtureErrors};
