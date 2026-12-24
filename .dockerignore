@@ -3,6 +3,8 @@
 __pycache__
 data
 models
+!models/manifests
+!models/patches
 weights
 runtimes
 checkpoints

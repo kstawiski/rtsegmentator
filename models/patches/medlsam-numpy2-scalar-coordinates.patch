@@ -1,9 +1,14 @@
---- MedLAM/detection_functions.py
-+++ MedLAM/detection_functions.py
-@@
+--- a/MedLAM/detection_functions.py
++++ b/MedLAM/detection_functions.py
+@@ -199,8 +199,9 @@
+     '''
+     mask = np.nonzero(img)
+     half = len(mask[0])//2
 -    center_x = np.asarray(mask[0][half:half+1])
 -    center_y = np.asarray(mask[1][half:half+1])
 +    # NumPy 2 no longer permits assigning a length-one array to a scalar slot.
 +    center_x = int(mask[0][half])
 +    center_y = int(mask[1][half])
      return center_x, center_y
+ 
+ 
