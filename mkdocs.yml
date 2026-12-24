@@ -59,6 +59,7 @@ nav:
   - Desktop app:
     - Install and use the app: desktop.md
     - Local models: local-inference.md
+    - Your own compute server: compute-server.md
     - Google Colab: colab.md
   - Using the portal:
     - Operations and safety: OPERATIONS.md

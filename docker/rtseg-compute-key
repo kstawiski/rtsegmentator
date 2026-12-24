@@ -1,0 +1,11 @@
+#!/bin/sh
+# Print the access key of the compute server: docker exec CONTAINER rtseg-compute-key
+set -eu
+if [ -n "${RTSEG_COMPUTE_KEY:-}" ]; then
+  printf '%s\n' "$RTSEG_COMPUTE_KEY"
+elif [ -s /data/access-key ]; then
+  cat /data/access-key
+else
+  echo "There is no key yet. The compute server writes it when it starts." >&2
+  exit 1
+fi

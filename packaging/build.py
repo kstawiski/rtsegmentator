@@ -34,8 +34,8 @@ UV = WORK / ("uv.exe" if WINDOWS else "uv")
 UV_LICENCE = WORK / "uv-licences.txt"
 # Not needed to run the portal. Everything else that Git tracks goes into the app.
 LEFT_OUT = {".github", "deploy", "desktop", "docker", "docs", "packaging", "scripts", "tests", "Dockerfile", "conftest.py",
-            "compose.yaml", "compose.remote-worker.yaml", "mkdocs.yml", "dicom-rt-portal.service", "codemeta.json",
-            "CITATION.cff", "requirements-dev.txt", "requirements-docs.txt"}
+            "compose.yaml", "compose.remote-worker.yaml", "compose.compute.yaml", "mkdocs.yml", "dicom-rt-portal.service",
+            "codemeta.json", "CITATION.cff", "requirements-dev.txt", "requirements-docs.txt"}
 
 
 def tracked():

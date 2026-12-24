@@ -15,5 +15,11 @@ case "${1:-portal}" in
     printf '%s\n' 'Port 2222' 'PermitRootLogin no' 'PasswordAuthentication no' 'AllowUsers worker' >> /etc/ssh/sshd_config
     exec /usr/sbin/sshd -D -e
     ;;
+  compute)
+    umask 077
+    chown worker:worker /data
+    export HOME=/home/worker
+    exec setpriv --reuid=worker --regid=worker --init-groups /opt/rtsegmentator/venv/bin/python /app/compute_server.py
+    ;;
   *) exec "$@" ;;
 esac

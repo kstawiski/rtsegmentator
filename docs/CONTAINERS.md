@@ -2,6 +2,8 @@
 
 `Dockerfile` builds a generic CUDA runtime with the portal and worker scripts. `compose.yaml` runs local inference; `compose.remote-worker.yaml` runs an SSH GPU worker. Both mount models and runtimes read-only. Use [deployment](DEPLOYMENT.md) for configuration and network access.
 
+The same image has a third mode, `compute`. It runs TotalSegmentator for the [desktop app](desktop.md) on a computer with a GPU. `compose.compute.yaml` starts it from the published image, needs no other file and keeps everything in one volume. It uses neither `/models` nor `/runtimes`. See [Your own compute server](compute-server.md).
+
 ## Storage
 
 | Container path | Purpose |
