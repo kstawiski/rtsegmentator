@@ -44,7 +44,7 @@ from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
 from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
-                        resolve_roles, input_directories, input_identity)
+                        resolve_roles, input_directories, input_identity, image_geometry, primary_volume_problem)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
 from prostate_models import artifact_names as prostate_artifact_names
 from gtrc_models import (
@@ -1666,7 +1666,7 @@ def safe_extract(archive: Path, destination: Path, budget: int):
     return expanded
 
 def inspect_upload(input_dir: Path) -> dict:
-    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}
+    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set()
 
     def image_evidence(ds):
         if any(tag in ds for tag in ("PixelData", "FloatPixelData", "DoubleFloatPixelData")):
@@ -1724,6 +1724,12 @@ def inspect_upload(input_dir: Path) -> dict:
             rows, columns = int(ds.Rows), int(ds.Columns)
             if min(rows, columns) < 1:
                 raise ValueError("Invalid image dimensions")
+            geometry, known = image_geometry(ds), images.setdefault(g["key"], {})
+            sop_uid = str(getattr(ds, "SOPInstanceUID", "")) or f.name
+            if known.get(sop_uid) == geometry:  # The same image twice, for example as a file and inside a ZIP.
+                ignored += 1; continue
+            if sop_uid in known: repeated_uids.add(g["key"])
+            known[sop_uid] = geometry
             g.update(rows=rows, columns=columns)
             g["image_type"] = list(dict.fromkeys(g["image_type"] + image_types(ds)))
             check = detect_cbct(ds)
@@ -1771,6 +1777,12 @@ def inspect_upload(input_dir: Path) -> dict:
                                        f"{reasons}. Upload a complete readable series")
         if g["modality"] == "MR":
             finish_mr_series(g)
+        if images.get(g["key"]) and not g.get("unavailable_reason"):
+            problem = primary_volume_problem(list(images[g["key"]].values()), g["key"] in repeated_uids)
+            if problem:
+                g["volume_problem"] = problem
+                # MR images that are not one volume can still hold the diffusion images of another series.
+                if g["modality"] != "MR": g["unavailable_reason"] = problem
         g["slices"]=len(g["files"]); series.append(g)
     series.sort(key=lambda x:(x["modality"],x["description"],x["series_uid"]))
     return {"series":series,"ignored":ignored}
@@ -2640,14 +2652,14 @@ def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: 
             save_metadata(job, status='queued', input_manifest=job_input_manifest(job))
             process_prostate_sbrt_crop(job)
         else:
-            slices, modality = validate_series(job / "input")
+            _, modality = validate_series(job / "input")
             selected = inspect_upload(job / "input")["series"][0]
-            validate_job_series(metadata(job)["models"], selected)
+            validate_job_series(metadata(job)["models"], selected); keep_series_files(job / "input", selected)
             with queue_guard:
                 save_metadata(job, status='queued', series=series_metadata(selected),
                               input_manifest=job_input_manifest(job))
             if ready is None:
-                save_metadata(job, detail=f"{slices} {modality} DICOM slices received")
+                save_metadata(job, detail=f"{selected['slices']} {modality} DICOM slices received")
                 process(job)
     except Exception as exc:
         with queue_guard:
@@ -2768,6 +2780,8 @@ def validate_job_selection(models, catalog, *, assessed=False, batch=False):
 
 def validate_job_series(models, selected, items=None):
     require_series_assessment(selected)
+    if selected.get("volume_problem"):
+        raise ValueError(selected["volume_problem"])
     items = items or {name: model_details(name) for name in models}
     if REPORT_TASK in models and selected.get("cbct"):
         raise ValueError("CBCT is not supported for AI reports; diagnostic CT is required")
@@ -2776,6 +2790,12 @@ def validate_job_series(models, selected, items=None):
              (items[name].get("modalities") or [items[name].get("modality", task_modality(name))])]
     if wrong:
         raise ValueError(f"Incompatible {modality} tasks: {', '.join(wrong)}")
+
+
+def keep_series_files(directory, selected):
+    """The converter accepts one series, so an RTSTRUCT, a dose or a second copy of an image must not reach it."""
+    for path in directory.iterdir():
+        if path.name not in selected["files"]: path.unlink()
 
 
 def validate_assessed_prompt(models, items, selected, prompt_json):
@@ -3253,11 +3273,11 @@ def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), p
                 expanded+=target.stat().st_size
                 if expanded>MAX_BYTES: raise expanded_limit_error()
                 shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
-        slices, modality=validate_series(inp)
+        _, modality=validate_series(inp)
         selected = inspect_upload(inp)["series"][0]
-        validate_job_series(models, selected, items)
+        validate_job_series(models, selected, items); keep_series_files(inp, selected)
         queue_ready_job(job,
-            {"id":jid,"status":"queued","detail":f"{slices} {modality} DICOM slices received",
+            {"id":jid,"status":"queued","detail":f"{selected['slices']} {modality} DICOM slices received",
              "models":ordered_tasks(models),"report_status":"pending" if REPORT_TASK in models else None,
              "error":None,"postprocess":postprocessing, **single_series_batch(selected)})
     except Exception as exc:

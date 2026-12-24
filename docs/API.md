@@ -202,6 +202,14 @@ block. An unreadable DICOM whose series cannot be recovered blocks MR selection
 for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
 
+A model needs one image for each slice position. A series with several phases, echoes
+or b-values, with mixed orientations or image sizes, or with enhanced multi-frame images
+gets a `volume_problem` that names the cause, and no job can use it as its main series.
+A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
+it can still supply the high-b-value images for another series. An image that was
+uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
+left out of the job.
+
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
 series and b-value/source in `input_roles`. For mixed-b series, only whole instances
 matching the selected b-value are copied to `input_hbv/`. Shared companions are

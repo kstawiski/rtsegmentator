@@ -625,11 +625,11 @@ def verify_against_portal(client: "RTsegClient", job_id: str, package: Path) -> 
 
 def select_series(series: Sequence[Mapping], *, modalities: Iterable[str] = (),
                   series_uids: Iterable[str] = ()) -> list[Mapping]:
-    """Series chosen by exact SeriesInstanceUID, else by modality; unavailable series are never chosen."""
+    """Series chosen by exact SeriesInstanceUID, else by modality; series no model can use are never chosen."""
     wanted_uids, wanted_modalities = set(series_uids), {m.upper() for m in modalities}
     chosen = []
     for item in series:
-        if item.get("unavailable_reason"):
+        if item.get("unavailable_reason") or item.get("volume_problem"):
             continue
         if wanted_uids and item.get("series_uid") not in wanted_uids:
             continue

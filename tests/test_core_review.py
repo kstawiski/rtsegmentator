@@ -1,5 +1,6 @@
 """Regression tests for defects found in the 1.2.0 review of the portal core. Synthetic data only."""
 import asyncio
+import io
 import json
 import shutil
 import subprocess
@@ -11,6 +12,8 @@ import pydicom
 import pytest
 from fastapi.testclient import TestClient
 from pydicom.uid import generate_uid
+
+import rtseg_client
 
 
 def make_job(portal, name, created=1, status='queued', **extra):
@@ -175,3 +178,109 @@ def test_empty_slice_thickness_does_not_stop_the_viewer(portal, synthetic_ct):
     from viewer import index_series
     series = index_series(sorted(synthetic_ct.iterdir()))
     assert series.info['slices'] == 12 and series.info['slice_spacing'] == 2
+
+
+def edited(path, **changes):
+    """The bytes of a DICOM file with some attributes changed."""
+    ds = pydicom.dcmread(path)
+    for name, value in changes.items(): setattr(ds, name, value)
+    if 'SOPInstanceUID' in changes: ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+    stream = io.BytesIO(); ds.save_as(stream)
+    return stream.getvalue()
+
+
+def second_phase(files):
+    return {f'phase2-{p.name}': edited(p, SOPInstanceUID=generate_uid()) for p in files}
+
+
+def localizer(files):
+    return {'localizer.dcm': edited(files[5], SOPInstanceUID=generate_uid(), ImageOrientationPatient=[1, 0, 0, 0, 0, -1])}
+
+
+def multi_frame(files):
+    return {'multi.dcm': edited(files[0], SOPInstanceUID=generate_uid(), NumberOfFrames=2,
+                                PixelData=bytes(2 * 2 * 32 * 32))}
+
+
+def repeated_uid(files):
+    return {'again.dcm': edited(files[0], ImagePositionPatient=[0, 0, 100])}
+
+
+def other_size(files):
+    return {'small.dcm': edited(files[0], SOPInstanceUID=generate_uid(), ImagePositionPatient=[0, 0, 100], Rows=16,
+                                PixelData=bytes(2 * 16 * 32))}
+
+
+@pytest.mark.parametrize('extra,reason', [
+    (second_phase, '24 images but only 12 slice positions'), (localizer, 'image orientations'),
+    (multi_frame, 'multi-frame'), (repeated_uid, 'SOP Instance UID'), (other_size, 'different size')])
+def test_a_series_that_is_not_one_volume_is_refused_before_a_job_starts(portal, synthetic_ct, monkeypatch, extra, reason):
+    # Two phases gave an RTSTRUCT on a distorted volume; the others failed only after the model had run.
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *a, **k: None)
+    files = sorted(synthetic_ct.iterdir())
+    payload = {**{p.name: p.read_bytes() for p in files}, **extra(files)}
+    client = TestClient(portal.app)
+    series, = upload(client, payload)['result']['series']
+    assert reason in series['unavailable_reason']
+    reply = client.post('/api/v1/jobs', data={'models': 'total'},
+                        files=[('files', (name, data)) for name, data in payload.items()])
+    assert reply.status_code == 400 and reason in reply.json()['detail']
+    assert not list(portal.BASE.glob('*/job.json'))
+
+
+@pytest.mark.parametrize('b_values', [False, True])
+def test_mixed_mr_images_are_refused_as_a_volume_but_stay_available_as_diffusion(portal, synthetic_ct, b_values):
+    inp = synthetic_ct.parent / 'mr'; inp.mkdir()
+    for index, path in enumerate(sorted(synthetic_ct.iterdir())):
+        for b in (0, 1000):
+            (inp / f'{b}-{path.name}').write_bytes(edited(path, Modality='MR', SOPInstanceUID=generate_uid(),
+                                                          **({'DiffusionBValue': float(b)} if b_values else {})))
+    series, = portal.inspect_upload(inp)['series']
+    assert '24 images but only 12 slice positions' in series['volume_problem']
+    assert not series.get('unavailable_reason')
+    assert bool(series['hbv_options']) == b_values
+    with pytest.raises(ValueError, match='slice positions'):
+        portal.validate_job_series(['total_mr'], series)
+
+
+@pytest.mark.parametrize('route', ['direct', 'session', 'assessed'])
+def test_files_that_do_not_belong_to_the_series_do_not_reach_the_model(portal, synthetic_ct, monkeypatch, route):
+    # A second copy of the images, an RTSTRUCT or a text file made the job fail after the upload was accepted.
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *a, **k: None)
+    files = sorted(synthetic_ct.iterdir()); archive = io.BytesIO()
+    with zipfile.ZipFile(archive, 'w') as z:
+        for path in files: z.write(path, 'copy/' + path.name)
+    plan = edited(files[0], Modality='RTSTRUCT', SeriesInstanceUID=generate_uid(), SOPInstanceUID=generate_uid())
+    payload = {**{p.name: p.read_bytes() for p in files}, 'copy.zip': archive.getvalue(), 'rs.dcm': plan, 'readme.txt': b'text'}
+    client = TestClient(portal.app)
+    if route == 'direct':
+        reply = client.post('/api/v1/jobs', data={'models': 'total'},
+                            files=[('files', (name, data)) for name, data in payload.items()])
+    elif route == 'session':
+        sid = client.post('/api/v1/upload-sessions').json()['session_id']
+        for index, (name, data) in enumerate(payload.items()):
+            client.put(f'/api/v1/upload-sessions/{sid}/files/{index}',
+                       params={'name': name, 'offset': 0, 'size': len(data)}, content=data)
+        reply = client.post(f'/api/v1/upload-sessions/{sid}/jobs', data={'models': 'total'})
+    else:
+        result = upload(client, payload)['result']
+        reply = client.post(f"/api/v1/uploads/{result['upload_id']}/jobs",
+                            data={'models': 'total', 'series_keys': result['series'][0]['key']})
+    assert reply.status_code == 202, reply.text
+    job, = [p.parent for p in portal.BASE.glob('*/job.json')]
+    deadline = time.monotonic() + 20
+    while portal.metadata(job)['status'] == 'staging' and time.monotonic() < deadline: time.sleep(.02)
+    data = portal.metadata(job)
+    assert data['status'] == 'queued', data
+    images = [pydicom.dcmread(p, stop_before_pixels=True) for p in (job / 'input').iterdir()]
+    assert len(images) == data['series']['slices'] == 12
+    assert len({ds.SOPInstanceUID for ds in images}) == 12
+    assert portal.input_manifest_complete(job, data)
+
+
+def test_client_does_not_choose_a_series_that_is_not_one_volume():
+    # One such series in the batch makes the portal refuse all of them.
+    series = [{'series_uid': '1', 'modality': 'MR'}, {'series_uid': '2', 'modality': 'MR', 'volume_problem': 'two b-values'}]
+    assert rtseg_client.select_series(series, modalities=['MR']) == series[:1]
+    with pytest.raises(rtseg_client.ClientError, match='unavailable: 2'):
+        rtseg_client.select_series(series, series_uids=['2'])
