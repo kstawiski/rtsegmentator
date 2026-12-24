@@ -1541,6 +1541,7 @@ test_time_augmentation_iteration=0
             for fold in range(1, 4):
                 checkpoint_link.unlink(missing_ok=True)
                 checkpoint_link.symlink_to(root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
+                shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
                 run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                      f"--config_file={config}"], cwd=str(source))
                 generated = bundle / "prediction_f1" / "case.nii.gz"
