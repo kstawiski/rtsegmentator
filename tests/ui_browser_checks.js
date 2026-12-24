@@ -403,6 +403,22 @@ async function runUiBrowserChecks(frame) {
   win.location.hash='jobs/qa-archived-0';await waitFor(()=>$('batchSiblings').textContent.includes('Archived Synthetic MR'));
   assert($('batchSiblings').querySelectorAll('a').length===2,'Direct link to an older job retrieves siblings outside the recent-jobs list');
   assert($('targetsTab').hidden&&!$('targetsContent').childElementCount,'Leaving the job clears the form and hides Targets');
+  // A second study: one series was rejected during inspection.
+  const inspected=win.fetch;
+  win.fetch=async(url,options)=>{
+    const reply=await inspected(url,options);
+    if(url!=='/api/v1/upload-sessions/ui-fixture')return reply;
+    const data=await reply.json();
+    data.result.series=data.result.series.map(s=>s.key==='synthetic-localiser'?{...s,unavailable_reason:'Series assessment rejected 1 image'}:s);
+    return new win.Response(JSON.stringify(data));
+  };
+  win.location.hash='new';await settle();
+  const again=new win.DataTransfer();again.items.add(new win.File(['synthetic'],'second.dcm'));
+  $('files').files=again.files;$('files').dispatchEvent(new win.Event('change'));
+  await waitFor(()=>!$('seriesStep').hidden);
+  $('selectAllSeries').click();
+  assert(selectedSeries().join(',')==='synthetic-ct,synthetic-mr','Select all leaves out a series that cannot be processed');
+  win.fetch=inspected;
   assert(win.uiFixtureErrors.length===0,'No browser script errors or unexpected API requests');
   return {passed:results.length,results,errors:win.uiFixtureErrors};
 }

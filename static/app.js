@@ -1865,7 +1865,7 @@ if (typeof document !== 'undefined') {
     applyDefaults();$('prostatePostprocess').checked=false;resetPrompt();
     showError($('seriesError'),'');renderSeries();renderSelection();
   }
-  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)).map(s=>s.key);selectionChanged();};
+  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)&&!s.unavailable_reason).map(s=>s.key);selectionChanged();};
   $('clearSeries').onclick=()=>{state.seriesKeys=[];selectionChanged();};
   function loadSeriesViewer(){
     if(!state.series||!state.upload)return;
