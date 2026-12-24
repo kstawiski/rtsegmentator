@@ -532,7 +532,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   lung case 53 produced a one-ROI RTSTRUCT referencing 92 source images with
   zero physical bounding-box delta. The model is restricted to research and
   education use, and every propagated lesion contour requires review.
-- The separate ImprintLab Medical-SAM2 GPL release and its official 38.9M-
+- The separate ImprintLab Medical-SAM2 release (Apache-2.0 in its licence file, GPL in its README) and its official 38.9M-
   parameter tiny checkpoint are also installed. All 468 checkpoint tensors
   load strictly. Box propagation ran on the public FLARE lesion technical
   fixture (Dice 0.4613, explicitly out of its BTCV domain), and the complete

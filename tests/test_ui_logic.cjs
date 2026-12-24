@@ -286,6 +286,7 @@ test('licence badges use explicit catalog flags independently of descriptions',(
   assert.deepEqual(ui.licenceBadges({licensed:true}),['Licence key required']);
   assert.deepEqual(ui.licenceBadges({licensed:false,noncommercial:true}),['Non-commercial weights']);
   assert.deepEqual(ui.licenceBadges({licensed:true,noncommercial:true}),['Licence key required','Non-commercial weights']);
+  assert.deepEqual(ui.licenceBadges({code_noncommercial:true,research_only:true}),['Non-commercial code','Research use only']);
   assert.deepEqual(ui.licenceBadges({licensed:false,license_note:'NVIDIA Open Model License.'}),[]);
   assert.deepEqual(ui.licenceBadges({description:'Research-only UI; requires review.',license:'OpenMDW-1.1'}),[]);
 });

@@ -22,7 +22,7 @@
   },
   "source": "https://github.com/khanlab/hippunfold",
   "source_commit": "544fdb6e37eb42567b1ad3c7f4901a180bdb19b8",
-  "source_license": "Apache-2.0",
+  "source_license": "MIT",
   "checkpoint_records": [
     "https://zenodo.org/records/15297857",
     "https://zenodo.org/records/18432751"

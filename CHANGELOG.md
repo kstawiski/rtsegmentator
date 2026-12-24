@@ -62,6 +62,9 @@ belong to one of these groups.
   size, licence and source of each model. It also names the 17 models that cannot be
   downloaded, with the reason.
 - Every week a check asks all addresses whether the files are still there.
+- The page now marks 28 more models whose publishers allow only non-commercial or research
+  use, for example the nnU-Net version 1 models and `monai_multi_organ_ct`. Before you use
+  a model, read its licence.
 - The container image now contains the manifests of the models. Without them, the portal
   could not enable the CADS research, LNQ atlas, LNCTVSeg and HD-CTBET models in the
   container.

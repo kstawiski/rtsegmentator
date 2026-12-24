@@ -189,6 +189,12 @@ def test_catalog_licence_badges_have_separate_key_and_noncommercial_flags(tmp_pa
     assert ct["license_note"] == "NVIDIA Open Model License."
     # Research-draft presentation wording is not itself a weight licence restriction.
     assert not entries["nv_reason_ct_report"].get("noncommercial")
+    # The page shows the restrictions that catalog/downloads.json records for the files of a model.
+    for name in ("monai_multi_organ_ct", "nnunetv1_lung_tumor", "biomedparse_prompted", "voxtell_v1_1_text_prompted"):
+        assert entries[name]["noncommercial"] is True, name
+    assert entries["universal_model_unet_ct"]["code_noncommercial"] is True
+    assert entries["cerr_mr_prostate_deeplab"]["research_only"] is True
+    assert not entries["lungmask_r231"].keys() & {"noncommercial", "code_noncommercial", "research_only"}
     for name, item in entries.items():
         notes = " ".join(str(item.get(key, "")) for key in ("license", "license_note", "description"))
         if re.search(r"non[ -]?commercial|CC BY-NC|research(?:/education)? use only", notes, re.I):

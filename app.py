@@ -561,7 +561,7 @@ INFORMATIONAL_MODELS = {
     "brats_toolkit_legacy_ensemble_mr": {"modality":"MR", "enabled":False, "status":"requires_four_registered_preprocessed_mr_series",
         "structures":"BraTS whole tumor, tumor core and enhancing tumor candidate segmentations from eight legacy algorithms",
         "description":"The official BraTS Toolkit source and its eight downloadable legacy algorithm images are preserved on NFS. Each algorithm expects skull-stripped, co-registered FLAIR, T1, post-contrast T1 and T2 NIfTI volumes in SRI-24 space; the portal currently selects one DICOM series and therefore cannot satisfy or safely reconstruct this input contract.",
-        "reference":"https://github.com/BrainLesion/BraTS-Toolkit"},
+        "reference":"https://github.com/neuronflow/BraTS-Toolkit"},
     "tractseg_dwi_peaks": {"modality":"MR", "enabled":False, "status":"requires_diffusion_peaks_or_dwi_gradients",
         "structures":"White-matter tract bundle masks",
         "description":"All nine official TractSeg 2.10 pretrained weight sets and source are installed and the released 9-channel peaks fixture passed all-72-bundle inference. The portal currently selects one scalar 3D DICOM series and cannot safely supply a 4D CSD/bedpostX peaks volume or raw DWI with matched b-values/b-vectors.",
@@ -721,6 +721,21 @@ EXTERNAL_TASKS["biomedparse_prompted"] = {
     "description": "BiomedParse v2 segments one documented target from a CT, MR or PET volume. Per-slice object-existence detection may return no object. GPU and geometry acceptance are required.",
     "reference": "https://github.com/microsoft/BiomedParse/tree/v2",
 }
+
+def mark_publisher_terms(book: dict) -> None:
+    """Mark the models that their publishers restrict. catalog/downloads.json records the terms of every file."""
+    for name, model in book["models"].items():
+        details = EXTERNAL_TASKS.get(name) or INFORMATIONAL_MODELS.get(name) or {}
+        for file in model.get("files", ()):
+            terms = book["files"][file]["licence"]["terms"]
+            if terms == "research":
+                details["research_only"] = True
+            elif terms == "noncommercial":
+                details["code_noncommercial" if file.startswith("source-") else "noncommercial"] = True
+
+
+mark_publisher_terms(json.loads((Path(__file__).parent / "catalog/downloads.json").read_text(encoding="utf-8")))
+
 
 def task_is_mr(name: str) -> bool:
     return name.endswith("_mr") or "_mr_" in name or name == "brain_aneurysm"

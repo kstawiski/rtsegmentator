@@ -2,7 +2,7 @@
   "family": "lungmask",
   "package_version": "0.2.21",
   "repository": "https://github.com/JoHof/lungmask",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "verified_at": "2026-08-10",
   "checkpoints": [
     {

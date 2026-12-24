@@ -265,7 +265,8 @@ function canDeleteJob(job) { return !!job && TERMINAL.has(job.status); }
 // Catalog flags describe separate licence requirements; descriptive text is not a flag.
 function licenceBadges(task) {
   return [task.licensed ? 'Licence key required' : '', task.noncommercial ? 'Non-commercial weights' : '',
-    task.weights_license_unresolved ? 'Checkpoint licence unresolved' : '', task.code_noncommercial ? 'Non-commercial code' : ''].filter(Boolean);
+    task.weights_license_unresolved ? 'Checkpoint licence unresolved' : '', task.code_noncommercial ? 'Non-commercial code' : '',
+    task.research_only ? 'Research use only' : ''].filter(Boolean);
 }
 function counted(count, noun, plural = noun + 's') { return `${count} ${Number(count) === 1 ? noun : plural}`; }
 function reportStatusText(job, reportName = 'nv_reason_ct_report') {
@@ -2100,6 +2101,7 @@ if (typeof document !== 'undefined') {
     const warnings=[];if(tasks.some(t=>t.output==='report'))warnings.push('AI output is a research draft requiring radiologist review. Diagnostic chest/abdomen CT only; coverage, HU or resource checks can refuse generation. Reports run after segmentation.');
     if(tasks.some(t=>t.licensed))warnings.push('Selected models require a licence key. See the licence terms in model details.');
     if(tasks.some(t=>t.noncommercial))warnings.push('Selected models have non-commercial weights. See the licence terms in model details.');
+    if(tasks.some(t=>t.research_only))warnings.push('The publishers of selected models allow research use only.');
     if(tasks.some(t=>t.weights_license_unresolved))warnings.push('Selected models have unresolved checkpoint terms; see model details.');
     if(tasks.some(t=>t.requires_ct))warnings.push('The matching CT is paired by Study and Frame of Reference. This does not establish registration.');
     $('reviewWarnings').textContent=warnings.join(' ');$('reviewWarnings').hidden=!warnings.length;
