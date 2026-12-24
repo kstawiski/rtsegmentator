@@ -1,0 +1,16 @@
+<eSearchResult>
+<Count>9</Count><RetMax>9</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42364818</Id>
+	<Id>41289930</Id>
+	<Id>40822090</Id>
+	<Id>40071235</Id>
+	<Id>39748525</Id>
+	<Id>36210310</Id>
+	<Id>34560186</Id>
+	<Id>32613091</Id>
+	<Id>14704840</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>(("rectal"[Title] OR "rectum"[Title]) AND ("recurren*"[Title] OR "relapse*"[Title] OR "salvage"[Title] OR "reirradiation"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))) OR ("pelvic"[Title] AND ("reirradiation"[Title] OR "re-irradiation"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title]))</QueryTranslation>
+
+</eSearchResult>

@@ -1,0 +1,14 @@
+{
+  "protocol_id": "prostate-nodes-nrg-2021",
+  "text": "Case review. The team discussed pelvic lymph nodes. They decided to irradiate them.",
+  "expected": {
+    "treat_pelvic_nodes": true,
+    "clinical_pelvic_nodes": null
+  },
+  "evidence": {
+    "treat_pelvic_nodes": [
+      "The team discussed pelvic lymph nodes.",
+      "They decided to irradiate them."
+    ]
+  }
+}

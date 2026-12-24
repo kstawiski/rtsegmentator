@@ -1,0 +1,114 @@
+{
+  "file": "dutch.txt",
+  "source_id": "pmid-39971233",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 75,
+      "label": "Introduction"
+    },
+    {
+      "line": 83,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 87,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 91,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 93,
+      "label": "Methods and Materials, Guideline development"
+    },
+    {
+      "line": 97,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 101,
+      "label": "Methods and Materials, Guideline development"
+    },
+    {
+      "line": 103,
+      "label": "Table 1"
+    },
+    {
+      "line": 123,
+      "label": "Methods and Materials, The updated guideline"
+    },
+    {
+      "line": 129,
+      "label": "Methods and Materials, Outcome measures"
+    },
+    {
+      "line": 133,
+      "label": "Methods and Materials, Comparison of delineations"
+    },
+    {
+      "line": 137,
+      "label": "Methods and Materials, Statistical analysis"
+    },
+    {
+      "line": 143,
+      "label": "Results"
+    },
+    {
+      "line": 147,
+      "label": "Results, Before guideline distribution and training"
+    },
+    {
+      "line": 151,
+      "label": "Table 2"
+    },
+    {
+      "line": 174,
+      "label": "Results, Before guideline distribution and training"
+    },
+    {
+      "line": 176,
+      "label": "Results, After guideline distribution and training"
+    },
+    {
+      "line": 182,
+      "label": "Fig. 3 legend"
+    },
+    {
+      "line": 186,
+      "label": "Fig. 4 legend"
+    },
+    {
+      "line": 190,
+      "label": "Discussion"
+    },
+    {
+      "line": 206,
+      "label": "Conclusions"
+    },
+    {
+      "line": 210,
+      "label": "Dutch Lateral Compartment Delineation Group"
+    },
+    {
+      "line": 214,
+      "label": "Disclosures"
+    },
+    {
+      "line": 218,
+      "label": "Appendix, Supplementary materials"
+    },
+    {
+      "line": 227,
+      "label": "References"
+    }
+  ],
+  "notes": [
+    "Table 1 and Table 2 start at the page link above their caption.",
+    "The paper calls the first supplement Appendix E1. The supplement itself prints Appendix 1."
+  ]
+}

@@ -20,7 +20,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: python -m py_compile *.py scripts/*.py
+      - run: python -c "import guideline_registry, target_engine"
       - run: pytest -q
+
+  page:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/test_ui_logic.cjs tests/test_nodal_ui.cjs tests/test_viewer_speed.cjs
 
   metadata:
     runs-on: ubuntu-24.04

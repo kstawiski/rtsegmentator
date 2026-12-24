@@ -1,0 +1,19 @@
+{
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "text": "Case review. Delineation uses CT and MRI. MRI suggests no seminal vesicle invasion.",
+  "expected": {
+    "imaging_basis": "ct_mri",
+    "acrop_2018_risk": null,
+    "dre_rectal_spread": null,
+    "mri_ece": null,
+    "mri_sv_invasion": false
+  },
+  "evidence": {
+    "imaging_basis": [
+      "Delineation uses CT and MRI."
+    ],
+    "mri_sv_invasion": [
+      "MRI suggests no seminal vesicle invasion."
+    ]
+  }
+}

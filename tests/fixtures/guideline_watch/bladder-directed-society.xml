@@ -1,0 +1,61 @@
+<eSearchResult>
+<Count>54</Count><RetMax>54</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>43051709</Id>
+	<Id>42744092</Id>
+	<Id>41724648</Id>
+	<Id>40839895</Id>
+	<Id>40268594</Id>
+	<Id>40118736</Id>
+	<Id>38661067</Id>
+	<Id>37337479</Id>
+	<Id>37286452</Id>
+	<Id>37217391</Id>
+	<Id>36517192</Id>
+	<Id>35691550</Id>
+	<Id>34955411</Id>
+	<Id>34118357</Id>
+	<Id>33898783</Id>
+	<Id>33493633</Id>
+	<Id>33384390</Id>
+	<Id>33118330</Id>
+	<Id>32461298</Id>
+	<Id>32057720</Id>
+	<Id>31753752</Id>
+	<Id>31532288</Id>
+	<Id>31368905</Id>
+	<Id>30929845</Id>
+	<Id>30181416</Id>
+	<Id>29893171</Id>
+	<Id>29893170</Id>
+	<Id>28456635</Id>
+	<Id>28244409</Id>
+	<Id>28049550</Id>
+	<Id>27869092</Id>
+	<Id>27521030</Id>
+	<Id>27511849</Id>
+	<Id>27375033</Id>
+	<Id>24490328</Id>
+	<Id>23968261</Id>
+	<Id>23022177</Id>
+	<Id>22917985</Id>
+	<Id>22339742</Id>
+	<Id>22339740</Id>
+	<Id>21821489</Id>
+	<Id>21454009</Id>
+	<Id>24673921</Id>
+	<Id>20555063</Id>
+	<Id>20346041</Id>
+	<Id>20051162</Id>
+	<Id>19800703</Id>
+	<Id>19813320</Id>
+	<Id>12074395</Id>
+	<Id>9699218</Id>
+	<Id>9292749</Id>
+	<Id>7553305</Id>
+	<Id>3809178</Id>
+	<Id>7285276</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>(("bladder"[Title] OR "MIBC"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))) OR (("MIBC"[Title/Abstract] OR "Urinary Bladder Neoplasms"[MeSH Terms]) AND ("radiotherap*"[Title/Abstract] OR "radiation therap*"[Title/Abstract] OR "trimodal*"[Title/Abstract] OR "bladder preservation"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type]))</QueryTranslation>
+
+</eSearchResult>

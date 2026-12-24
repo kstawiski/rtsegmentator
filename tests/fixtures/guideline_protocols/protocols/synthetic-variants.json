@@ -1,0 +1,230 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "synthetic-variants",
+  "title": "Synthetic shape variants",
+  "source_id": "synthetic-old",
+  "topic": "synthetic-topic",
+  "site": "Synthetic",
+  "setting": "Synthetic",
+  "encoded_on": "2005-01-01",
+  "encoder_notes": "",
+  "facts": {
+    "enabled": {
+      "type": "boolean",
+      "question": "Is the switch on?",
+      "rule_refs": [
+        {
+          "source_id": "synthetic-old",
+          "rule_id": "switch",
+          "locator": "Test switch",
+          "quote": "Use the shape if the switch is on."
+        }
+      ]
+    }
+  },
+  "parameters": {},
+  "anatomy": {
+    "seed": {
+      "source": {"kind": "model", "task": "total", "roi": "liver"},
+      "alternatives": [{"kind": "supplied_rtstruct", "roi": "sample"}],
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Same test shape.",
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "seed", "locator": "Test seed", "quote": "Use the solid shape."}]
+    },
+    "dot": {
+      "definition_match": "unavailable",
+      "definition_note": "No dot mask.",
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "dot",
+          "locator": "Test dot",
+          "quote": "Mark the missing dot manually."
+        }
+      ]
+    }
+  },
+  "volumes": [
+    {
+      "name": "Shape",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "synthetic-new",
+            "rule_id": "base",
+            "locator": "Test base",
+            "quote": "Always include the test shape."
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "base",
+          "locator": "Test base",
+          "quote": "Always include the test shape."
+        }
+      ],
+      "variants": [
+        {
+          "id": "on",
+          "when": {
+            "equals": {"fact": "enabled", "value": true},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "on",
+                "locator": "Test on",
+                "quote": "When the switch is on, expand by 0.15 cm."
+              }
+            ]
+          },
+          "steps": [
+            {
+              "id": "grow",
+              "op": "expand",
+              "inputs": ["seed"],
+              "margin_mm": {
+                "value": 0.15,
+                "unit": "cm",
+                "clauses": ["When the switch is on, expand by 0.15 cm."],
+                "rule_refs": [
+                  {
+                    "source_id": "synthetic-new",
+                    "rule_id": "on",
+                    "locator": "Test on",
+                    "quote": "When the switch is on, expand by 0.15 cm."
+                  }
+                ]
+              },
+              "rule_refs": [
+                {
+                  "source_id": "synthetic-new",
+                  "rule_id": "on",
+                  "locator": "Test on",
+                  "quote": "When the switch is on, expand by 0.15 cm."
+                }
+              ]
+            }
+          ],
+          "rule_refs": [
+            {
+              "source_id": "synthetic-new",
+              "rule_id": "on",
+              "locator": "Test on",
+              "quote": "When the switch is on, expand by 0.15 cm."
+            }
+          ],
+          "constructibility": "partial",
+          "rules_not_executed": [
+            {
+              "anatomy": "dot",
+              "reason": "Manual dot",
+              "rule_refs": [
+                {
+                  "source_id": "synthetic-new",
+                  "rule_id": "dot",
+                  "locator": "Test dot",
+                  "quote": "Mark the missing dot manually."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "when": {
+            "equals": {"fact": "enabled", "value": false},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "off",
+                "locator": "Test off",
+                "quote": "When the switch is off, expand by 0.25 cm."
+              }
+            ]
+          },
+          "steps": [
+            {
+              "id": "grow",
+              "op": "expand",
+              "inputs": ["seed"],
+              "margin_mm": {
+                "value": 0.25,
+                "unit": "cm",
+                "clauses": ["When the switch is off, expand by 0.25 cm."],
+                "rule_refs": [
+                  {
+                    "source_id": "synthetic-new",
+                    "rule_id": "off",
+                    "locator": "Test off",
+                    "quote": "When the switch is off, expand by 0.25 cm."
+                  }
+                ]
+              },
+              "rule_refs": [
+                {
+                  "source_id": "synthetic-new",
+                  "rule_id": "off",
+                  "locator": "Test off",
+                  "quote": "When the switch is off, expand by 0.25 cm."
+                }
+              ]
+            }
+          ],
+          "rule_refs": [
+            {
+              "source_id": "synthetic-new",
+              "rule_id": "off",
+              "locator": "Test off",
+              "quote": "When the switch is off, expand by 0.25 cm."
+            }
+          ],
+          "constructibility": "partial",
+          "rules_not_executed": [
+            {
+              "anatomy": "dot",
+              "reason": "Manual dot",
+              "rule_refs": [
+                {
+                  "source_id": "synthetic-new",
+                  "rule_id": "dot",
+                  "locator": "Test dot",
+                  "quote": "Mark the missing dot manually."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "organs_at_risk": {
+    "sample": {
+      "source": {"kind": "model", "task": "total", "roi": "liver"},
+      "alternatives": [{"kind": "supplied_rtstruct", "roi": "sample"}],
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Same test shape.",
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "copy", "locator": "Test copy", "quote": "Copy the sample shape."}],
+      "name": "Sample",
+      "include_when": {
+        "equals": {"fact": "enabled", "value": true},
+        "rule_refs": [
+          {
+            "source_id": "synthetic-new",
+            "rule_id": "sample",
+            "locator": "Test sample",
+            "quote": "Copy the sample when the switch is on."
+          }
+        ]
+      }
+    }
+  },
+  "additional_sources": ["synthetic-new"]
+}

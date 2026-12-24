@@ -6,12 +6,14 @@
   ],
   "license": "Apache-2.0",
   "access_right": "open",
-  "description": "RTsegmentator is a web portal and versioned REST API that runs open segmentation models on uploaded DICOM CT, MR and PET series and returns DICOM RTSTRUCT contours checked against the source image geometry. Every result package carries a manifest with model licences, ROI inventories, the source series and SHA-256 checksums. The licence covers the original RTsegmentator source code only; external models, checkpoints and datasets remain under their own licences.",
+  "description": "RTsegmentator is a web portal and versioned REST API that runs open segmentation models on uploaded DICOM CT, MR and PET series and returns DICOM RTSTRUCT contours checked against the source image geometry. Every result package carries a manifest with model licences, ROI inventories, the source series and SHA-256 checksums. From the contours of a completed job and a clinician's answers, the portal can also build draft target volumes and organs at risk by published pelvic contouring guidelines; volumes it cannot build are listed for manual drawing. The licence covers the original RTsegmentator source code only; external models, checkpoints and datasets remain under their own licences.",
   "keywords": [
     "radiotherapy",
     "DICOM RT",
     "RTSTRUCT",
     "auto-segmentation",
+    "target volume delineation",
+    "contouring guidelines",
     "medical image segmentation",
     "research software"
   ],

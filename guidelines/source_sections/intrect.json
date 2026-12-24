@@ -1,0 +1,38 @@
+{
+  "file": "intrect.txt",
+  "source_id": "pmid-27528121",
+  "anchors": [
+    {"line": 1, "label": "Title and abstract"},
+    {"line": 18, "label": "Materials and methods"},
+    {"line": 19, "label": "Materials and methods, Participants"},
+    {"line": 23, "label": "Materials and methods, Consensus process"},
+    {"line": 33, "label": "Results"},
+    {"line": 35, "label": "Results, Timeframe"},
+    {"line": 36, "label": "Table 1"},
+    {"line": 49, "label": "Table 2"},
+    {"line": 95, "label": "Results, Subsite boundaries"},
+    {"line": 101, "label": "Fig. 1 legend"},
+    {"line": 104, "label": "Fig. 2 legend"},
+    {"line": 107, "label": "Fig. 3 legend"},
+    {"line": 110, "label": "Fig. 4 legend"},
+    {"line": 111, "label": "Results, Subsite boundaries"},
+    {"line": 113, "label": "Results, CTV definition: subsite inclusion and modulation according to tumor stage and location"},
+    {"line": 114, "label": "Table 3"},
+    {"line": 122, "label": "Results, CTV definition: subsite inclusion and modulation according to tumor stage and location"},
+    {"line": 128, "label": "RC cases atlases"},
+    {"line": 136, "label": "Discussion"},
+    {"line": 147, "label": "Conflict of interest statement"},
+    {"line": 149, "label": "Appendix A. Supplementary data"},
+    {"line": 151, "label": "References"},
+    {"line": 182, "label": "Results, Subsite boundaries"},
+    {"line": 185, "label": "Results, CTV definition: subsite inclusion and modulation according to tumor stage and location"},
+    {"line": 186, "label": "RC cases atlases"},
+    {"line": 187, "label": "Discussion"},
+    {"line": 188, "label": "Appendix A. Supplementary data"}
+  ],
+  "notes": [
+    "Lines 182-187 are citation excerpts in the Cited by part of the web page, each prefixed with the paper's own section heading; each is labelled with that section.",
+    "Line 94 is the abbreviation footnote that closes Table 2, so it is labelled Table 2.",
+    "Lines 12-14, 173-181 are web page navigation, citing-article and reference-list text; they are folded into the neighbouring anchors."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "file": "nrg3.txt",
+  "source_id": "pmid-32861817",
+  "anchors": [
+    {"line": 1, "label": "Fig. 1"}
+  ],
+  "notes": [
+    "The file has no caption: it holds the cell text of the figure image of the main article. The matching caption in nrg.txt is Fig. 1. Summary criteria for clinical node positivity. The columns of the table (anatomic location, CT/MRI size and morphology, PSMA and fluciclovine PET criteria, example positive nodes) match that figure."
+  ]
+}

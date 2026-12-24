@@ -5,16 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-import cv2
-import nibabel as nib
 import numpy as np
 import pydicom
 from pydicom.dataelem import DataElement, RawDataElement
-from scipy.ndimage import find_objects
 
 
 def label_boxes(data):
     """Find all positive-label boxes in one traversal of the source volume."""
+    from scipy.ndimage import find_objects
     maximum = int(data.max(initial=0))
     if maximum == 0:
         return {}
@@ -133,6 +131,57 @@ def source_plane_geometry(source_slices):
             for k, ds in enumerate(source_slices)}
 
 
+def _in_plane_coordinates(delta, column, row, normal, dx, dy):
+    # Accepted direction cosines may be rounded or slightly non-orthogonal.
+    # Invert their actual basis rather than treating its transpose as inverse.
+    basis = np.column_stack((column * dx, row * dy, normal))
+    return np.linalg.solve(basis, delta.T).T[:, :2]
+
+
+def validate_contour_extent(xy, shape):
+    """Pixel centres span 0..N-1; physical voxel edges span -0.5..N-0.5.
+
+    Allow 0.0001 voxel for DS serialization and projection rounding, beyond
+    the half voxel needed for genuine edge-based contours at image borders.
+    """
+    tolerance = 1e-4
+    if (not np.isfinite(xy).all() or np.any(xy < -0.5 - tolerance)
+            or np.any(xy > np.asarray(shape[:2]) - 0.5 + tolerance)):
+        raise ValueError("contour vertex outside source image extent")
+
+
+def validate_rtstruct_extent(ds, source_slices):
+    """Check every saved vertex against its referenced image's voxel edges."""
+    geometry = source_plane_geometry(source_slices)
+    images = {str(image.SOPInstanceUID): image for image in source_slices}
+    for roi in getattr(ds, "ROIContourSequence", []):
+        for contour in getattr(roi, "ContourSequence", []):
+            refs = [str(image.ReferencedSOPInstanceUID)
+                    for image in getattr(contour, "ContourImageSequence", [])]
+            if len(refs) != 1 or refs[0] not in geometry:
+                raise ValueError("contour must reference exactly one source SOP Instance UID")
+            values = getattr(contour, "ContourData", None)
+            if not has_coordinates(values):
+                raise ValueError("empty contour coordinates")
+            points = np.asarray(values, dtype=float).reshape(-1, 3)
+            if not np.isfinite(points).all():
+                raise ValueError("invalid contour coordinates")
+            _, origin, column, row, normal, dx, dy, step = geometry[refs[0]]
+            image = images[refs[0]]
+            delta = points - origin
+            xy = _in_plane_coordinates(delta, column, row, normal, dx, dy)
+            validate_contour_extent(xy, (int(image.Columns), int(image.Rows)))
+            if not np.isfinite(step):
+                step = float(getattr(image, "SliceThickness", 0) or 0)
+            if not np.isfinite(step) or step < 0:
+                raise ValueError("invalid source image slice extent")
+            # A single image without a declared thickness defines a plane;
+            # retain a small absolute allowance for projected DS coordinates.
+            allowance = 0.5 * step + 1e-4 * (step if step > 0 else 1)
+            if np.any(np.abs(delta @ normal) > allowance):
+                raise ValueError("contour vertex outside source image slice extent")
+
+
 def validate_roi_roundtrip(roi_contour, mask_image, expected_mask,
                            minimum_dice: float = 0.95, *, source_slices=None,
                            source_geometry=None) -> dict:
@@ -143,7 +192,8 @@ def validate_roi_roundtrip(roi_contour, mask_image, expected_mask,
     transpositions. With DICOM sources, each SOP reference selects its acquired
     plane, including irregular stacks that a NIfTI affine cannot represent.
     Without them, retain the inverse-NIfTI-affine check for existing callers.
-    Dice and the 0.05-voxel plane tolerance are unchanged.
+    Dice and the 0.05-voxel plane tolerance are unchanged. Contours must occupy
+    exactly the slices with mask voxels: Dice alone tolerates a missing slice.
     """
     cropped = expected_mask if isinstance(expected_mask, CroppedMask) else crop_mask(expected_mask)
     expected = cropped.data
@@ -156,6 +206,7 @@ def validate_roi_roundtrip(roi_contour, mask_image, expected_mask,
               if source_slices is not None else None)
     used_planes = {}
 
+    import nibabel as nib
     for contour in getattr(roi_contour, "ContourSequence", []):
         values = getattr(contour, "ContourData", None)
         if not has_coordinates(values):
@@ -187,7 +238,7 @@ def validate_roi_roundtrip(roi_contour, mask_image, expected_mask,
                 plane = by_uid[refs[0]]
             k, origin, column, row, normal, dx, dy, neighbor_step = plane
             delta = lps - origin
-            xy = np.column_stack((delta @ column / dx, delta @ row / dy))
+            xy = _in_plane_coordinates(delta, column, row, normal, dx, dy)
             # Large gaps must not relax the original plane tolerance.
             step = min(float(mask_image.header.get_zooms()[2]), neighbor_step)
             slice_positions = k + (delta @ normal) / step
@@ -196,10 +247,19 @@ def validate_roi_roundtrip(roi_contour, mask_image, expected_mask,
         if np.max(np.abs(slice_positions - k)) > 0.05:
             grid = "DICOM source" if by_uid is not None else "NIfTI"
             raise ValueError(f"contour is not planar on the {grid} voxel grid")
+        # Check before rounding or clipping: exterior fragments must not vanish.
+        validate_contour_extent(xy, shape)
         polygons_by_slice.setdefault(k, []).append(
             np.rint(xy).astype(np.int32)
         )
 
+    occupied = {oz + int(k) for k in np.flatnonzero(expected.any(axis=(0, 1)))}
+    if missing := len(occupied - polygons_by_slice.keys()):
+        raise ValueError(f"no contour on {missing} of {len(occupied)} slices with mask voxels")
+    if extra := len(polygons_by_slice.keys() - occupied):
+        raise ValueError(f"contours on {extra} slices without mask voxels")
+
+    import cv2
     expected_count = int(expected.sum())
     reconstructed_count = intersection = 0
     for k, polygons in polygons_by_slice.items():

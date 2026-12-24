@@ -1,0 +1,28 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. Male patient. TURBT was incomplete. Clinical prostatic involvement is present.",
+  "expected": {
+    "sex": "male",
+    "prostate_findings": "involved",
+    "turbt": "incomplete",
+    "treat_pelvic_nodes": null,
+    "alignment": null,
+    "index_plan": null,
+    "index_easy": null,
+    "index_focality": null,
+    "index_ratio": null,
+    "outside_dome": null,
+    "superior_anterior": null
+  },
+  "evidence": {
+    "sex": [
+      "Male patient."
+    ],
+    "prostate_findings": [
+      "Clinical prostatic involvement is present."
+    ],
+    "turbt": [
+      "TURBT was incomplete."
+    ]
+  }
+}

@@ -1,0 +1,727 @@
+{
+  "url": "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+  "links": [
+    {
+      "text": "CPD Journal",
+      "target": "https://my.rcr.ac.uk/cpd-journal-entries"
+    },
+    {
+      "text": "Register for an event",
+      "target": "https://my.rcr.ac.uk/event/acem__Event__c/Default?_gl=1*16aqdvh*_gcl_au*MTkzOTMyMzQ3LjE3NzkwOTcyNzQ.&sort=Asc"
+    },
+    {
+      "text": "All RCR events",
+      "target": "https://my.rcr.ac.uk/event/acem__Event__c/Default?redirect=false&sort=Asc"
+    },
+    {
+      "text": "",
+      "target": "https://www.facebook.com/rcradiologists"
+    },
+    {
+      "text": "",
+      "target": "https://www.instagram.com/rcradiologists/"
+    },
+    {
+      "text": "",
+      "target": "https://www.linkedin.com/company/rcradiologists/mycompany/"
+    },
+    {
+      "text": "",
+      "target": "https://www.rcr.ac.uk/"
+    },
+    {
+      "text": "About us",
+      "target": "https://www.rcr.ac.uk/about-us/"
+    },
+    {
+      "text": "Help & support",
+      "target": "https://www.rcr.ac.uk/about-us/help-support/"
+    },
+    {
+      "text": "Work for us",
+      "target": "https://www.rcr.ac.uk/about-us/work-at-the-rcr/"
+    },
+    {
+      "text": "Career development",
+      "target": "https://www.rcr.ac.uk/career-development/"
+    },
+    {
+      "text": "Audit & Quality Improvement",
+      "target": "https://www.rcr.ac.uk/career-development/audit-quality-improvement/"
+    },
+    {
+      "text": "Audit Library (oncology)",
+      "target": "https://www.rcr.ac.uk/career-development/audit-quality-improvement/audit-library-oncology-templates/"
+    },
+    {
+      "text": "AuditLive (radiology)",
+      "target": "https://www.rcr.ac.uk/career-development/audit-quality-improvement/auditlive-radiology-templates/"
+    },
+    {
+      "text": "Awards & honours",
+      "target": "https://www.rcr.ac.uk/career-development/awards-honours/"
+    },
+    {
+      "text": "Being a consultant",
+      "target": "https://www.rcr.ac.uk/career-development/being-a-consultant/"
+    },
+    {
+      "text": "Human factors",
+      "target": "https://www.rcr.ac.uk/career-development/being-a-consultant/human-factors/"
+    },
+    {
+      "text": "Spotlight on series - practical tips to support your career",
+      "target": "https://www.rcr.ac.uk/career-development/being-a-consultant/spotlight-on-series-practical-tips-to-support-your-career/"
+    },
+    {
+      "text": "Working as a radiologist in the UK",
+      "target": "https://www.rcr.ac.uk/career-development/being-a-consultant/working-as-a-radiologist-in-the-uk/"
+    },
+    {
+      "text": "Medical careers & recruitment",
+      "target": "https://www.rcr.ac.uk/career-development/medical-careers-recruitment/"
+    },
+    {
+      "text": "Global recruitment",
+      "target": "https://www.rcr.ac.uk/career-development/medical-careers-recruitment/global-recruitment/"
+    },
+    {
+      "text": "Preparing for interviews",
+      "target": "https://www.rcr.ac.uk/career-development/medical-careers-recruitment/preparing-for-interviews/"
+    },
+    {
+      "text": "Specialty recruitment",
+      "target": "https://www.rcr.ac.uk/career-development/medical-careers-recruitment/specialty-recruitment/"
+    },
+    {
+      "text": "Our mentoring schemes",
+      "target": "https://www.rcr.ac.uk/career-development/mentoring-schemes/"
+    },
+    {
+      "text": "Professional networks",
+      "target": "https://www.rcr.ac.uk/career-development/professional-networks/"
+    },
+    {
+      "text": "Research & academia",
+      "target": "https://www.rcr.ac.uk/career-development/research-academia/"
+    },
+    {
+      "text": "Academic oncology & research",
+      "target": "https://www.rcr.ac.uk/career-development/research-academia/academic-oncology-and-research/"
+    },
+    {
+      "text": "Academic radiology & research",
+      "target": "https://www.rcr.ac.uk/career-development/research-academia/academic-radiology-research/"
+    },
+    {
+      "text": "Support & Wellbeing",
+      "target": "https://www.rcr.ac.uk/career-development/support-wellbeing/"
+    },
+    {
+      "text": "Trainee Hub",
+      "target": "https://www.rcr.ac.uk/career-development/trainee-hub/"
+    },
+    {
+      "text": "Clinical oncology trainee resources",
+      "target": "https://www.rcr.ac.uk/career-development/trainee-hub/clinical-oncology-trainee-resources/"
+    },
+    {
+      "text": "Clinical radiology trainee resources",
+      "target": "https://www.rcr.ac.uk/career-development/trainee-hub/clinical-radiology-trainee-resources/"
+    },
+    {
+      "text": "Understanding career stages",
+      "target": "https://www.rcr.ac.uk/career-development/understanding-career-stages/"
+    },
+    {
+      "text": "Foundation & core medical trainees",
+      "target": "https://www.rcr.ac.uk/career-development/understanding-career-stages/foundation-core-medical-trainees/"
+    },
+    {
+      "text": "Medical students",
+      "target": "https://www.rcr.ac.uk/career-development/understanding-career-stages/medical-students/"
+    },
+    {
+      "text": "School students",
+      "target": "https://www.rcr.ac.uk/career-development/understanding-career-stages/school-students/"
+    },
+    {
+      "text": "Contact us",
+      "target": "https://www.rcr.ac.uk/contact-us/"
+    },
+    {
+      "text": "Events & e-Learning",
+      "target": "https://www.rcr.ac.uk/events-e-learning/"
+    },
+    {
+      "text": "CPD advice & support",
+      "target": "https://www.rcr.ac.uk/events-e-learning/cpd-advice-support/"
+    },
+    {
+      "text": "CPD Journal FAQs",
+      "target": "https://www.rcr.ac.uk/events-e-learning/cpd-advice-support/cpd-journal-faqs/"
+    },
+    {
+      "text": "Partner with the RCR",
+      "target": "https://www.rcr.ac.uk/events-e-learning/events-webinars/corporate-sponsorship-at-the-royal-college-of-radiologists/"
+    },
+    {
+      "text": "Event guidance",
+      "target": "https://www.rcr.ac.uk/events-e-learning/events-webinars/event-guidance/"
+    },
+    {
+      "text": "External events",
+      "target": "https://www.rcr.ac.uk/events-e-learning/external-events/"
+    },
+    {
+      "text": "Radiology Events and Learning (REAL)",
+      "target": "https://www.rcr.ac.uk/events-e-learning/radiology-events-and-learning-real/"
+    },
+    {
+      "text": "RCR e-Learning Hub",
+      "target": "https://www.rcr.ac.uk/events-e-learning/rcr-e-learning-hub/"
+    },
+    {
+      "text": "RCR e-Learning Hub FAQs",
+      "target": "https://www.rcr.ac.uk/events-e-learning/rcr-e-learning-hub/rcr-e-learning-hub-faqs/"
+    },
+    {
+      "text": "Revalidation",
+      "target": "https://www.rcr.ac.uk/events-e-learning/revalidation/"
+    },
+    {
+      "text": "Exams & training",
+      "target": "https://www.rcr.ac.uk/exams-training/"
+    },
+    {
+      "text": "Medical Training Initiative (MTI)",
+      "target": "https://www.rcr.ac.uk/exams-training/medical-training-initiative-mti/"
+    },
+    {
+      "text": "Guidance for UK supervisors",
+      "target": "https://www.rcr.ac.uk/exams-training/medical-training-initiative-mti/guidance-for-uk-supervising-consultants/"
+    },
+    {
+      "text": "In-post guidance",
+      "target": "https://www.rcr.ac.uk/exams-training/medical-training-initiative-mti/in-post-guidance/"
+    },
+    {
+      "text": "RCR exams",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/"
+    },
+    {
+      "text": "Clinical oncology exams",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-oncology-exams/"
+    },
+    {
+      "text": "FRCR Part 1 (Oncology) - CO1",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-oncology-exams/frcr-part-1-oncology-co1/"
+    },
+    {
+      "text": "FRCR Part 2A (Oncology) - CO2A",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-oncology-exams/frcr-part-2a-oncology-co2a/"
+    },
+    {
+      "text": "FRCR Part 2B (Oncology) - CO2B",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-oncology-exams/frcr-part-2b-oncology-co2b/"
+    },
+    {
+      "text": "Joint Final Exams (Oncology)",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-oncology-exams/joint-final-exams-oncology/"
+    },
+    {
+      "text": "Clinical radiology exams",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/"
+    },
+    {
+      "text": "DDMFR Part A",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/ddmfr-part-a/"
+    },
+    {
+      "text": "DDMFR Part B",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/ddmfr-part-b/"
+    },
+    {
+      "text": "FRCR Part 1 (Radiology) - CR1",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/frcr-part-1-radiology-cr1/"
+    },
+    {
+      "text": "FRCR Part 2A (Radiology) - CR2A",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/frcr-part-2a-radiology-cr2a/"
+    },
+    {
+      "text": "FRCR Part 2B (Radiology) - CR2B",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/frcr-part-2b-radiology-cr2b/"
+    },
+    {
+      "text": "Joint Final Exams (Radiology)",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/clinical-radiology-exams/joint-final-exams-radiology/"
+    },
+    {
+      "text": "Exam help & resources",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/exam-help-guidance/"
+    },
+    {
+      "text": "2027 exam fees explainer",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/exam-help-guidance/2027-exam-fees-explainer/"
+    },
+    {
+      "text": "Exam fee reimbursement",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/exam-help-guidance/exam-fee-reimbursement/"
+    },
+    {
+      "text": "Exam regulations & policies",
+      "target": "https://www.rcr.ac.uk/exams-training/rcr-exams/exam-regulations-policies/"
+    },
+    {
+      "text": "Specialty training",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/"
+    },
+    {
+      "text": "Clinical oncology curriculum",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-oncology-curriculum/"
+    },
+    {
+      "text": "Assessment",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-oncology-curriculum/assessment-oncology/"
+    },
+    {
+      "text": "Oncology e-learning",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-oncology-curriculum/oncology-e-learning/"
+    },
+    {
+      "text": "Clinical radiology curriculum",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-radiology-curriculum/"
+    },
+    {
+      "text": "Assessment",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-radiology-curriculum/assessment-radiology/"
+    },
+    {
+      "text": "Interventional radiology curriculum",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-radiology-curriculum/interventional-radiology-curriculum/"
+    },
+    {
+      "text": "Radiology e-learning",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/clinical-radiology-curriculum/radiology-e-learning/"
+    },
+    {
+      "text": "Completing training (CCT)",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/completing-training-cct/"
+    },
+    {
+      "text": "Quality assurance",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/quality-assurance/"
+    },
+    {
+      "text": "Regional Specialty Advisers",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/regional-specialty-advisers/"
+    },
+    {
+      "text": "Risr/advance",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/risradvance-formerly-known-as-kaizen/"
+    },
+    {
+      "text": "Supported Return to Training (SuppoRTT) FAQs",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/supported-return-to-training-supportt-faqs/"
+    },
+    {
+      "text": "Supported Return to Training (SuppoRTT)",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/supported-return-to-training-supportt/"
+    },
+    {
+      "text": "Training guidance for clinical oncology",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/training-guidance-for-clinical-oncology/"
+    },
+    {
+      "text": "Clinical oncology return to training toolkit",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/training-guidance-for-clinical-oncology/clinical-oncology-return-to-training-toolkit/"
+    },
+    {
+      "text": "Out of Programme Activities (OOPE, OOPR and OOPT)",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/training-guidance-for-clinical-oncology/out-of-programme-activities-oope-oopr-and-oopt/"
+    },
+    {
+      "text": "Training guidance for clinical radiology",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/training-guidance-for-clinical-radiology/"
+    },
+    {
+      "text": "Clinical radiology return to training toolkit",
+      "target": "https://www.rcr.ac.uk/exams-training/specialty-training/training-guidance-for-clinical-radiology/clinical-radiology-return-to-training-toolkit/"
+    },
+    {
+      "text": "Undergraduate clinical oncology",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-oncology/"
+    },
+    {
+      "text": "BONUS Society",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-oncology/bonus-society/"
+    },
+    {
+      "text": "Undergraduate Oncology Day",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-oncology/oncology-careers-day/"
+    },
+    {
+      "text": "Undergraduate curriculum",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-oncology/undergraduate-curriculum-clinical-oncology/"
+    },
+    {
+      "text": "Undergraduate clinical radiology",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-radiology/"
+    },
+    {
+      "text": "Undergraduate curriculum",
+      "target": "https://www.rcr.ac.uk/exams-training/undergraduate-clinical-radiology/undergraduate-curriculum-clinical-radiology/"
+    },
+    {
+      "text": "Get involved",
+      "target": "https://www.rcr.ac.uk/get-involved/"
+    },
+    {
+      "text": "Contribute to RCR Learning",
+      "target": "https://www.rcr.ac.uk/get-involved/contribute-your-expertise/contribute-to-rcr-learning/"
+    },
+    {
+      "text": "RCR guidance consultations",
+      "target": "https://www.rcr.ac.uk/get-involved/contribute-your-expertise/standards-and-guidance-consultations/"
+    },
+    {
+      "text": "Membership",
+      "target": "https://www.rcr.ac.uk/membership/"
+    },
+    {
+      "text": "Admission of Fellows",
+      "target": "https://www.rcr.ac.uk/membership/admission-of-fellows/"
+    },
+    {
+      "text": "Fellows ceremony FAQs",
+      "target": "https://www.rcr.ac.uk/membership/admission-of-fellows/admission-ceremony-faqs/"
+    },
+    {
+      "text": "Ceremony venue information",
+      "target": "https://www.rcr.ac.uk/membership/admission-of-fellows/ceremony-venue-information/"
+    },
+    {
+      "text": "Breakdown of membership categories and fees",
+      "target": "https://www.rcr.ac.uk/membership/breakdown-of-membership-categories-and-fees/"
+    },
+    {
+      "text": "Discounts on membership",
+      "target": "https://www.rcr.ac.uk/membership/breakdown-of-membership-categories-and-fees/discounts-on-membership/"
+    },
+    {
+      "text": "Fellowship without examination",
+      "target": "https://www.rcr.ac.uk/membership/breakdown-of-membership-categories-and-fees/fellowship-without-examination/"
+    },
+    {
+      "text": "Members in training",
+      "target": "https://www.rcr.ac.uk/membership/breakdown-of-membership-categories-and-fees/members-in-training/"
+    },
+    {
+      "text": "How to become a member",
+      "target": "https://www.rcr.ac.uk/membership/how-to-become-a-member/"
+    },
+    {
+      "text": "Join Us",
+      "target": "https://www.rcr.ac.uk/membership/how-to-become-a-member/"
+    },
+    {
+      "text": "Evidence to support your membership application",
+      "target": "https://www.rcr.ac.uk/membership/how-to-become-a-member/evidence-to-support-your-membership-application/"
+    },
+    {
+      "text": "Enrolling with the College",
+      "target": "https://www.rcr.ac.uk/membership/how-to-become-a-member/uk-resident-enrolment/"
+    },
+    {
+      "text": "UK resident enrolment",
+      "target": "https://www.rcr.ac.uk/membership/how-to-become-a-member/uk-resident-enrolment/"
+    },
+    {
+      "text": "In tribute",
+      "target": "https://www.rcr.ac.uk/membership/in-tribute/"
+    },
+    {
+      "text": "Member magazine",
+      "target": "https://www.rcr.ac.uk/membership/member-benefits/rcr-member-magazine/"
+    },
+    {
+      "text": "Membership categories & benefits",
+      "target": "https://www.rcr.ac.uk/membership/membership-categories-and-benefits/"
+    },
+    {
+      "text": "View",
+      "target": "https://www.rcr.ac.uk/membership/membership-categories-and-benefits/"
+    },
+    {
+      "text": "Membership FAQs",
+      "target": "https://www.rcr.ac.uk/membership/membership-faqs/"
+    },
+    {
+      "text": "News",
+      "target": "https://www.rcr.ac.uk/news-policy/"
+    },
+    {
+      "text": "All our latest updates",
+      "target": "https://www.rcr.ac.uk/news-policy/latest-updates/"
+    },
+    {
+      "text": "Blogs",
+      "target": "https://www.rcr.ac.uk/news-policy/latest-updates/?category=blog"
+    },
+    {
+      "text": "Exam updates",
+      "target": "https://www.rcr.ac.uk/news-policy/latest-updates/?category=exams"
+    },
+    {
+      "text": "News",
+      "target": "https://www.rcr.ac.uk/news-policy/latest-updates/?category=news"
+    },
+    {
+      "text": "Press releases",
+      "target": "https://www.rcr.ac.uk/news-policy/latest-updates/?category=press release"
+    },
+    {
+      "text": "Media centre",
+      "target": "https://www.rcr.ac.uk/news-policy/media-centre/"
+    },
+    {
+      "text": "Policy and influencing",
+      "target": "https://www.rcr.ac.uk/news-policy/policy-and-influencing/"
+    },
+    {
+      "text": "Policy reports",
+      "target": "https://www.rcr.ac.uk/news-policy/policy-reports-initiatives/"
+    },
+    {
+      "text": "Policy reports & initiatives",
+      "target": "https://www.rcr.ac.uk/news-policy/policy-reports-initiatives/"
+    },
+    {
+      "text": "Representing your voice in UK parliaments",
+      "target": "https://www.rcr.ac.uk/news-policy/policy-reports-initiatives/representing-your-voice-in-uk-parliaments/"
+    },
+    {
+      "text": "State of the workforce",
+      "target": "https://www.rcr.ac.uk/news-policy/workforce-censuses/"
+    },
+    {
+      "text": "Clinical oncology census reports",
+      "target": "https://www.rcr.ac.uk/news-policy/workforce-censuses/2025-clinical-oncology-workforce-census-report/"
+    },
+    {
+      "text": "Clinical radiology census reports",
+      "target": "https://www.rcr.ac.uk/news-policy/workforce-censuses/2025-clinical-radiology-workforce-census-report/"
+    },
+    {
+      "text": "Our services",
+      "target": "https://www.rcr.ac.uk/our-services/"
+    },
+    {
+      "text": "All our publications",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/"
+    },
+    {
+      "text": "Clinical oncology publications",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/"
+    },
+    {
+      "text": "View all clinical oncology publications",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/"
+    },
+    {
+      "text": "Bladder cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/bladder-cancer-rcr-consensus-statements/"
+    },
+    {
+      "text": "Gynaecological cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/gynaecological-cancer-rcr-consensus-statements/"
+    },
+    {
+      "text": "Head and neck cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/head-and-neck-cancer-rcr-consensus-statements/"
+    },
+    {
+      "text": "Postoperative radiotherapy for breast cancer: hypofractionation",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/postoperative-radiotherapy-for-breast-cancer-hypofractionation-rcr-consensus-statements/"
+    },
+    {
+      "text": "Postoperative radiotherapy for breast cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/postoperative-radiotherapy-for-breast-cancer-uk-consensus-statements/"
+    },
+    {
+      "text": "Lung cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/radiotherapy-for-lung-cancer-rcr-consensus-statements/"
+    },
+    {
+      "text": "Skin cancer",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/skin-cancer-rcr-consensus-statements/"
+    },
+    {
+      "text": "Clinical radiology publications",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-radiology-publications/"
+    },
+    {
+      "text": "Journals",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/journals/"
+    },
+    {
+      "text": "RCR consensus statements",
+      "target": "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/"
+    },
+    {
+      "text": "Artificial intelligence (AI)",
+      "target": "https://www.rcr.ac.uk/our-services/artificial-intelligence-ai/"
+    },
+    {
+      "text": "iRefer",
+      "target": "https://www.rcr.ac.uk/our-services/irefer/"
+    },
+    {
+      "text": "Get involved with iRefer",
+      "target": "https://www.rcr.ac.uk/our-services/irefer/get-involved-with-irefer/"
+    },
+    {
+      "text": "Management & service delivery",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/"
+    },
+    {
+      "text": "Advisory Appointment Committee (AAC)",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/advisory-appointment-committee-aac/"
+    },
+    {
+      "text": "Clinical Imaging Board",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/clinical-imaging-board/"
+    },
+    {
+      "text": "Developing a business case for recruitment of CO trainees",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/developing-a-business-case-for-recruitment-of-co-trainees/"
+    },
+    {
+      "text": "National radiotherapy consent forms",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/national-radiotherapy-consent-forms/"
+    },
+    {
+      "text": "Quality Standard for Imaging (QSI)",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/quality-standard-for-imaging-qsi/"
+    },
+    {
+      "text": "Service review",
+      "target": "https://www.rcr.ac.uk/our-services/management-service-delivery/service-review/"
+    },
+    {
+      "text": "RCR Global Training Accreditation",
+      "target": "https://www.rcr.ac.uk/our-services/rcr-global-training-accreditation/"
+    },
+    {
+      "text": "Scope of practice for PAs in clinical oncology and interventional radiology",
+      "target": "https://www.rcr.ac.uk/our-services/scope-of-practice-for-pas-in-clinical-oncology-and-interventional-radiology/"
+    },
+    {
+      "text": "Our specialties",
+      "target": "https://www.rcr.ac.uk/our-specialties/"
+    },
+    {
+      "text": "Clinical oncology",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/"
+    },
+    {
+      "text": "Choose oncology",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/choose-oncology/"
+    },
+    {
+      "text": "Discover clinical oncology",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/discover-clinical-oncology/"
+    },
+    {
+      "text": "Thinking about a career in clinical oncology?",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/discover-clinical-oncology/thinking-about-a-career-in-clinical-oncology/"
+    },
+    {
+      "text": "GMC registration",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/discover-clinical-oncology/thinking-about-a-career-in-clinical-oncology/gmc-registration-oncology/"
+    },
+    {
+      "text": "Portfolio Pathway registration",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/discover-clinical-oncology/thinking-about-a-career-in-clinical-oncology/portfolio-pathway-formerly-cesr-oncology/"
+    },
+    {
+      "text": "What is the future of clinical oncology?",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/discover-clinical-oncology/what-is-the-future-of-clinical-oncology/"
+    },
+    {
+      "text": "Oncology Boards & Committees",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/faculty-of-clinical-oncology/"
+    },
+    {
+      "text": "Jobs board",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-oncology/rcr-jobs-board-clinical-oncology/"
+    },
+    {
+      "text": "Clinical radiology",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/"
+    },
+    {
+      "text": "Breast clinicians",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/developing-your-radiology-career/breast-clinicians/"
+    },
+    {
+      "text": "Jobs board",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/developing-your-radiology-career/rcr-jobs-board-clinical-radiology/"
+    },
+    {
+      "text": "Discover - clinical radiology",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/discover-clinical-radiology/"
+    },
+    {
+      "text": "Thinking about a career in radiology?",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/discover-clinical-radiology/thinking-about-a-career-in-clinical-radiology/"
+    },
+    {
+      "text": "GMC registration",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/discover-clinical-radiology/thinking-about-a-career-in-clinical-radiology/gmc-registration-radiology/"
+    },
+    {
+      "text": "Portfolio Pathway registration",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/discover-clinical-radiology/thinking-about-a-career-in-clinical-radiology/portfolio-pathway-formerly-cesr-radiology/"
+    },
+    {
+      "text": "What is the future of radiology?",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/discover-clinical-radiology/what-is-the-future-of-clinical-radiology/"
+    },
+    {
+      "text": "Radiology Boards & Committees",
+      "target": "https://www.rcr.ac.uk/our-specialties/clinical-radiology/faculty-of-clinical-radiology/"
+    },
+    {
+      "text": "Acceptable use policy",
+      "target": "https://www.rcr.ac.uk/policies-notices/acceptable-use-policy/"
+    },
+    {
+      "text": "Privacy Policy",
+      "target": "https://www.rcr.ac.uk/policies-notices/website-privacy-policy/"
+    },
+    {
+      "text": "Terms of website use and disclaimer",
+      "target": "https://www.rcr.ac.uk/terms-of-website-use-and-disclaimer/"
+    },
+    {
+      "text": "My RCR Login",
+      "target": "https://www.rcr.ac.uk/umbraco/surface/auth/Login?returnUrl=%2Four-services%2Fall-our-publications%2Frcr-consensus-statements%2F"
+    },
+    {
+      "text": "MyRCR Login",
+      "target": "https://www.rcr.ac.uk/umbraco/surface/auth/Login?returnUrl=%2Four-services%2Fall-our-publications%2Frcr-consensus-statements%2F"
+    },
+    {
+      "text": "",
+      "target": "https://www.youtube.com/@RCRadiologists"
+    },
+    {
+      "text": "",
+      "target": "https://x.com/RCRadiologists"
+    }
+  ],
+  "accepted_on": "2026-12-16",
+  "accept_note": "RCR consensus statements including bladder cancer."
+}

@@ -1,0 +1,1865 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "anterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "left_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "field": "right_mm",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No anal canal mask or measured ano-rectal segment.",
+      "key": "anal_canal",
+      "label": "—",
+      "name": "AnalCanal",
+      "rule_refs": [
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L30",
+          "quote": "sha256:d52bca8b598861d7d5afa08f7890d73cd0a7c3acb8ee888c81bb493915bc2aba",
+          "rule_id": "intact-002",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Verify the recto-sigmoid junction and caudal extent manually. CT prose uses the ischial tuberosities. Table 1 uses approximately 2 cm below the lowest apex contour. The mask does not establish either limit or the optional anal canal split.",
+      "key": "rectum",
+      "label": "rectum",
+      "name": "Rectum",
+      "rule_refs": [
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L193",
+          "quote": "sha256:79890fbec7671e3c1e9cf398936108cb750366186be43e90ce84d4f548103dcc",
+          "rule_id": "intact-001",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L30",
+          "quote": "sha256:d52bca8b598861d7d5afa08f7890d73cd0a7c3acb8ee888c81bb493915bc2aba",
+          "rule_id": "intact-002",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L31-34",
+          "quote": "sha256:5d79deac531f193b15a8eda237c166a618bbd930411a3562cb919fee6c0bc663",
+          "rule_id": "intact-003",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L36",
+          "quote": "sha256:f7f942575c0a95f4987c8bf7db86c9f3c98fdd0fb5256d870e2067be6ed47623",
+          "rule_id": "intact-004",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L3",
+          "quote": "sha256:2c9915b3b7a744f22a6dcf04b90a0995f7ef776ae96db5c47034d28e78257777",
+          "rule_id": "intact-005",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L26",
+          "quote": "sha256:05133a69bfb2b64d975973674044a3a69220c9f3d52d61e90b7fc8db3ccac085",
+          "rule_id": "intact-001",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L35",
+          "quote": "sha256:1fedf04746fcbcf089b4e3f70446650e16b914c3d4cc25aafe28fdf6c08597ce",
+          "rule_id": "intact-004",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "Ano-rectum, Fig. 1 and Table 1, text L36",
+          "quote": "sha256:a6a2069bc29148827410e26bcca1424e4aa252ca7ce4bb857f9d30afe65b3731",
+          "rule_id": "intact-004",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    }
+  ],
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "protocol_sha256": "7043b48456fd1a580a944d5f6ea109507b7e6bdff24fb3ecc67867d6e503ea46",
+  "qualified_distances": [],
+  "review_sheet": [
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-044",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE does not suggest T4 rectal spread, so subtract the rectum.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:fa2f428eaa57910dbf0b9ed71718f3bfaf8cb748c254b0f085320fd0ea6530e9",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact_tables.txt, text L11",
+      "mode": "manual",
+      "note": "The 3 mm expansion applies because the exception concerns the rectum contour. DRE suggests T4 rectal spread, so assess the boundary manually without routine subtraction.",
+      "operation": "expand prostate",
+      "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "intact-045",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "anterior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "inferior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "left_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "posterior_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:1997179f881377e4ed9e43132ddd9b118ae5cb5b658d64407734178d3013d19e",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 3
+      },
+      "field": "right_mm",
+      "locator": "intact.txt, text L89",
+      "mode": "manual",
+      "note": "Thresholds concern risk, not distance. Check the CT directions under “CT based only” that the 3 mm MRI recommendation invokes.",
+      "operation": "expand prostate",
+      "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+      "reason_code": [
+        "other_quantity",
+        "direction_implied",
+        "threshold"
+      ],
+      "rule_id": "intact-049",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:67dc838117198f56457cc2d09add1b980e36793804103072fa30840d54980761",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    },
+    {
+      "clause": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "stated"
+      },
+      "field": "superior_mm",
+      "locator": "intact.txt, text L87",
+      "mode": "automatic",
+      "operation": "expand prostate",
+      "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+      "rule_id": "intact-031",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "sentence": "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef",
+      "source_id": "pmid-29496279",
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate"
+    }
+  ],
+  "rules_sha256": "04f74654829d538a06a41ab0810e4a7833ca51f9ed14b87971a683218306b43c",
+  "tool_version": "2.4",
+  "zero_distances": [
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_negative",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    },
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-044",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "ct_intermediate_dre_positive",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    },
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "ct_high_dre_negative",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    },
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact_tables.txt, text L11",
+          "quote": "sha256:3764deb1ece1a6d28a0aab40cd3e4bcb67a3513ea61ee453780574a09c03f637",
+          "rule_id": "intact-045",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "ct_high_dre_positive",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    },
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_negative_text",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    },
+    {
+      "clauses": [
+        "sha256:ee608b601079aac978a5a02c6b08106ffd067cc94111b109c30ea375824272ef"
+      ],
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "intact.txt, text L89",
+          "quote": "sha256:0b47f8835b217ccc7f5671987b3fbd53207f4cfdc0c3edca05abba015343f57d",
+          "rule_id": "intact-049",
+          "source_id": "pmid-29496279"
+        },
+        {
+          "locator": "intact.txt, text L87",
+          "quote": "sha256:62b2cb5b4c4e0132ad665d077a2feaac4727569a8365f7d0088eefa7cde91c24",
+          "rule_id": "intact-031",
+          "source_id": "pmid-29496279"
+        }
+      ],
+      "step": "expand_gland",
+      "variant": "mr_higher_dre_positive_text",
+      "volume": "CTV_Prostate",
+      "zero": "stated"
+    }
+  ]
+}

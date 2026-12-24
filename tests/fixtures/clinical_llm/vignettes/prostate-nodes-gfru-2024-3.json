@@ -1,0 +1,8 @@
+{
+  "protocol_id": "prostate-nodes-gfru-2024",
+  "text": "Case review. Locally advanced prostate cancer with a high risk of nodal spread. The tumour board will discuss pelvic nodal irradiation next week.",
+  "expected": {
+    "treat_pelvic_nodes": null
+  },
+  "evidence": {}
+}

@@ -1,0 +1,10 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "tumor_category": null,
+    "uterine_applicator": null,
+    "sex": null
+  },
+  "evidence": {}
+}

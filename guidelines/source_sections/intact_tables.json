@@ -1,0 +1,10 @@
+{
+  "file": "intact_tables.txt",
+  "source_id": "pmid-29496279",
+  "anchors": [
+    {"line": 1, "label": "Table 1"}
+  ],
+  "notes": [
+    "The file holds only the cells of Table 1. Line 1 names it (intact.html Table 1) and the caption in intact.txt is: Table 1. Overview of the recommendations for the delineation of the rectum and clinical target volume of the prostate and seminal vesicles."
+  ]
+}

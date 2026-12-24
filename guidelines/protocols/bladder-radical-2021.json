@@ -1,0 +1,2801 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "bladder-radical-2021",
+  "title": "Radical radiotherapy for localized urothelial bladder carcinoma (2021)",
+  "source_id": "pmid-34118357",
+  "topic": "bladder-directed",
+  "site": "Bladder",
+  "setting": "Whole bladder with or without an additional index tumour CTV",
+  "encoded_on": "2026-12-16",
+  "encoder_notes": "Supply the clinician-drawn CTV_Index in the RTSTRUCT for index margins. No pelvic nodal contour is generated.",
+  "facts": {
+    "sex": {
+      "scope": "protocol",
+      "question": "Is the patient male or female?",
+      "type": "enum",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-051",
+          "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe",
+          "locator": "uro.txt, text L140"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-052",
+          "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51",
+          "locator": "uro.txt, text L141"
+        }
+      ],
+      "values": [
+        "male",
+        "female"
+      ],
+      "labels": {
+        "male": "Male",
+        "female": "Female"
+      }
+    },
+    "prostate_findings": {
+      "scope": "protocol",
+      "question": "Is there clinical prostatic involvement? If absent, is there CIS, multifocal disease or trigone or bladder neck involvement?",
+      "type": "enum",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-051",
+          "locator": "uro.txt, text L140",
+          "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+        }
+      ],
+      "values": [
+        "involved",
+        "risk_only",
+        "neither"
+      ],
+      "labels": {
+        "involved": "Clinical prostatic involvement",
+        "risk_only": "Risk factors without clinical prostatic involvement",
+        "neither": "Neither involvement nor risk factors"
+      }
+    },
+    "prostate_policy": {
+      "scope": "protocol",
+      "question": "With these risk factors but no clinical prostatic involvement, does local policy include the whole prostate?",
+      "type": "boolean",
+      "kind": "policy",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-051",
+          "locator": "uro.txt, text L140",
+          "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+        }
+      ]
+    },
+    "turbt": {
+      "scope": "protocol",
+      "question": "Was TURBT complete?",
+      "type": "enum",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-047",
+          "locator": "uro.txt, text L136",
+          "quote": "sha256:61ecaa2843805f33c3bdf1497a7655ed9110f625310a15f918645fae3931ae8f"
+        }
+      ],
+      "values": [
+        "complete",
+        "incomplete"
+      ],
+      "labels": {
+        "complete": "Complete resection",
+        "incomplete": "Incomplete resection"
+      }
+    },
+    "treat_pelvic_nodes": {
+      "scope": "protocol",
+      "question": "Has the clinical team decided to irradiate the pelvic lymph nodes?",
+      "type": "boolean",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-060",
+          "quote": "sha256:17e26de13cf54d06da79d895257f529df27225df02a271604bbd299681004b7e",
+          "locator": "uro.txt, text L155"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-061",
+          "quote": "sha256:2f03fbdd08d4d229f5a26f3421759688f23636317e664f67ac10b31398867eeb",
+          "locator": "uro.txt, text L156"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-021",
+          "quote": "sha256:546f222e5a4afb99907fd0f685d8078ac53aeea449616fcbf914b4efd26737f9",
+          "locator": "Pelvic lymph node irradiation, text L273"
+        }
+      ]
+    },
+    "alignment": {
+      "scope": "protocol",
+      "question": "Which alignment strategy applies?",
+      "type": "enum",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-086",
+          "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+          "locator": "uro.txt, text L282"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "locator": "uro.txt, text L146",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+        }
+      ],
+      "values": [
+        "bony",
+        "daily_soft",
+        "adaptive",
+        "adaptive_daily"
+      ],
+      "labels": {
+        "bony": "Bony alignment alone",
+        "daily_soft": "Non-adaptive planning with daily soft-tissue realignment",
+        "adaptive": "Adaptive planning without confirmed daily soft-tissue imaging",
+        "adaptive_daily": "Adaptive planning with daily soft-tissue imaging"
+      }
+    },
+    "reduce_margins": {
+      "scope": "protocol",
+      "question": "With daily soft-tissue realignment, does local policy use the reduced non-adaptive margins?",
+      "type": "boolean",
+      "kind": "policy",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        }
+      ]
+    },
+    "index_plan": {
+      "scope": "protocol",
+      "question": "Is an additional index tumour CTV planned in a two-dose-level approach?",
+      "type": "enum",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-053",
+          "locator": "uro.txt, text L142",
+          "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+        },
+        {
+          "rule_id": "urom2-005",
+          "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+          "locator": "uro.txt, text L200",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "rule_id": "urom2-006",
+          "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+          "locator": "uro.txt, text L202",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "rule_id": "urom2-007",
+          "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+          "locator": "uro.txt, text L204",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "values": [
+        "none",
+        "ctv",
+        "ptv"
+      ],
+      "labels": {
+        "none": "No additional index tumour CTV",
+        "ctv": "Index tumour CTV alone",
+        "ptv": "Index tumour CTV with PTV margins"
+      }
+    },
+    "index_easy": {
+      "scope": "protocol",
+      "question": "Is the index tumour easily identified by macroscopic residual disease after incomplete TURBT or by gold markers placed during TURBT consistent with pre-TURBT CT or MRI and planning CT?",
+      "type": "boolean",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "rule_id": "urom2-008",
+          "quote": "sha256:0eda0c002c6db8b3133feb05224b8deb59507ddf78d7aa94b0130f4cfe50a08a",
+          "locator": "uro.txt, text L209",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-053",
+          "locator": "uro.txt, text L142",
+          "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+        }
+      ],
+      "note": "Table 4 uses imaging, cystoscopic data and, if possible, markers set following TURBT."
+    },
+    "index_focality": {
+      "scope": "protocol",
+      "question": "Is the tumour solitary with no CIS away from the index tumour?",
+      "type": "boolean",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "rule_id": "urom2-009",
+          "quote": "sha256:0d1697354fc12542f8492eb61603358e39b4f90a70f05b68956d435980839755",
+          "locator": "uro.txt, text L207",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-058",
+          "locator": "uro.txt, text L151",
+          "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+        }
+      ],
+      "note": "Table 4 uses both criteria for dose escalation. The index CTV text joins them with “and/or”: no multifocal lesions, no CIS away from the index tumor. Assess the “and/or” clinically."
+    },
+    "index_ratio": {
+      "scope": "protocol",
+      "question": "Is the ratio of index tumour CTV to whole bladder below approximately 25%?",
+      "type": "boolean",
+      "kind": "clinical",
+      "rule_refs": [
+        {
+          "rule_id": "urom2-010",
+          "quote": "sha256:cc1595bf4bdc68b8d6db149823a27b6ba5c74dfaf69c352574bbc729bf960b14",
+          "locator": "uro.txt, text L213",
+          "source_id": "pmid-34118357"
+        }
+      ]
+    },
+    "outside_dome": {
+      "type": "boolean",
+      "scope": "protocol",
+      "question": "Is the index lesion outside the dome?",
+      "note": "The document does not relate the dome to the superior or anterior wall.",
+      "rule_refs": [
+        {
+          "rule_id": "urom2-011",
+          "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+          "locator": "uro.txt, text L211",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-058",
+          "locator": "uro.txt, text L151",
+          "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+        }
+      ]
+    },
+    "superior_anterior": {
+      "type": "boolean",
+      "scope": "protocol",
+      "question": "Is the tumour on the superior wall or the anterior wall?",
+      "note": "The document does not relate the dome to the superior or anterior wall.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "locator": "uro.txt, text L146",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+        }
+      ]
+    }
+  },
+  "anatomy": {
+    "bladder": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The urinary bladder label does not establish solid whole-organ coverage or tumour extent.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-049",
+          "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+          "locator": "uro.txt, text L138"
+        }
+      ]
+    },
+    "prostate": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "prostate"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The model label does not establish coverage of the entire gland in this patient.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-051",
+          "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe",
+          "locator": "uro.txt, text L140"
+        }
+      ]
+    },
+    "index_contour": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "CTV_Index"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the tumour bed and any residual GTV without additional margin. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-053",
+          "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd",
+          "locator": "uro.txt, text L142"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-017",
+          "quote": "sha256:aae65fd66437fca7ccb28cc0f8d81d03cd7d297243b6959771424b9de5b60439",
+          "locator": "Delineation of the target volumes, text L200-205"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "locator": "uro.txt, text L146"
+        }
+      ]
+    },
+    "residual_tumour": {
+      "definition_match": "unavailable",
+      "definition_note": "Residual disease requires cystoscopy or imaging.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-012",
+          "quote": "sha256:3bb53124443fee11384352aa25ab01213f663cc4f51c81f8fb28bcb9aedbae44",
+          "locator": "Delineation of the target volumes, text L188"
+        }
+      ]
+    },
+    "extravesical_extension": {
+      "definition_match": "unavailable",
+      "definition_note": "The bladder label does not delineate extravesical spread.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-013",
+          "quote": "sha256:c0688bc43a6161b990c6fd7e3da7478a6daf623a5869f019b34b90fd848833df",
+          "locator": "Delineation of the target volumes, text L192"
+        }
+      ]
+    },
+    "bladder_wall_at_tumour": {
+      "definition_match": "unavailable",
+      "definition_note": "The model does not mark the outer bladder wall at the tumour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-050",
+          "quote": "sha256:9519fc90bc969e0ee0435377a02796e4186ef2cdf4c94aaf7a691af0ade298e2",
+          "locator": "uro.txt, text L139"
+        }
+      ]
+    },
+    "proximal_urethra": {
+      "definition_match": "unavailable",
+      "definition_note": "No female proximal urethra label ending at the pelvic floor.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-016",
+          "quote": "sha256:0cd5c8620b450a0cb453039a8a9f11cd28d72851853baf6e8234bd1ee65e4320",
+          "locator": "uro.txt, text L198"
+        }
+      ]
+    },
+    "vaginal_wall": {
+      "definition_match": "unavailable",
+      "definition_note": "No label for visible anterior vaginal wall invasion.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-052",
+          "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51",
+          "locator": "uro.txt, text L141"
+        }
+      ]
+    },
+    "tumour_bed": {
+      "definition_match": "unavailable",
+      "definition_note": "The tumour bed needs clinical localization.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-053",
+          "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd",
+          "locator": "uro.txt, text L142"
+        }
+      ]
+    },
+    "pelvic_vessels": {
+      "definition_match": "unavailable",
+      "definition_note": "The text refers vessel-based boundaries to other guidelines.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-021",
+          "quote": "sha256:546f222e5a4afb99907fd0f685d8078ac53aeea449616fcbf914b4efd26737f9",
+          "locator": "Pelvic lymph node irradiation, text L273"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {
+    "bowel_bag": {
+      "name": "BowelBag",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "bowel_bag"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-019",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "locator": "Organs at risk, text L235"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Delineate according to standard practice. The text gives no boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-019",
+              "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+              "locator": "Organs at risk, text L235"
+            }
+          ]
+        }
+      ]
+    },
+    "rectum": {
+      "name": "Rectum",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "rectum"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-019",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "locator": "Organs at risk, text L235"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Delineate according to standard practice. The text gives no boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-019",
+              "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+              "locator": "Organs at risk, text L235"
+            }
+          ]
+        }
+      ]
+    },
+    "anal_canal": {
+      "name": "AnalCanal",
+      "definition_match": "unavailable",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-019",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "locator": "Organs at risk, text L235"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Delineate according to standard practice. The text gives no boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-019",
+              "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+              "locator": "Organs at risk, text L235"
+            }
+          ]
+        }
+      ]
+    },
+    "femoral_head_left": {
+      "name": "FemoralHead_L",
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-019",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "locator": "Organs at risk, text L235"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Delineate according to standard practice. The text gives no boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-019",
+              "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+              "locator": "Organs at risk, text L235"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "model",
+        "task": "universal_model_swinunetr_ct",
+        "roi": "FemoralHead_L"
+      },
+      "required": true
+    },
+    "femoral_head_right": {
+      "name": "FemoralHead_R",
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-019",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "locator": "Organs at risk, text L235"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Delineate according to standard practice. The text gives no boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-019",
+              "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+              "locator": "Organs at risk, text L235"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "model",
+        "task": "universal_model_swinunetr_ct",
+        "roi": "FemoralHead_R"
+      },
+      "required": true
+    }
+  },
+  "parameters": {
+    "bony_other": {
+      "label": "unreduced margin in other directions",
+      "unit": "cm",
+      "range": {
+        "min": 1.5,
+        "max": 2
+      },
+      "clauses": [
+        "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other",
+        "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins."
+      }
+    },
+    "bony_sa": {
+      "label": "unreduced superior and anterior margin",
+      "unit": "cm",
+      "range": {
+        "min": 2,
+        "max": 2.5
+      },
+      "clauses": [
+        "sha256:00241fc3c028055e1484aaf8f4fc34dc323741b67c8ad174f9bd536d52bdd2d8"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": [
+          "negation_not_applicable",
+          "other_length"
+        ],
+        "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins."
+      }
+    },
+    "daily_soft_other": {
+      "label": "margin in other directions with daily soft-tissue alignment",
+      "unit": "cm",
+      "range": {
+        "min": 1,
+        "max": 1.5
+      },
+      "clauses": [
+        "sha256:fe4eb4d6d90f117901cb203a49356ea1a276ae0032adf3694407889709d0070e"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": [
+          "respectively",
+          "other_length",
+          "direction_implied"
+        ],
+        "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior."
+      }
+    },
+    "daily_soft_sa": {
+      "label": "superior and anterior margin with daily soft-tissue alignment",
+      "unit": "cm",
+      "range": {
+        "min": 1.5,
+        "max": 2
+      },
+      "clauses": [
+        "sha256:a814296a489e5b54ef046d0d8ad0a4153f2249dd460d756d41eec3123dc82af4"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-055",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "locator": "uro.txt, text L144"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": [
+          "respectively",
+          "other_length",
+          "direction_implied"
+        ],
+        "note": "Check “respectively” against the second bony group. The reduced 1.5 to 2 cm applies superiorly and anteriorly."
+      }
+    },
+    "index_sa": {
+      "label": "index tumour margin for the superior or anterior wall",
+      "unit": "cm",
+      "range": {
+        "min": 1.5,
+        "max": 2
+      },
+      "clauses": [
+        "sha256:c26f7a61a0fa3f2bfaef01a3733673fdebf26745c80388ee067f21446dadc3a6"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "locator": "uro.txt, text L146"
+        }
+      ],
+      "qualifier": "minimum",
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other_length",
+        "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open."
+      }
+    },
+    "index_other": {
+      "label": "index tumour margin for other sites",
+      "unit": "cm",
+      "range": {
+        "min": 1,
+        "max": 1.5
+      },
+      "clauses": [
+        "sha256:e147935a7568fb7c221f8cfdbee6f9be548c083682101ee3f740734a6f201796"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "locator": "uro.txt, text L146"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other",
+        "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open."
+      }
+    }
+  },
+  "volumes": [
+    {
+      "name": "GTV_Bladder",
+      "role": "Residual disease after incomplete TURBT",
+      "dicom_type": "GTV",
+      "include_when": {
+        "equals": {
+          "fact": "turbt",
+          "value": "incomplete"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-047",
+            "locator": "uro.txt, text L136",
+            "quote": "sha256:61ecaa2843805f33c3bdf1497a7655ed9110f625310a15f918645fae3931ae8f"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-047",
+          "locator": "uro.txt, text L136",
+          "quote": "sha256:61ecaa2843805f33c3bdf1497a7655ed9110f625310a15f918645fae3931ae8f"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-072",
+          "locator": "uro.txt, text L189",
+          "quote": "sha256:dce1c7a8bca6978fa236306779b4a02ac713faae194df769cdc4e52a72b16c24"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-012",
+          "locator": "Delineation of the target volumes, text L188",
+          "quote": "sha256:3bb53124443fee11384352aa25ab01213f663cc4f51c81f8fb28bcb9aedbae44"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "After incomplete TURBT, Table 4 says a GTV “will be delineated” and the text says it “can be delineated”. Delineate any residual gross disease seen on cystoscopy or contrast-enhanced CT or MRI. Use cystoscopy, contrast-enhanced planning CT and CT or MRI before or after TURBT. If no residual disease can be identified the text gives no contour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-047",
+              "locator": "uro.txt, text L136",
+              "quote": "sha256:61ecaa2843805f33c3bdf1497a7655ed9110f625310a15f918645fae3931ae8f"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-072",
+              "locator": "uro.txt, text L189",
+              "quote": "sha256:dce1c7a8bca6978fa236306779b4a02ac713faae194df769cdc4e52a72b16c24"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-012",
+              "locator": "Delineation of the target volumes, text L188",
+              "quote": "sha256:3bb53124443fee11384352aa25ab01213f663cc4f51c81f8fb28bcb9aedbae44"
+            }
+          ],
+          "anatomy": [
+            "residual_tumour"
+          ]
+        },
+        {
+          "reason": "Interpret enhancement cautiously because post-resection scars are frequent. Scars and artifacts generally persist for 4–6 weeks. Perform bladder MRI as far from TURBT as possible while allowing RT to start 4–8 weeks after TURBT. Fuse available pre- or post-TURBT T2-weighted MRI with planning CT for GTV delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-047",
+              "locator": "uro.txt, text L136",
+              "quote": "sha256:61ecaa2843805f33c3bdf1497a7655ed9110f625310a15f918645fae3931ae8f"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-070",
+              "locator": "uro.txt, text L184",
+              "quote": "sha256:8705d98e4cf7de1c2d8aff697541df7ab9f8ea9fda6afb0a15c70945b8469da9"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-072",
+              "locator": "uro.txt, text L189",
+              "quote": "sha256:dce1c7a8bca6978fa236306779b4a02ac713faae194df769cdc4e52a72b16c24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Bladder",
+      "role": "Standard whole bladder CTV",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-049",
+            "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+            "locator": "uro.txt, text L138"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-048",
+          "quote": "sha256:ed93e63ade2938dce7f0a97343fcecf91a73b1cce477e38f7679726b538d1117",
+          "locator": "uro.txt, text L137"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-049",
+          "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+          "locator": "uro.txt, text L138"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-013",
+          "quote": "sha256:c0688bc43a6161b990c6fd7e3da7478a6daf623a5869f019b34b90fd848833df",
+          "locator": "Delineation of the target volumes, text L192"
+        }
+      ],
+      "variants": [
+        {
+          "id": "with_prostate",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sex",
+                  "value": "male"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-051",
+                    "locator": "uro.txt, text L140",
+                    "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "equals": {
+                      "fact": "prostate_findings",
+                      "value": "involved"
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-34118357",
+                        "rule_id": "urom-051",
+                        "locator": "uro.txt, text L140",
+                        "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "equals": {
+                          "fact": "prostate_findings",
+                          "value": "risk_only"
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-34118357",
+                            "rule_id": "urom-051",
+                            "locator": "uro.txt, text L140",
+                            "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "prostate_policy",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-34118357",
+                            "rule_id": "urom-051",
+                            "locator": "uro.txt, text L140",
+                            "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-34118357",
+                        "rule_id": "urom-051",
+                        "locator": "uro.txt, text L140",
+                        "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-051",
+                    "locator": "uro.txt, text L140",
+                    "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-051",
+                "locator": "uro.txt, text L140",
+                "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-049",
+              "locator": "uro.txt, text L138",
+              "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-051",
+              "locator": "uro.txt, text L140",
+              "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+            }
+          ],
+          "steps": [
+            {
+              "id": "whole",
+              "op": "union",
+              "inputs": [
+                "bladder",
+                "prostate"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-049",
+                  "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+                  "locator": "uro.txt, text L138"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-051",
+                  "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe",
+                  "locator": "uro.txt, text L140"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Check whole bladder coverage as a solid organ. Include any residual gross lesion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-049",
+                  "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+                  "locator": "uro.txt, text L138"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-012",
+                  "quote": "sha256:3bb53124443fee11384352aa25ab01213f663cc4f51c81f8fb28bcb9aedbae44",
+                  "locator": "Delineation of the target volumes, text L188"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "residual_tumour"
+              ]
+            },
+            {
+              "reason": "Include any extravesical tumour spread. Extension can be assessed directly on bladder multiparametric MRI if performed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-013",
+                  "quote": "sha256:c0688bc43a6161b990c6fd7e3da7478a6daf623a5869f019b34b90fd848833df",
+                  "locator": "Delineation of the target volumes, text L192"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-013",
+                  "quote": "sha256:9b3d8e140edf5627fe517687a06d3d670f23b098624e4c957a1e9dd38104d52d",
+                  "locator": "Delineation of the target volumes, text L193"
+                }
+              ],
+              "anatomy": "extravesical_extension"
+            },
+            {
+              "reason": "Avoid a systematic circumferential margin. If the index tumour is not identifiable, add no margin. If it is identifiable, add a margin outside the bladder wall for the lesion only. Use 6 mm if there is no visible extra-vesicular extension and 10 mm if there is. The paper marks the 10 mm margin “+/-” for a tumour > 35 mm, squamous differentiation or lymphovascular invasion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-050",
+                  "locator": "uro.txt, text L139",
+                  "quote": "sha256:9519fc90bc969e0ee0435377a02796e4186ef2cdf4c94aaf7a691af0ade298e2"
+                }
+              ],
+              "anatomy": [
+                "bladder_wall_at_tumour"
+              ]
+            },
+            {
+              "reason": "Check whole prostate coverage. In men with CIS, multifocal lesions or trigone or bladder neck involvement without clinical prostatic involvement, optional inclusion uses no additional margin.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-051",
+                  "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe",
+                  "locator": "uro.txt, text L140"
+                },
+                {
+                  "rule_id": "urom2-001",
+                  "quote": "sha256:7c36edb823e263665b9d588c4234bdb540e03c80bccc74e42678e58b499ff9bc",
+                  "locator": "uro.txt, text L197",
+                  "source_id": "pmid-34118357"
+                }
+              ],
+              "anatomy": "prostate"
+            }
+          ],
+          "constructibility": "partial"
+        },
+        {
+          "id": "bladder_only",
+          "when": {
+            "any": [
+              {
+                "equals": {
+                  "fact": "sex",
+                  "value": "female"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-052",
+                    "locator": "uro.txt, text L141",
+                    "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "equals": {
+                      "fact": "sex",
+                      "value": "male"
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-34118357",
+                        "rule_id": "urom-051",
+                        "locator": "uro.txt, text L140",
+                        "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "equals": {
+                          "fact": "prostate_findings",
+                          "value": "neither"
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-34118357",
+                            "rule_id": "urom-051",
+                            "locator": "uro.txt, text L140",
+                            "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "equals": {
+                              "fact": "prostate_findings",
+                              "value": "risk_only"
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-34118357",
+                                "rule_id": "urom-051",
+                                "locator": "uro.txt, text L140",
+                                "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "prostate_policy",
+                              "value": false
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-34118357",
+                                "rule_id": "urom-051",
+                                "locator": "uro.txt, text L140",
+                                "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                              }
+                            ]
+                          }
+                        ],
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-34118357",
+                            "rule_id": "urom-051",
+                            "locator": "uro.txt, text L140",
+                            "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-34118357",
+                        "rule_id": "urom-051",
+                        "locator": "uro.txt, text L140",
+                        "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-051",
+                    "locator": "uro.txt, text L140",
+                    "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-052",
+                "locator": "uro.txt, text L141",
+                "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-051",
+                "locator": "uro.txt, text L140",
+                "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-049",
+              "locator": "uro.txt, text L138",
+              "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-051",
+              "locator": "uro.txt, text L140",
+              "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe"
+            }
+          ],
+          "steps": [
+            {
+              "id": "whole",
+              "op": "union",
+              "inputs": [
+                "bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-049",
+                  "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+                  "locator": "uro.txt, text L138"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-051",
+                  "quote": "sha256:cc8f64f2b014082d6262a8b0defbf6f2a9077b899122799f13ff588051558fbe",
+                  "locator": "uro.txt, text L140"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Check whole bladder coverage as a solid organ. Include any residual gross lesion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-049",
+                  "quote": "sha256:8199f26b9e9e5d787b153b0b9264b75e1ccddde066ca22eb34753117bc136889",
+                  "locator": "uro.txt, text L138"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-012",
+                  "quote": "sha256:3bb53124443fee11384352aa25ab01213f663cc4f51c81f8fb28bcb9aedbae44",
+                  "locator": "Delineation of the target volumes, text L188"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "residual_tumour"
+              ]
+            },
+            {
+              "reason": "Include any extravesical tumour spread. Extension can be assessed directly on bladder multiparametric MRI if performed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-013",
+                  "quote": "sha256:c0688bc43a6161b990c6fd7e3da7478a6daf623a5869f019b34b90fd848833df",
+                  "locator": "Delineation of the target volumes, text L192"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-013",
+                  "quote": "sha256:9b3d8e140edf5627fe517687a06d3d670f23b098624e4c957a1e9dd38104d52d",
+                  "locator": "Delineation of the target volumes, text L193"
+                }
+              ],
+              "anatomy": "extravesical_extension"
+            },
+            {
+              "reason": "Avoid a systematic circumferential margin. If the index tumour is not identifiable, add no margin. If it is identifiable, add a margin outside the bladder wall for the lesion only. Use 6 mm if there is no visible extra-vesicular extension and 10 mm if there is. The paper marks the 10 mm margin “+/-” for a tumour > 35 mm, squamous differentiation or lymphovascular invasion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-050",
+                  "locator": "uro.txt, text L139",
+                  "quote": "sha256:9519fc90bc969e0ee0435377a02796e4186ef2cdf4c94aaf7a691af0ade298e2"
+                }
+              ],
+              "anatomy": [
+                "bladder_wall_at_tumour"
+              ]
+            },
+            {
+              "reason": "Among females with bladder neck and/or anterior vaginal wall involvement, including the proximal urethra to the pelvic floor is optional. Use no additional margin. MRI is recommended for delineation.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-052",
+                  "locator": "uro.txt, text L141",
+                  "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51"
+                },
+                {
+                  "rule_id": "urom2-002",
+                  "quote": "sha256:3c44deecc1890262558f1e3559e9cf404c357115528386716ad6da0a5eee3a9a",
+                  "locator": "uro.txt, text L198",
+                  "source_id": "pmid-34118357"
+                },
+                {
+                  "rule_id": "urom2-003",
+                  "quote": "sha256:c2fc4787e4e7620209d05cd4b4134e145a9d0699df4273df272f1945d87189c3",
+                  "locator": "uro.txt, text L198",
+                  "source_id": "pmid-34118357"
+                }
+              ],
+              "anatomy": [
+                "proximal_urethra"
+              ]
+            },
+            {
+              "reason": "Among females, do not routinely include the anterior vaginal wall in the absence of visible invasion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-052",
+                  "locator": "uro.txt, text L141",
+                  "quote": "sha256:200039c56db9a215078de81eb12fc827bf1d091a50474315f122c0ecf99bbd51"
+                },
+                {
+                  "rule_id": "urom2-004",
+                  "quote": "sha256:d1cdbbc8bfc23e031add93ce74d775808befce036424e233befcff23ed36bf05",
+                  "locator": "uro.txt, text L198",
+                  "source_id": "pmid-34118357"
+                }
+              ],
+              "anatomy": [
+                "vaginal_wall"
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        }
+      ]
+    },
+    {
+      "name": "PTV_Bladder",
+      "role": "Standard planning target",
+      "dicom_type": "PTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-054",
+            "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+            "locator": "uro.txt, text L143"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-054",
+          "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+          "locator": "uro.txt, text L143"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-028",
+          "quote": "sha256:2ea9a1095135e779eb66f1ea368a43f7bf79a3d0fe72702055ecce031f70780f",
+          "locator": "Planning target volume margins, text L232"
+        }
+      ],
+      "variants": [
+        {
+          "id": "bony",
+          "when": {
+            "equals": {
+              "fact": "alignment",
+              "value": "bony"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-055",
+                "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                "locator": "uro.txt, text L144"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-054",
+              "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+              "locator": "uro.txt, text L143"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-055",
+              "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+              "locator": "uro.txt, text L144"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-056",
+              "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35",
+              "locator": "uro.txt, text L145"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-008",
+              "quote": "sha256:126f6db1bafb378877861a99f94f4c74eb821d9a208f160ce8718b0bf057ef37",
+              "locator": "Summary of guidelines, text L308"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-028",
+              "quote": "sha256:2ea9a1095135e779eb66f1ea368a43f7bf79a3d0fe72702055ecce031f70780f",
+              "locator": "Planning target volume margins, text L232"
+            }
+          ],
+          "steps": [
+            {
+              "id": "expand_standard",
+              "op": "expand",
+              "inputs": [
+                "CTV_Bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+                  "locator": "uro.txt, text L143"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                  "locator": "uro.txt, text L144"
+                }
+              ],
+              "left_mm": {
+                "parameter": "bony_other"
+              },
+              "right_mm": {
+                "parameter": "bony_other"
+              },
+              "posterior_mm": {
+                "parameter": "bony_other"
+              },
+              "inferior_mm": {
+                "parameter": "bony_other"
+              },
+              "superior_mm": {
+                "parameter": "bony_sa"
+              },
+              "anterior_mm": {
+                "parameter": "bony_sa"
+              }
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "For non-adaptive bony alignment use 1.5 to 2 cm except superiorly and anteriorly, where 2 to 2.5 cm applies. Daily soft-tissue realignment permits smaller margins. These are 1.5 to 2 cm superiorly and anteriorly, and 1 to 1.5 cm elsewhere. Use the same margins for empty and full bladder protocols (B, no consensus on grade). Aim to cover the CTV in most fractions, ideally by the 95% isodose. Repeat expansion after manual CTV completion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "locator": "uro.txt, text L143",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "locator": "uro.txt, text L144",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-056",
+                  "locator": "uro.txt, text L145",
+                  "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35"
+                },
+                {
+                  "rule_id": "urom2-012",
+                  "quote": "sha256:bec88b61827e83ee893957101e0145cd7c11f53998793f25a312c9cd8b0013ad",
+                  "locator": "uro.txt, text L232",
+                  "source_id": "pmid-34118357"
+                }
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        },
+        {
+          "id": "daily_soft",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "daily_soft"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "reduce_margins",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-055",
+                "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                "locator": "uro.txt, text L144"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-054",
+              "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+              "locator": "uro.txt, text L143"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-055",
+              "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+              "locator": "uro.txt, text L144"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-056",
+              "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35",
+              "locator": "uro.txt, text L145"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-008",
+              "quote": "sha256:126f6db1bafb378877861a99f94f4c74eb821d9a208f160ce8718b0bf057ef37",
+              "locator": "Summary of guidelines, text L308"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-028",
+              "quote": "sha256:2ea9a1095135e779eb66f1ea368a43f7bf79a3d0fe72702055ecce031f70780f",
+              "locator": "Planning target volume margins, text L232"
+            }
+          ],
+          "steps": [
+            {
+              "id": "expand_standard",
+              "op": "expand",
+              "inputs": [
+                "CTV_Bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+                  "locator": "uro.txt, text L143"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                  "locator": "uro.txt, text L144"
+                }
+              ],
+              "left_mm": {
+                "parameter": "daily_soft_other"
+              },
+              "right_mm": {
+                "parameter": "daily_soft_other"
+              },
+              "posterior_mm": {
+                "parameter": "daily_soft_other"
+              },
+              "inferior_mm": {
+                "parameter": "daily_soft_other"
+              },
+              "superior_mm": {
+                "parameter": "daily_soft_sa"
+              },
+              "anterior_mm": {
+                "parameter": "daily_soft_sa"
+              }
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "For non-adaptive bony alignment use 1.5 to 2 cm except superiorly and anteriorly, where 2 to 2.5 cm applies. Daily soft-tissue realignment permits smaller margins. These are 1.5 to 2 cm superiorly and anteriorly, and 1 to 1.5 cm elsewhere. Use the same margins for empty and full bladder protocols (B, no consensus on grade). Aim to cover the CTV in most fractions, ideally by the 95% isodose. Repeat expansion after manual CTV completion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "locator": "uro.txt, text L143",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "locator": "uro.txt, text L144",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-056",
+                  "locator": "uro.txt, text L145",
+                  "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35"
+                },
+                {
+                  "rule_id": "urom2-012",
+                  "quote": "sha256:bec88b61827e83ee893957101e0145cd7c11f53998793f25a312c9cd8b0013ad",
+                  "locator": "uro.txt, text L232",
+                  "source_id": "pmid-34118357"
+                }
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        },
+        {
+          "id": "unreduced",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "daily_soft"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "reduce_margins",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-055",
+                "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                "locator": "uro.txt, text L144"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-055",
+              "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+              "locator": "uro.txt, text L144"
+            }
+          ],
+          "steps": [
+            {
+              "id": "expand_standard",
+              "op": "expand",
+              "inputs": [
+                "CTV_Bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270",
+                  "locator": "uro.txt, text L143"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                  "locator": "uro.txt, text L144"
+                }
+              ],
+              "left_mm": {
+                "parameter": "bony_other"
+              },
+              "right_mm": {
+                "parameter": "bony_other"
+              },
+              "posterior_mm": {
+                "parameter": "bony_other"
+              },
+              "inferior_mm": {
+                "parameter": "bony_other"
+              },
+              "superior_mm": {
+                "parameter": "bony_sa"
+              },
+              "anterior_mm": {
+                "parameter": "bony_sa"
+              }
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "For non-adaptive bony alignment use 1.5 to 2 cm except superiorly and anteriorly, where 2 to 2.5 cm applies. Daily soft-tissue realignment permits smaller margins. These are 1.5 to 2 cm superiorly and anteriorly, and 1 to 1.5 cm elsewhere. Use the same margins for empty and full bladder protocols (B, no consensus on grade). Aim to cover the CTV in most fractions, ideally by the 95% isodose. Repeat expansion after manual CTV completion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "locator": "uro.txt, text L143",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "locator": "uro.txt, text L144",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-056",
+                  "locator": "uro.txt, text L145",
+                  "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35"
+                },
+                {
+                  "rule_id": "urom2-012",
+                  "quote": "sha256:bec88b61827e83ee893957101e0145cd7c11f53998793f25a312c9cd8b0013ad",
+                  "locator": "uro.txt, text L232",
+                  "source_id": "pmid-34118357"
+                }
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        },
+        {
+          "id": "adaptive",
+          "when": {
+            "any": [
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "adaptive"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-086",
+                    "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+                    "locator": "uro.txt, text L282"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "adaptive_daily"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-086",
+                    "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+                    "locator": "uro.txt, text L282"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-057",
+                    "locator": "uro.txt, text L146",
+                    "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-086",
+                "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+                "locator": "uro.txt, text L282"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-055",
+                "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                "locator": "uro.txt, text L144"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-057",
+                "locator": "uro.txt, text L146",
+                "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-063",
+              "quote": "sha256:b39863a71101e45ed757fd102fab4899fa3081c4477a458e69475c9319305d6c",
+              "locator": "uro.txt, text L160"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-064",
+              "quote": "sha256:49edb142db54a53cc1a50266df1bfdaea0b0ca2e592385f10646cc0a70fdaecc",
+              "locator": "uro.txt, text L161"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-086",
+              "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+              "locator": "uro.txt, text L282"
+            }
+          ],
+          "steps": [],
+          "rules_not_executed": [
+            {
+              "reason": "Adaptive therapy is for assessment in trials. No clinical benefit has yet been shown. Favour it when possible, especially for a dose-escalation boost. Plan of the day appears to balance dosimetry and logistics best, either nonindividualized or individualized with repeat CT, preferably A-POLO. Use no more than 3 plans. Train staff in daily selection.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-063",
+                  "quote": "sha256:b39863a71101e45ed757fd102fab4899fa3081c4477a458e69475c9319305d6c",
+                  "locator": "uro.txt, text L160"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-064",
+                  "quote": "sha256:49edb142db54a53cc1a50266df1bfdaea0b0ca2e592385f10646cc0a70fdaecc",
+                  "locator": "uro.txt, text L161"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-065",
+                  "quote": "sha256:e559c0547d10aff09c59750895f7033dd22240e29aebbccca67dc099754178bf",
+                  "locator": "uro.txt, text L162"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-066",
+                  "quote": "sha256:a50120123fdca53ef7cd8582ec0a34bb703cf572c1ac70e6a25f60b2bf129742",
+                  "locator": "uro.txt, text L163"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-023",
+                  "quote": "sha256:36aed375033a8e52319489770358a8c3f5477df4d64de9568f6d4aeee63c47ec",
+                  "locator": "Adaptive radiotherapy, described strategies, text L289"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-024",
+                  "quote": "sha256:81fa7a4ee1e83f53de98862348a43f58ace1a72239cdb53909d6ca045a6186ee",
+                  "locator": "Adaptive radiotherapy, described strategies, text L291"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-025",
+                  "quote": "sha256:b9863386fab4bb37848e8ca2466c1686e82a36444e915a61b902d5bc9ceb825e",
+                  "locator": "Adaptive radiotherapy, described strategies, text L292"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "uro-026",
+                  "quote": "sha256:db2142c529b091437f5b987ca928ac39de4bb25b7675065b3838336e4dd0b44b",
+                  "locator": "uro.txt, text L293"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-089",
+                  "quote": "sha256:767ebb4d94711a926caebe15f916709905164859a0ebf39e161a19d7dd265fe1",
+                  "locator": "uro.txt, text L298"
+                }
+              ]
+            },
+            {
+              "reason": "For non-adaptive bony alignment use 1.5 to 2 cm except superiorly and anteriorly, where 2 to 2.5 cm applies. Daily soft-tissue realignment permits smaller margins. These are 1.5 to 2 cm superiorly and anteriorly, and 1 to 1.5 cm elsewhere. Use the same margins for empty and full bladder protocols (B, no consensus on grade). Aim to cover the CTV in most fractions, ideally by the 95% isodose. Repeat expansion after manual CTV completion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-054",
+                  "locator": "uro.txt, text L143",
+                  "quote": "sha256:ca316c755b22b9b31692a2c6dddef0ad30faaaf3c871b3aed249f2ce74507270"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-055",
+                  "locator": "uro.txt, text L144",
+                  "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53"
+                },
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-056",
+                  "locator": "uro.txt, text L145",
+                  "quote": "sha256:f516b7c5bf8cdcd23c3b63bdad0b091a71ea26f8647af7e41f4f192c8c735b35"
+                },
+                {
+                  "rule_id": "urom2-012",
+                  "quote": "sha256:bec88b61827e83ee893957101e0145cd7c11f53998793f25a312c9cd8b0013ad",
+                  "locator": "uro.txt, text L232",
+                  "source_id": "pmid-34118357"
+                }
+              ]
+            }
+          ],
+          "constructibility": "none"
+        }
+      ]
+    },
+    {
+      "name": "CTV_Index",
+      "role": "Additional index tumour CTV",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "index_plan",
+                  "value": "ctv"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-053",
+                    "locator": "uro.txt, text L142",
+                    "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+                  },
+                  {
+                    "rule_id": "urom2-005",
+                    "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+                    "locator": "uro.txt, text L200",
+                    "source_id": "pmid-34118357"
+                  },
+                  {
+                    "rule_id": "urom2-006",
+                    "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+                    "locator": "uro.txt, text L202",
+                    "source_id": "pmid-34118357"
+                  },
+                  {
+                    "rule_id": "urom2-007",
+                    "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+                    "locator": "uro.txt, text L204",
+                    "source_id": "pmid-34118357"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "index_plan",
+                  "value": "ptv"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-053",
+                    "locator": "uro.txt, text L142",
+                    "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+                  },
+                  {
+                    "rule_id": "urom2-005",
+                    "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+                    "locator": "uro.txt, text L200",
+                    "source_id": "pmid-34118357"
+                  },
+                  {
+                    "rule_id": "urom2-006",
+                    "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+                    "locator": "uro.txt, text L202",
+                    "source_id": "pmid-34118357"
+                  },
+                  {
+                    "rule_id": "urom2-007",
+                    "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+                    "locator": "uro.txt, text L204",
+                    "source_id": "pmid-34118357"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-053",
+                "locator": "uro.txt, text L142",
+                "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+              },
+              {
+                "rule_id": "urom2-005",
+                "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+                "locator": "uro.txt, text L200",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "rule_id": "urom2-006",
+                "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+                "locator": "uro.txt, text L202",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "rule_id": "urom2-007",
+                "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+                "locator": "uro.txt, text L204",
+                "source_id": "pmid-34118357"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "index_easy",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-008",
+                "quote": "sha256:0eda0c002c6db8b3133feb05224b8deb59507ddf78d7aa94b0130f4cfe50a08a",
+                "locator": "uro.txt, text L209",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-053",
+                "locator": "uro.txt, text L142",
+                "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "index_focality",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-009",
+                "quote": "sha256:0d1697354fc12542f8492eb61603358e39b4f90a70f05b68956d435980839755",
+                "locator": "uro.txt, text L207",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-058",
+                "locator": "uro.txt, text L151",
+                "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "index_ratio",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-010",
+                "quote": "sha256:cc1595bf4bdc68b8d6db149823a27b6ba5c74dfaf69c352574bbc729bf960b14",
+                "locator": "uro.txt, text L213",
+                "source_id": "pmid-34118357"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "outside_dome",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-011",
+                "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+                "locator": "uro.txt, text L211",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-058",
+                "locator": "uro.txt, text L151",
+                "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+              }
+            ],
+            "restriction": true
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-053",
+            "locator": "uro.txt, text L142",
+            "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+          },
+          {
+            "rule_id": "urom2-005",
+            "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+            "locator": "uro.txt, text L200",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-006",
+            "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+            "locator": "uro.txt, text L202",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-007",
+            "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+            "locator": "uro.txt, text L204",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-008",
+            "quote": "sha256:0eda0c002c6db8b3133feb05224b8deb59507ddf78d7aa94b0130f4cfe50a08a",
+            "locator": "uro.txt, text L209",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-009",
+            "quote": "sha256:0d1697354fc12542f8492eb61603358e39b4f90a70f05b68956d435980839755",
+            "locator": "uro.txt, text L207",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-058",
+            "locator": "uro.txt, text L151",
+            "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+          },
+          {
+            "rule_id": "urom2-010",
+            "quote": "sha256:cc1595bf4bdc68b8d6db149823a27b6ba5c74dfaf69c352574bbc729bf960b14",
+            "locator": "uro.txt, text L213",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-011",
+            "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+            "locator": "uro.txt, text L211",
+            "source_id": "pmid-34118357"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-053",
+          "locator": "uro.txt, text L142",
+          "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+        },
+        {
+          "rule_id": "urom2-005",
+          "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+          "locator": "uro.txt, text L200",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "rule_id": "urom2-006",
+          "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+          "locator": "uro.txt, text L202",
+          "source_id": "pmid-34118357"
+        },
+        {
+          "rule_id": "urom2-007",
+          "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+          "locator": "uro.txt, text L204",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Include residual gross tumour whenever identified. Table 4 defines this volume as the tumour bed and any residual GTV, with no additional margin. Imaging, cystoscopic data and, if possible, markers set after TURBT help to identify it.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-053",
+              "locator": "uro.txt, text L142",
+              "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+            },
+            {
+              "rule_id": "urom2-005",
+              "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+              "locator": "uro.txt, text L200",
+              "source_id": "pmid-34118357"
+            }
+          ],
+          "anatomy": [
+            "tumour_bed",
+            "residual_tumour"
+          ]
+        },
+        {
+          "reason": "Use imaging, cystoscopy and markers after TURBT if possible. The lesion should ideally be on the trigone. Insertion of 3–4 gold fiducial markers and lipiodol demarcation remain investigational.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-053",
+              "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd",
+              "locator": "uro.txt, text L142"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-017",
+              "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+              "locator": "Delineation of the target volumes, text L211"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-018",
+              "quote": "sha256:0cc58b56ed08340b0b23b17c0bc5ee9b016f7da652b60f315804169e681098e8",
+              "locator": "Delineation of the target volumes, text L214-219"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-018",
+              "quote": "sha256:3e12098fa7f0235b5ba597be2898be4d32df82d5e2d0a8c15545f07ae398221b",
+              "locator": "Delineation of the target volumes, text L216"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-018",
+              "quote": "sha256:fd10a295a51f5d9df05e27d6c254fa4db5f7f53d34158805319b88f914d9a85b",
+              "locator": "Delineation of the target volumes, text L218"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-018",
+              "quote": "sha256:024f1e798fa67dcd8e957d3c347ad38792051adb8b84ed913b848c8793b341ad",
+              "locator": "Delineation of the target volumes, text L219"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PTV_Index",
+      "role": "Planning target from supplied index CTV",
+      "dicom_type": "PTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "index_plan",
+              "value": "ptv"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-053",
+                "locator": "uro.txt, text L142",
+                "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+              },
+              {
+                "rule_id": "urom2-005",
+                "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+                "locator": "uro.txt, text L200",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "rule_id": "urom2-006",
+                "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+                "locator": "uro.txt, text L202",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "rule_id": "urom2-007",
+                "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+                "locator": "uro.txt, text L204",
+                "source_id": "pmid-34118357"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "index_easy",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-008",
+                "quote": "sha256:0eda0c002c6db8b3133feb05224b8deb59507ddf78d7aa94b0130f4cfe50a08a",
+                "locator": "uro.txt, text L209",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-053",
+                "locator": "uro.txt, text L142",
+                "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "index_focality",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-009",
+                "quote": "sha256:0d1697354fc12542f8492eb61603358e39b4f90a70f05b68956d435980839755",
+                "locator": "uro.txt, text L207",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-058",
+                "locator": "uro.txt, text L151",
+                "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "index_ratio",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-010",
+                "quote": "sha256:cc1595bf4bdc68b8d6db149823a27b6ba5c74dfaf69c352574bbc729bf960b14",
+                "locator": "uro.txt, text L213",
+                "source_id": "pmid-34118357"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "outside_dome",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "rule_id": "urom2-011",
+                "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+                "locator": "uro.txt, text L211",
+                "source_id": "pmid-34118357"
+              },
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-058",
+                "locator": "uro.txt, text L151",
+                "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "daily_soft"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-086",
+                    "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+                    "locator": "uro.txt, text L282"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-057",
+                    "locator": "uro.txt, text L146",
+                    "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "alignment",
+                  "value": "adaptive_daily"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-055",
+                    "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+                    "locator": "uro.txt, text L144"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-086",
+                    "quote": "sha256:8d63d568f2e9eee202243e7845222885bde146f1e1b4e0fbd404a740fb269a2f",
+                    "locator": "uro.txt, text L282"
+                  },
+                  {
+                    "source_id": "pmid-34118357",
+                    "rule_id": "urom-057",
+                    "locator": "uro.txt, text L146",
+                    "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-057",
+                "locator": "uro.txt, text L146",
+                "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+              }
+            ],
+            "restriction": true
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-053",
+            "locator": "uro.txt, text L142",
+            "quote": "sha256:78dabfafa59973ad43890b46933c1ed08ff89e2e8e2f4c0a61ae0f6abede1dcd"
+          },
+          {
+            "rule_id": "urom2-005",
+            "quote": "sha256:909e2ce6904944e4624f06ea6c3501062e82edfef2d943dba74421341d6984ea",
+            "locator": "uro.txt, text L200",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-006",
+            "quote": "sha256:93614aedf57ee77b77a11a29e3e5fefcfb7b1a8bce15381715a50182932bb3b7",
+            "locator": "uro.txt, text L202",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-007",
+            "quote": "sha256:0cfdc8be01c39583f05b34726d87b2e7754b5ba0fd7396f3822759e2ae93d363",
+            "locator": "uro.txt, text L204",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-008",
+            "quote": "sha256:0eda0c002c6db8b3133feb05224b8deb59507ddf78d7aa94b0130f4cfe50a08a",
+            "locator": "uro.txt, text L209",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-009",
+            "quote": "sha256:0d1697354fc12542f8492eb61603358e39b4f90a70f05b68956d435980839755",
+            "locator": "uro.txt, text L207",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-058",
+            "locator": "uro.txt, text L151",
+            "quote": "sha256:1ac8e52808dad4866d185c735b9f0982797ca843eab0bfe153ae271658d67a5c"
+          },
+          {
+            "rule_id": "urom2-010",
+            "quote": "sha256:cc1595bf4bdc68b8d6db149823a27b6ba5c74dfaf69c352574bbc729bf960b14",
+            "locator": "uro.txt, text L213",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "rule_id": "urom2-011",
+            "quote": "sha256:115050bb5175755086a2d0fa67c7de53ae7c4317f202b5c6c5454ff1924b3849",
+            "locator": "uro.txt, text L211",
+            "source_id": "pmid-34118357"
+          },
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-057",
+            "locator": "uro.txt, text L146",
+            "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-057",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "locator": "uro.txt, text L146"
+        }
+      ],
+      "variants": [
+        {
+          "id": "superior_anterior",
+          "when": {
+            "equals": {
+              "fact": "superior_anterior",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-057",
+                "locator": "uro.txt, text L146",
+                "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-057",
+              "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+              "locator": "uro.txt, text L146"
+            }
+          ],
+          "steps": [
+            {
+              "id": "expand_index",
+              "op": "expand",
+              "inputs": [
+                "index_contour"
+              ],
+              "margin_mm": {
+                "parameter": "index_sa"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-057",
+                  "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+                  "locator": "uro.txt, text L146"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Daily soft-tissue imaging is required for index margins. Use a margin of at least 1.5–2 cm on every side for superior or anterior wall tumours and of 1–1.5 cm on every side otherwise. The sentence leaves open whether “at least” also applies to the second range.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-057",
+                  "locator": "uro.txt, text L146",
+                  "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+                }
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        },
+        {
+          "id": "other",
+          "when": {
+            "equals": {
+              "fact": "superior_anterior",
+              "value": false
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-34118357",
+                "rule_id": "urom-057",
+                "locator": "uro.txt, text L146",
+                "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-057",
+              "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+              "locator": "uro.txt, text L146"
+            }
+          ],
+          "steps": [
+            {
+              "id": "expand_index",
+              "op": "expand",
+              "inputs": [
+                "index_contour"
+              ],
+              "margin_mm": {
+                "parameter": "index_other"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-057",
+                  "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+                  "locator": "uro.txt, text L146"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Daily soft-tissue imaging is required for index margins. Use a margin of at least 1.5–2 cm on every side for superior or anterior wall tumours and of 1–1.5 cm on every side otherwise. The sentence leaves open whether “at least” also applies to the second range.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-34118357",
+                  "rule_id": "urom-057",
+                  "locator": "uro.txt, text L146",
+                  "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899"
+                }
+              ]
+            }
+          ],
+          "constructibility": "partial"
+        }
+      ]
+    },
+    {
+      "name": "CTV_PelvicNodes",
+      "role": "External delineation guidance only",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-060",
+            "quote": "sha256:17e26de13cf54d06da79d895257f529df27225df02a271604bbd299681004b7e",
+            "locator": "uro.txt, text L155"
+          },
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "urom-061",
+            "quote": "sha256:2f03fbdd08d4d229f5a26f3421759688f23636317e664f67ac10b31398867eeb",
+            "locator": "uro.txt, text L156"
+          },
+          {
+            "source_id": "pmid-34118357",
+            "rule_id": "uro-021",
+            "quote": "sha256:546f222e5a4afb99907fd0f685d8078ac53aeea449616fcbf914b4efd26737f9",
+            "locator": "Pelvic lymph node irradiation, text L273"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "urom-061",
+          "quote": "sha256:2f03fbdd08d4d229f5a26f3421759688f23636317e664f67ac10b31398867eeb",
+          "locator": "uro.txt, text L156"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-021",
+          "quote": "sha256:546f222e5a4afb99907fd0f685d8078ac53aeea449616fcbf914b4efd26737f9",
+          "locator": "Pelvic lymph node irradiation, text L273"
+        },
+        {
+          "source_id": "pmid-34118357",
+          "rule_id": "uro-008",
+          "quote": "sha256:126f6db1bafb378877861a99f94f4c74eb821d9a208f160ce8718b0bf057ef37",
+          "locator": "Summary of guidelines, text L308"
+        }
+      ],
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "For cN0 bladder cancer, pelvic nodal irradiation is not recommended routinely (B, no consensus on grade). If used, consider small or extended pelvic CTV with usual vessel-based guidelines. Trials used upper limits of S1–S2 or S2–S3 for the small pelvis and L5-S1 for the standard pelvis. The review suggests L5-S1 and discusses including common iliac nodes. Table 4 limits nodal treatment to conventional fractionation with simultaneous integrated boost. The dose is 51.2–54.4 Gy in 32 fractions, 1.6–1.7 Gy each.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-060",
+              "locator": "uro.txt, text L155",
+              "quote": "sha256:17e26de13cf54d06da79d895257f529df27225df02a271604bbd299681004b7e"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-061",
+              "locator": "uro.txt, text L156",
+              "quote": "sha256:2f03fbdd08d4d229f5a26f3421759688f23636317e664f67ac10b31398867eeb"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "urom-061",
+              "quote": "sha256:2f03fbdd08d4d229f5a26f3421759688f23636317e664f67ac10b31398867eeb",
+              "locator": "uro.txt, text L156"
+            },
+            {
+              "source_id": "pmid-34118357",
+              "rule_id": "uro-021",
+              "quote": "sha256:546f222e5a4afb99907fd0f685d8078ac53aeea449616fcbf914b4efd26737f9",
+              "locator": "Pelvic lymph node irradiation, text L273"
+            },
+            {
+              "rule_id": "urom2-013",
+              "quote": "sha256:af11aa17ccb8c9448f94b272fbf95064667e92972d3f439f226e5d15410eebda",
+              "locator": "uro.txt, text L269",
+              "source_id": "pmid-34118357"
+            },
+            {
+              "rule_id": "urom2-014",
+              "quote": "sha256:1261b4926742810947fc138c167096a00fef5baef2146580f2012cd11a5c47e9",
+              "locator": "uro.txt, text L270",
+              "source_id": "pmid-34118357"
+            },
+            {
+              "rule_id": "urom2-015",
+              "quote": "sha256:6e32062ef06ac4aa727c974b121df5a32593e572b46c40ee82ff5e54b3ebb680",
+              "locator": "uro.txt, text L157",
+              "source_id": "pmid-34118357"
+            }
+          ],
+          "anatomy": [
+            "pelvic_vessels"
+          ]
+        }
+      ],
+      "constructibility": "none"
+    }
+  ],
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ]
+}

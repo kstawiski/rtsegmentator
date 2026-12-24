@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>23</Count><RetMax>23</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42650068</Id>
+	<Id>41289930</Id>
+	<Id>38969528</Id>
+	<Id>38796338</Id>
+	<Id>38664178</Id>
+	<Id>38421252</Id>
+	<Id>38273135</Id>
+	<Id>37506982</Id>
+	<Id>37201758</Id>
+	<Id>37183078</Id>
+	<Id>36280446</Id>
+	<Id>34015368</Id>
+	<Id>32861817</Id>
+	<Id>32451312</Id>
+	<Id>31177044</Id>
+	<Id>27277059</Id>
+	<Id>26968955</Id>
+	<Id>28799574</Id>
+	<Id>26104940</Id>
+	<Id>24090107</Id>
+	<Id>23289478</Id>
+	<Id>20797823</Id>
+	<Id>18947938</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>"prostat*"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("nodal"[Title] OR "node*"[Title] OR "para-aortic"[Title] OR "pelvic"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]) OR ("atlas"[Title] OR "volumes"[Title]))</QueryTranslation>
+
+</eSearchResult>

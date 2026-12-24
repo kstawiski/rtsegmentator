@@ -1,0 +1,1483 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "rectum-gtv-estro-2026",
+  "title": "ESTRO consensus guidelines on GTV delineation and dose-escalation in rectal cancer",
+  "site": "Rectum",
+  "setting": "Dose escalation in rectal cancer",
+  "encoded_on": "2026-12-16",
+  "source_id": "pmid-41783373",
+  "topic": "rectum-gtv",
+  "encoder_notes": "Draw GTVp, GTVn when present, and CTVp manually. The primary margin remains unsettled. With lymph node disease or tumoral deposits and a planned nodal boost, CTVn covers possible significant microscopic subclinical disease. For CTVn, a 0.5 cm margin around GTVn may be considered. If the department applies this margin, the expansion uses the supplied GTVn as drawn, including tumoral deposits. If the department declines it, draw CTVn manually. No other expansion is recommended.",
+  "facts": {
+    "nodal_or_deposit_disease": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "clinical",
+      "question": "Has lymph node disease or a tumoral deposit (Nc) been identified?",
+      "note": "GTV may include lymph node disease and tumoral deposits. Either finding belongs in GTVn under Table 2.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-001",
+          "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+          "locator": "Table 1, §§3.6–3.8, text L66"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-006",
+          "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+          "locator": "gtv.txt, text L110"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-026",
+          "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-027",
+          "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+          "locator": "gtv_tables.txt, text L4"
+        }
+      ]
+    },
+    "nodal_boost_planned": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "clinical",
+      "question": "Is a boost to positive nodes or tumoral deposits planned?",
+      "note": "The panel did not reach consensus on the benefit of nodal dose escalation. This decision does not change the contents of GTVn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-004",
+          "quote": "sha256:7b7b18245c3a0274d9b0d1e618d47e962963f83e624e09ac3e40387cb5641d8e",
+          "locator": "Table 1, §§3.6–3.8, text L69"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-015",
+          "quote": "sha256:94251e8478ed18f7483ab951938cb9e4fb2ed5c22251756c0e4086a9c3ce094b",
+          "locator": "Table 1, §§3.6–3.8, text L117"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-009",
+          "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+          "locator": "gtv.txt, text L130"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-017",
+          "quote": "sha256:ff26797f47272031eff1bada3ab7aad44eb0ed4fdb740e615ccb742c0bb8d013",
+          "locator": "gtv.txt, text L147"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-001",
+          "quote": "sha256:b82eaa6871f7619f7ad271043a6a5a38c6ee1a0832ae52f497aa6face277ea2d",
+          "locator": "gtv.txt, text L148"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-027",
+          "locator": "gtv_tables.txt, text L4",
+          "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278"
+        }
+      ]
+    },
+    "apply_nodal_margin": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "policy",
+      "question": "Does the department apply the 0.5 cm margin from GTVn to CTVn that the panel says may be considered?",
+      "note": "Table 2 uses CTVn for the volume in which significant subclinical disease may be present at the microscopic level. Studies reported expansions from 0 cm to 0.5 cm. Only the 0.5 cm option appears in statement 17.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-009",
+          "quote": "sha256:9a377dca2846ef9b93002c9bfa5218333b8012f008fe2ab4b18b01790984d3b1",
+          "locator": "Table 1, §§3.6–3.8, text L74"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-015",
+          "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+          "locator": "gtv.txt, text L129"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-035",
+          "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+          "locator": "gtv_tables.txt, text L6"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-009",
+          "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+          "locator": "gtv.txt, text L130"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-034",
+          "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+          "locator": "gtv_tables.txt, text L6"
+        }
+      ]
+    }
+  },
+  "parameters": {},
+  "anatomy": {
+    "drawn_GTVn": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "GTVn"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "The supplied GTVn is used as drawn. It must contain the pathological nodes and tumoral deposits identified on MRI.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-025",
+          "quote": "sha256:1698467f5d78aa86220e0c3221f941fca166846fddfdc1fd9ed99a4c946b74fc",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-026",
+          "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-027",
+          "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-002",
+          "quote": "sha256:b97f9c776eca078f34e8107ab3a72ea1089309e75694d8a8f579f57eda5d9278",
+          "locator": "Table 1, §§3.6–3.8, text L67"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {},
+  "volumes": [
+    {
+      "name": "GTVp",
+      "role": "GTV primary",
+      "dicom_type": "GTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtv-001",
+            "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+            "locator": "Table 1, §§3.6–3.8, text L66"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-022",
+            "quote": "sha256:cf33a7280579f04bb1dfd61de9a9c5f73ac1dd996c350063011168b138a8cf14",
+            "locator": "gtv_tables.txt, text L3"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-016",
+          "quote": "sha256:fb6bf6826dff72221528295e2f47c5fd262ded9ea1a1152f899c40165b751716",
+          "locator": "gtv.txt, text L132"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-020",
+          "quote": "sha256:51fb532719628f2a993684a6624daea2cf9fbe02a08d89caa65097042de6486d",
+          "locator": "gtv_tables.txt, text L3"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-021",
+          "quote": "sha256:7263c83d10f6a3f6cbe1dffcaf9be90f3000a0b2cff22d03a2880623e26e4263",
+          "locator": "gtv_tables.txt, text L3"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-022",
+          "quote": "sha256:cf33a7280579f04bb1dfd61de9a9c5f73ac1dd996c350063011168b138a8cf14",
+          "locator": "gtv_tables.txt, text L3"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-023",
+          "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+          "locator": "gtv_tables.txt, text L3"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-001",
+          "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+          "locator": "Table 1, §§3.6–3.8, text L66"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Draw the macroscopic primary tumour on MRI as GTVp.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-001",
+              "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+              "locator": "Table 1, §§3.6–3.8, text L66"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-006",
+              "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+              "locator": "gtv.txt, text L110"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-022",
+              "quote": "sha256:cf33a7280579f04bb1dfd61de9a9c5f73ac1dd996c350063011168b138a8cf14",
+              "locator": "gtv_tables.txt, text L3"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "MRI is mandatory for the boost GTV. It is the gold standard for primary staging, restaging and assessment of all compartments and lymph nodes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-002",
+              "quote": "sha256:b97f9c776eca078f34e8107ab3a72ea1089309e75694d8a8f579f57eda5d9278",
+              "locator": "Table 1, §§3.6–3.8, text L67"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:2cadfcd6166ca21e699d6c8d0e6eb2dffa320f33849bcd324bd0fd1c75c2bc80",
+              "locator": "Table 1, §§3.6–3.8, text L112"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-027",
+              "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+              "locator": "gtv_tables.txt, text L4"
+            }
+          ]
+        },
+        {
+          "reason": "The panel discussion specifies a minimum MRI protocol based on [54] and [55]. It should include axial, sagittal and coronal 2D T2-weighted sequences. Coronal images should run parallel to the tumour. High-resolution oblique transverse T2 images should be perpendicular to it. Slice thickness should be ≤ 3 mm. For distal tumours, a coronal sequence along the anal canal is recommended. It is used to assess the tumour–sphincter relationship.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:f2d3e14156483fc193ec9b6ca700c5e215bebbf323cf4e525b5d36b26bc7c6f6",
+              "locator": "Table 1, §§3.6–3.8, text L113"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-013",
+              "quote": "sha256:3c6d3d430b0571a08c1d2e964bf12fcf8098727350fa302546124b67446b43ac",
+              "locator": "Table 1, §§3.6–3.8, text L114"
+            }
+          ]
+        },
+        {
+          "reason": "The protocol should include axial diffusion-weighted imaging (DWI) with a high b-value ≥ b800. The discussion advises routine DWI, especially for restaging after chemoradiation. Assess DWI and apparent diffusion coefficient (ADC) maps visually. Quantitative ADC measurements are not routinely recommended. Fat-suppressed T1 sequences with or without contrast and dynamic contrast-enhanced (DCE) sequences are not routinely advised.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:f2d3e14156483fc193ec9b6ca700c5e215bebbf323cf4e525b5d36b26bc7c6f6",
+              "locator": "Table 1, §§3.6–3.8, text L113"
+            }
+          ]
+        },
+        {
+          "reason": "Endorectal filling is not recommended for diagnostic rectal MRI. Distension can affect assessment of the distance to the mesorectal fascia. Gel can cause T2 shine through on DWI. International guidelines cited by the panel recommend a micro-enema to reduce luminal gas.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-003",
+              "quote": "sha256:dcc6afee489c232e8f1db5bd102b5433b1066a0bf105111598e7c1095aa794eb",
+              "locator": "Table 1, §§3.6–3.8, text L68"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-014",
+              "quote": "sha256:5207c6f7e448aea5fd6e56b0bd5690c7fd14db7e2f792e66ed3ce22543324cd9",
+              "locator": "Table 1, §§3.6–3.8, text L115"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-014",
+              "quote": "sha256:ef68870411bc6da06c107f7397bbd59c988982f6d22a6a321e9218161921e3e0",
+              "locator": "gtv.txt, text L116"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "MRI co-registered with the simulation CT is recommended. The discussion strongly recommends fusion and favours non-angulated MRI. A non-angulated axial T2 sequence may help planning. Organ motion reduces registration accuracy. Matching rectal and bladder filling at both scans may improve consistency. The studies reviewed share the principle that diagnostic imaging must be integrated with CT simulation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-008",
+              "quote": "sha256:8b0624b18b756e6b833654842e8784fb9bcba73b1f3736d4739220452024686d",
+              "locator": "Table 1, §§3.6–3.8, text L73"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-014",
+              "quote": "sha256:6358a7e79c13db040741f06e452338cf8e08212ebd00dfe8d5c1d43fa3c4c067",
+              "locator": "gtv.txt, text L127"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-017",
+              "quote": "sha256:f8f78aa56d549d4388cbe711bbb6646dfd40990661277df91a189bffbbdd9030",
+              "locator": "Table 1, §§3.6–3.8, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-019",
+              "quote": "sha256:3283022681efa23fc0ec8c856259f22c7fec62e8fa0834489f7327d0ec79f80e",
+              "locator": "gtv.txt, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-017",
+              "quote": "sha256:a69d8ad154ddfe1806c2bbb8ee69472307a8cbfec416fc62ae56df4f9284e6fb",
+              "locator": "Table 1, §§3.6–3.8, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-013",
+              "quote": "sha256:3c6d3d430b0571a08c1d2e964bf12fcf8098727350fa302546124b67446b43ac",
+              "locator": "Table 1, §§3.6–3.8, text L114"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-022",
+              "quote": "sha256:f3a4ed732e1895d6986a17b938da1d2c382b5906ba3f700d249d86eaa3729afd",
+              "locator": "gtv.txt, text L151"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "18F-FDG PET/CT is not routinely advised for staging or recommended for planning. Its role in GTV definition is unclear. There is no evidence of a significant contribution to biological target volume definition. The panel found no meaningful contribution to GTV delineation or response assessment and would confine use to equivocal MRI findings.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-007",
+              "quote": "sha256:3000b977e44f0f354eaf07e5312b1d3cef4989a2116b9f8723c209d5e247f629",
+              "locator": "Table 1, §§3.6–3.8, text L72"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-012",
+              "quote": "sha256:ba5e2c7b33b838c0d7c4cd7c96c04a4fcb4e01acac513cda813fc207b5a712e5",
+              "locator": "gtv.txt, text L124"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-013",
+              "quote": "sha256:120ebbacf13e763427ee1d18a648ba214e56d32ff02a4749656808176ff29fa6",
+              "locator": "gtv.txt, text L125"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-011",
+              "quote": "sha256:47b4b951e5e2d1d24386d6e0a6acba3dc6b7ff29863a227459f0642a556b292a",
+              "locator": "gtv.txt, text L123"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-018",
+              "quote": "sha256:4beee8ee39efae1a8d3dce04cafe731b733d939f97f735f0b8a2a29a636ca673",
+              "locator": "gtv.txt, text L150"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "Whether delineation directly on the planning MRI improves accuracy and reproducibility remains uncertain.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm2-001",
+              "locator": "gtv.txt, text L128",
+              "quote": "sha256:61caf9c032c54505cdab5cbb7e193e792be9822ea7ceb5b2d7eeaee64395ef7c"
+            }
+          ]
+        },
+        {
+          "reason": "During chemoradiation for rectal cancer, tumour volume decreases most in the first half of treatment (statement 18, 90.9% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-005",
+              "locator": "gtv.txt, text L75",
+              "quote": "sha256:3d7cd8690532dc4f0c31e15b93987d89d85be300cf81c744750be00b89cccf76"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-044",
+              "locator": "gtv.txt, text L139",
+              "quote": "sha256:14bf32649913c9fae1662a8c3e1f0a5ceb1a5416594464175190a30449e915d9"
+            }
+          ]
+        },
+        {
+          "reason": "Intermediate MRI at the 10th treatment fraction, acquired by MR Linac and diagnostic MRI, provides information on tumour volume reduction and response. It may guide treatment adaptation (statement 19, 81.8% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-010",
+              "locator": "Table 1, §§3.6–3.8, text L76",
+              "quote": "sha256:bbe5cc9c2a206cb93307b1c2d72e77994550ab47fd3a708d048d8b8ba4f3cf1f"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-045",
+              "locator": "gtv.txt, text L141",
+              "quote": "sha256:d852cc3772b115bf7f527f504f9253abf0b90c60e6e9d0060d5b33085ea1bd71"
+            }
+          ]
+        },
+        {
+          "reason": "In poor responders, the end of the second week of treatment or reaching BED α/β=5 = 25 Gy is a potential point for dose escalation (statement 20, 81.8% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-011",
+              "locator": "Table 1, §§3.6–3.8, text L77",
+              "quote": "sha256:5a6da4d7916ac67bdb7b69ea5e90904648284cf16f64f2dcd8023fe25adfc719"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-046",
+              "locator": "gtv.txt, text L144",
+              "quote": "sha256:9e534a27bd14fdc761dea83fb5d94a53f043e566f246bc5cb0e1d46040e6a20c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GTVn",
+      "role": "GTV node",
+      "dicom_type": "GTV",
+      "include_when": {
+        "equals": {
+          "fact": "nodal_or_deposit_disease",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtv-001",
+            "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+            "locator": "Table 1, §§3.6–3.8, text L66"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-006",
+            "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+            "locator": "gtv.txt, text L110"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-026",
+            "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+            "locator": "gtv_tables.txt, text L4"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-027",
+            "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+            "locator": "gtv_tables.txt, text L4"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-016",
+          "quote": "sha256:fb6bf6826dff72221528295e2f47c5fd262ded9ea1a1152f899c40165b751716",
+          "locator": "gtv.txt, text L132"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-024",
+          "quote": "sha256:52caa37e49b563151198991fa42690849453c6628bd2c3d3df02becc1606ddf6",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-025",
+          "quote": "sha256:1698467f5d78aa86220e0c3221f941fca166846fddfdc1fd9ed99a4c946b74fc",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-026",
+          "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-027",
+          "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+          "locator": "gtv_tables.txt, text L4"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-001",
+          "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+          "locator": "Table 1, §§3.6–3.8, text L66"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Draw GTVn on MRI. Statement 9 says GTV may include lymph node disease and tumoral deposits (Nc). Table 2 assigns both to GTVn. Identify pathological lymph nodes by size and morphology. No consensus was achieved regarding GTVn, which reflects the lack of prospective evidence for nodal dose escalation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-001",
+              "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+              "locator": "Table 1, §§3.6–3.8, text L66"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-006",
+              "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+              "locator": "gtv.txt, text L110"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-026",
+              "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+              "locator": "gtv_tables.txt, text L4"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-027",
+              "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+              "locator": "gtv_tables.txt, text L4"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-007",
+              "quote": "sha256:8f2d189a37192f4a2cf696254b60dc9b4ddc53f55a19ed53dab224d1e2513d7f",
+              "locator": "gtv.txt, text L111"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-017",
+              "quote": "sha256:ff26797f47272031eff1bada3ab7aad44eb0ed4fdb740e615ccb742c0bb8d013",
+              "locator": "gtv.txt, text L147"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-001",
+              "quote": "sha256:b82eaa6871f7619f7ad271043a6a5a38c6ee1a0832ae52f497aa6face277ea2d",
+              "locator": "gtv.txt, text L148"
+            }
+          ]
+        },
+        {
+          "reason": "If a boost to positive nodes is planned for organ preservation, consider both morphology and size when assessing suspicious mesorectal nodes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-004",
+              "quote": "sha256:7b7b18245c3a0274d9b0d1e618d47e962963f83e624e09ac3e40387cb5641d8e",
+              "locator": "Table 1, §§3.6–3.8, text L69"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-015",
+              "quote": "sha256:94251e8478ed18f7483ab951938cb9e4fb2ed5c22251756c0e4086a9c3ce094b",
+              "locator": "Table 1, §§3.6–3.8, text L117"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-026",
+              "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+              "locator": "gtv_tables.txt, text L4"
+            }
+          ]
+        },
+        {
+          "reason": "For lymph nodes, including lateral nodes, the discussion requires high-resolution T2 images with slice thickness ≤ 3 mm. It gives a resolution of ± 0.6 × 0.6 mm, printed as “23 plane resolution”. At least one large field of view sequence should cover the sacral promontory to the anal canal to assess lateral compartments and all relevant nodal stations [56].",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-015",
+              "quote": "sha256:dad7c1f9425bbb8b88f089b30d4776a38137b46a6ce6698fa9459db239d2c8b4",
+              "locator": "Table 1, §§3.6–3.8, text L118"
+            }
+          ]
+        },
+        {
+          "reason": "If a nodal boost is planned, apply the Dutch Criteria to determine which pathological nodes require a boost. For mesorectal, superior rectal and inferior mesenteric nodes, a short axis ≥ 9 mm is suspicious. At 5–8 mm, at least 2 suspicious features are required. Below 5 mm, at least 3 are required. The features are irregular borders, heterogeneous signal and round shape. Mucinous nodes are suspicious at any size [55].",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-015",
+              "quote": "sha256:dad7c1f9425bbb8b88f089b30d4776a38137b46a6ce6698fa9459db239d2c8b4",
+              "locator": "Table 1, §§3.6–3.8, text L118"
+            }
+          ]
+        },
+        {
+          "reason": "Report the location and short-axis diameter of all visible lateral nodes. The discussion cites the Lateral Node Consortium. In cT3/4 tumours < 8 cm from the anal verge, internal iliac or obturator nodes ≥ 7 mm were associated with increased local recurrence risk after chemoradiation and low anterior resection. This is a risk association.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-016",
+              "quote": "sha256:b0b94c7d4398ff0ac835f4f8ce4fcf3f06790e28aa5caa9c1f050071d8797fce",
+              "locator": "gtv.txt, text L119"
+            }
+          ]
+        },
+        {
+          "reason": "MRI is mandatory for GTVn, including when a nodal boost is planned. It is the gold standard for primary staging, restaging and assessment of all compartments and lymph nodes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-002",
+              "quote": "sha256:b97f9c776eca078f34e8107ab3a72ea1089309e75694d8a8f579f57eda5d9278",
+              "locator": "Table 1, §§3.6–3.8, text L67"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:2cadfcd6166ca21e699d6c8d0e6eb2dffa320f33849bcd324bd0fd1c75c2bc80",
+              "locator": "Table 1, §§3.6–3.8, text L112"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-027",
+              "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+              "locator": "gtv_tables.txt, text L4"
+            }
+          ]
+        },
+        {
+          "reason": "The panel discussion specifies a minimum MRI protocol based on [54] and [55]. It should include axial, sagittal and coronal 2D T2-weighted sequences. Coronal images should run parallel to the tumour. High-resolution oblique transverse T2 images should be perpendicular to it. Slice thickness should be ≤ 3 mm. For distal tumours, a coronal sequence along the anal canal is recommended. It is used to assess the tumour–sphincter relationship.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:f2d3e14156483fc193ec9b6ca700c5e215bebbf323cf4e525b5d36b26bc7c6f6",
+              "locator": "Table 1, §§3.6–3.8, text L113"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-013",
+              "quote": "sha256:3c6d3d430b0571a08c1d2e964bf12fcf8098727350fa302546124b67446b43ac",
+              "locator": "Table 1, §§3.6–3.8, text L114"
+            }
+          ]
+        },
+        {
+          "reason": "The protocol should include axial diffusion-weighted imaging (DWI) with a high b-value ≥ b800. The discussion advises routine DWI, especially for restaging after chemoradiation. Assess DWI and apparent diffusion coefficient (ADC) maps visually. Quantitative ADC measurements are not routinely recommended. Fat-suppressed T1 sequences with or without contrast and dynamic contrast-enhanced (DCE) sequences are not routinely advised.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-012",
+              "quote": "sha256:f2d3e14156483fc193ec9b6ca700c5e215bebbf323cf4e525b5d36b26bc7c6f6",
+              "locator": "Table 1, §§3.6–3.8, text L113"
+            }
+          ]
+        },
+        {
+          "reason": "Endorectal filling is not recommended for diagnostic rectal MRI. Distension can affect assessment of the distance to the mesorectal fascia. Gel can cause T2 shine through on DWI. International guidelines cited by the panel recommend a micro-enema to reduce luminal gas.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-003",
+              "quote": "sha256:dcc6afee489c232e8f1db5bd102b5433b1066a0bf105111598e7c1095aa794eb",
+              "locator": "Table 1, §§3.6–3.8, text L68"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-014",
+              "quote": "sha256:5207c6f7e448aea5fd6e56b0bd5690c7fd14db7e2f792e66ed3ce22543324cd9",
+              "locator": "Table 1, §§3.6–3.8, text L115"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-014",
+              "quote": "sha256:ef68870411bc6da06c107f7397bbd59c988982f6d22a6a321e9218161921e3e0",
+              "locator": "gtv.txt, text L116"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "MRI co-registered with the simulation CT is recommended. The discussion strongly recommends fusion and favours non-angulated MRI. A non-angulated axial T2 sequence may help planning. Organ motion reduces registration accuracy. Matching rectal and bladder filling at both scans may improve consistency. The studies reviewed share the principle that diagnostic imaging must be integrated with CT simulation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-008",
+              "quote": "sha256:8b0624b18b756e6b833654842e8784fb9bcba73b1f3736d4739220452024686d",
+              "locator": "Table 1, §§3.6–3.8, text L73"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-014",
+              "quote": "sha256:6358a7e79c13db040741f06e452338cf8e08212ebd00dfe8d5c1d43fa3c4c067",
+              "locator": "gtv.txt, text L127"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-017",
+              "quote": "sha256:f8f78aa56d549d4388cbe711bbb6646dfd40990661277df91a189bffbbdd9030",
+              "locator": "Table 1, §§3.6–3.8, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-019",
+              "quote": "sha256:3283022681efa23fc0ec8c856259f22c7fec62e8fa0834489f7327d0ec79f80e",
+              "locator": "gtv.txt, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-017",
+              "quote": "sha256:a69d8ad154ddfe1806c2bbb8ee69472307a8cbfec416fc62ae56df4f9284e6fb",
+              "locator": "Table 1, §§3.6–3.8, text L128"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-013",
+              "quote": "sha256:3c6d3d430b0571a08c1d2e964bf12fcf8098727350fa302546124b67446b43ac",
+              "locator": "Table 1, §§3.6–3.8, text L114"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-022",
+              "quote": "sha256:f3a4ed732e1895d6986a17b938da1d2c382b5906ba3f700d249d86eaa3729afd",
+              "locator": "gtv.txt, text L151"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "18F-FDG PET/CT is not routinely advised for staging or recommended for planning. Its role in GTV definition is unclear. There is no evidence of a significant contribution to biological target volume definition. The panel found no meaningful contribution to GTV delineation or response assessment and would confine use to equivocal MRI findings.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-007",
+              "quote": "sha256:3000b977e44f0f354eaf07e5312b1d3cef4989a2116b9f8723c209d5e247f629",
+              "locator": "Table 1, §§3.6–3.8, text L72"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-012",
+              "quote": "sha256:ba5e2c7b33b838c0d7c4cd7c96c04a4fcb4e01acac513cda813fc207b5a712e5",
+              "locator": "gtv.txt, text L124"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-013",
+              "quote": "sha256:120ebbacf13e763427ee1d18a648ba214e56d32ff02a4749656808176ff29fa6",
+              "locator": "gtv.txt, text L125"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-011",
+              "quote": "sha256:47b4b951e5e2d1d24386d6e0a6acba3dc6b7ff29863a227459f0642a556b292a",
+              "locator": "gtv.txt, text L123"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-018",
+              "quote": "sha256:4beee8ee39efae1a8d3dce04cafe731b733d939f97f735f0b8a2a29a636ca673",
+              "locator": "gtv.txt, text L150"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-023",
+              "quote": "sha256:3196afc571e0b0823f9728609f0f926234fc4d5b8677f717014a638463b30d02",
+              "locator": "gtv_tables.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "18F-FDG PET/CT may be helpful as a problem solver for (large) equivocal nodes on MRI. The discussion mentions large or equivocal nodes. Smaller nodes may escape detection or be obscured by tumour or bladder uptake.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-006",
+              "quote": "sha256:b406f6409fc8aff33a3f5715246956bc4831d3744313c94155c4eec6f1f600a3",
+              "locator": "Table 1, §§3.6–3.8, text L71"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-010",
+              "quote": "sha256:0fb2001ccc4573bfd44975bf47ee67ccc0c7154b7aa8f73fa572b018ad61e1c7",
+              "locator": "gtv.txt, text L122"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-011",
+              "quote": "sha256:47b4b951e5e2d1d24386d6e0a6acba3dc6b7ff29863a227459f0642a556b292a",
+              "locator": "gtv.txt, text L123"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-018",
+              "quote": "sha256:4beee8ee39efae1a8d3dce04cafe731b733d939f97f735f0b8a2a29a636ca673",
+              "locator": "gtv.txt, text L150"
+            }
+          ]
+        },
+        {
+          "reason": "To detect involved lymph nodes, DWI MRI and DCE MRI are not recommended. DWI highlights positive and negative nodes. Quantitative ADC has limited discriminatory value.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-005",
+              "quote": "sha256:17728290aca0055c82cd636092ebe1db1f3c4ffa812bf0b5d4f0ed93d00b45c8",
+              "locator": "Table 1, §§3.6–3.8, text L70"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-008",
+              "quote": "sha256:09c80c9eeb71c1b756a8880b743830bc963f9f719d13fe15a8f3fc8abc0bbb96",
+              "locator": "gtv.txt, text L120"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-009",
+              "quote": "sha256:82265a1cb83eeb55128fe49a3ce286c896384fbe53a3a3f7751d6413e4cadf16",
+              "locator": "gtv.txt, text L121"
+            }
+          ]
+        },
+        {
+          "reason": "Whether delineation directly on the planning MRI improves accuracy and reproducibility remains uncertain.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm2-001",
+              "locator": "gtv.txt, text L128",
+              "quote": "sha256:61caf9c032c54505cdab5cbb7e193e792be9822ea7ceb5b2d7eeaee64395ef7c"
+            }
+          ]
+        },
+        {
+          "reason": "During chemoradiation for rectal cancer, tumour volume decreases most in the first half of treatment (statement 18, 90.9% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-005",
+              "locator": "gtv.txt, text L75",
+              "quote": "sha256:3d7cd8690532dc4f0c31e15b93987d89d85be300cf81c744750be00b89cccf76"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-044",
+              "locator": "gtv.txt, text L139",
+              "quote": "sha256:14bf32649913c9fae1662a8c3e1f0a5ceb1a5416594464175190a30449e915d9"
+            }
+          ]
+        },
+        {
+          "reason": "Intermediate MRI at the 10th treatment fraction, acquired by MR Linac and diagnostic MRI, provides information on tumour volume reduction and response. It may guide treatment adaptation (statement 19, 81.8% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-010",
+              "locator": "Table 1, §§3.6–3.8, text L76",
+              "quote": "sha256:bbe5cc9c2a206cb93307b1c2d72e77994550ab47fd3a708d048d8b8ba4f3cf1f"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-045",
+              "locator": "gtv.txt, text L141",
+              "quote": "sha256:d852cc3772b115bf7f527f504f9253abf0b90c60e6e9d0060d5b33085ea1bd71"
+            }
+          ]
+        },
+        {
+          "reason": "In poor responders, the end of the second week of treatment or reaching BED α/β=5 = 25 Gy is a potential point for dose escalation (statement 20, 81.8% agreement).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-011",
+              "locator": "Table 1, §§3.6–3.8, text L77",
+              "quote": "sha256:5a6da4d7916ac67bdb7b69ea5e90904648284cf16f64f2dcd8023fe25adfc719"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-046",
+              "locator": "gtv.txt, text L144",
+              "quote": "sha256:9e534a27bd14fdc761dea83fb5d94a53f043e566f246bc5cb0e1d46040e6a20c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTVp",
+      "role": "CTV primary",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-016",
+            "quote": "sha256:fb6bf6826dff72221528295e2f47c5fd262ded9ea1a1152f899c40165b751716",
+            "locator": "gtv.txt, text L132"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-030",
+            "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+            "locator": "gtv_tables.txt, text L5"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-031",
+            "quote": "sha256:2de32a7b00f628d71f2330745913c8470b6656fa72398c987d774985f59079ef",
+            "locator": "gtv_tables.txt, text L5"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtv-022",
+            "quote": "sha256:f3a4ed732e1895d6986a17b938da1d2c382b5906ba3f700d249d86eaa3729afd",
+            "locator": "gtv.txt, text L151"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-016",
+          "quote": "sha256:fb6bf6826dff72221528295e2f47c5fd262ded9ea1a1152f899c40165b751716",
+          "locator": "gtv.txt, text L132"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-028",
+          "quote": "sha256:893961155e9488cabca3a063016466ab021161ee85417302066f8c17189d992e",
+          "locator": "gtv_tables.txt, text L5"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-029",
+          "quote": "sha256:20e6c272d2f4640a968074f100fa875c949a31fcc492b06a99551ce73e73278f",
+          "locator": "gtv_tables.txt, text L5"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-030",
+          "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+          "locator": "gtv_tables.txt, text L5"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-031",
+          "quote": "sha256:2de32a7b00f628d71f2330745913c8470b6656fa72398c987d774985f59079ef",
+          "locator": "gtv_tables.txt, text L5"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-022",
+          "quote": "sha256:f3a4ed732e1895d6986a17b938da1d2c382b5906ba3f700d249d86eaa3729afd",
+          "locator": "gtv.txt, text L151"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Draw CTVp manually for possible significant microscopic subclinical disease. The optimal GTVp to CTVp margin remains unsettled. Reported margins range from 0 to 2 cm. Table 2 also reports the primary tumour plus associated mesorectum. Some groups added 2 cm cranio-caudally along the rectal circumference. Others included the entire mesorectum. The panel recommends no particular margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-030",
+              "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+              "locator": "gtv_tables.txt, text L5"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-031",
+              "quote": "sha256:2de32a7b00f628d71f2330745913c8470b6656fa72398c987d774985f59079ef",
+              "locator": "gtv_tables.txt, text L5"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-022",
+              "quote": "sha256:f3a4ed732e1895d6986a17b938da1d2c382b5906ba3f700d249d86eaa3729afd",
+              "locator": "gtv.txt, text L151"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-020",
+              "quote": "sha256:e93bb523b91d7241b22aa1566ac30ba1ede29446d8a80b80e1840432a563e67b",
+              "locator": "gtv.txt, text L152"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTVn",
+      "role": "CTV node",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "nodal_or_deposit_disease",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-001",
+                "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+                "locator": "Table 1, §§3.6–3.8, text L66"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-006",
+                "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+                "locator": "gtv.txt, text L110"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-026",
+                "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+                "locator": "gtv_tables.txt, text L4"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-027",
+                "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+                "locator": "gtv_tables.txt, text L4"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "nodal_boost_planned",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-004",
+                "quote": "sha256:7b7b18245c3a0274d9b0d1e618d47e962963f83e624e09ac3e40387cb5641d8e",
+                "locator": "Table 1, §§3.6–3.8, text L69"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-015",
+                "quote": "sha256:94251e8478ed18f7483ab951938cb9e4fb2ed5c22251756c0e4086a9c3ce094b",
+                "locator": "Table 1, §§3.6–3.8, text L117"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-009",
+                "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+                "locator": "gtv.txt, text L130"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-017",
+                "quote": "sha256:ff26797f47272031eff1bada3ab7aad44eb0ed4fdb740e615ccb742c0bb8d013",
+                "locator": "gtv.txt, text L147"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-001",
+                "quote": "sha256:b82eaa6871f7619f7ad271043a6a5a38c6ee1a0832ae52f497aa6face277ea2d",
+                "locator": "gtv.txt, text L148"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-034",
+                "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+                "locator": "gtv_tables.txt, text L6"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtv-001",
+            "quote": "sha256:c120bb1d027bf0c799faf7660fc4262a7618afddb7d5c6f4bea31a3d5b387fdf",
+            "locator": "Table 1, §§3.6–3.8, text L66"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-006",
+            "quote": "sha256:499d0ecaf8cf148636fb441ac7b517e7553195b865740a3d2e021e82c401f073",
+            "locator": "gtv.txt, text L110"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-026",
+            "quote": "sha256:8a96eff0f4e5a5b590fbea867de572dacb1e1dd4cc10db94a6e1fb23a5545658",
+            "locator": "gtv_tables.txt, text L4"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtvm-027",
+            "quote": "sha256:c14d79f5b877dc991f5d6b501cb96fd22dbb09da5bce2e750a5ea48bd254c278",
+            "locator": "gtv_tables.txt, text L4"
+          },
+          {
+            "source_id": "pmid-41783373",
+            "rule_id": "gtv-004",
+            "quote": "sha256:7b7b18245c3a0274d9b0d1e618d47e962963f83e624e09ac3e40387cb5641d8e",
+            "locator": "Table 1, §§3.6–3.8, text L69"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-016",
+          "quote": "sha256:fb6bf6826dff72221528295e2f47c5fd262ded9ea1a1152f899c40165b751716",
+          "locator": "gtv.txt, text L132"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-032",
+          "quote": "sha256:4f4ad895f424189eb95a3b2f8e73e25ff01957e7d413bbf6904e2aefa17960b1",
+          "locator": "gtv_tables.txt, text L6"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-033",
+          "quote": "sha256:9473d7434998a3613890e0d06f6043689123e7934ae9b6981f8b7e0be889d20d",
+          "locator": "gtv_tables.txt, text L6"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-034",
+          "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+          "locator": "gtv_tables.txt, text L6"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-035",
+          "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+          "locator": "gtv_tables.txt, text L6"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-009",
+          "quote": "sha256:9a377dca2846ef9b93002c9bfa5218333b8012f008fe2ab4b18b01790984d3b1",
+          "locator": "Table 1, §§3.6–3.8, text L74"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtvm-015",
+          "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+          "locator": "gtv.txt, text L129"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-009",
+          "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+          "locator": "gtv.txt, text L130"
+        },
+        {
+          "source_id": "pmid-41783373",
+          "rule_id": "gtv-001",
+          "quote": "sha256:b82eaa6871f7619f7ad271043a6a5a38c6ee1a0832ae52f497aa6face277ea2d",
+          "locator": "gtv.txt, text L148"
+        }
+      ],
+      "variants": [
+        {
+          "id": "expand_supplied",
+          "when": {
+            "equals": {
+              "fact": "apply_nodal_margin",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-009",
+                "quote": "sha256:9a377dca2846ef9b93002c9bfa5218333b8012f008fe2ab4b18b01790984d3b1",
+                "locator": "Table 1, §§3.6–3.8, text L74"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-015",
+                "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+                "locator": "gtv.txt, text L129"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-035",
+                "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+                "locator": "gtv_tables.txt, text L6"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-009",
+                "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+                "locator": "gtv.txt, text L130"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-015",
+              "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+              "locator": "gtv.txt, text L129"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-035",
+              "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+              "locator": "gtv_tables.txt, text L6"
+            }
+          ],
+          "constructibility": "full",
+          "steps": [
+            {
+              "id": "expand_node",
+              "op": "expand",
+              "inputs": [
+                "drawn_GTVn"
+              ],
+              "margin_mm": {
+                "value": 0.5,
+                "unit": "cm",
+                "clauses": [
+                  "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-41783373",
+                    "rule_id": "gtvm-035",
+                    "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+                    "locator": "gtv_tables.txt, text L6"
+                  }
+                ],
+                "qualifier": "optional"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-41783373",
+                  "rule_id": "gtvm-015",
+                  "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+                  "locator": "gtv.txt, text L129"
+                },
+                {
+                  "source_id": "pmid-41783373",
+                  "rule_id": "gtvm-035",
+                  "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+                  "locator": "gtv_tables.txt, text L6"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [],
+          "advice": [
+            {
+              "text": "A 0.5 cm margin around GTVn, to form CTVn, may be considered (statement 17).",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-41783373",
+                  "rule_id": "gtv-009",
+                  "quote": "sha256:9a377dca2846ef9b93002c9bfa5218333b8012f008fe2ab4b18b01790984d3b1",
+                  "locator": "Table 1, §§3.6–3.8, text L74"
+                },
+                {
+                  "source_id": "pmid-41783373",
+                  "rule_id": "gtvm-015",
+                  "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+                  "locator": "gtv.txt, text L129"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "manual",
+          "when": {
+            "equals": {
+              "fact": "apply_nodal_margin",
+              "value": false
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-009",
+                "quote": "sha256:9a377dca2846ef9b93002c9bfa5218333b8012f008fe2ab4b18b01790984d3b1",
+                "locator": "Table 1, §§3.6–3.8, text L74"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-015",
+                "quote": "sha256:51ff50bab283dc7e5d82459f1ccab043d4c684d415272c105c4971f0b61cf897",
+                "locator": "gtv.txt, text L129"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtvm-035",
+                "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+                "locator": "gtv_tables.txt, text L6"
+              },
+              {
+                "source_id": "pmid-41783373",
+                "rule_id": "gtv-009",
+                "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+                "locator": "gtv.txt, text L130"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-034",
+              "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+              "locator": "gtv_tables.txt, text L6"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-035",
+              "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+              "locator": "gtv_tables.txt, text L6"
+            },
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-009",
+              "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+              "locator": "gtv.txt, text L130"
+            }
+          ],
+          "constructibility": "none",
+          "steps": [],
+          "rules_not_executed": [
+            {
+              "reason": "Draw CTVn manually.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-41783373",
+                  "rule_id": "gtvm-034",
+                  "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+                  "locator": "gtv_tables.txt, text L6"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 2 uses CTVn for the volume in which significant subclinical disease may be present at the microscopic level.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtvm-034",
+              "quote": "sha256:3a4ba92ee53163465e766a2227505b079dbae4eb25e0b24c8e8826fa3cda6382",
+              "locator": "gtv_tables.txt, text L6"
+            }
+          ]
+        },
+        {
+          "text": "Reported GTVn-to-CTVn expansions range from 0 cm to 0.5 cm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-009",
+              "quote": "sha256:3787ec2bcf595de9984acfa912b574e0d87ee887ee909e052d58f84bc81606c2",
+              "locator": "gtv.txt, text L130"
+            }
+          ]
+        },
+        {
+          "text": "No consensus was achieved regarding GTVn, which reflects the lack of prospective evidence for nodal dose escalation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41783373",
+              "rule_id": "gtv-001",
+              "quote": "sha256:b82eaa6871f7619f7ad271043a6a5a38c6ee1a0832ae52f497aa6face277ea2d",
+              "locator": "gtv.txt, text L148"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ]
+}

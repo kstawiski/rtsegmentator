@@ -1,0 +1,14 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. The referral lists a GI tumour.",
+  "expected": {
+    "tumor_category": "GI",
+    "uterine_applicator": null,
+    "sex": null
+  },
+  "evidence": {
+    "tumor_category": [
+      "The referral lists a GI tumour."
+    ]
+  }
+}

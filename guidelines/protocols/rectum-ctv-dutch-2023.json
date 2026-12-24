@@ -1,0 +1,4336 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "rectum-ctv-dutch-2023",
+  "title": "Dutch national delineation guideline for rectal cancer (LPRGE consensus 2023)",
+  "site": "Rectum",
+  "setting": "Primary tumour margin and elective CTV areas",
+  "encoded_on": "2026-12-24",
+  "source_id": "pmid-39971233",
+  "topic": "rectum-ctv",
+  "encoder_notes": "The guideline is Appendix 1 in the supplement of the paper. It adapts the 2016 international consensus. Draw each area as a separate structure, as the areas can have different PTV margins. The guideline gives no PTV margin and no boost volume. It does not describe how to draw the GTV and gives no criteria for a pathological node. Supply the GTV, the sphincter and the pathological nodes of each area as separate contours. The portal builds the fossa area and the margins around the nodes. Draw all other areas by hand. A structure whose name ends in Margin is a part of its nodal area. Join it with the contour of that area. If a pathological node lies in an area that your answers do not indicate, the guideline gives no rule for it. Decide this case yourself. The rules marked as the 2018 version are not used.",
+  "facts": {
+    "mrf_threatened": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is the mesorectal fascia (MRF) threatened?",
+      "note": "The guideline does not define a threatened MRF.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-002",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+          "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+        }
+      ]
+    },
+    "above_mesorectum": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Does the tumour extend above the level of the mesorectum?",
+      "note": "In this guideline the mesorectal area starts at S2-3.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-003",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+          "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-005",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L15",
+          "quote": "sha256:9acb85ef4ce944729781adbe35013b839e35a1dca6d08b28c30cb619fa705bba"
+        }
+      ]
+    },
+    "below_reflection": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is the tumour below the peritoneal reflection?",
+      "note": "The guideline does not say how to answer for a tumour that crosses the reflection.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "ct4": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is the primary tumour staged cT4?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "n2": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is the nodal stage cN2?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "sphincter_infiltration": {
+      "scope": "protocol",
+      "type": "enum",
+      "question": "Which anal sphincter does the tumour infiltrate?",
+      "values": [
+        "none",
+        "internal",
+        "external"
+      ],
+      "labels": {
+        "none": "No sphincter infiltration",
+        "internal": "Internal sphincter only",
+        "external": "External sphincter, with or without the internal"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-044",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L51",
+          "quote": "sha256:4f9aabf23b4757e4cc28d818e635555273a752e709ad7416e17945f38fe3d64b"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-045",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L52",
+          "quote": "sha256:4f568aea14a40060c1e0c0ff1202f61174115b9dd6958c42c85ebcdcc060bb45"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-046",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+          "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-013",
+          "locator": "dutch1.txt, text L75",
+          "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-014",
+          "locator": "dutch1.txt, text L76",
+          "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+        }
+      ]
+    },
+    "fossa_infiltration": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Does the tumour infiltrate the ischiorectal fossa?",
+      "note": "The indication line of the fossa prints “external sphincter or the ischio-rectal fossa”. The indication table and the paper print “of” in place of “or”. This protocol reads all three as “or”.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-047",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L55",
+          "quote": "sha256:91ccbad9898512595d5c7fbf4f33e9d772234b1f525f926689fe966002f7a2eb"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-014",
+          "locator": "dutch1.txt, text L76",
+          "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "anus_extension": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Does the tumour, or the mesorectal area drawn at least 2 cm below it, extend into the anus?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-043",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L49",
+          "quote": "sha256:3e0a93dfc4de7d95d719e7e65dd7f5f0225e9fe8e4d7f8468118f495a4ca3448"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-006",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+          "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+        }
+      ]
+    },
+    "presacral_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are there pathological pelvic presacral lymph nodes?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-012",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+          "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+        }
+      ]
+    },
+    "posterior_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are there pathological lymph nodes in the posterior lateral (internal iliac) area?",
+      "note": "Answer with the borders of this guideline. Surgeons use other borders. Some example nodes in the appendix are obturator nodes for surgeons but lie in the posterior lateral area here.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-020",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-001",
+          "locator": "dutch1.txt, text L30",
+          "quote": "sha256:3a71a66efc4df37eeb386d8a46a78a98a55a973922e8500931048c1043e87a8f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-005",
+          "locator": "dutch.txt, text L95",
+          "quote": "sha256:fb46b81c30d699479a883c8e57d0084a8a784a7199039b11e43f0b963f7590c6"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-017",
+          "locator": "dutch.txt, text L79",
+          "quote": "sha256:5fbe11fe9bb2a786f00accf74073bef471d4134a8329bff4c71f6b7a077ab3c6"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-018",
+          "locator": "dutch1.txt, text L83",
+          "quote": "sha256:bc6450c7af3e4e8008edeb66dd72a0b8a3802a76f6473cfb78552c16306eeee5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-019",
+          "locator": "dutch1.txt, text L84",
+          "quote": "sha256:0774e10b1f3132f8c7f32aed648c1b65298db622b18cdc6b7b1e3a3e6cbd59e9"
+        }
+      ]
+    },
+    "anterior_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are there pathological lymph nodes in the anterior lateral (obturator) area?",
+      "note": "Answer with the borders of this guideline. Surgeons use other borders. Some example nodes in the appendix are obturator nodes for surgeons but lie in the posterior lateral area here.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-028",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-002",
+          "locator": "dutch1.txt, text L39",
+          "quote": "sha256:8445231b08b6729543adb10599fd44b4ec722a6c09f482016d959a23a73ea098"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-005",
+          "locator": "dutch.txt, text L95",
+          "quote": "sha256:fb46b81c30d699479a883c8e57d0084a8a784a7199039b11e43f0b963f7590c6"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-017",
+          "locator": "dutch.txt, text L79",
+          "quote": "sha256:5fbe11fe9bb2a786f00accf74073bef471d4134a8329bff4c71f6b7a077ab3c6"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-018",
+          "locator": "dutch1.txt, text L83",
+          "quote": "sha256:bc6450c7af3e4e8008edeb66dd72a0b8a3802a76f6473cfb78552c16306eeee5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-019",
+          "locator": "dutch1.txt, text L84",
+          "quote": "sha256:0774e10b1f3132f8c7f32aed648c1b65298db622b18cdc6b7b1e3a3e6cbd59e9"
+        }
+      ]
+    },
+    "abdominal_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are there pathological abdominal presacral lymph nodes?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-048",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L58",
+          "quote": "sha256:f567a7792143d10a02c87de872cabfbceb551cc1b5528d75d144d70be5348264"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-011",
+          "locator": "dutch1.txt, text L73",
+          "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "inguinal_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are there pathological inguinal lymph nodes?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-035",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+          "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-012",
+          "locator": "dutch1.txt, text L74",
+          "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "other_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is there a pathological lymph node outside the mesorectum at any other site?",
+      "note": "Other means not in the posterior or anterior lateral area, and not abdominal presacral or inguinal. The guideline does not say whether a pelvic presacral node counts as outside the mesorectum.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    },
+    "anterior_indication": {
+      "scope": "protocol",
+      "kind": "source_conflict",
+      "type": "enum",
+      "question": "Which list of indications applies to the anterior lateral area, the shorter indication line or the wider indication table?",
+      "note": "The indication line and Table 1 of the paper require a tumour below the peritoneal reflection. They name sphincter invasion, N2, cT4 and pathological internal iliac nodes. The indication table and the methods section accept any node outside the mesorectum below the reflection. They add abdominal presacral nodes, inguinal nodes, and infiltration of a sphincter or the fossa, without naming the reflection.",
+      "values": [
+        "text",
+        "table"
+      ],
+      "readings": {
+        "text": {
+          "label": "Indication line: only below the reflection, with one of four further criteria",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-027",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+              "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-011",
+              "locator": "Table 1, Current guideline, text L111",
+              "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+            }
+          ]
+        },
+        "table": {
+          "label": "Indication table: also other nodes, and sphincter or fossa infiltration",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-010",
+              "locator": "dutch1.txt, text L72",
+              "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-011",
+              "locator": "dutch1.txt, text L73",
+              "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-012",
+              "locator": "dutch1.txt, text L74",
+              "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-013",
+              "locator": "dutch1.txt, text L75",
+              "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-014",
+              "locator": "dutch1.txt, text L76",
+              "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-020",
+              "locator": "Guideline development, text L95",
+              "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+            }
+          ]
+        }
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-010",
+          "locator": "dutch1.txt, text L72",
+          "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-011",
+          "locator": "dutch1.txt, text L73",
+          "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-012",
+          "locator": "dutch1.txt, text L74",
+          "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-013",
+          "locator": "dutch1.txt, text L75",
+          "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-014",
+          "locator": "dutch1.txt, text L76",
+          "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-020",
+          "locator": "Guideline development, text L95",
+          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+        }
+      ]
+    }
+  },
+  "parameters": {},
+  "anatomy": {
+    "gtv": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "GTV"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the primary tumour. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-047",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+          "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+        }
+      ]
+    },
+    "sphincter": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Sphincter"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the sphincter complex drawn for CTV_Sphincter. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-047",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+          "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-043",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L50",
+          "quote": "sha256:604f86f4f26e371613cdfdcc4fb31401db86da34004d64e0db70a3a79d4a93de"
+        }
+      ]
+    },
+    "nodes_presacral": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Nodes_PN"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the pathological pelvic presacral nodes. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-012",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+          "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+        }
+      ]
+    },
+    "nodes_posterior": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Nodes_Post"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the pathological posterior lateral (internal iliac) nodes. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-020",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        }
+      ]
+    },
+    "nodes_anterior": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Nodes_Ant"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the pathological anterior lateral (obturator) nodes. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-028",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        }
+      ]
+    },
+    "nodes_abdominal": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Nodes_Abd_PS"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the pathological abdominal presacral nodes. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-003",
+          "locator": "dutch1.txt, text L60",
+          "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f"
+        }
+      ]
+    },
+    "nodes_inguinal": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Nodes_IN"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the contour of the pathological inguinal nodes. It is used as drawn.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-036",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+          "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+        }
+      ]
+    },
+    "appendix_1_figure_1": {
+      "definition_match": "unavailable",
+      "definition_note": "The guideline refers to this image for the caudal border of the posterior lateral area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-022",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L34",
+          "quote": "sha256:e1924bab95414793d2b209048cfef0cd213334669b6aeaa239258166f6f2a836"
+        }
+      ]
+    },
+    "appendix_1_figure_2": {
+      "definition_match": "unavailable",
+      "definition_note": "The guideline refers to this image for the lateral border of both lateral areas and for the medial border of the anterior lateral area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-025",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L37",
+          "quote": "sha256:9fa877017c236a8a9a4193d24bd7cc1db1fddcf3a0be77e6ef149e4d19b4f24d"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-033",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L46",
+          "quote": "sha256:15448443780b65daeb181f08aecb8eb6988d79583bb508194fc5d87ff23171d0"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-034",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L47",
+          "quote": "sha256:2c90ea1d2d494a97ebfac94f997e0f39caed51dab7091645bf71269fe007f309"
+        }
+      ]
+    },
+    "appendix_1_figure_3": {
+      "definition_match": "unavailable",
+      "definition_note": "The guideline refers to this coronal image for the caudal border of the anterior lateral area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-030",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L43",
+          "quote": "sha256:5eae53b414b94cee63713e5fbabbbeb7c36852c5b6e0463facdaa145ff0d699e"
+        }
+      ]
+    },
+    "paper_figure_3": {
+      "definition_match": "unavailable",
+      "definition_note": "Part A shows the lateral border of both lateral areas. Part B shows the ventral border of the anterior lateral area and part C its caudal border.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-003",
+          "locator": "Figure 3, text L184",
+          "quote": "sha256:42141ff4c9909927086d3f1a9ec474aed817e43f155596613d95de5ae1811334"
+        }
+      ]
+    },
+    "paper_table_1": {
+      "definition_match": "unavailable",
+      "definition_note": "The two “Current guideline” columns list the borders of both lateral areas. The other columns describe earlier guidelines and are not rules here.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-004",
+          "locator": "dutch.txt, text L109-110",
+          "quote": "sha256:9113797164c4eef1bd698a2d7089d7208e595c79d9ec056b999e293df350a51e"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-004",
+          "locator": "dutch.txt, text L111",
+          "quote": "sha256:13c2ab476e561ce00252a264f79ed3db0692f0cf9c2cda9290ded83de9146168"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {},
+  "volumes": [
+    {
+      "name": "CTV_Tumour",
+      "role": "Margin around the primary tumour",
+      "dicom_type": "CTV",
+      "definition": "The extra margin that the guideline asks for in two situations. It gives no margin for other tumours.",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "mrf_threatened",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-002",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "above_mesorectum",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-003",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-002",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+            "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-003",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+            "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-002",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+          "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-003",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+          "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Adjust the margin to organs that are not involved.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-002",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-003",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "mrf",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "mrf_threatened",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-002",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "above_mesorectum",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-003",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-002",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-003",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-002",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The MRF is threatened. Add a circumferential margin of at least 5 mm to the tumour. The guideline gives no cranial or caudal margin for this situation.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-002",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                  "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "above",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "above_mesorectum",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-003",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "mrf_threatened",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-002",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-002",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-003",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-003",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The tumour extends above the mesorectum. Always add at least 1 cm cranially, following the bowel, and 1 cm circumferentially around the tumour. The guideline gives no caudal margin for this situation.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-003",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                  "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "both",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "mrf_threatened",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-002",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "above_mesorectum",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-003",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                    "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-002",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-003",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-002",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-003",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+              "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The MRF is threatened. Add a circumferential margin of at least 5 mm to the tumour. The guideline gives no cranial or caudal margin for this situation.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-002",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                  "quote": "sha256:b3d600dcc82bc87cdbb5ba98471792d42ecc5a3136133114911ce6e4e03debb3"
+                }
+              ]
+            },
+            {
+              "reason": "The tumour extends above the mesorectum. Always add at least 1 cm cranially, following the bowel, and 1 cm circumferentially around the tumour. The guideline gives no caudal margin for this situation.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-003",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L12",
+                  "quote": "sha256:66bb746c556a531bffe28cddc111aac2a896c83e45fe2051fea62af422517531"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Mesorectum",
+      "role": "Mesorectum",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-004",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L14",
+            "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-009",
+            "locator": "dutch1.txt, text L71",
+            "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-004",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L14",
+          "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-009",
+          "locator": "dutch1.txt, text L71",
+          "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Cranial border: S2-3.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-005",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L15",
+              "quote": "sha256:9acb85ef4ce944729781adbe35013b839e35a1dca6d08b28c30cb619fa705bba"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border: at least 2 cm below the primary tumour, also when the tumour extends into the anus. In that case the internal sphincter must be drawn too, in CTV_Sphincter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-006",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+              "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+            }
+          ]
+        },
+        {
+          "reason": "Ventral border: the mesorectal fascia. Where the fascia is no longer visible, use the anterior rectal wall. Above the rectum, continue the same anterior border upwards.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-007",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L17",
+              "quote": "sha256:9e72f30258f7790fdc477d0b6108d346b3f665ec7dc10024bed3c5c58705ec86"
+            }
+          ]
+        },
+        {
+          "reason": "Dorsal border: the sacrum and the pelvic wall. The presacral nodal volume at this level belongs to the mesorectal area.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-008",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L18",
+              "quote": "sha256:b927247822c1a348ca6966a6fd5a0bcac8d7247fa41f29855d946c6f8d9af520"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border: the mesorectal fascia. A medial border does not apply.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-009",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L19",
+              "quote": "sha256:8ef41749e6d6255e417bb646737a4c25da8101b8450d80c013a797a4a65f1868"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-010",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L20",
+              "quote": "sha256:79305606671c16b72262de4901edb2fa233a44dea25edd77b9b794e33d74e432"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Draw the mesorectum, the anal and fossa areas and the nodal areas separately, as each can have its own PTV margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-001",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L7-9",
+              "quote": "sha256:16730feb92b8c39f0fc7c95ae6246a3652166b2d1066d8fc80ddeed4cb51b9f5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Presacral",
+      "role": "Pelvic presacral lymph nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-011",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L22",
+            "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-009",
+            "locator": "dutch1.txt, text L71",
+            "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Presacral lymph nodes",
+        "with": [
+          "CTV_PN_Margin"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-011",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L22",
+          "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-009",
+          "locator": "dutch1.txt, text L71",
+          "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Where there are pathological nodes, always include at least 5 mm around them, adapted to organs that are not involved. CTV_PN_Margin holds this margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-012",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+              "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial border: S1-S2, and always at least 5 mm above the highest pathological node. For a tumour that is not locally advanced, lies less than 10 cm from the anus and has N0 status, this border can be lowered to S2-S3. The guideline follows Nijkamp et al. (2011) here. The mesorectal area also starts at S2-3. The guideline does not say whether any presacral area then remains.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-013",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L24",
+              "quote": "sha256:7c09771ba849c52466a011bd22ca6106b799bfe55a3126fbce28e526576aaffd"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-005",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L15",
+              "quote": "sha256:9acb85ef4ce944729781adbe35013b839e35a1dca6d08b28c30cb619fa705bba"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border: the cranial border of the mesorectum.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-014",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L25",
+              "quote": "sha256:e512976a18e229b5d34794e9d26803c7ae5132f1096081c6b2e70625f3454b19"
+            }
+          ]
+        },
+        {
+          "reason": "Ventral border: at least 1 cm in front of the sacrum, measured perpendicular to it, and 7 mm around the superior rectal artery. Do not go beyond the ventral border of the posterior lateral area.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-015",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L26",
+              "quote": "sha256:4260ba0d1c0b7b2b4b4040564a8dae3f4fa7b60134d7f7265f7c12d8c7d61056"
+            }
+          ]
+        },
+        {
+          "reason": "Dorsal border: the sacrum and the pelvic wall muscles. Do not include the neuroforamina.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-016",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L27",
+              "quote": "sha256:acfd278845672b8968b1b9f12fe31a27bb36b478fbd05b3314b132db524c5bc0"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border: the posterior lateral (internal iliac) area. A medial border does not apply.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-017",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L28",
+              "quote": "sha256:c07a47ca53e856527988f67facdba9c18a63e7526675fb2df27d3b23e44e19f6"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-001",
+              "locator": "dutch1.txt, text L30",
+              "quote": "sha256:3a71a66efc4df37eeb386d8a46a78a98a55a973922e8500931048c1043e87a8f"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-018",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L29",
+              "quote": "sha256:79305606671c16b72262de4901edb2fa233a44dea25edd77b9b794e33d74e432"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_PN_Margin",
+      "role": "Margin around pathological pelvic presacral nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "presacral_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-012",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+            "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Presacral lymph nodes",
+        "with": [
+          "CTV_Presacral"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-012",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+          "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+        }
+      ],
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "nodes_presacral"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "clauses": [
+              "sha256:26e0731f082f0ff43b0344e30a2a9711d20d87c1997150565bde48d657feda7c"
+            ],
+            "qualifier": "minimum",
+            "evidence_check": {
+              "mode": "manual",
+              "reason_code": "negation_not_applicable",
+              "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged."
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-012",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+                "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-012",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+              "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Adapt the built margin to organs that are not involved.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-012",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+              "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Post_Lat",
+      "role": "Posterior lateral lymph nodes (internal iliac)",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-019",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L31",
+            "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-009",
+            "locator": "dutch1.txt, text L71",
+            "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-001",
+            "locator": "Guideline development, text L95",
+            "quote": "sha256:7d374135858b1b5574c0d34a85f3f1ad3d3ae182a7e58e5e913d6efa07caa1b6"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-004",
+            "locator": "dutch.txt, text L111",
+            "quote": "sha256:13c2ab476e561ce00252a264f79ed3db0692f0cf9c2cda9290ded83de9146168"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Posterior lateral lymph nodes",
+        "with": [
+          "CTV_Post_Margin"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-019",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L31",
+          "quote": "sha256:6cae022738a80f44f7b01d9a29562df0da42cfdb3312e2a4ba01ac5b36dcee3f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-009",
+          "locator": "dutch1.txt, text L71",
+          "quote": "sha256:3f9e77b1e7cd69d2946913a4e4ac689c2f639b78b854274dd4957ed330bec722"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-001",
+          "locator": "dutch1.txt, text L30",
+          "quote": "sha256:3a71a66efc4df37eeb386d8a46a78a98a55a973922e8500931048c1043e87a8f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-005",
+          "locator": "dutch.txt, text L95",
+          "quote": "sha256:fb46b81c30d699479a883c8e57d0084a8a784a7199039b11e43f0b963f7590c6"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Where there are pathological nodes, always include at least 5 mm around them, adapted to organs that are not involved. CTV_Post_Margin holds this margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-020",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-018",
+              "locator": "Table 1, Current guideline, text L112",
+              "quote": "sha256:140280da6128330f281b31a8c1e99972de438e9ff11e688a9d16e2db9eb14703"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial border: the caudal bifurcation of the common iliac vein, at most up to S1-S2, and always at least 5 mm above the highest pathological node. For a tumour that is not locally advanced, lies less than 10 cm from the anus and has N0 status, this border can be lowered to S2-S3. The guideline follows Nijkamp et al. (2011) here.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-021",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L33",
+              "quote": "sha256:a6ca4d0aa6ac1848dce868bb67ed4fbc28eac09590e34784b0417fecfc9a5312"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-005",
+              "locator": "Table 1, Current guideline, text L113",
+              "quote": "sha256:8b4e4abb9d70ae8ae5ea854505dee7799c8c92c16eb374032e2055fc6744717a"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border: the level where the main trunk of the internal iliac artery leaves the pelvis and the sacrotuberous ligament comes into view (Appendix 1, Figure 1). Below this level only the anterior lateral area remains, where it is indicated.",
+          "anatomy": [
+            "appendix_1_figure_1",
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-022",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L34",
+              "quote": "sha256:e1924bab95414793d2b209048cfef0cd213334669b6aeaa239258166f6f2a836"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-006",
+              "locator": "Table 1, Current guideline, text L114",
+              "quote": "sha256:53d360794a44b0cb35a36b23939bc16dc5d28f56c1d3238b3ac14091b72bad34"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-015",
+              "locator": "dutch.txt, text L95",
+              "quote": "sha256:8b6653d73d838cf03383399e1bb0c99727e79a201a218e2bab7dbae7e3a714d4"
+            }
+          ]
+        },
+        {
+          "reason": "Ventral border: 7 mm in front of the main branch of the internal iliac vein and artery.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-023",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L35",
+              "quote": "sha256:d0b7e967778610035f10bcaa84a1df9a0d7daa6f396ecdea84c9bf8a6ef43042"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-007",
+              "locator": "Table 1, Current guideline, text L115",
+              "quote": "sha256:a588eb8e06885da0b1a4127731741530058add257053388cd200d3cccb1a7cd8"
+            }
+          ]
+        },
+        {
+          "reason": "Dorsal border: the presacral area, the mesorectum and the pelvic wall.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-024",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L36",
+              "quote": "sha256:27f483e00e7602149b7985c3a9babc30d8b1fce75826f423700faa553cafcb53"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-008",
+              "locator": "Table 1, Current guideline, text L119",
+              "quote": "sha256:563d74309bb1f7b16b04d036e56fedf0a34e9983204c8acf6cf86fde82e8ec4a"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border: the pelvic wall. Dorsal to the acetabulum, use the medial border of the obturator internus (Appendix 1, Figure 2). Towards the sacral nerves, do not go further lateral than the medial part of the acetabulum.",
+          "anatomy": [
+            "appendix_1_figure_2",
+            "paper_figure_3",
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-025",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L37",
+              "quote": "sha256:9fa877017c236a8a9a4193d24bd7cc1db1fddcf3a0be77e6ef149e4d19b4f24d"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-010",
+              "locator": "Table 1, Current guideline, text L121",
+              "quote": "sha256:becbfc5737d4466ca883ea7af8fe25d681dee096ec32fc828c2a3e07d8660677"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-002",
+              "locator": "Guideline development, text L95",
+              "quote": "sha256:3ec972b73c451b2bfe5df43171cc60cf49b93abe49d277df1e39e66b5c9eeb15"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-003",
+              "locator": "Figure 3, text L184",
+              "quote": "sha256:42141ff4c9909927086d3f1a9ec474aed817e43f155596613d95de5ae1811334"
+            }
+          ]
+        },
+        {
+          "reason": "Medial border: the mesorectum, or 7 mm around the vessels.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-026",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L38",
+              "quote": "sha256:208c415214fd824271372c145901709854628473b64c789b9e304f2b7e0dafd6"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-009",
+              "locator": "Table 1, Current guideline, text L120",
+              "quote": "sha256:d3dee53281bb6a269a0b6be55dd2fc5551b855ad69e71719e6aece3e9c12f5d0"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The discussion suggests, without making it a rule, that MRI fused with the planning CT or drawing on MRI might show the landmarks of the lateral areas better.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-008",
+              "locator": "dutch.txt, text L200",
+              "quote": "sha256:5c086798f9a6adaed9c71b531c150b61c14282f8df4d68f8dcc6e0abda0b3e32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Post_Margin",
+      "role": "Margin around pathological posterior lateral nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "posterior_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-020",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+            "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-018",
+            "locator": "Table 1, Current guideline, text L112",
+            "quote": "sha256:140280da6128330f281b31a8c1e99972de438e9ff11e688a9d16e2db9eb14703"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Posterior lateral lymph nodes",
+        "with": [
+          "CTV_Post_Lat"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-020",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        }
+      ],
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "nodes_posterior"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "clauses": [
+              "sha256:89173dd4fe11cd8e2cf22f264a24daae58fdbffe59682597a94b08224a89f462"
+            ],
+            "qualifier": "minimum",
+            "evidence_check": {
+              "mode": "manual",
+              "reason_code": "negation_not_applicable",
+              "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged."
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-020",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+                "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-020",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Adapt the built margin to organs that are not involved.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-020",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Ant_Lat",
+      "role": "Anterior lateral lymph nodes (obturator)",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "equals": {
+                      "fact": "below_reflection",
+                      "value": true
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-010",
+                        "locator": "dutch1.txt, text L72",
+                        "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "equals": {
+                            "fact": "sphincter_infiltration",
+                            "value": "none"
+                          },
+                          "rule_refs": [
+                            {
+                              "source_id": "pmid-39971233",
+                              "rule_id": "dutchm-010",
+                              "locator": "dutch1.txt, text L72",
+                              "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                            },
+                            {
+                              "source_id": "pmid-39971233",
+                              "rule_id": "dutch-020",
+                              "locator": "Guideline development, text L95",
+                              "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                            }
+                          ]
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "n2",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "ct4",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "posterior_nodes",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "anterior_nodes",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "other_nodes",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-010",
+                        "locator": "dutch1.txt, text L72",
+                        "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-010",
+                    "locator": "dutch1.txt, text L72",
+                    "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "abdominal_nodes",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-011",
+                    "locator": "dutch1.txt, text L73",
+                    "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "inguinal_nodes",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-012",
+                    "locator": "dutch1.txt, text L74",
+                    "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "equals": {
+                    "fact": "sphincter_infiltration",
+                    "value": "none"
+                  },
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-39971233",
+                      "rule_id": "dutchm-013",
+                      "locator": "dutch1.txt, text L75",
+                      "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                    },
+                    {
+                      "source_id": "pmid-39971233",
+                      "rule_id": "dutchm-014",
+                      "locator": "dutch1.txt, text L76",
+                      "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                    },
+                    {
+                      "source_id": "pmid-39971233",
+                      "rule_id": "dutch-020",
+                      "locator": "Guideline development, text L95",
+                      "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                    }
+                  ]
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-013",
+                    "locator": "dutch1.txt, text L75",
+                    "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-014",
+                    "locator": "dutch1.txt, text L76",
+                    "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "fossa_infiltration",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-014",
+                    "locator": "dutch1.txt, text L76",
+                    "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              }
+            ],
+            "restriction": true,
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-020",
+                "locator": "Guideline development, text L95",
+                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "anterior_indication",
+                  "value": "table"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-010",
+                    "locator": "dutch1.txt, text L72",
+                    "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-011",
+                    "locator": "dutch1.txt, text L73",
+                    "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-012",
+                    "locator": "dutch1.txt, text L74",
+                    "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-013",
+                    "locator": "dutch1.txt, text L75",
+                    "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-014",
+                    "locator": "dutch1.txt, text L76",
+                    "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "equals": {
+                      "fact": "anterior_indication",
+                      "value": "text"
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch1-027",
+                        "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                        "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-011",
+                        "locator": "Table 1, Current guideline, text L111",
+                        "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                      }
+                    ]
+                  },
+                  {
+                    "equals": {
+                      "fact": "below_reflection",
+                      "value": true
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch1-027",
+                        "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                        "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-011",
+                        "locator": "Table 1, Current guideline, text L111",
+                        "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "equals": {
+                            "fact": "sphincter_infiltration",
+                            "value": "none"
+                          },
+                          "rule_refs": [
+                            {
+                              "source_id": "pmid-39971233",
+                              "rule_id": "dutch1-027",
+                              "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                              "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                            },
+                            {
+                              "source_id": "pmid-39971233",
+                              "rule_id": "dutch-011",
+                              "locator": "Table 1, Current guideline, text L111",
+                              "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                            }
+                          ]
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "n2",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "ct4",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "posterior_nodes",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch1-027",
+                        "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                        "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-011",
+                        "locator": "Table 1, Current guideline, text L111",
+                        "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-027",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                    "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-011",
+                    "locator": "Table 1, Current guideline, text L111",
+                    "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-027",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-011",
+                "locator": "Table 1, Current guideline, text L111",
+                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-010",
+                "locator": "dutch1.txt, text L72",
+                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-011",
+                "locator": "dutch1.txt, text L73",
+                "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-012",
+                "locator": "dutch1.txt, text L74",
+                "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-013",
+                "locator": "dutch1.txt, text L75",
+                "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-020",
+                "locator": "Guideline development, text L95",
+                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-027",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-011",
+            "locator": "Table 1, Current guideline, text L111",
+            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-010",
+            "locator": "dutch1.txt, text L72",
+            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-011",
+            "locator": "dutch1.txt, text L73",
+            "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-012",
+            "locator": "dutch1.txt, text L74",
+            "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-013",
+            "locator": "dutch1.txt, text L75",
+            "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-014",
+            "locator": "dutch1.txt, text L76",
+            "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-020",
+            "locator": "Guideline development, text L95",
+            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Anterior lateral lymph nodes",
+        "with": [
+          "CTV_Ant_Margin"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-027",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+          "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch-011",
+          "locator": "Table 1, Current guideline, text L111",
+          "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-002",
+          "locator": "dutch1.txt, text L39",
+          "quote": "sha256:8445231b08b6729543adb10599fd44b4ec722a6c09f482016d959a23a73ea098"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-005",
+          "locator": "dutch.txt, text L95",
+          "quote": "sha256:fb46b81c30d699479a883c8e57d0084a8a784a7199039b11e43f0b963f7590c6"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Where there are pathological nodes, always include at least 5 mm around them, adapted to organs that are not involved. CTV_Ant_Margin holds this margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-028",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-018",
+              "locator": "Table 1, Current guideline, text L112",
+              "quote": "sha256:140280da6128330f281b31a8c1e99972de438e9ff11e688a9d16e2db9eb14703"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial border: the highest level at which the obturator muscle is visible.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-029",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L42",
+              "quote": "sha256:122420a38f4fd61a1838cfa2aa16ac90795b3fd52acbd39e1b6d93f28918101f"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-012",
+              "locator": "Table 1, Current guideline, text L113",
+              "quote": "sha256:1d5413ecc26a31fec4fbfe82416059ccc033b42d279ab4c7b3acfc27e32a5270"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border: the level at which the levator ani enters the pelvic wall, best seen on coronal images (Appendix 1, Figure 3). Include the deep caudal pockets of the area at this level.",
+          "anatomy": [
+            "appendix_1_figure_3",
+            "paper_figure_3",
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-030",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L43",
+              "quote": "sha256:5eae53b414b94cee63713e5fbabbbeb7c36852c5b6e0463facdaa145ff0d699e"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-013",
+              "locator": "Table 1, Current guideline, text L114",
+              "quote": "sha256:c1f930bc71b76024c6b3302edc89f723fb43bbf83c5bf24088cdb99cac095fee"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-002",
+              "locator": "Guideline development, text L95",
+              "quote": "sha256:961b0203890a7cfa748e9257ec9b5912eac65b0cfc90edb38915a53777cc9340"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-003",
+              "locator": "Figure 3, text L184",
+              "quote": "sha256:42141ff4c9909927086d3f1a9ec474aed817e43f155596613d95de5ae1811334"
+            }
+          ]
+        },
+        {
+          "reason": "Ventral border: halfway along the obturator internus, best seen on axial images. Do not go beyond the midpoint of the muscle.",
+          "anatomy": [
+            "paper_figure_3",
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-031",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L44",
+              "quote": "sha256:7c849b9cfddae46552b92fa4e9b47f2000348cd1d4d1d0648299a38d39e57f4f"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-014",
+              "locator": "Table 1, Current guideline, text L115",
+              "quote": "sha256:ee3efe1dbd7b12e6ec547a5bd96d301ac29a74e50c138c8eb57346e1f027e1d8"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-002",
+              "locator": "Guideline development, text L95",
+              "quote": "sha256:09a4015e087011c57bef3703a4ab35f3ed954e5ad4c9fdd0cd55b13c860774c3"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-003",
+              "locator": "Figure 3, text L184",
+              "quote": "sha256:42141ff4c9909927086d3f1a9ec474aed817e43f155596613d95de5ae1811334"
+            }
+          ]
+        },
+        {
+          "reason": "Dorsal border: the ventral border of the posterior lateral area, and the pelvic wall.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-032",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L45",
+              "quote": "sha256:418d00f2ebfada05f8817e73a60c6867c3946e18c8639ef951dbd862a560d002"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-015",
+              "locator": "Table 1, Current guideline, text L119",
+              "quote": "sha256:4cba9cf5b48731d94b71dd0e1c36bc499cfd69313b3accc4ef59a32ba2bb5b28"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border: the pelvic wall. Dorsal to the acetabulum, use the medial border of the obturator internus (Appendix 1, Figure 2). Towards the sacral nerves, do not go further lateral than the medial part of the acetabulum.",
+          "anatomy": [
+            "appendix_1_figure_2",
+            "paper_figure_3",
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-033",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L46",
+              "quote": "sha256:15448443780b65daeb181f08aecb8eb6988d79583bb508194fc5d87ff23171d0"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-017",
+              "locator": "Table 1, Current guideline, text L121",
+              "quote": "sha256:becbfc5737d4466ca883ea7af8fe25d681dee096ec32fc828c2a3e07d8660677"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-002",
+              "locator": "Guideline development, text L95",
+              "quote": "sha256:3ec972b73c451b2bfe5df43171cc60cf49b93abe49d277df1e39e66b5c9eeb15"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-003",
+              "locator": "Figure 3, text L184",
+              "quote": "sha256:42141ff4c9909927086d3f1a9ec474aed817e43f155596613d95de5ae1811334"
+            }
+          ]
+        },
+        {
+          "reason": "Medial border: 7 mm around the large vessels. If the mesorectum or sigmoid, or the peritoneum, is visible, use that instead. The mesorectum is the border in the caudal part of the level at which the internal iliac artery comes into the pelvis.",
+          "anatomy": [
+            "paper_table_1"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-034",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L47",
+              "quote": "sha256:2c90ea1d2d494a97ebfac94f997e0f39caed51dab7091645bf71269fe007f309"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch-016",
+              "locator": "Table 1, Current guideline, text L120",
+              "quote": "sha256:32339902422f8b4d3cfc222ea6f7c2bf4d856aec27e8a4fa2d20d5da2214bd85"
+            }
+          ]
+        },
+        {
+          "reason": "Avoid the uterus, vagina, seminal vesicles, parametria and neurovascular bundle (Appendix 1, Figure 2).",
+          "anatomy": [
+            "appendix_1_figure_2"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-034",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L47",
+              "quote": "sha256:2c90ea1d2d494a97ebfac94f997e0f39caed51dab7091645bf71269fe007f309"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Check the caudal border with care, as the differences between observers grew there after training.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-007",
+              "locator": "dutch.txt, text L198",
+              "quote": "sha256:976a32d1c586897f2c3ec988f48bd5c3843c0bb62f3b6895dfad2305a1cf2804"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-016",
+              "locator": "dutch.txt, text L69",
+              "quote": "sha256:354f4be2e0333a1cf4a278d0223cb878981cc2d1d7768741465abec12d94e329"
+            }
+          ]
+        },
+        {
+          "text": "For the ventral border, the abstract reports smaller differences after training and the discussion larger ones.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-007",
+              "locator": "dutch.txt, text L198",
+              "quote": "sha256:976a32d1c586897f2c3ec988f48bd5c3843c0bb62f3b6895dfad2305a1cf2804"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-016",
+              "locator": "dutch.txt, text L69",
+              "quote": "sha256:354f4be2e0333a1cf4a278d0223cb878981cc2d1d7768741465abec12d94e329"
+            }
+          ]
+        },
+        {
+          "text": "The ventral border differs from earlier guidelines, and the paper describes the direction of this change in two opposite ways.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-006",
+              "locator": "dutch.txt, text L101",
+              "quote": "sha256:2e73d945ddaca6f21408ffe9eae13f5f706d42bc235b4eed4a5ceb0440b33e30"
+            }
+          ]
+        },
+        {
+          "text": "The paper asks other centres to weigh this change before adopting the guideline.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-006",
+              "locator": "dutch.txt, text L101",
+              "quote": "sha256:2e73d945ddaca6f21408ffe9eae13f5f706d42bc235b4eed4a5ceb0440b33e30"
+            }
+          ]
+        },
+        {
+          "text": "The paper expects no loss of node coverage from this change, as nodes in the ventral part are rarely seen.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-006",
+              "locator": "dutch.txt, text L101",
+              "quote": "sha256:2e73d945ddaca6f21408ffe9eae13f5f706d42bc235b4eed4a5ceb0440b33e30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Ant_Margin",
+      "role": "Margin around pathological anterior lateral nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "anterior_nodes",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-028",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+                "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-018",
+                "locator": "Table 1, Current guideline, text L112",
+                "quote": "sha256:140280da6128330f281b31a8c1e99972de438e9ff11e688a9d16e2db9eb14703"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "equals": {
+                          "fact": "below_reflection",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "not": {
+                              "equals": {
+                                "fact": "sphincter_infiltration",
+                                "value": "none"
+                              },
+                              "rule_refs": [
+                                {
+                                  "source_id": "pmid-39971233",
+                                  "rule_id": "dutchm-010",
+                                  "locator": "dutch1.txt, text L72",
+                                  "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                                },
+                                {
+                                  "source_id": "pmid-39971233",
+                                  "rule_id": "dutch-020",
+                                  "locator": "Guideline development, text L95",
+                                  "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                                }
+                              ]
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "n2",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "ct4",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "posterior_nodes",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "anterior_nodes",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "other_nodes",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutchm-010",
+                                "locator": "dutch1.txt, text L72",
+                                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-020",
+                                "locator": "Guideline development, text L95",
+                                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                              }
+                            ]
+                          }
+                        ],
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutchm-010",
+                            "locator": "dutch1.txt, text L72",
+                            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-020",
+                            "locator": "Guideline development, text L95",
+                            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-010",
+                        "locator": "dutch1.txt, text L72",
+                        "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "equals": {
+                      "fact": "abdominal_nodes",
+                      "value": true
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-011",
+                        "locator": "dutch1.txt, text L73",
+                        "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "equals": {
+                      "fact": "inguinal_nodes",
+                      "value": true
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-012",
+                        "locator": "dutch1.txt, text L74",
+                        "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "equals": {
+                        "fact": "sphincter_infiltration",
+                        "value": "none"
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-39971233",
+                          "rule_id": "dutchm-013",
+                          "locator": "dutch1.txt, text L75",
+                          "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                        },
+                        {
+                          "source_id": "pmid-39971233",
+                          "rule_id": "dutchm-014",
+                          "locator": "dutch1.txt, text L76",
+                          "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                        },
+                        {
+                          "source_id": "pmid-39971233",
+                          "rule_id": "dutch-020",
+                          "locator": "Guideline development, text L95",
+                          "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                        }
+                      ]
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-013",
+                        "locator": "dutch1.txt, text L75",
+                        "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-014",
+                        "locator": "dutch1.txt, text L76",
+                        "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "equals": {
+                      "fact": "fossa_infiltration",
+                      "value": true
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-014",
+                        "locator": "dutch1.txt, text L76",
+                        "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  }
+                ],
+                "restriction": true,
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "equals": {
+                      "fact": "anterior_indication",
+                      "value": "table"
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-010",
+                        "locator": "dutch1.txt, text L72",
+                        "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-011",
+                        "locator": "dutch1.txt, text L73",
+                        "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-012",
+                        "locator": "dutch1.txt, text L74",
+                        "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-013",
+                        "locator": "dutch1.txt, text L75",
+                        "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutchm-014",
+                        "locator": "dutch1.txt, text L76",
+                        "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-020",
+                        "locator": "Guideline development, text L95",
+                        "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "equals": {
+                          "fact": "anterior_indication",
+                          "value": "text"
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      },
+                      {
+                        "equals": {
+                          "fact": "below_reflection",
+                          "value": true
+                        },
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "not": {
+                              "equals": {
+                                "fact": "sphincter_infiltration",
+                                "value": "none"
+                              },
+                              "rule_refs": [
+                                {
+                                  "source_id": "pmid-39971233",
+                                  "rule_id": "dutch1-027",
+                                  "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                                  "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                                },
+                                {
+                                  "source_id": "pmid-39971233",
+                                  "rule_id": "dutch-011",
+                                  "locator": "Table 1, Current guideline, text L111",
+                                  "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                                }
+                              ]
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch1-027",
+                                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-011",
+                                "locator": "Table 1, Current guideline, text L111",
+                                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "n2",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch1-027",
+                                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-011",
+                                "locator": "Table 1, Current guideline, text L111",
+                                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "ct4",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch1-027",
+                                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-011",
+                                "locator": "Table 1, Current guideline, text L111",
+                                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                              }
+                            ]
+                          },
+                          {
+                            "equals": {
+                              "fact": "posterior_nodes",
+                              "value": true
+                            },
+                            "rule_refs": [
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch1-027",
+                                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                              },
+                              {
+                                "source_id": "pmid-39971233",
+                                "rule_id": "dutch-011",
+                                "locator": "Table 1, Current guideline, text L111",
+                                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                              }
+                            ]
+                          }
+                        ],
+                        "rule_refs": [
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch1-027",
+                            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                          },
+                          {
+                            "source_id": "pmid-39971233",
+                            "rule_id": "dutch-011",
+                            "locator": "Table 1, Current guideline, text L111",
+                            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                          }
+                        ]
+                      }
+                    ],
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch1-027",
+                        "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                        "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                      },
+                      {
+                        "source_id": "pmid-39971233",
+                        "rule_id": "dutch-011",
+                        "locator": "Table 1, Current guideline, text L111",
+                        "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch1-027",
+                    "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                    "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-011",
+                    "locator": "Table 1, Current guideline, text L111",
+                    "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-010",
+                    "locator": "dutch1.txt, text L72",
+                    "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-011",
+                    "locator": "dutch1.txt, text L73",
+                    "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-012",
+                    "locator": "dutch1.txt, text L74",
+                    "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-013",
+                    "locator": "dutch1.txt, text L75",
+                    "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutchm-014",
+                    "locator": "dutch1.txt, text L76",
+                    "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                  },
+                  {
+                    "source_id": "pmid-39971233",
+                    "rule_id": "dutch-020",
+                    "locator": "Guideline development, text L95",
+                    "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-027",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+                "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-011",
+                "locator": "Table 1, Current guideline, text L111",
+                "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-010",
+                "locator": "dutch1.txt, text L72",
+                "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-011",
+                "locator": "dutch1.txt, text L73",
+                "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-012",
+                "locator": "dutch1.txt, text L74",
+                "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-013",
+                "locator": "dutch1.txt, text L75",
+                "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch-020",
+                "locator": "Guideline development, text L95",
+                "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-028",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+            "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-018",
+            "locator": "Table 1, Current guideline, text L112",
+            "quote": "sha256:140280da6128330f281b31a8c1e99972de438e9ff11e688a9d16e2db9eb14703"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-027",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L40",
+            "quote": "sha256:eb46a781db2ff67c699245658d31b9d7ee0872242b8b581e80b78ce5f89affc7"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-011",
+            "locator": "Table 1, Current guideline, text L111",
+            "quote": "sha256:0f25850dc1d780ba44adb62a3375b9e1a75b54008473d4cc53b27e411e9895e5"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-010",
+            "locator": "dutch1.txt, text L72",
+            "quote": "sha256:2c8dfbc177d8f4eb7b4898662638571c837e03208ae1d001b58ff4c20ded8221"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-011",
+            "locator": "dutch1.txt, text L73",
+            "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-012",
+            "locator": "dutch1.txt, text L74",
+            "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-013",
+            "locator": "dutch1.txt, text L75",
+            "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-014",
+            "locator": "dutch1.txt, text L76",
+            "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch-020",
+            "locator": "Guideline development, text L95",
+            "quote": "sha256:849be7f7adf473f07917f85ab0eb4fcc8ab370b42a2e9ed1c8a0e7c9d1290523"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Anterior lateral lymph nodes",
+        "with": [
+          "CTV_Ant_Lat"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-028",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+        }
+      ],
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "nodes_anterior"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "clauses": [
+              "sha256:89173dd4fe11cd8e2cf22f264a24daae58fdbffe59682597a94b08224a89f462"
+            ],
+            "qualifier": "minimum",
+            "evidence_check": {
+              "mode": "manual",
+              "reason_code": "negation_not_applicable",
+              "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged."
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-028",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+                "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-028",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Adapt the built margin to organs that are not involved.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-028",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+              "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Sphincter",
+      "role": "Sphincter complex",
+      "dicom_type": "CTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "anus_extension",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-043",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L49",
+                "quote": "sha256:3e0a93dfc4de7d95d719e7e65dd7f5f0225e9fe8e4d7f8468118f495a4ca3448"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-006",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+                "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+              }
+            ]
+          },
+          {
+            "not": {
+              "equals": {
+                "fact": "sphincter_infiltration",
+                "value": "none"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutchm-013",
+                  "locator": "dutch1.txt, text L75",
+                  "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+                },
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutchm-014",
+                  "locator": "dutch1.txt, text L76",
+                  "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+                }
+              ]
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-013",
+                "locator": "dutch1.txt, text L75",
+                "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "fossa_infiltration",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-043",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L49",
+            "quote": "sha256:3e0a93dfc4de7d95d719e7e65dd7f5f0225e9fe8e4d7f8468118f495a4ca3448"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-006",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+            "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-013",
+            "locator": "dutch1.txt, text L75",
+            "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-014",
+            "locator": "dutch1.txt, text L76",
+            "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-043",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L49",
+          "quote": "sha256:3e0a93dfc4de7d95d719e7e65dd7f5f0225e9fe8e4d7f8468118f495a4ca3448"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-043",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L50",
+          "quote": "sha256:604f86f4f26e371613cdfdcc4fb31401db86da34004d64e0db70a3a79d4a93de"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Draw the sphincter complex up to 2 cm below the tumour. The mesorectal area asks for at least 2 cm in the same direction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-043",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L50",
+              "quote": "sha256:604f86f4f26e371613cdfdcc4fb31401db86da34004d64e0db70a3a79d4a93de"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-006",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+              "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The indication table marks this area only for infiltration of a sphincter or the fossa.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-013",
+              "locator": "dutch1.txt, text L75",
+              "quote": "sha256:5f6b745877ba3fec4eb5d9a8eda6d6f9ff8e24a9cf859e96ff019fa36794010d"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-014",
+              "locator": "dutch1.txt, text L76",
+              "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+            }
+          ]
+        },
+        {
+          "text": "The text also asks for it when the tumour, or the mesorectal area drawn below it, extends into the anus, and the plan follows the text.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-043",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L49",
+              "quote": "sha256:3e0a93dfc4de7d95d719e7e65dd7f5f0225e9fe8e4d7f8468118f495a4ca3448"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-006",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+              "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "internal_only",
+          "when": {
+            "equals": {
+              "fact": "sphincter_infiltration",
+              "value": "none"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-044",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L51",
+                "quote": "sha256:4f9aabf23b4757e4cc28d818e635555273a752e709ad7416e17945f38fe3d64b"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-044",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L51",
+              "quote": "sha256:4f9aabf23b4757e4cc28d818e635555273a752e709ad7416e17945f38fe3d64b"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The tumour does not infiltrate the anal muscles. Draw only the internal sphincter.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-044",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L51",
+                  "quote": "sha256:4f9aabf23b4757e4cc28d818e635555273a752e709ad7416e17945f38fe3d64b"
+                },
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-006",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L16",
+                  "quote": "sha256:2dd3c151030adc5c095f004947029d36a26462b8fa58adc2c2630b9f17f8c702"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "both_sphincters",
+          "when": {
+            "equals": {
+              "fact": "sphincter_infiltration",
+              "value": "internal"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-045",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L52",
+                "quote": "sha256:4f568aea14a40060c1e0c0ff1202f61174115b9dd6958c42c85ebcdcc060bb45"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-045",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L52",
+              "quote": "sha256:4f568aea14a40060c1e0c0ff1202f61174115b9dd6958c42c85ebcdcc060bb45"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The tumour infiltrates the internal sphincter. Draw the internal and the external sphincter.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-045",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L52",
+                  "quote": "sha256:4f568aea14a40060c1e0c0ff1202f61174115b9dd6958c42c85ebcdcc060bb45"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "with_fossa",
+          "when": {
+            "equals": {
+              "fact": "sphincter_infiltration",
+              "value": "external"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-046",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+                "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-046",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+              "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "The tumour infiltrates the external sphincter. Draw the internal and the external sphincter. The ischiorectal fossa area is needed too, in CTV_IRF.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-39971233",
+                  "rule_id": "dutch1-046",
+                  "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+                  "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_IRF",
+      "role": "Ischiorectal fossa",
+      "dicom_type": "CTV",
+      "definition": "The space within 1 cm of the GTV and the sphincter.",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "sphincter_infiltration",
+              "value": "external"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-047",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L55",
+                "quote": "sha256:91ccbad9898512595d5c7fbf4f33e9d772234b1f525f926689fe966002f7a2eb"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-046",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+                "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "fossa_infiltration",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-047",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L55",
+                "quote": "sha256:91ccbad9898512595d5c7fbf4f33e9d772234b1f525f926689fe966002f7a2eb"
+              },
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-014",
+                "locator": "dutch1.txt, text L76",
+                "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-047",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L55",
+            "quote": "sha256:91ccbad9898512595d5c7fbf4f33e9d772234b1f525f926689fe966002f7a2eb"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-046",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L53",
+            "quote": "sha256:99bf02a45e5d480ac264e684271f2b2f122723fc0f1580598afa5935c267d898"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-014",
+            "locator": "dutch1.txt, text L76",
+            "quote": "sha256:f76fafa2b3d9cf309102087dacc8908f587a769de8bf8d93839b53f8e0d399bf"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-047",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+          "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tumour_and_sphincter",
+          "op": "union",
+          "inputs": [
+            "gtv",
+            "sphincter"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-047",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+              "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+            }
+          ]
+        },
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "tumour_and_sphincter"
+          ],
+          "margin_mm": {
+            "value": 1,
+            "unit": "cm",
+            "clauses": [
+              "sha256:2abeff3252d2c96612e320cbb860342c0cb865b584c03cb72711bf957e52654d"
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-047",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+                "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-047",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+              "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+            }
+          ]
+        }
+      ],
+      "constructibility": "full",
+      "rules_not_executed": [],
+      "advice": [
+        {
+          "text": "The built contour contains the tumour and the sphincter, and the guideline does not say whether to take them out.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-047",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+              "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+            }
+          ]
+        },
+        {
+          "text": "The guideline names no other border and no organs to spare here.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-047",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+              "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Abd_PS",
+      "role": "Abdominal presacral lymph nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "abdominal_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-048",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L58",
+            "quote": "sha256:f567a7792143d10a02c87de872cabfbceb551cc1b5528d75d144d70be5348264"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-011",
+            "locator": "dutch1.txt, text L73",
+            "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-003",
+          "locator": "dutch1.txt, text L60",
+          "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-048",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L58",
+          "quote": "sha256:f567a7792143d10a02c87de872cabfbceb551cc1b5528d75d144d70be5348264"
+        }
+      ],
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "nodes_abdominal"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "clauses": [
+              "sha256:46e512349b7ed660d2dde89e64a9131769a400b5f2d1ab460f79f9f91e10ec12"
+            ],
+            "qualifier": "minimum",
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutchm-003",
+                "locator": "dutch1.txt, text L60",
+                "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-003",
+              "locator": "dutch1.txt, text L60",
+              "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Caudal border: continue the area down to the promontory, where it joins the pelvic presacral area. The built contour ends 5 mm below the lowest supplied node. The guideline gives S1-S2 as the cranial border of the pelvic presacral area. It does not say how to draw a gap between the two areas.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-048",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L59",
+              "quote": "sha256:ddb28af443eb181bc33de4b09bf618103d1eacf5b2c0514e0535b993da80ed5d"
+            },
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-013",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L24",
+              "quote": "sha256:7c09771ba849c52466a011bd22ca6106b799bfe55a3126fbce28e526576aaffd"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The indication line only asks to consider including this area when pathological nodes lie here.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-048",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L58",
+              "quote": "sha256:f567a7792143d10a02c87de872cabfbceb551cc1b5528d75d144d70be5348264"
+            }
+          ]
+        },
+        {
+          "text": "The indication table marks this area for such nodes, and the plan follows the table.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-011",
+              "locator": "dutch1.txt, text L73",
+              "quote": "sha256:b895a633ee3fd1a96ca7ca93d077a7e0d3cc4313c72a827c709f6c1e28f1aa6d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Inguinal",
+      "role": "Inguinal lymph nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "inguinal_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-035",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+            "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-012",
+            "locator": "dutch1.txt, text L74",
+            "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Inguinal lymph nodes",
+        "with": [
+          "CTV_IN_Margin"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-035",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+          "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+        },
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutchm-012",
+          "locator": "dutch1.txt, text L74",
+          "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Where there are pathological nodes, always include at least 5 mm around them, adapted to organs that are not involved. CTV_IN_Margin holds this margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-036",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+              "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial border: the crossing of the deep circumflex vein and the external iliac artery. If it is hard to see on CT, use the level between the roof of the acetabulum and the superior ramus of the pubic bone.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-037",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L64",
+              "quote": "sha256:54c4a1102514ece1bd5000fcdbda2434fb23ccc88256367671b6d9f46acccddc"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border: the point where the great saphenous vein enters the femoral vein.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-038",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L65",
+              "quote": "sha256:96407b31420aba3c45d85e0ba10f3394462abc763ded08e8564ea1df19b7a797"
+            }
+          ]
+        },
+        {
+          "reason": "Ventral border: a margin of at least 20 mm around the inguinal vessels. Include visible nodes or a lymphocele.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-039",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L66",
+              "quote": "sha256:fa390c11f02a9041f8708582d7246fa0bc7bdc509842da46bfde027ac7abcb05"
+            }
+          ]
+        },
+        {
+          "reason": "Dorsal border: the triangle of the iliopsoas, the pectineus and the “long abductor muscle”, as the guideline prints it.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-040",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L67",
+              "quote": "sha256:06a9e12e4545eab1d1276ef01f0d1117fc09b25797d1f2cf41c33f2c9bab0efe"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border: the medial border of the sartorius or the iliopsoas.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-041",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L68",
+              "quote": "sha256:f58c7ed4d9a3c3e21164daef525dc42082966c9e59ea0ba809a292a71bce5eaa"
+            }
+          ]
+        },
+        {
+          "reason": "Medial border: a margin of 10–20 mm around the femoral vessels. Include visible nodes or a lymphocele.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-042",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L69",
+              "quote": "sha256:5b51ea09b5c0e7325916a9fd12f32c1bbb1fe43d30f69d395f0731629613b01f"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The indication line only asks to consider including this area when pathological nodes lie here.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-035",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+              "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+            }
+          ]
+        },
+        {
+          "text": "The indication table marks this area for such nodes, and the plan follows the table.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-012",
+              "locator": "dutch1.txt, text L74",
+              "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_IN_Margin",
+      "role": "Margin around pathological inguinal nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "inguinal_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-035",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+            "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutch1-036",
+            "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+            "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+          },
+          {
+            "source_id": "pmid-39971233",
+            "rule_id": "dutchm-012",
+            "locator": "dutch1.txt, text L74",
+            "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Inguinal lymph nodes",
+        "with": [
+          "CTV_Inguinal"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-39971233",
+          "rule_id": "dutch1-036",
+          "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+          "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+        }
+      ],
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "nodes_inguinal"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "clauses": [
+              "sha256:3394e5649171277fc0e3edd20b4e86448379d0ed379052e6fc03a83fc1c246d2"
+            ],
+            "qualifier": "minimum",
+            "evidence_check": {
+              "mode": "manual",
+              "reason_code": "negation_not_applicable",
+              "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged."
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-39971233",
+                "rule_id": "dutch1-036",
+                "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+                "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-036",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+              "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Adapt the built margin to organs that are not involved.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-036",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+              "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The indication line only asks to consider including this area when pathological nodes lie here.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutch1-035",
+              "locator": "Appendix 1, LPRGE consensus 2023, text L62",
+              "quote": "sha256:3b9382b83b26f4b3081435d378b87a276bb0c965929416d3238352e8ecd1c407"
+            }
+          ]
+        },
+        {
+          "text": "The indication table marks this area for such nodes, and the plan follows the table.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-39971233",
+              "rule_id": "dutchm-012",
+              "locator": "dutch1.txt, text L74",
+              "quote": "sha256:774f1d95c08e6883339af6d376885bebd77a09df35f01e990f11d63cc89fbaf0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-estro-rectum-2026",
+      "topic": "pelvic-oar"
+    },
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+import structure_labels
 from structure_labels import repo_label_path
 from test_backend_defects import catalog_with, expose, submit
 from test_readonly_bundle import mirror_function
@@ -117,6 +118,37 @@ def test_empty_sct_prediction_completes_with_note(portal, monkeypatch, synthetic
                              "--glob", str(tmp_path / "missing*.nii.gz"), "--output", str(combined),
                              "--labels", str(labels)], capture_output=True, text=True)
     assert missing.returncode != 0 and not portal.is_empty_prediction(RuntimeError(missing.stderr))
+
+
+@pytest.mark.parametrize("task", ["sct_lesion_ms_axial_t2", "sct_tumor_t2"])
+def test_missing_sct_mask_is_reported_on_the_job(portal, synthetic_ct, tmp_path, capfd, task):
+    # The real dispatcher branch, combiner and converter, with only inference replaced.
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source)
+    job = job_at(portal, [task])
+    shutil.rmtree(job / "input", ignore_errors=True)
+    shutil.copytree(source, job / "input")
+    output = job / f"output/{task}_RTSTRUCT.dcm"
+    branch = next(node for node in ast.walk(ast.parse((ROOT / "run_task.py").read_text()))
+                  if isinstance(node, ast.If) and ast.unparse(node.test) == "task in SCT_TASKS")
+    def run(command, env=None):
+        if "sct_deepseg" in command[1]:
+            image = nib.load(job / "external" / task / "input.nii.gz")
+            nib.save(nib.Nifti1Image(make_mask().transpose(1, 0, 2).astype(np.uint8), image.affine),
+                     job / "external" / task / "prediction_sc_seg.nii.gz")
+        else:
+            subprocess.run(command, check=True)
+    namespace = dict(job=job, task=task, output=output, APP_ROOT=ROOT, MODEL_ROOT=tmp_path, os=os, sys=sys,
+                     shutil=shutil, json=json, Path=Path, run=run, sct_matched_name=structure_labels.sct_matched_name,
+                     sct_output_name=structure_labels.sct_output_name,
+                     SCT_TASKS=json.loads((ROOT / "catalog/sct.json").read_text()))
+    with pytest.warns(UserWarning, match="empty structure"):
+        exec(compile(ast.Module(body=branch.body, type_ignores=[]), "run_task.py", "exec"), namespace)
+    (job / f"{task}.log").write_text(capfd.readouterr().err)
+    portal.finalize_results(job)
+    note, = portal.metadata(job)["conversion_notes"]
+    missing, = set(namespace["names"].values()) - {"Spinal_Cord"}
+    assert output.is_file() and note == f"{task}: the model wrote no mask for {missing}."
 
 
 def test_hd_ctbet_dispatch_writes_training_log_in_job_mirror(tmp_path):

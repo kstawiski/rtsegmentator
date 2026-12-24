@@ -1,0 +1,17 @@
+{
+  "protocol_id": "prostate-bed-frogg-2025",
+  "text": "Case review. The PSA is rising after radical prostatectomy, and salvage radiotherapy is being considered. Pathology at prostatectomy showed two involved pelvic lymph nodes. PSMA PET and pelvic MRI show no macroscopic disease.",
+  "expected": {
+    "macroscopic_disease": false,
+    "salvage_positive": true
+  },
+  "evidence": {
+    "macroscopic_disease": [
+      "PSMA PET and pelvic MRI show no macroscopic disease."
+    ],
+    "salvage_positive": [
+      "The PSA is rising after radical prostatectomy, and salvage radiotherapy is being considered.",
+      "Pathology at prostatectomy showed two involved pelvic lymph nodes."
+    ]
+  }
+}

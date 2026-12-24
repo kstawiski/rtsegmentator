@@ -15,7 +15,6 @@ import json
 from pathlib import Path, PurePosixPath
 from typing import Iterable, Mapping
 
-import pydicom
 
 SCHEMA = "rtsegmentator.result-manifest"
 SCHEMA_VERSION = "1.0"
@@ -52,6 +51,7 @@ def utc_iso(timestamp: float | None) -> str | None:
 
 def rtstruct_record(path: Path, arcname: str) -> dict:
     """Identity and ROI inventory of one packaged RTSTRUCT, read from its header."""
+    import pydicom
     dataset = pydicom.dcmread(str(path), stop_before_pixels=True, force=True)
     names = [str(getattr(roi, "ROIName", "")).strip()
              for roi in getattr(dataset, "StructureSetROISequence", None) or []]
@@ -144,13 +144,13 @@ def build_manifest(job: Mapping, members: Iterable[tuple[str, bytes | Path]], *,
             "catalog_structures": list(contract.get("names", details.get("structure_names", [])) or []),
             **{key: details[key] for key in MODEL_FIELDS if details.get(key) not in (None, "")},
         }
-        if name in rtstructs:
+        if name in empty:
+            entry["outcome"] = "no_structures_found"
+        elif name in rtstructs:
             entry["outcome"] = "rtstruct"
             entry["rtstruct"] = rtstructs[name]
         elif details.get("output") == "report":
             entry["outcome"] = "report"
-        elif name in empty:
-            entry["outcome"] = "no_structures_found"
         else:
             entry["outcome"] = "no_rtstruct"
         # Orientation evidence, lesion tables, provenance and spatial maps share the

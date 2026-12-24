@@ -1,0 +1,938 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check the base, the dome and the outer wall on the model contour.",
+      "key": "bladder",
+      "label": "urinary_bladder",
+      "name": "Bladder",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L60-61",
+          "quote": "sha256:6080042fc060743ec6608d7eafdda445a759833e12ddf6708da0569815a259d6",
+          "rule_id": "mir1-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L30",
+          "quote": "sha256:bc4a0a7440b0484b23c2faf29586a2f2f986f6a49379b3935b410a55817043e3",
+          "rule_id": "mirm-002",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L125",
+          "quote": "sha256:238276f5177303e2c405d75a6627ee75acaf3fdc8686363adb973591a51f2113",
+          "rule_id": "mirm-004",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L125",
+          "quote": "sha256:68e0e8ae479330618c3ce71fc4dd9a9aaa7f9e7835746070f5497015c26985f9",
+          "rule_id": "mir-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L123",
+          "quote": "sha256:eb7372b7f8a075a86fe813cadb8b6aebcc6c7108d02dc32de81b467d129372da",
+          "rule_id": "mir-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L120",
+          "quote": "sha256:84d04991996b5440602dfc91b83e6b121528e2ed617fedff13f3c79cfbbfd312",
+          "rule_id": "mir-005",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The CT model gives the small bowel, the duodenum and the colon as separate masks.",
+      "key": "bowel",
+      "label": "—",
+      "name": "Bowel",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L82-90",
+          "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d",
+          "rule_id": "mir1-002",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1326-1327",
+          "quote": "sha256:8cde4c1162c81adf630eb12417bae7ba0de28804a3bd5a122b8b5c2cd345facd",
+          "rule_id": "mir1-021",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check both ends of the model contour. Remove the rectum below the recto-sigmoid junction if the mask includes it.",
+      "key": "bowel_large",
+      "label": "colon",
+      "name": "Bowel_Large",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L102-111",
+          "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd",
+          "rule_id": "mir1-003",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The small bowel mask of the CT model leaves out the duodenum.",
+      "key": "bowel_small",
+      "label": "—",
+      "name": "Bowel_Small",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L123-131",
+          "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205",
+          "rule_id": "mir1-004",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No CT mask of the anal canal is available.",
+      "key": "canal_anal",
+      "label": "—",
+      "name": "Canal_Anal",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L261-269",
+          "quote": "sha256:6472c774b3522f0bd7d2ac9f4245db64bf208d3d6e5d07ffbc0d62207d6add3d",
+          "rule_id": "mir1-005",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L261-264",
+          "quote": "sha256:9540028d1427ccc1e08fb7d51c9f2204c8fa40f0f980b5b0874ab795eebcd13b",
+          "rule_id": "mir1-005",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L266-267",
+          "quote": "sha256:ee47e43e3a9139692d1113f00be665395dc42d3d51ab49fb8184bc78f7ad1a9a",
+          "rule_id": "mir1-005",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L265",
+          "quote": "sha256:5e5acc12e8d1d6058d1896354ce167ac15402f5216c1c2485aa398fd6a29922a",
+          "rule_id": "mir1-005",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the thecal sac is available.",
+      "key": "caudaequina",
+      "label": "—",
+      "name": "CaudaEquina",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L278-287",
+          "quote": "sha256:3bbb6a6284c4c2abe8bcb7b2cc57c9aa647f8024a5d33d6f3d1557bd5683751f",
+          "rule_id": "mir1-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L124",
+          "quote": "sha256:73b769fd7072df5145646a130685ae29cf576678661dfc5d9e357010c32baed6",
+          "rule_id": "mirm-003",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L280-283",
+          "quote": "sha256:0e4207ec6acc6dd946ad0643346177c831609e5201f3b32e63e4c29d3ab32732",
+          "rule_id": "mir1-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L284-286",
+          "quote": "sha256:e067b017cff952ffc050a4401805e39868337a0d0d4680869c9a109448833c5f",
+          "rule_id": "mir1-006",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check the junctions with the descending colon and the rectum on the model contour.",
+      "key": "colon_sigmoid",
+      "label": "sigmoid",
+      "name": "Colon_Sigmoid",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L359-368",
+          "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a",
+          "rule_id": "mir1-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L364-366",
+          "quote": "sha256:eb2b3912fd68143ae0891f2d2f730d2fd61e8895f29eaeadb13c7cf103081db0",
+          "rule_id": "mir1-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L361-363",
+          "quote": "sha256:0ba6345d763e52a48ed792c8135557db2a1b932b87386b793322f47f18fd6781",
+          "rule_id": "mir1-007",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The mask covers the whole femur in the scan. Remove the shaft below the lower limit of the lesser trochanter.",
+      "key": "femurheadneck_l",
+      "label": "femur_left",
+      "name": "FemurHeadNeck_L",
+      "rule_refs": [
+        {
+          "locator": "mir1_tables.txt, text L7",
+          "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9",
+          "rule_id": "mir1-008",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L117",
+          "quote": "sha256:9d1caa9f4c12e7aee98fd2cd9c033bfa0619e26657637fb8cf005174b15a0051",
+          "rule_id": "mir-003",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L5",
+          "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d",
+          "rule_id": "mirm-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L109",
+          "quote": "sha256:45773494c9949d29b08094b8d3075714da5831ed5d0bad458092187a6a68e932",
+          "rule_id": "mirm-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L117",
+          "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0",
+          "rule_id": "mirm-009",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The mask covers the whole femur in the scan. Remove the shaft below the lower limit of the lesser trochanter.",
+      "key": "femurheadneck_r",
+      "label": "femur_right",
+      "name": "FemurHeadNeck_R",
+      "rule_refs": [
+        {
+          "locator": "mir1_tables.txt, text L7",
+          "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9",
+          "rule_id": "mir1-008",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L117",
+          "quote": "sha256:9d1caa9f4c12e7aee98fd2cd9c033bfa0619e26657637fb8cf005174b15a0051",
+          "rule_id": "mir-003",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L5",
+          "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d",
+          "rule_id": "mirm-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L109",
+          "quote": "sha256:45773494c9949d29b08094b8d3075714da5831ed5d0bad458092187a6a68e932",
+          "rule_id": "mirm-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L117",
+          "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0",
+          "rule_id": "mirm-009",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "Appendix A gives one definition for women and one for men. No mask is available.",
+      "key": "genitals",
+      "label": "—",
+      "name": "Genitals",
+      "rule_refs": [
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:fe799d156000aae167c8234b65f753fa40cca4b0f21a8a42142c3dec10f38580",
+          "rule_id": "mir1-009",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:9ebbbe69545019f55d2db34aa089baf5e41e95df841687334c83ccd50be059da",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:65189fd095fb3c8d62090820b1c1756a41f9f1e54aa90956e0e174ef0ea42f31",
+          "rule_id": "mir1-011",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:f2a4c37d18cbf1e506954d75c0babec21e36a50fdd98a9141b1071120e38f541",
+          "rule_id": "mir1-009",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The model labels the duodenum separately. Check both ends of the model contour.",
+      "key": "jejunum_ileum",
+      "label": "small_bowel",
+      "name": "Jejunum_Ileum",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L788-795",
+          "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298",
+          "rule_id": "mir1-012",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L781-783",
+          "quote": "sha256:85bf1751804832c95d0edea2f5801d99dd4e3d6c161eb6d93c850fffcc901595",
+          "rule_id": "mirm-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "key": "lumbsacplex_l",
+      "label": "—",
+      "name": "LumbSacPlex_L",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220",
+          "rule_id": "mir1-013",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L5",
+          "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d",
+          "rule_id": "mirm-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L110",
+          "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444",
+          "rule_id": "mirm-008",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L117",
+          "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0",
+          "rule_id": "mirm-009",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L117",
+          "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3",
+          "rule_id": "mir-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L969-971",
+          "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783",
+          "rule_id": "mir1-014",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L971-974",
+          "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca",
+          "rule_id": "mir1-029",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L975-976",
+          "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2",
+          "rule_id": "mir1-015",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L976-979",
+          "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9",
+          "rule_id": "mir1-030",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L981-985",
+          "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d",
+          "rule_id": "mir1-016",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L986-989",
+          "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a",
+          "rule_id": "mir1-017",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "key": "lumbsacplex_r",
+      "label": "—",
+      "name": "LumbSacPlex_R",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220",
+          "rule_id": "mir1-013",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L5",
+          "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d",
+          "rule_id": "mirm-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L110",
+          "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444",
+          "rule_id": "mirm-008",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L117",
+          "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0",
+          "rule_id": "mirm-009",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L117",
+          "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3",
+          "rule_id": "mir-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L969-971",
+          "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783",
+          "rule_id": "mir1-014",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L971-974",
+          "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca",
+          "rule_id": "mir1-029",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L975-976",
+          "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2",
+          "rule_id": "mir1-015",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L976-979",
+          "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9",
+          "rule_id": "mir1-030",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L981-985",
+          "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d",
+          "rule_id": "mir1-016",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L986-989",
+          "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a",
+          "rule_id": "mir1-017",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "key": "lumbsacplexs",
+      "label": "—",
+      "name": "LumbSacPlexs",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220",
+          "rule_id": "mir1-013",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L5",
+          "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d",
+          "rule_id": "mirm-006",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L110",
+          "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444",
+          "rule_id": "mirm-008",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, text L117",
+          "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0",
+          "rule_id": "mirm-009",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L117",
+          "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3",
+          "rule_id": "mir-007",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L969-971",
+          "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783",
+          "rule_id": "mir1-014",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L971-974",
+          "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca",
+          "rule_id": "mir1-029",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L975-976",
+          "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2",
+          "rule_id": "mir1-015",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L976-979",
+          "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9",
+          "rule_id": "mir1-030",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L981-985",
+          "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d",
+          "rule_id": "mir1-016",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L986-989",
+          "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a",
+          "rule_id": "mir1-017",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ovaries is available.",
+      "key": "ovary_l",
+      "label": "—",
+      "name": "Ovary_L",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+          "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1154-1158",
+          "quote": "sha256:1c11d81925f57ac26b90e321c3709cdabd3381061a1aac0f01bf42e3b2008aae",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1158-1160",
+          "quote": "sha256:3bc9ab271d02986ccc13bae6dbf5b308208e8e801202c57f5ba3c96a3eb68f13",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ovaries is available.",
+      "key": "ovary_r",
+      "label": "—",
+      "name": "Ovary_R",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+          "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1154-1158",
+          "quote": "sha256:1c11d81925f57ac26b90e321c3709cdabd3381061a1aac0f01bf42e3b2008aae",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1158-1160",
+          "quote": "sha256:3bc9ab271d02986ccc13bae6dbf5b308208e8e801202c57f5ba3c96a3eb68f13",
+          "rule_id": "mir1-018",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No CT mask of the penile bulb is available.",
+      "key": "penilebulb",
+      "label": "—",
+      "name": "PenileBulb",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+          "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd",
+          "rule_id": "mir1-019",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+          "quote": "sha256:8147e956c0b53a1e46536b8dd0591300edd6e15c121d2515650b898d55665f71",
+          "rule_id": "mir1-019",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check both ends and the outer wall on the model contour.",
+      "key": "rectum",
+      "label": "rectum",
+      "name": "Rectum",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1262-1270",
+          "quote": "sha256:f75712820a3bf458d0caba73c2fc6e09cf982d826146647177c1580e262114b6",
+          "rule_id": "mir1-020",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1264-1266",
+          "quote": "sha256:e110a11bfea4bde218954bd0df0630a311a5ed6bf8dfbbec70f4e5539d0d3cfe",
+          "rule_id": "mir1-020",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1267-1270",
+          "quote": "sha256:ef0bfa81c72c9082d6300f380ad863168c368f4245f2305647bc47c17b58b4fd",
+          "rule_id": "mir1-020",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir.txt, Discussion, text L115",
+          "quote": "sha256:e1817790a30514219fe68ba6efd73019b6d0b870918cd6d3d3dd52a1de9a48eb",
+          "rule_id": "mir-002",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "This is the space that the bowel may occupy, not the bowel loops. No mask with this definition is available.",
+      "key": "spc_bowel",
+      "label": "—",
+      "name": "Spc_Bowel",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+          "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de",
+          "rule_id": "mir1-021",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1324-1325",
+          "quote": "sha256:50be9680d3639dc4db05ea31c41b9c57b3e50c9d453a7b945a706c3e1d1fee14",
+          "rule_id": "mir1-021",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1326-1327",
+          "quote": "sha256:8cde4c1162c81adf630eb12417bae7ba0de28804a3bd5a122b8b5c2cd345facd",
+          "rule_id": "mir1-021",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93-94",
+          "quote": "sha256:00fd12f1ec0060bbeacdebbd268b6edeadef4b95658e46842593c2e0b891a1db",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a",
+          "rule_id": "mir-001",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L82-90",
+          "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d",
+          "rule_id": "mir1-002",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The testis is an ovoid organ covered by the tunica albuginea and the tunica vaginalis. No mask is available.",
+      "key": "testis_l",
+      "label": "—",
+      "name": "Testis_L",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845",
+          "rule_id": "mir1-022",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:1d02b13390e15ae631f968d7aa9016678418def83e76b6f279cfd057b5cb9dc4",
+          "rule_id": "mir1-022",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The testis is an ovoid organ covered by the tunica albuginea and the tunica vaginalis. No mask is available.",
+      "key": "testis_r",
+      "label": "—",
+      "name": "Testis_R",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845",
+          "rule_id": "mir1-022",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:1d02b13390e15ae631f968d7aa9016678418def83e76b6f279cfd057b5cb9dc4",
+          "rule_id": "mir1-022",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ureters is available.",
+      "key": "ureter_l",
+      "label": "—",
+      "name": "Ureter_L",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+          "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626",
+          "rule_id": "mir1-023",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1443-1444",
+          "quote": "sha256:76311d7b1d93130b406e750431ee37bca6790eafd88a74c5017b39c84f0d6792",
+          "rule_id": "mir1-023",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ureters is available.",
+      "key": "ureter_r",
+      "label": "—",
+      "name": "Ureter_R",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+          "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626",
+          "rule_id": "mir1-023",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1443-1444",
+          "quote": "sha256:76311d7b1d93130b406e750431ee37bca6790eafd88a74c5017b39c84f0d6792",
+          "rule_id": "mir1-023",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the whole urethra is available.",
+      "key": "urethra",
+      "label": "—",
+      "name": "Urethra",
+      "rule_refs": [
+        {
+          "locator": "mir1.txt, text L1457-1459",
+          "quote": "sha256:4343661b1c722684d3f61fd50180a66891379903e5f3ccacf289ddafcba29397",
+          "rule_id": "mir1-024",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1461-1467",
+          "quote": "sha256:c88fac747c40fe58cc74c649c944aacadd04e64cd48019bca78a16fd1010084c",
+          "rule_id": "mir1-024",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1460",
+          "quote": "sha256:efd22ac412bace42236a88422c704599c7cd5e35dac627b27eac66c1fb1d7a3c",
+          "rule_id": "mir1-024",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1.txt, text L1460-1461",
+          "quote": "sha256:7778f02f88ce1e89f6169d08a199a196e057f027cda5d1822e4888686c39f329",
+          "rule_id": "mir1-028",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No matching mask is available. The limits of the prostate define both ends.",
+      "key": "urethra_prostatc",
+      "label": "—",
+      "name": "Urethra_Prostatc",
+      "rule_refs": [
+        {
+          "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+          "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8",
+          "rule_id": "mir1-025",
+          "source_id": "pmid-32504762"
+        },
+        {
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf",
+          "rule_id": "mir1-010",
+          "source_id": "pmid-32504762"
+        }
+      ],
+      "task": "—"
+    }
+  ],
+  "protocol_id": "pelvic-oar-ghg-2020",
+  "protocol_sha256": "066de1d53d0a08a3753beeee8a33852512069567b701dc7ffe92f94bce108ab4",
+  "qualified_distances": [],
+  "review_sheet": [],
+  "rules_sha256": "d4e3fd589a772a95576bdc5f206dab57697bbe161c9d61efcb171717e57e957f",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

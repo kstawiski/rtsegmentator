@@ -1,0 +1,26 @@
+<eSearchResult>
+<Count>19</Count><RetMax>19</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>38969528</Id>
+	<Id>38796338</Id>
+	<Id>38664178</Id>
+	<Id>38421252</Id>
+	<Id>38273135</Id>
+	<Id>37506982</Id>
+	<Id>37201758</Id>
+	<Id>37183078</Id>
+	<Id>36280446</Id>
+	<Id>36228761</Id>
+	<Id>34015368</Id>
+	<Id>31206236</Id>
+	<Id>31177044</Id>
+	<Id>31092381</Id>
+	<Id>28799574</Id>
+	<Id>26508669</Id>
+	<Id>21767193</Id>
+	<Id>18947941</Id>
+	<Id>18947938</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>("prostat*"[Title] AND ("oligometasta*"[Title] OR "nodal"[Title] OR "lymph node*"[Title] OR "node-positive"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))) OR ("prostat*"[Title] AND ("oligometasta*"[Title] OR "nodal"[Title] OR "lymph node*"[Title] OR "node-positive"[Title]) AND ("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND "definition"[Title])</QueryTranslation>
+
+</eSearchResult>

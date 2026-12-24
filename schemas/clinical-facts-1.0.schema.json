@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rtsegmentator.clinical-facts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "facts"],
+  "properties": {
+    "schema": {"const": "rtsegmentator.clinical-facts"},
+    "schema_version": {"const": "1.0"},
+    "protocol_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"},
+    "topic": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"},
+    "facts": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {
+        "oneOf": [
+          {"$ref": "#/$defs/text"},
+          {"type": "boolean"},
+          {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 0, "uniqueItems": true}
+        ]
+      }
+    },
+    "basis": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {"$ref": "#/$defs/basis"}
+    },
+    "parameter_selections": {"type": "object", "propertyNames": {"$ref": "#/$defs/identifier"}, "additionalProperties": {"type": "number"}},
+    "declarations": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/identifier"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "basis"],
+        "properties": {
+          "status": {"enum": ["anatomically_absent", "outside_field_of_view", "not_supported", "failed"]},
+          "basis": {"$ref": "#/$defs/basis"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "basis": {"type": "string", "pattern": "\\S", "maxLength": 200},
+    "identifier": {"type": "string", "pattern": "^(?=.*\\S)[^\\r\\n]+(?![\\s\\S])"}
+  },
+  "oneOf": [{"required": ["topic"]}, {"required": ["protocol_id"]}]
+}

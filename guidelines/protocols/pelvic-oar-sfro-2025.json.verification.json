@@ -1,0 +1,784 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the left adnexa.",
+      "key": "adnexa_left",
+      "label": "—",
+      "name": "Adnexa_L",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L181",
+          "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637",
+          "rule_id": "p41205455-021",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-021",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L165",
+          "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the right adnexa.",
+      "key": "adnexa_right",
+      "label": "—",
+      "name": "Adnexa_R",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L180",
+          "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97",
+          "rule_id": "p41205455-020",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-020",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L165",
+          "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the rectum and the anus down to the anal verge.",
+      "key": "anorectum",
+      "label": "—",
+      "name": "Anorectum",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L175",
+          "quote": "sha256:0fb9d97f12ff4b34344d91a54d1f6d070ba2f976a3ffb221a5f64d19b3af7cb4",
+          "rule_id": "p41205455-015",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-015",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "equivalent",
+      "definition_note": "The label covers the whole urinary bladder, from the dome to the neck.",
+      "key": "bladder",
+      "label": "urinary_bladder",
+      "name": "Bladder",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L170",
+          "quote": "sha256:7052892c6a6fb7699b9af57ff0f72fdb82f5b9cf2768c7007eb54ec1290ef367",
+          "rule_id": "p41205455-010",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-010",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L72",
+          "quote": "sha256:fac0e6b07c7c6a3cac03ce45d86750fe7a33de151b2e187e0ac9489af6301fc5",
+          "rule_id": "p41205455m-072",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L73",
+          "quote": "sha256:8fbcad0f956dc7ebd7e05e2e61c801e833a601503f3db910ca9fe0cb35d56265",
+          "rule_id": "p41205455m-073a",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L73",
+          "quote": "sha256:0e3715c7331564c52e252bfa3a9cf240521cdfc10f974a3c0e3f2426f0fea8ce",
+          "rule_id": "p41205455m-073b",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L74",
+          "quote": "sha256:ee1fa462db7a4c6d84d1957c363982b8fb723e1fcb86fb07ded82cf268ba33a7",
+          "rule_id": "p41205455m-074c",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L74",
+          "quote": "sha256:13bb8011325c81d3c1eab35215647d71813bf15d96422022e0bcc193f0991a46",
+          "rule_id": "p41205455m-074b",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L321",
+          "quote": "sha256:84d9bedb336200beb3d807dce6f8a2eff6c105c66047fe9c37598e2d33f853ab",
+          "rule_id": "p41205455m-321",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L303",
+          "quote": "sha256:9a346a780fa2d9fce74f500b6f24cc5c3c20767cba42b93b0fc4798d7b939394",
+          "rule_id": "p41205455m-303c",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L303",
+          "quote": "sha256:6c6d360ab554c670458014dee17d6ea1cbce75f0c91e0733d58b401594c54034",
+          "rule_id": "p41205455m-303b",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L74",
+          "quote": "sha256:a14f0b80580b1db18abded655a04a04f916cd40ffefce4f506a8dc33c3364ad6",
+          "rule_id": "p41205455m-074a",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L323",
+          "quote": "sha256:80623ac288d7e2f0de5529c720db8bc31535a5fa712f3fbeab36efeddb270633",
+          "rule_id": "p41205455m-323",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L325",
+          "quote": "sha256:4a43146f3022890354cbda3c31f3db3e31f476ac34aa8f3fe6d69969031344a6",
+          "rule_id": "p41205455m-325",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour encloses every small and large bowel loop.",
+      "key": "bowel_bag",
+      "label": "bowel_bag",
+      "name": "BowelBag",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L177",
+          "quote": "sha256:31dca8cad7ce8f2bf89220b4de98aa55e1e646c1fc98d2bd6a0f83d8d278e748",
+          "rule_id": "p41205455-017",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-017",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L303",
+          "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2",
+          "rule_id": "p41205455m-303a",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L319",
+          "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf",
+          "rule_id": "p41205455m-319",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L148",
+          "quote": "sha256:bb86f7e389c4c82cf7fdc0beb6e45221d4bf2fc34d0a5956e2a8337ca95b237a",
+          "rule_id": "p41205455-001",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L149",
+          "quote": "sha256:7bacd299ac8b14d72100aa25b29b98e32ed062e809661a52ce6d768ad86c42f5",
+          "rule_id": "p41205455-002",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the cauda equina.",
+      "key": "cauda_equina",
+      "label": "—",
+      "name": "CaudaEquina",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L172",
+          "quote": "sha256:2e22c2523b7a2bbd32984337597b336c35d03cacc7435864cc3fb9f263743922",
+          "rule_id": "p41205455-012",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-012",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour leaves out the rectum.",
+      "key": "colon",
+      "label": "colon",
+      "name": "Colon",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L178",
+          "quote": "sha256:2a01098a54e6c83e53d0d97f4a9ff1d08e57eb908fa206945a5d13e87de6a4b9",
+          "rule_id": "p41205455-018",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-018",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L303",
+          "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2",
+          "rule_id": "p41205455m-303a",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L319",
+          "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf",
+          "rule_id": "p41205455m-319",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L176",
+          "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7",
+          "rule_id": "p41205455-016",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the external genital organs.",
+      "key": "external_genital_organs",
+      "label": "—",
+      "name": "ExtGenitalOrgans",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L163",
+          "quote": "sha256:9fd2320a642cf8d59a4aab54f003824ec9fbc6263815e8baf63094bfb9c13a16",
+          "rule_id": "p41205455-003",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-003",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The model label covers the whole femur in the scan. Remove the part below the lesser trochanter.",
+      "key": "femur_left",
+      "label": "femur_left",
+      "name": "Femur_L",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L185",
+          "quote": "sha256:81a161b1b46eaba89ce09c1bd99babe7df58c4c690be0cf1bbef625125040a8d",
+          "rule_id": "p41205455-025",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-025",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The model label covers the whole femur in the scan. Remove the part below the lesser trochanter.",
+      "key": "femur_right",
+      "label": "femur_right",
+      "name": "Femur_R",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L184",
+          "quote": "sha256:d70d8f6a95a36ff3fcbf78dfdc4d60acd652cabe928b533b38ccc587ba5f14b9",
+          "rule_id": "p41205455-024",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-024",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "total"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the lumbosacral plexus.",
+      "key": "lumbosacral_plexus",
+      "label": "—",
+      "name": "LumbosacralPlex",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L171",
+          "quote": "sha256:58e9c5cc9a16e9f70c6cc04c5f30cc846dffa18343c7d566fd449dda50e645f2",
+          "rule_id": "p41205455-011",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-011",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "key": "marrow_femoral_heads",
+      "label": "—",
+      "name": "BM_FemoralHeads",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L257",
+          "quote": "sha256:603fe6d4ee132cf16845d456fbe3fb5b5b38503100a7d7e0c01007ce441b5405",
+          "rule_id": "p41205455-028",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8",
+          "rule_id": "p41205455-028",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L261",
+          "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0",
+          "rule_id": "p41205455-029",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "key": "marrow_lumbosacral_spine",
+      "label": "—",
+      "name": "BM_LumbosacSpine",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L256",
+          "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c",
+          "rule_id": "p41205455-027",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8",
+          "rule_id": "p41205455-027",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L261",
+          "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0",
+          "rule_id": "p41205455-029",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "key": "marrow_os_coxae",
+      "label": "—",
+      "name": "BM_OsCoxae",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L255",
+          "quote": "sha256:45b2efffad2ceb66d92a6e9d1ee763311553666e9b043db4779461213be915fc",
+          "rule_id": "p41205455-026",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8",
+          "rule_id": "p41205455-026",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L192",
+          "quote": "sha256:bdc2bb568201548f5e7f4016e7aeb16a971e84273655ff363d98d684d6abebb3",
+          "rule_id": "p41205455m-192",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L249",
+          "quote": "sha256:92a5f1b60a9c84457f548dd7a5e8a2f2681ce73d57669e46ee809393f64d7f4b",
+          "rule_id": "p41205455m-249",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L261",
+          "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0",
+          "rule_id": "p41205455-029",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the ovaries or the adnexa.",
+      "key": "ovaries_adnexa",
+      "label": "—",
+      "name": "Ovaries_Adnexa",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L165",
+          "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-005",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L180",
+          "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97",
+          "rule_id": "p41205455-020",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L181",
+          "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637",
+          "rule_id": "p41205455-021",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "Models label the hip bones and the sacrum separately. No single label covers the pelvic bones.",
+      "key": "pelvic_bones",
+      "label": "—",
+      "name": "PelvicBones",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L173",
+          "quote": "sha256:0483837caad4d0127e54a31fb60713c36317e4733aaf5e6a9c4f0b8653cc3a1e",
+          "rule_id": "p41205455-013",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-013",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "Penile bulb labels exist for MRI models only. None states that it includes the crura.",
+      "key": "penile_bulb",
+      "label": "—",
+      "name": "PenileBulb",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L168",
+          "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b",
+          "rule_id": "p41205455-008",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-008",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd",
+          "rule_id": "p41205455-006",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check the cranial and caudal ends of the model contour against both rows of Table 5.",
+      "key": "prostate",
+      "label": "prostate",
+      "name": "Prostate",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd",
+          "rule_id": "p41205455-006",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L182",
+          "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356",
+          "rule_id": "p41205455-022",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-006",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check both ends. The model contour is not tied to the ischial tuberosities or the rectosigmoid junction.",
+      "key": "rectum",
+      "label": "rectum",
+      "name": "Rectum",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L174",
+          "quote": "sha256:17dc990466d7bc5fe0074e1a62e94573c78bf5276b5e036b5a1ff8cf799b0c3c",
+          "rule_id": "p41205455-014",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-014",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour covers both seminal vesicles.",
+      "key": "seminal_vesicles",
+      "label": "seminal_vesicle",
+      "name": "SeminalVesicles",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L167",
+          "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062",
+          "rule_id": "p41205455-007",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L183",
+          "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343",
+          "rule_id": "p41205455-023",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-007",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd",
+          "rule_id": "p41205455-006",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check both ends of the model contour against the rectum and the descending colon.",
+      "key": "sigmoid",
+      "label": "sigmoid",
+      "name": "Sigmoid",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L176",
+          "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7",
+          "rule_id": "p41205455-016",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-016",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L303",
+          "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2",
+          "rule_id": "p41205455m-303a",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L319",
+          "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf",
+          "rule_id": "p41205455m-319",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the testes.",
+      "key": "testes",
+      "label": "—",
+      "name": "Testes",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L169",
+          "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a",
+          "rule_id": "p41205455-009",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-009",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd",
+          "rule_id": "p41205455-006",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "unavailable",
+      "definition_note": "No model label joins the uterus and the cervix.",
+      "key": "uterocervix",
+      "label": "—",
+      "name": "Uterocervix",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L179",
+          "quote": "sha256:199b739eaa6d98a85fe762511a0c63361e16ac0cc0071899aafb7cf7c6e30a63",
+          "rule_id": "p41205455-019",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-019",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "Check the caudal end of the model contour. Table 5 ends the uterus at the cervix.",
+      "key": "uterus",
+      "label": "Pelvis_Uterus",
+      "name": "Uterus",
+      "rule_refs": [
+        {
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        },
+        {
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368",
+          "rule_id": "p41205455-004",
+          "source_id": "pmid-41205455"
+        }
+      ],
+      "task": "multitalent_v1_resenc_ct"
+    }
+  ],
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "protocol_sha256": "0b038eac27cc39d8e3ae72c2f1f8cc3c8ce02f06cbf5e2d5fc5d3fc40ea74e6b",
+  "qualified_distances": [],
+  "review_sheet": [],
+  "rules_sha256": "2851fad9cdf910e804624201f42e18a5a250d09b39084d9ec728669e47c2cc1e",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

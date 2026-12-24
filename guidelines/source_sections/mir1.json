@@ -1,0 +1,410 @@
+{
+  "file": "mir1.txt",
+  "source_id": "pmid-32504762",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Appendix A"
+    },
+    {
+      "line": 13,
+      "label": "Appendix A, A_LAD"
+    },
+    {
+      "line": 38,
+      "label": "Appendix A, BileDuct_Common"
+    },
+    {
+      "line": 53,
+      "label": "Appendix A, Bladder"
+    },
+    {
+      "line": 63,
+      "label": "Appendix A, Bone_Mandible"
+    },
+    {
+      "line": 74,
+      "label": "Appendix A, Bowel"
+    },
+    {
+      "line": 92,
+      "label": "Appendix A, Bowel_Large"
+    },
+    {
+      "line": 113,
+      "label": "Appendix A, Bowel_Small"
+    },
+    {
+      "line": 133,
+      "label": "Appendix A, BrachialPlex_L, BrachialPlex_R, BrachialPlexs"
+    },
+    {
+      "line": 169,
+      "label": "Appendix A, Brain"
+    },
+    {
+      "line": 188,
+      "label": "Appendix A, Brainstem"
+    },
+    {
+      "line": 207,
+      "label": "Appendix A, Breast_L, Breast_R, Breasts"
+    },
+    {
+      "line": 231,
+      "label": "Appendix A, Bronchus_Prox"
+    },
+    {
+      "line": 249,
+      "label": "Appendix A, Canal_Anal"
+    },
+    {
+      "line": 271,
+      "label": "Appendix A, CaudaEquina"
+    },
+    {
+      "line": 289,
+      "label": "Appendix A, Cavity_Oral"
+    },
+    {
+      "line": 306,
+      "label": "Appendix A, Chestwall_L, Chestwall_R, Chestwall"
+    },
+    {
+      "line": 325,
+      "label": "Appendix A, Cochlea_L, Cochlea_R, Cochlea"
+    },
+    {
+      "line": 349,
+      "label": "Appendix A, Colon_Sigmoid"
+    },
+    {
+      "line": 370,
+      "label": "Appendix A, Duodenum"
+    },
+    {
+      "line": 395,
+      "label": "Appendix A, Esophagus"
+    },
+    {
+      "line": 408,
+      "label": "Appendix A, Esophagus_S"
+    },
+    {
+      "line": 410,
+      "label": "Appendix A, Eye_A_L, Eye_A_R"
+    },
+    {
+      "line": 413,
+      "label": "Appendix A, Eye_L, Eye_R, Eyes"
+    },
+    {
+      "line": 417,
+      "label": "Appendix A, Esophagus_S"
+    },
+    {
+      "line": 432,
+      "label": "Appendix A, Eye_A_L, Eye_A_R"
+    },
+    {
+      "line": 443,
+      "label": "Appendix A, Eye_L, Eye_R, Eyes"
+    },
+    {
+      "line": 450,
+      "label": "Appendix A, Esophagus_S"
+    },
+    {
+      "line": 455,
+      "label": "Appendix A, Eye_A_L, Eye_A_R"
+    },
+    {
+      "line": 457,
+      "label": "Appendix A, Eye_L, Eye_R, Eyes"
+    },
+    {
+      "line": 466,
+      "label": "Appendix A, Eye_P_L, Eye_P_R"
+    },
+    {
+      "line": 482,
+      "label": "Appendix A, FemurHeadNeck_L, FemurHeadNeck_R"
+    },
+    {
+      "line": 494,
+      "label": "Appendix A, Fossa_Pituitary"
+    },
+    {
+      "line": 496,
+      "label": "Appendix A, Genitals"
+    },
+    {
+      "line": 498,
+      "label": "Appendix A, Fossa_Pituitary"
+    },
+    {
+      "line": 511,
+      "label": "Appendix A, Genitals"
+    },
+    {
+      "line": 523,
+      "label": "Appendix A, Fossa_Pituitary"
+    },
+    {
+      "line": 526,
+      "label": "Appendix A, Genitals"
+    },
+    {
+      "line": 533,
+      "label": "Appendix A, Glnd_Lacrimal_L, Glnd_Lacrimal_R"
+    },
+    {
+      "line": 557,
+      "label": "Appendix A, Glnd_Submand_L, Glnd_Submand_R, Glnd_Submands"
+    },
+    {
+      "line": 582,
+      "label": "Appendix A, Glnd_Thyroid"
+    },
+    {
+      "line": 602,
+      "label": "Appendix A, Glottis"
+    },
+    {
+      "line": 625,
+      "label": "Appendix A, GreatVes"
+    },
+    {
+      "line": 650,
+      "label": "Appendix A, Heart"
+    },
+    {
+      "line": 669,
+      "label": "Appendix A, Heart+A_Pulm"
+    },
+    {
+      "line": 692,
+      "label": "Appendix A, Hippocampus_L, Hippocampus_R, Hippocampi"
+    },
+    {
+      "line": 730,
+      "label": "Appendix A, Inlet_Cricophar"
+    },
+    {
+      "line": 755,
+      "label": "Appendix A, Inlet_Esophagus"
+    },
+    {
+      "line": 757,
+      "label": "Appendix A, Jejunum_Ileum"
+    },
+    {
+      "line": 759,
+      "label": "Appendix A, Inlet_Esophagus"
+    },
+    {
+      "line": 763,
+      "label": "Appendix A, Jejunum_Ileum"
+    },
+    {
+      "line": 773,
+      "label": "Appendix A, Inlet_Esophagus"
+    },
+    {
+      "line": 776,
+      "label": "Appendix A, Jejunum_Ileum"
+    },
+    {
+      "line": 785,
+      "label": "Appendix A, Inlet_Esophagus"
+    },
+    {
+      "line": 788,
+      "label": "Appendix A, Jejunum_Ileum"
+    },
+    {
+      "line": 796,
+      "label": "Appendix A, Kidney_L, Kidney_R, Kidneys"
+    },
+    {
+      "line": 819,
+      "label": "Appendix A, Kidney_Cortex_L, Kidney_Cortex_R, Kidney_Cortex"
+    },
+    {
+      "line": 838,
+      "label": "Appendix A, Larynx"
+    },
+    {
+      "line": 840,
+      "label": "Appendix A, Larynx_SG"
+    },
+    {
+      "line": 842,
+      "label": "Appendix A, Larynx"
+    },
+    {
+      "line": 854,
+      "label": "Appendix A, Larynx_SG"
+    },
+    {
+      "line": 866,
+      "label": "Appendix A, Larynx"
+    },
+    {
+      "line": 875,
+      "label": "Appendix A, Larynx_SG"
+    },
+    {
+      "line": 886,
+      "label": "Appendix A, Lens_L, Lens_R"
+    },
+    {
+      "line": 901,
+      "label": "Appendix A, Lips"
+    },
+    {
+      "line": 915,
+      "label": "Appendix A, Liver"
+    },
+    {
+      "line": 932,
+      "label": "Appendix A, Lobe_Temporal_L, Lobe_Temporal_R"
+    },
+    {
+      "line": 956,
+      "label": "Appendix A, LumbSacPlex_L, LumbSacPlex_R, LumbSacPlexs"
+    },
+    {
+      "line": 990,
+      "label": "Appendix A, Lung_L, Lung_R, Lungs"
+    },
+    {
+      "line": 1006,
+      "label": "Appendix A, Musc_Constrict"
+    },
+    {
+      "line": 1029,
+      "label": "Appendix A, Musc_Constrict_I"
+    },
+    {
+      "line": 1045,
+      "label": "Appendix A, Musc_Constrict_M"
+    },
+    {
+      "line": 1062,
+      "label": "Appendix A, Musc_Constrict_S"
+    },
+    {
+      "line": 1079,
+      "label": "Appendix A, Musc_Cricophar"
+    },
+    {
+      "line": 1097,
+      "label": "Appendix A, OpticChiasm"
+    },
+    {
+      "line": 1119,
+      "label": "Appendix A, OpticNrv_L, OpticNrv_R"
+    },
+    {
+      "line": 1136,
+      "label": "Appendix A, Ovary_L, Ovary_R, Ovaries"
+    },
+    {
+      "line": 1166,
+      "label": "Appendix A, Pancreas"
+    },
+    {
+      "line": 1185,
+      "label": "Appendix A, Parotid_L, Parotid_R, Parotids"
+    },
+    {
+      "line": 1214,
+      "label": "Appendix A, PenileBulb"
+    },
+    {
+      "line": 1228,
+      "label": "Appendix A, Pituitary"
+    },
+    {
+      "line": 1252,
+      "label": "Appendix A, Rectum"
+    },
+    {
+      "line": 1272,
+      "label": "Appendix A, Retina_L, Retina_R, Retinas"
+    },
+    {
+      "line": 1293,
+      "label": "Appendix A, Skin"
+    },
+    {
+      "line": 1307,
+      "label": "Appendix A, Spc_Bowel"
+    },
+    {
+      "line": 1329,
+      "label": "Appendix A, SpinalCanal"
+    },
+    {
+      "line": 1331,
+      "label": "Appendix A, SpinalCord"
+    },
+    {
+      "line": 1333,
+      "label": "Appendix A, SpinalCanal"
+    },
+    {
+      "line": 1341,
+      "label": "Appendix A, SpinalCord"
+    },
+    {
+      "line": 1349,
+      "label": "Appendix A, SpinalCanal"
+    },
+    {
+      "line": 1355,
+      "label": "Appendix A, SpinalCord"
+    },
+    {
+      "line": 1363,
+      "label": "Appendix A, Spleen"
+    },
+    {
+      "line": 1384,
+      "label": "Appendix A, Stomach"
+    },
+    {
+      "line": 1396,
+      "label": "Appendix A, Testis_L, Testis_R"
+    },
+    {
+      "line": 1411,
+      "label": "Appendix A, Trachea"
+    },
+    {
+      "line": 1424,
+      "label": "Appendix A, Ureter_L, Ureter_R, Ureters"
+    },
+    {
+      "line": 1446,
+      "label": "Appendix A, Urethra"
+    },
+    {
+      "line": 1469,
+      "label": "Appendix A, Urethra_Prostatc"
+    },
+    {
+      "line": 1490,
+      "label": "Appendix A, Example of implementation"
+    },
+    {
+      "line": 1529,
+      "label": "References"
+    }
+  ],
+  "notes": [
+    "Appendix A is one table. Each label names the table row, which is the structure name printed in its first column.",
+    "The PDF text prints the cells of these rows out of order: Esophagus_S to Genitals, Inlet_Esophagus and Jejunum_Ileum, Larynx and Larynx_SG, SpinalCanal and SpinalCord. Their anchors follow the page layout."
+  ]
+}

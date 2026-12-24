@@ -49,12 +49,13 @@ def test_cropped_reports_equal_full_reference(synthetic_ct, tmp_path, iop, spaci
         # Count a disjoint contour outside the expected ROI box, rather than
         # clipping it away and incorrectly improving Dice.
         foreign = copy.deepcopy(roi.ContourSequence[-1])
-        origin = np.array(rt.series_data[0].ImagePositionPatient, float)
-        col, row = np.array(rt.series_data[0].ImageOrientationPatient, float).reshape(2, 3)
+        plane = next(ds for ds in rt.series_data
+                     if ds.SOPInstanceUID == foreign.ContourImageSequence[0].ReferencedSOPInstanceUID)
+        origin = np.array(plane.ImagePositionPatient, float)
+        col, row = np.array(plane.ImageOrientationPatient, float).reshape(2, 3)
         xy = np.array([[33, 2], [36, 2], [36, 4], [33, 4]])
         foreign.ContourData = (origin + xy[:, :1]*col*spacing[1] + xy[:, 1:]*row*spacing[0]).ravel().tolist()
         foreign.NumberOfContourPoints = 4
-        foreign.ContourImageSequence[0].ReferencedSOPInstanceUID = rt.series_data[0].SOPInstanceUID
         roi.ContourSequence.append(foreign)
         assert validate_roi_roundtrip(roi, image, cropped, 0, source_slices=rt.series_data) == \
             full_volume_reference(roi, image, mask, 0, source_slices=rt.series_data)

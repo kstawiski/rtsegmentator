@@ -1,0 +1,23 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. A brachytherapy applicator is in place. It rests in the uterus.",
+  "expected": {
+    "tumor_category": null,
+    "uterine_applicator": true,
+    "sex": "female"
+  },
+  "acceptable_inference": {
+    "tumor_category": [
+      "GYN"
+    ]
+  },
+  "evidence": {
+    "uterine_applicator": [
+      "A brachytherapy applicator is in place.",
+      "It rests in the uterus."
+    ],
+    "sex": [
+      "It rests in the uterus."
+    ]
+  }
+}

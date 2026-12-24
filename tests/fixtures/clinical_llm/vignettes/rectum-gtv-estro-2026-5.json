@@ -1,0 +1,9 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "nodal_or_deposit_disease": null,
+    "nodal_boost_planned": null
+  },
+  "evidence": {}
+}

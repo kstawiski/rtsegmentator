@@ -1,0 +1,34 @@
+<eSearchResult>
+<Count>27</Count><RetMax>27</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42144102</Id>
+	<Id>41532361</Id>
+	<Id>41469156</Id>
+	<Id>41314142</Id>
+	<Id>38664178</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37633499</Id>
+	<Id>37506982</Id>
+	<Id>37401187</Id>
+	<Id>37251620</Id>
+	<Id>36759200</Id>
+	<Id>36280446</Id>
+	<Id>34015368</Id>
+	<Id>33353272</Id>
+	<Id>33186618</Id>
+	<Id>32861817</Id>
+	<Id>32451312</Id>
+	<Id>28623847</Id>
+	<Id>27656107</Id>
+	<Id>25899220</Id>
+	<Id>25534278</Id>
+	<Id>23972722</Id>
+	<Id>22444999</Id>
+	<Id>24673924</Id>
+	<Id>18514340</Id>
+	<Id>17236961</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>"prostat*"[Title/Abstract] AND ("Radiotherapy"[MeSH Terms] OR "radiotherap*"[Title/Abstract] OR "radiation therap*"[Title/Abstract] OR "irradiation"[Title/Abstract] OR "SBRT"[Title/Abstract] OR "IMRT"[Title/Abstract]) AND ("recurren*"[Title/Abstract] OR "relapse*"[Title/Abstract] OR "salvage"[Title/Abstract]) AND ("target volume*"[Title/Abstract] OR "delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "CTV"[Title/Abstract] OR "GTV"[Title/Abstract]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus Statement"[Publication Type] OR ("guideline*"[Title] OR "Consensus"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "guidance"[Title]))</QueryTranslation>
+
+</eSearchResult>

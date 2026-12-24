@@ -1,0 +1,12 @@
+{
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "text": "Case review. A man with muscle-invasive bladder cancer is referred for chemoradiation. He had no previous radiotherapy. The planning CT covers the whole pelvis.",
+  "expected": {
+    "sex": "male"
+  },
+  "evidence": {
+    "sex": [
+      "A man with muscle-invasive bladder cancer is referred for chemoradiation."
+    ]
+  }
+}

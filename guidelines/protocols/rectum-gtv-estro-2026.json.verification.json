@@ -1,0 +1,57 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "rectum-gtv-estro-2026",
+  "protocol_sha256": "5f59b0cdb1c4c3a2b616739d03c5d6ca45ebb4c9f9da174baabfed287deceac4",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "notice": "optional distance",
+      "qualifier": "optional",
+      "rule_id": "gtvm-035",
+      "step": "expand_node",
+      "unit": "cm",
+      "value": 0.5,
+      "value_mm": 5,
+      "variant": "expand_supplied",
+      "volume": "CTVn"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "optional",
+        "unit": "cm",
+        "value": 0.5
+      },
+      "field": "margin_mm",
+      "locator": "gtv_tables.txt, text L6",
+      "mode": "automatic",
+      "operation": "expand drawn_GTVn",
+      "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+      "rule_id": "gtvm-035",
+      "rule_refs": [
+        {
+          "locator": "gtv_tables.txt, text L6",
+          "quote": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+          "rule_id": "gtvm-035",
+          "source_id": "pmid-41783373"
+        }
+      ],
+      "sentence": "sha256:076036969471c3f84d5654a7286c519abd229d24fbf52e80bc940648d9ee3081",
+      "source_id": "pmid-41783373",
+      "step": "expand_node",
+      "variant": "expand_supplied",
+      "volume": "CTVn"
+    }
+  ],
+  "rules_sha256": "16a8cb4605b1e7f2147f409805de79042f3fd990e00210d7635cc0a174897da7",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

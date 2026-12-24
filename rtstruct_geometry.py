@@ -4,21 +4,21 @@ rt-utils supplies the DICOM container. OpenCV uses its existing contour
 convention (pixel centres, RETR_TREE, CHAIN_APPROX_SIMPLE). Patient coordinates
 and SOP references come from the particular source image, in GDCM array order.
 """
+from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
+import warnings
 
-import cv2
 import numpy as np
 import pydicom
 from pydicom.dataset import Dataset
 from pydicom.dataelem import RawDataElement
 from pydicom.tag import Tag
 from pydicom.valuerep import format_number_as_ds
-from rt_utils import RTStructBuilder, ds_helper
-from rt_utils.utils import ROIData
 
-from dicom_series import ordered_dicom_files
 from structure_labels import roi_name, unique_roi_names
 
 
@@ -40,8 +40,18 @@ def slice_geometry(ds):
 
 def dicom_grid(source, reference):
     """Return the original GDCM grid and acquired planes without reading pixels."""
+    from dicom_series import ordered_dicom_files
     files = ordered_dicom_files(source)
     slices = [pydicom.dcmread(path, stop_before_pixels=True) for path in files]
+    return acquired_grid(slices)
+
+
+def single_plane_step(ds):
+    step = abs(float(getattr(ds, "SpacingBetweenSlices", None) or getattr(ds, "SliceThickness", 0) or 0))
+    return step if np.isfinite(step) and step > 0 else None
+
+
+def acquired_grid(slices):
     first = slices[0]
     shape = (int(first.Columns), int(first.Rows), len(slices))
     uids = [str(ds.SOPInstanceUID) for ds in slices]
@@ -70,10 +80,10 @@ def dicom_grid(source, reference):
             raise ValueError("Coincident DICOM source planes")
         affine[:3, 2] = normal * step
     else:
-        # For a single plane only its in-plane grid and origin are determined.
-        axes = np.asarray(reference.affine[:3, :3]) * np.array([-1, -1, 1])[:, None]
-        axis = int(np.argmax(np.abs(normal @ axes) / np.linalg.norm(axes, axis=0)))
-        affine[:3, 2] = normal * np.linalg.norm(axes[:, axis])
+        step = single_plane_step(first)
+        if step is None:
+            raise ValueError("Invalid single-plane DICOM spacing")
+        affine[:3, 2] = normal * step
     affine[:2] *= -1  # LPS -> RAS
     return shape, affine, slices
 
@@ -86,6 +96,7 @@ def create_rtstruct(source, model_input):
         raise ValueError("model input affine does not match the DICOM/GDCM source grid")
 
     uids = [str(ds.SOPInstanceUID) for ds in slices]
+    from rt_utils import RTStructBuilder
     rt = RTStructBuilder.create_new(dicom_series_path=str(source))
     if {str(ds.SOPInstanceUID) for ds in rt.series_data} != set(uids):
         raise ValueError("rt-utils did not load every DICOM source image")
@@ -94,16 +105,163 @@ def create_rtstruct(source, model_input):
     return rt
 
 
+RTSTRUCT_STAGING_PREFIX = ".rtstruct-partial-"
 
-def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_geometry=None):
+
+@contextmanager
+def staged_rtstruct(output):
+    """Stage beside output's directory, outside result walks, on the publication filesystem.
+
+    rt-utils appends .dcm, so the private directory contains an explicit .dcm filename.
+    A killed writer can leave this directory; neither packaging nor report readers visit it.
+    When the job folder is unusable (a mount point, an unwritable parent) staging falls back
+    to a hidden folder inside the output directory, which packaging also skips.
+    """
+    parent = Path(output).resolve().parent
+    parent.mkdir(parents=True, exist_ok=True)
+    root = parent.parent
+    if not os.access(root, os.W_OK | os.X_OK) or root.stat().st_dev != parent.stat().st_dev:
+        root = parent
+    with tempfile.TemporaryDirectory(prefix=RTSTRUCT_STAGING_PREFIX, dir=root) as work:
+        yield Path(work) / "partial.dcm"
+
+
+def validate_image_reference(reference, source_images):
+    """Require a selected source image and either of its recorded SOP classes."""
+    uid = str(getattr(reference, "ReferencedSOPInstanceUID", ""))
+    if uid not in source_images:
+        raise ValueError("RTSTRUCT references missing or foreign source images")
+    image = source_images[uid]
+    classes = {str(value) for value in (
+        getattr(image, "SOPClassUID", ""),
+        getattr(getattr(image, "file_meta", None), "MediaStorageSOPClassUID", "")) if value}
+    if str(getattr(reference, "ReferencedSOPClassUID", "")) not in classes:
+        raise ValueError("RTSTRUCT referenced image SOP class mismatch")
+    return uid
+
+
+def validate_reference_identity(ds, source_slices):
+    """Check saved frame, study, series and image references against selected sources."""
+    frames = {str(image.FrameOfReferenceUID) for image in source_slices}
+    series = {str(image.SeriesInstanceUID) for image in source_slices}
+    studies = {str(image.StudyInstanceUID) for image in source_slices}
+    # Patient text is not compared. rt-utils always writes ISO_IR 100, so a name outside Latin-1
+    # (Polish names, for example) is saved with replacement characters and could never match.
+    if str(getattr(ds, "StudyInstanceUID", "") or "") not in studies:
+        raise ValueError("RTSTRUCT top-level StudyInstanceUID identity mismatch")
+    images = {str(image.SOPInstanceUID): image for image in source_slices}
+    if len(frames) != 1 or len(series) != 1 or len(studies) != 1:
+        raise ValueError("Inconsistent DICOM source frame, study or series identity")
+    frame, = frames
+    series_uid, = series
+    study_uid, = studies
+    hierarchy_images = set()
+    # RT Structure Set IOD stores the required frame identity in its sequences;
+    # rt-utils does not write the optional top-level FrameOfReferenceUID.
+    if hasattr(ds, "FrameOfReferenceUID") and str(ds.FrameOfReferenceUID) != frame:
+        raise ValueError("RTSTRUCT frame identity mismatch")
+    references = getattr(ds, "ReferencedFrameOfReferenceSequence", [])
+    if not references:
+        raise ValueError("RTSTRUCT missing frame references")
+    for reference in references:
+        if str(getattr(reference, "FrameOfReferenceUID", "")) != frame:
+            raise ValueError("RTSTRUCT referenced frame identity mismatch")
+        studies = getattr(reference, "RTReferencedStudySequence", [])
+        if not studies:
+            raise ValueError("RTSTRUCT missing referenced study")
+        for study in studies:
+            if str(getattr(study, "ReferencedSOPInstanceUID", "")) != study_uid:
+                raise ValueError("RTSTRUCT referenced study identity mismatch")
+            entries = getattr(study, "RTReferencedSeriesSequence", [])
+            if not entries:
+                raise ValueError("RTSTRUCT missing series references")
+            for entry in entries:
+                if str(getattr(entry, "SeriesInstanceUID", "")) != series_uid:
+                    raise ValueError("RTSTRUCT referenced series identity mismatch")
+                image_refs = getattr(entry, "ContourImageSequence", [])
+                if not image_refs:
+                    raise ValueError("RTSTRUCT missing hierarchy image references")
+                for image_ref in image_refs:
+                    hierarchy_images.add(validate_image_reference(image_ref, images))
+    for roi in getattr(ds, "ROIContourSequence", []):
+        for contour in getattr(roi, "ContourSequence", []):
+            for image_ref in getattr(contour, "ContourImageSequence", []):
+                uid = validate_image_reference(image_ref, images)
+                if uid not in hierarchy_images:
+                    raise ValueError("RTSTRUCT contour image missing from series hierarchy")
+    for roi in getattr(ds, "StructureSetROISequence", []):
+        if str(getattr(roi, "ReferencedFrameOfReferenceUID", "")) != frame:
+            raise ValueError("RTSTRUCT ROI frame identity mismatch")
+
+
+def validate_roi_completeness(rois, contours, expected_names):
+    """Require exactly one saved ROI and contour set per expected structure."""
+    names = {int(roi.ROINumber): str(roi.ROIName) for roi in rois}
+    numbers = [int(roi.ReferencedROINumber) for roi in contours]
+    if (len(rois) != len(expected_names) or len(contours) != len(expected_names)
+            or len(names) != len(rois) or set(names.values()) != set(expected_names)
+            or len(set(numbers)) != len(numbers) or set(numbers) != set(names)):
+        raise ValueError("RTSTRUCT ROI count or identity does not match non-empty inputs")
+
+
+
+def _simple_pieces(plane, polygons):
+    """Split pinches and shared walls into disjoint pixel-centre boxes.
+
+    OpenCV may visit a boundary pixel twice, even on a straight segment
+    compressed by CHAIN_APPROX_SIMPLE. Such outlines are ambiguous under
+    CLOSED_PLANAR union with strict containment.
+    """
+    import cv2
+    if all(len(p) <= 2 for p in polygons):
+        return polygons
+    full, _ = cv2.findContours(plane, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    points = []
+    for path, simple in zip(full, polygons):
+        # Lines run back along themselves. A three-pixel bend is two
+        # such segments. Neither has an enclosed region to split.
+        if len(simple) <= 2:
+            continue
+        if len(path) == 4 and (np.array_equal(path[1], path[3]) or np.array_equal(path[0], path[2])):
+            continue
+        points.append(path[:, 0, :])
+    if not points:
+        return polygons
+    points = np.concatenate(points)
+    if len(np.unique(points[:, 1] * plane.shape[1] + points[:, 0])) == len(points):
+        return polygons
+    boxes = []
+    previous = {}
+    for y, row in enumerate(plane):
+        runs = np.flatnonzero(np.diff(row, prepend=0, append=0)).reshape(-1, 2)
+        current = {}
+        for x, stop in runs:
+            key = (x, stop)
+            if key in previous:
+                box = previous[key]
+                box[3] = y
+            else:
+                box = [x, y, stop-1, y]
+                boxes.append(box)
+            current[key] = box
+        previous = current
+    return [np.array(list(dict.fromkeys([(x, y), (u, y), (u, v), (x, v)])), dtype=np.int32)[:, None, :]
+            for x, y, u, v in boxes]
+
+
+def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_geometry=None,
+            interpreted_type=None, simple_contours=False):
     """Add a [column,row,slice] box at its source offset; False if no contour exists."""
+    import cv2
     contours = []
     lower, upper = np.full(3, np.inf), np.full(3, -np.inf)
     ox, oy, oz = offset
     for k in range(mask.shape[2]):
         ds = rt.series_data[k + oz]
-        polygons, _ = cv2.findContours(mask[:, :, k].T.astype(np.uint8),
-                                      cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+        plane = mask[:, :, k].T.astype(np.uint8)
+        polygons, _ = cv2.findContours(plane, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+        if simple_contours:
+            polygons = _simple_pieces(plane, polygons)
         origin, column, row = (slice_geometry(ds) if plane_geometry is None
                                else plane_geometry[k + oz])
         for polygon in polygons:
@@ -140,6 +298,8 @@ def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_g
         return False
 
     number = len(rt.ds.StructureSetROISequence) + 1
+    from rt_utils import ds_helper
+    from rt_utils.utils import ROIData
     roi_data = ROIData(mask.transpose(1, 0, 2), color, number, str(name),
                        rt.series_data[0].FrameOfReferenceUID)
     rt.ds.StructureSetROISequence.append(ds_helper.create_structure_set_roi(roi_data))
@@ -148,7 +308,10 @@ def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_g
     geometry.ROIDisplayColor = color
     geometry.ContourSequence = contours
     rt.ds.ROIContourSequence.append(geometry)
-    rt.ds.RTROIObservationsSequence.append(ds_helper.create_rtroi_observation(roi_data))
+    observation = ds_helper.create_rtroi_observation(roi_data)
+    if interpreted_type is not None:
+        observation.RTROIInterpretedType = interpreted_type
+    rt.ds.RTROIObservationsSequence.append(observation)
     if bounds_out is not None:
         # Every linear-coordinate extremum of foreground pixels lies on its
         # contour, including points/lines and interior/exterior boundaries.
@@ -179,3 +342,7 @@ def report_omissions(output, omitted):
         # publishes these structured notes in metadata and the result ZIP.
         print("RTSTRUCT_CONVERSION_NOTE " + json.dumps({
             "output": Path(output).name, "omitted_rois": omitted}), file=sys.stderr, flush=True)
+        for roi in omitted:
+            if roi["voxels"] == 0:
+                warnings.warn(f"RTSTRUCT empty structure: {roi['name']} (0 voxels)",
+                              UserWarning, stacklevel=2)

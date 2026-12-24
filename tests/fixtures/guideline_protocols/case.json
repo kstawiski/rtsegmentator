@@ -1,0 +1,15 @@
+{
+  "schema": "rtsegmentator.clinical-facts",
+  "schema_version": "1.0",
+  "protocol_id": "synthetic-switch",
+  "facts": {
+    "enabled": true
+  },
+  "basis": {
+    "enabled": "Test flag"
+  },
+  "parameter_selections": {
+    "size": 1
+  },
+  "declarations": {}
+}

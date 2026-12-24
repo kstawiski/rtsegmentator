@@ -1,0 +1,2649 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "pelvic-oar-ghg-2020",
+  "title": "Global Harmonization Group consensus on organs at risk (2020), pelvic organs",
+  "site": "Pelvis",
+  "setting": "Radiotherapy clinical trials in adults, with any delivery technique",
+  "encoded_on": "2026-12-24",
+  "source_id": "pmid-32504762",
+  "topic": "pelvic-oar",
+  "encoder_notes": "This checklist covers the pelvic organs of Appendix A. The paper defines and names the organs. It does not say which ones a plan needs, so draw those that your plan or trial asks for. Advice on checking and naming contours is under Bladder. Appendix A gives no guidance for the prostate, seminal vesicles, uterus, vagina, sacrum or bone marrow. It also defines Duodenum, SpinalCanal and Skin, which this checklist leaves out. The RTOG pelvic atlas and the ESTRO rectal cancer guideline have their own checklists. Copied contours come from segmentation models and need review.",
+  "facts": {
+    "sex": {
+      "scope": "protocol",
+      "type": "enum",
+      "question": "What is the patient's sex?",
+      "values": [
+        "male",
+        "female"
+      ],
+      "labels": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "note": "Appendix A defines the genitals separately for each sex. Ovaries apply to women. Testes, penile bulb and prostatic urethra apply to men.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-009",
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:fe799d156000aae167c8234b65f753fa40cca4b0f21a8a42142c3dec10f38580"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-010",
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:9ebbbe69545019f55d2db34aa089baf5e41e95df841687334c83ccd50be059da"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-018",
+          "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+          "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-019",
+          "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+          "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-022",
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-025",
+          "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+          "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+        }
+      ]
+    },
+    "bowel_structures": {
+      "scope": "protocol",
+      "kind": "policy",
+      "type": "enum_set",
+      "question": "Which bowel structures will be contoured?",
+      "note": "The paper encourages investigators to choose the structures that suit the treatment protocol. Some of them overlap. Appendix A also defines the duodenum on its own, which this pelvic checklist leaves out.",
+      "values": [
+        "bowel",
+        "bowel_large",
+        "bowel_small",
+        "jejunum_ileum",
+        "colon_sigmoid",
+        "canal_anal",
+        "bowel_space"
+      ],
+      "labels": {
+        "bowel": "Small and large bowel in one contour",
+        "bowel_large": "Large bowel with the sigmoid colon",
+        "bowel_small": "Small bowel with the duodenum",
+        "jejunum_ileum": "Jejunum and ileum in one contour",
+        "colon_sigmoid": "Sigmoid colon",
+        "canal_anal": "Anal canal",
+        "bowel_space": "Space that the bowel may occupy"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir-001",
+          "locator": "Bowel nomenclature and Discussion, text L93",
+          "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-002",
+          "locator": "Appendix A, consensus contouring guidance, text L82-90",
+          "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-003",
+          "locator": "Appendix A, consensus contouring guidance, text L102-111",
+          "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-004",
+          "locator": "Appendix A, consensus contouring guidance, text L123-131",
+          "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-005",
+          "locator": "Appendix A, consensus contouring guidance, text L261-269",
+          "quote": "sha256:6472c774b3522f0bd7d2ac9f4245db64bf208d3d6e5d07ffbc0d62207d6add3d"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-007",
+          "locator": "Appendix A, consensus contouring guidance, text L359-368",
+          "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-012",
+          "locator": "Appendix A, consensus contouring guidance, text L788-795",
+          "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-021",
+          "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+          "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de"
+        }
+      ]
+    },
+    "plexus_sides": {
+      "scope": "protocol",
+      "kind": "policy",
+      "type": "enum",
+      "question": "Will the lumbosacral plexus be one structure or one for each side?",
+      "values": [
+        "together",
+        "separate"
+      ],
+      "labels": {
+        "together": "One structure for both sides",
+        "separate": "A left and a right structure"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-013",
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mirm-008",
+          "locator": "mir.txt, text L110",
+          "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444"
+        }
+      ]
+    }
+  },
+  "parameters": {},
+  "anatomy": {
+    "Figure_6": {
+      "definition_match": "unavailable",
+      "definition_note": "Panel D shows how the whole-bowel structures and their parts relate to each other.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mirm-005",
+          "locator": "mir.txt, text L97",
+          "quote": "sha256:9f00de081559747ef6702ecbeb18050aa5e237168addeb8672cc3e31992f400f"
+        }
+      ]
+    }
+  },
+  "volumes": [],
+  "organs_at_risk": {
+    "bladder": {
+      "name": "Bladder",
+      "definition_match": "approximation",
+      "definition_note": "Check the base, the dome and the outer wall on the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-001",
+          "locator": "Appendix A, consensus contouring guidance, text L60-61",
+          "quote": "sha256:6080042fc060743ec6608d7eafdda445a759833e12ddf6708da0569815a259d6"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the whole bladder, from its base to its dome. The outer bladder wall is the lateral limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-001",
+              "locator": "Appendix A, consensus contouring guidance, text L60-61",
+              "quote": "sha256:6080042fc060743ec6608d7eafdda445a759833e12ddf6708da0569815a259d6"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The guidance was written for clinical trials in adults.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-002",
+              "locator": "mir.txt, text L30",
+              "quote": "sha256:bc4a0a7440b0484b23c2faf29586a2f2f986f6a49379b3935b410a55817043e3"
+            }
+          ]
+        },
+        {
+          "text": "Confirm every contour on all viewing planes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-004",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:238276f5177303e2c405d75a6627ee75acaf3fdc8686363adb973591a51f2113"
+            }
+          ]
+        },
+        {
+          "text": "Review the final contours on the primary dataset, because registration errors and image artefacts affect accuracy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-004",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:238276f5177303e2c405d75a6627ee75acaf3fdc8686363adb973591a51f2113"
+            }
+          ]
+        },
+        {
+          "text": "The definitions cover whole organs.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-006",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:68e0e8ae479330618c3ce71fc4dd9a9aaa7f9e7835746070f5497015c26985f9"
+            }
+          ]
+        },
+        {
+          "text": "A trial protocol may ask for part of an organ, or may set how far beyond the PTV to contour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-006",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:68e0e8ae479330618c3ce71fc4dd9a9aaa7f9e7835746070f5497015c26985f9"
+            }
+          ]
+        },
+        {
+          "text": "A tilde (~) at the end of a structure name marks an organ that is only partly contoured.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-006",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:68e0e8ae479330618c3ce71fc4dd9a9aaa7f9e7835746070f5497015c26985f9"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-006",
+              "locator": "mir.txt, text L123",
+              "quote": "sha256:eb7372b7f8a075a86fe813cadb8b6aebcc6c7108d02dc32de81b467d129372da"
+            }
+          ]
+        },
+        {
+          "text": "A partly contoured organ suits point dose reporting, not volumetric dose reporting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-006",
+              "locator": "mir.txt, text L125",
+              "quote": "sha256:68e0e8ae479330618c3ce71fc4dd9a9aaa7f9e7835746070f5497015c26985f9"
+            }
+          ]
+        },
+        {
+          "text": "Mark the side of a paired organ with _L or _R at the end of the name, not with contra- or ipsi- in front.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-005",
+              "locator": "mir.txt, text L120",
+              "quote": "sha256:84d04991996b5440602dfc91b83e6b121528e2ed617fedff13f3c79cfbbfd312"
+            }
+          ]
+        }
+      ]
+    },
+    "bowel": {
+      "name": "Bowel",
+      "definition_match": "unavailable",
+      "definition_note": "The CT model gives the small bowel, the duodenum and the colon as separate masks.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-002",
+          "locator": "Appendix A, consensus contouring guidance, text L82-90",
+          "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+        }
+      ],
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "bowel"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-002",
+            "locator": "Appendix A, consensus contouring guidance, text L82-90",
+            "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the small and large bowel as one contour. The small bowel part is the duodenum, jejunum and ileum. The large bowel part is the caecum and the ascending, transverse, descending and sigmoid colon.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-002",
+              "locator": "Appendix A, consensus contouring guidance, text L82-90",
+              "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Start at the pylorus. Stop at the recto-sigmoid junction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-002",
+              "locator": "Appendix A, consensus contouring guidance, text L82-90",
+              "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the bowel wall. Include the bowel contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-002",
+              "locator": "Appendix A, consensus contouring guidance, text L82-90",
+              "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+            }
+          ]
+        },
+        {
+          "reason": "Some small bowel can lie in the lower pelvis, below the recto-sigmoid junction. Make sure it is included.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-002",
+              "locator": "Appendix A, consensus contouring guidance, text L82-90",
+              "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "For the space that the bowel may occupy, use Spc_Bowel instead.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-002",
+              "locator": "Appendix A, consensus contouring guidance, text L82-90",
+              "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1326-1327",
+              "quote": "sha256:8cde4c1162c81adf630eb12417bae7ba0de28804a3bd5a122b8b5c2cd345facd"
+            }
+          ]
+        }
+      ]
+    },
+    "bowel_large": {
+      "name": "Bowel_Large",
+      "definition_match": "approximation",
+      "definition_note": "Check both ends of the model contour. Remove the rectum below the recto-sigmoid junction if the mask includes it.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-003",
+          "locator": "Appendix A, consensus contouring guidance, text L102-111",
+          "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "colon"
+      },
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "bowel_large"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-003",
+            "locator": "Appendix A, consensus contouring guidance, text L102-111",
+            "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the caecum and the ascending, transverse, descending and sigmoid colon as one contour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-003",
+              "locator": "Appendix A, consensus contouring guidance, text L102-111",
+              "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Start at the ileocaecal junction. Stop at the recto-sigmoid junction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-003",
+              "locator": "Appendix A, consensus contouring guidance, text L102-111",
+              "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the wall. Include the large bowel contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-003",
+              "locator": "Appendix A, consensus contouring guidance, text L102-111",
+              "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Contents, haustra, sacculations and appendices epiploicae help to tell large bowel from small bowel.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-003",
+              "locator": "Appendix A, consensus contouring guidance, text L102-111",
+              "quote": "sha256:d50bb83698488eac41a2414ff9b6ec5c48f17ef814962ed3f66c2dbd5ff38ebd"
+            }
+          ]
+        }
+      ]
+    },
+    "bowel_small": {
+      "name": "Bowel_Small",
+      "definition_match": "unavailable",
+      "definition_note": "The small bowel mask of the CT model leaves out the duodenum.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-004",
+          "locator": "Appendix A, consensus contouring guidance, text L123-131",
+          "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+        }
+      ],
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "bowel_small"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-004",
+            "locator": "Appendix A, consensus contouring guidance, text L123-131",
+            "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the duodenum, jejunum and ileum as one contour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-004",
+              "locator": "Appendix A, consensus contouring guidance, text L123-131",
+              "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Start at the pylorus. Stop at the ileocaecal junction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-004",
+              "locator": "Appendix A, consensus contouring guidance, text L123-131",
+              "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+            }
+          ]
+        },
+        {
+          "reason": "Some small bowel can lie in the lower pelvis, below the recto-sigmoid junction. Make sure it is included.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-004",
+              "locator": "Appendix A, consensus contouring guidance, text L123-131",
+              "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the wall. Include the small bowel contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-004",
+              "locator": "Appendix A, consensus contouring guidance, text L123-131",
+              "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Contents and valvulae conniventes help to tell small bowel from large bowel.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-004",
+              "locator": "Appendix A, consensus contouring guidance, text L123-131",
+              "quote": "sha256:f1c8ba0ed9e4e053e408c3458485b10dad4d6443880c005b1f39446401941205"
+            }
+          ]
+        }
+      ]
+    },
+    "canal_anal": {
+      "name": "Canal_Anal",
+      "definition_match": "unavailable",
+      "definition_note": "No CT mask of the anal canal is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-005",
+          "locator": "Appendix A, consensus contouring guidance, text L261-269",
+          "quote": "sha256:6472c774b3522f0bd7d2ac9f4245db64bf208d3d6e5d07ffbc0d62207d6add3d"
+        }
+      ],
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "canal_anal"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-005",
+            "locator": "Appendix A, consensus contouring guidance, text L261-269",
+            "quote": "sha256:6472c774b3522f0bd7d2ac9f4245db64bf208d3d6e5d07ffbc0d62207d6add3d"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Start at the anorectal junction. This is where the perirectal fat disappears and where the levator muscles and the puborectalis sling insert.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-005",
+              "locator": "Appendix A, consensus contouring guidance, text L261-264",
+              "quote": "sha256:9540028d1427ccc1e08fb7d51c9f2204c8fa40f0f980b5b0874ab795eebcd13b"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Continue down to the anal verge.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-005",
+              "locator": "Appendix A, consensus contouring guidance, text L265",
+              "quote": "sha256:5e5acc12e8d1d6058d1896354ce167ac15402f5216c1c2485aa398fd6a29922a"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the anal wall. Include the sphincter muscles and the anal contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-005",
+              "locator": "Appendix A, consensus contouring guidance, text L261-269",
+              "quote": "sha256:6472c774b3522f0bd7d2ac9f4245db64bf208d3d6e5d07ffbc0d62207d6add3d"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Coronal views show the levator muscles and the puborectalis sling best.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-005",
+              "locator": "Appendix A, consensus contouring guidance, text L261-264",
+              "quote": "sha256:9540028d1427ccc1e08fb7d51c9f2204c8fa40f0f980b5b0874ab795eebcd13b"
+            }
+          ]
+        },
+        {
+          "text": "A radio-opaque marker may be used to show the outer end of the canal.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-005",
+              "locator": "Appendix A, consensus contouring guidance, text L266-267",
+              "quote": "sha256:ee47e43e3a9139692d1113f00be665395dc42d3d51ab49fb8184bc78f7ad1a9a"
+            }
+          ]
+        }
+      ]
+    },
+    "caudaequina": {
+      "name": "CaudaEquina",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the thecal sac is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-006",
+          "locator": "Appendix A, consensus contouring guidance, text L278-287",
+          "quote": "sha256:3bbb6a6284c4c2abe8bcb7b2cc57c9aa647f8024a5d33d6f3d1557bd5683751f"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Draw the thecal sac inside the spinal canal.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-006",
+              "locator": "Appendix A, consensus contouring guidance, text L278-287",
+              "quote": "sha256:3bbb6a6284c4c2abe8bcb7b2cc57c9aa647f8024a5d33d6f3d1557bd5683751f"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the lower end of the spinal cord, usually at the level of the L1–2 vertebral bodies. The cord thickens here into the conus medullaris, which can serve as a landmark.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-006",
+              "locator": "Appendix A, consensus contouring guidance, text L280-283",
+              "quote": "sha256:0e4207ec6acc6dd946ad0643346177c831609e5201f3b32e63e4c29d3ab32732"
+            }
+          ]
+        },
+        {
+          "reason": "Stop where the thecal sac ends, usually at the lower limit of the first sacral vertebral body. It is not unusual for the sac to reach the lower limit of S2 or beyond.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-006",
+              "locator": "Appendix A, consensus contouring guidance, text L284-286",
+              "quote": "sha256:e067b017cff952ffc050a4401805e39868337a0d0d4680869c9a109448833c5f"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "MRI defines the thecal sac best.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-006",
+              "locator": "Appendix A, consensus contouring guidance, text L278-287",
+              "quote": "sha256:3bbb6a6284c4c2abe8bcb7b2cc57c9aa647f8024a5d33d6f3d1557bd5683751f"
+            }
+          ]
+        },
+        {
+          "text": "The guidance may not suit a plan that optimises the whole SpinalCanal with a dose constraint meant for CaudaEquina.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-003",
+              "locator": "mir.txt, text L124",
+              "quote": "sha256:73b769fd7072df5145646a130685ae29cf576678661dfc5d9e357010c32baed6"
+            }
+          ]
+        },
+        {
+          "text": "For such a plan, the group recommends either its own definitions and names or names developed for that trial.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-003",
+              "locator": "mir.txt, text L124",
+              "quote": "sha256:73b769fd7072df5145646a130685ae29cf576678661dfc5d9e357010c32baed6"
+            }
+          ]
+        }
+      ]
+    },
+    "colon_sigmoid": {
+      "name": "Colon_Sigmoid",
+      "definition_match": "approximation",
+      "definition_note": "Check the junctions with the descending colon and the rectum on the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-007",
+          "locator": "Appendix A, consensus contouring guidance, text L359-368",
+          "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "sigmoid"
+      },
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "colon_sigmoid"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-007",
+            "locator": "Appendix A, consensus contouring guidance, text L359-368",
+            "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Start where the sigmoid meets the descending colon. The medial curve of the colon at the level of the left iliac crest can help to find it.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-007",
+              "locator": "Appendix A, consensus contouring guidance, text L361-363",
+              "quote": "sha256:0ba6345d763e52a48ed792c8135557db2a1b932b87386b793322f47f18fd6781"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Stop at the recto-sigmoid junction. It lies approximately at the S3 vertebral body.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-007",
+              "locator": "Appendix A, consensus contouring guidance, text L364-366",
+              "quote": "sha256:eb2b3912fd68143ae0891f2d2f730d2fd61e8895f29eaeadb13c7cf103081db0"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the wall. Include the sigmoid contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-007",
+              "locator": "Appendix A, consensus contouring guidance, text L359-368",
+              "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Sagittal views show the recto-sigmoid junction best.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-007",
+              "locator": "Appendix A, consensus contouring guidance, text L364-366",
+              "quote": "sha256:eb2b3912fd68143ae0891f2d2f730d2fd61e8895f29eaeadb13c7cf103081db0"
+            }
+          ]
+        },
+        {
+          "text": "The sigmoid colon is S-shaped and moves on its own mesentery.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-007",
+              "locator": "Appendix A, consensus contouring guidance, text L359-368",
+              "quote": "sha256:81f2411f485faf009e525b49caa8b420b7a9c46c46ca0d940260d5502f88804a"
+            }
+          ]
+        }
+      ]
+    },
+    "femurheadneck_l": {
+      "name": "FemurHeadNeck_L",
+      "definition_match": "approximation",
+      "definition_note": "The mask covers the whole femur in the scan. Remove the shaft below the lower limit of the lesser trochanter.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-008",
+          "locator": "mir1_tables.txt, text L7",
+          "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_left"
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the left femoral head and neck separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        },
+        {
+          "reason": "Include the ball of the femur, the neck, the greater trochanter and the upper shaft. Stop at the lower limit of the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        },
+        {
+          "reason": "Contour on bone windows.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 3 lists FemurHeadNeck among the new names that AAPM TG 263 does not have.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-003",
+              "locator": "mir.txt, Discussion, text L117",
+              "quote": "sha256:9d1caa9f4c12e7aee98fd2cd9c033bfa0619e26657637fb8cf005174b15a0051"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-006",
+              "locator": "mir.txt, text L5",
+              "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-007",
+              "locator": "mir.txt, text L109",
+              "quote": "sha256:45773494c9949d29b08094b8d3075714da5831ed5d0bad458092187a6a68e932"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-009",
+              "locator": "mir.txt, text L117",
+              "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0"
+            }
+          ]
+        }
+      ]
+    },
+    "femurheadneck_r": {
+      "name": "FemurHeadNeck_R",
+      "definition_match": "approximation",
+      "definition_note": "The mask covers the whole femur in the scan. Remove the shaft below the lower limit of the lesser trochanter.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-008",
+          "locator": "mir1_tables.txt, text L7",
+          "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_right"
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the right femoral head and neck separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        },
+        {
+          "reason": "Include the ball of the femur, the neck, the greater trochanter and the upper shaft. Stop at the lower limit of the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        },
+        {
+          "reason": "Contour on bone windows.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-008",
+              "locator": "mir1_tables.txt, text L7",
+              "quote": "sha256:cd34b9e6237aff26827e2ed9bdf2a245d66b08bf842ea24aef76b760a52086d9"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 3 lists FemurHeadNeck among the new names that AAPM TG 263 does not have.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-003",
+              "locator": "mir.txt, Discussion, text L117",
+              "quote": "sha256:9d1caa9f4c12e7aee98fd2cd9c033bfa0619e26657637fb8cf005174b15a0051"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-006",
+              "locator": "mir.txt, text L5",
+              "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-007",
+              "locator": "mir.txt, text L109",
+              "quote": "sha256:45773494c9949d29b08094b8d3075714da5831ed5d0bad458092187a6a68e932"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-009",
+              "locator": "mir.txt, text L117",
+              "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0"
+            }
+          ]
+        }
+      ]
+    },
+    "genitals": {
+      "name": "Genitals",
+      "definition_match": "unavailable",
+      "definition_note": "Appendix A gives one definition for women and one for men. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-009",
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:fe799d156000aae167c8234b65f753fa40cca4b0f21a8a42142c3dec10f38580"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-010",
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:9ebbbe69545019f55d2db34aa089baf5e41e95df841687334c83ccd50be059da"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-011",
+          "locator": "mir1_tables.txt, text L9",
+          "quote": "sha256:65189fd095fb3c8d62090820b1c1756a41f9f1e54aa90956e0e174ef0ea42f31"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "In a woman, include the clitoris, the labia majora and minora, the mons pubis and the fat around them.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-009",
+              "locator": "mir1_tables.txt, text L9",
+              "quote": "sha256:f2a4c37d18cbf1e506954d75c0babec21e36a50fdd98a9141b1071120e38f541"
+            }
+          ]
+        },
+        {
+          "reason": "In a man, include the whole penis, the scrotum, the perineal body and the fat around them.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-010",
+              "locator": "mir1_tables.txt, text L9",
+              "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf"
+            }
+          ]
+        },
+        {
+          "reason": "Extend to the inguinal creases on both sides. Midway through the symphysis pubis is a useful landmark for the upper border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-011",
+              "locator": "mir1_tables.txt, text L9",
+              "quote": "sha256:65189fd095fb3c8d62090820b1c1756a41f9f1e54aa90956e0e174ef0ea42f31"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Consider MRI co-registration to support the drawing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-011",
+              "locator": "mir1_tables.txt, text L9",
+              "quote": "sha256:65189fd095fb3c8d62090820b1c1756a41f9f1e54aa90956e0e174ef0ea42f31"
+            }
+          ]
+        }
+      ]
+    },
+    "jejunum_ileum": {
+      "name": "Jejunum_Ileum",
+      "definition_match": "approximation",
+      "definition_note": "The model labels the duodenum separately. Check both ends of the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-012",
+          "locator": "Appendix A, consensus contouring guidance, text L788-795",
+          "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+        },
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mirm-001",
+          "locator": "mir1.txt, text L781-783",
+          "quote": "sha256:85bf1751804832c95d0edea2f5801d99dd4e3d6c161eb6d93c850fffcc901595"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "small_bowel"
+      },
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "jejunum_ileum"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-012",
+            "locator": "Appendix A, consensus contouring guidance, text L788-795",
+            "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the jejunum and the ileum as one contour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-001",
+              "locator": "mir1.txt, text L781-783",
+              "quote": "sha256:85bf1751804832c95d0edea2f5801d99dd4e3d6c161eb6d93c850fffcc901595"
+            }
+          ],
+          "anatomy": "Figure_6"
+        },
+        {
+          "reason": "Start at the duodenojejunal junction (ligament of Treitz), at the upper border of the L2 vertebral body. Stop at the ileocaecal junction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-012",
+              "locator": "Appendix A, consensus contouring guidance, text L788-795",
+              "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+            }
+          ]
+        },
+        {
+          "reason": "Stay close to the outer surface of the wall. Include the bowel contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-012",
+              "locator": "Appendix A, consensus contouring guidance, text L788-795",
+              "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The two parts are combined because the border between them is hard to see on CT or MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-001",
+              "locator": "mir1.txt, text L781-783",
+              "quote": "sha256:85bf1751804832c95d0edea2f5801d99dd4e3d6c161eb6d93c850fffcc901595"
+            }
+          ]
+        },
+        {
+          "text": "Contents and valvulae conniventes help to tell the jejunum and ileum from large bowel.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-012",
+              "locator": "Appendix A, consensus contouring guidance, text L788-795",
+              "quote": "sha256:2fed2d5d92ea5c3202e205c19d361cd3ed2a7a1f5195c1e4a2fcacc1d5363298"
+            }
+          ]
+        }
+      ]
+    },
+    "lumbsacplexs": {
+      "name": "LumbSacPlexs",
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-013",
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "plexus_sides",
+          "value": "together"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-013",
+            "locator": "Appendix A, consensus contouring guidance, text L964-968",
+            "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the whole lumbosacral plexus as one structure, with the nerve roots of both sides.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the L4 nerve root. Stop at the uppermost part of the femoral neck.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "For the L4 nerve root, include the space that has the psoas muscle in front and lateral. The facet joint/posterior vertebral body elements are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-014",
+              "locator": "mir1.txt, text L969-971",
+              "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783"
+            }
+          ]
+        },
+        {
+          "reason": "For the L5 nerve root, the common iliac vein and the psoas muscle are in front. The iliacus muscle is lateral. The vertebral body and the sacrum are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-029",
+              "locator": "mir1.txt, text L971-974",
+              "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca"
+            }
+          ]
+        },
+        {
+          "reason": "Below the L5 foramen, use the sacroiliac joint as the lateral border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-015",
+              "locator": "mir1.txt, text L975-976",
+              "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2"
+            }
+          ]
+        },
+        {
+          "reason": "From the first sacral foramen, the plexus and the first sacral nerve root lie between the iliac vessels in front and the piriformis muscle behind. The iliacus muscle/iliac wing is lateral.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-030",
+              "locator": "mir1.txt, text L976-979",
+              "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9"
+            }
+          ]
+        },
+        {
+          "reason": "At the lower margin of the greater sciatic foramen, the obturator internus muscle/ischial spine is in front. The piriformis muscle is lateral. The gluteus maximus muscle is behind. The medial part of the obturator internus muscle is the medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-016",
+              "locator": "Appendix A, consensus contouring guidance, text L981-985",
+              "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d"
+            }
+          ]
+        },
+        {
+          "reason": "Below the piriformis muscle, contour between the obturator internus in front and the gluteus maximus behind. The medial and lateral extent should be 1–2 cm long.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-017",
+              "locator": "Appendix A, consensus contouring guidance, text L986-989",
+              "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 3 lists the LumbSacPlex names among the new names that AAPM TG 263 does not have.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-006",
+              "locator": "mir.txt, text L5",
+              "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-008",
+              "locator": "mir.txt, text L110",
+              "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-009",
+              "locator": "mir.txt, text L117",
+              "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0"
+            }
+          ]
+        },
+        {
+          "text": "LumbSacPlexs replaces SacralPlex, because contouring guidance already exists for the lumbosacral plexus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-007",
+              "locator": "mir.txt, Discussion, text L117",
+              "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3"
+            }
+          ]
+        }
+      ]
+    },
+    "lumbsacplex_l": {
+      "name": "LumbSacPlex_L",
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-013",
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "plexus_sides",
+          "value": "separate"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-013",
+            "locator": "Appendix A, consensus contouring guidance, text L964-968",
+            "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the left side of the lumbosacral plexus, with its nerve roots.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the L4 nerve root. Stop at the uppermost part of the femoral neck.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "For the L4 nerve root, include the space that has the psoas muscle in front and lateral. The facet joint/posterior vertebral body elements are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-014",
+              "locator": "mir1.txt, text L969-971",
+              "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783"
+            }
+          ]
+        },
+        {
+          "reason": "For the L5 nerve root, the common iliac vein and the psoas muscle are in front. The iliacus muscle is lateral. The vertebral body and the sacrum are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-029",
+              "locator": "mir1.txt, text L971-974",
+              "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca"
+            }
+          ]
+        },
+        {
+          "reason": "Below the L5 foramen, use the sacroiliac joint as the lateral border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-015",
+              "locator": "mir1.txt, text L975-976",
+              "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2"
+            }
+          ]
+        },
+        {
+          "reason": "From the first sacral foramen, the plexus and the first sacral nerve root lie between the iliac vessels in front and the piriformis muscle behind. The iliacus muscle/iliac wing is lateral.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-030",
+              "locator": "mir1.txt, text L976-979",
+              "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9"
+            }
+          ]
+        },
+        {
+          "reason": "At the lower margin of the greater sciatic foramen, the obturator internus muscle/ischial spine is in front. The piriformis muscle is lateral. The gluteus maximus muscle is behind. The medial part of the obturator internus muscle is the medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-016",
+              "locator": "Appendix A, consensus contouring guidance, text L981-985",
+              "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d"
+            }
+          ]
+        },
+        {
+          "reason": "Below the piriformis muscle, contour between the obturator internus in front and the gluteus maximus behind. The medial and lateral extent should be 1–2 cm long.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-017",
+              "locator": "Appendix A, consensus contouring guidance, text L986-989",
+              "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 3 lists the LumbSacPlex names among the new names that AAPM TG 263 does not have.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-006",
+              "locator": "mir.txt, text L5",
+              "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-008",
+              "locator": "mir.txt, text L110",
+              "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-009",
+              "locator": "mir.txt, text L117",
+              "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0"
+            }
+          ]
+        },
+        {
+          "text": "LumbSacPlexs replaces SacralPlex, because contouring guidance already exists for the lumbosacral plexus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-007",
+              "locator": "mir.txt, Discussion, text L117",
+              "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3"
+            }
+          ]
+        }
+      ]
+    },
+    "lumbsacplex_r": {
+      "name": "LumbSacPlex_R",
+      "definition_match": "unavailable",
+      "definition_note": "The plexus is drawn from the muscles, bones and vessels around it. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-013",
+          "locator": "Appendix A, consensus contouring guidance, text L964-968",
+          "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "plexus_sides",
+          "value": "separate"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-013",
+            "locator": "Appendix A, consensus contouring guidance, text L964-968",
+            "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the right side of the lumbosacral plexus, with its nerve roots.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the L4 nerve root. Stop at the uppermost part of the femoral neck.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-013",
+              "locator": "Appendix A, consensus contouring guidance, text L964-968",
+              "quote": "sha256:4590f04caa0201d624fcb4bb3d5a77ee419ab765b570387732a64b0bb35d7220"
+            }
+          ]
+        },
+        {
+          "reason": "For the L4 nerve root, include the space that has the psoas muscle in front and lateral. The facet joint/posterior vertebral body elements are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-014",
+              "locator": "mir1.txt, text L969-971",
+              "quote": "sha256:e96a3115466a6695f7c5a6cb258dea69ae91bb7953a213867dde943963b21783"
+            }
+          ]
+        },
+        {
+          "reason": "For the L5 nerve root, the common iliac vein and the psoas muscle are in front. The iliacus muscle is lateral. The vertebral body and the sacrum are behind.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-029",
+              "locator": "mir1.txt, text L971-974",
+              "quote": "sha256:a04752dd2494b7e1dd49012911923a3d6ce6697fc3f50002a2a2358229fd84ca"
+            }
+          ]
+        },
+        {
+          "reason": "Below the L5 foramen, use the sacroiliac joint as the lateral border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-015",
+              "locator": "mir1.txt, text L975-976",
+              "quote": "sha256:d5e348c8b4e4a24ebd31377c4c0acdaf710701b639566c8951a08a44bdef48e2"
+            }
+          ]
+        },
+        {
+          "reason": "From the first sacral foramen, the plexus and the first sacral nerve root lie between the iliac vessels in front and the piriformis muscle behind. The iliacus muscle/iliac wing is lateral.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-030",
+              "locator": "mir1.txt, text L976-979",
+              "quote": "sha256:92b3fb62f5673be21c29dfcc82a458762038b6e51588bb43da2f6c25f10ca4a9"
+            }
+          ]
+        },
+        {
+          "reason": "At the lower margin of the greater sciatic foramen, the obturator internus muscle/ischial spine is in front. The piriformis muscle is lateral. The gluteus maximus muscle is behind. The medial part of the obturator internus muscle is the medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-016",
+              "locator": "Appendix A, consensus contouring guidance, text L981-985",
+              "quote": "sha256:9fb31ee24c915508167fe2bf8683384395c83674f9ec4b8bf6cf760a74be182d"
+            }
+          ]
+        },
+        {
+          "reason": "Below the piriformis muscle, contour between the obturator internus in front and the gluteus maximus behind. The medial and lateral extent should be 1–2 cm long.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-017",
+              "locator": "Appendix A, consensus contouring guidance, text L986-989",
+              "quote": "sha256:2548127542cdfdbf3fada1ae2e790b537cfa039c16cbb88f322f60b9e8b9707a"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 3 lists the LumbSacPlex names among the new names that AAPM TG 263 does not have.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-006",
+              "locator": "mir.txt, text L5",
+              "quote": "sha256:725e49c69d00587b7966765381873f46d33923cf6989bb3247c652696188182d"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-008",
+              "locator": "mir.txt, text L110",
+              "quote": "sha256:e2d8b153b6f3c3709d3840c51acba9ac18835b2ecd2a91c431c8b4ea0ff51444"
+            },
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mirm-009",
+              "locator": "mir.txt, text L117",
+              "quote": "sha256:16dda25dc21c5705d9c9e05552ba91969ff9241fff083311e0c5ee04d78411d0"
+            }
+          ]
+        },
+        {
+          "text": "LumbSacPlexs replaces SacralPlex, because contouring guidance already exists for the lumbosacral plexus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-007",
+              "locator": "mir.txt, Discussion, text L117",
+              "quote": "sha256:e293f479931cf15ae6dd57b8d0b564b549be0648e4a8aad876e3a82d506f9bd3"
+            }
+          ]
+        }
+      ]
+    },
+    "ovary_l": {
+      "name": "Ovary_L",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ovaries is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-018",
+          "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+          "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-018",
+            "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+            "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the left ovary separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "reason": "Look in the ovarian fossa, next to the lateral pelvic wall. The sigmoid colon passes over the left ovary.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "mir1.txt, text L1154-1158",
+              "quote": "sha256:1c11d81925f57ac26b90e321c3709cdabd3381061a1aac0f01bf42e3b2008aae"
+            }
+          ]
+        },
+        {
+          "reason": "The posterior border is free and faces the peritoneum. It lies over the ureter and the upper part of the internal iliac artery and vein.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "mir1.txt, text L1158-1160",
+              "quote": "sha256:3bc9ab271d02986ccc13bae6dbf5b308208e8e801202c57f5ba3c96a3eb68f13"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Before the menopause, in reproductively mature women, the ovary is ovoid and measures 4 × 3 × 2 cm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "text": "Co-registration with T2-weighted MRI is advised, with both sagittal and axial views.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "text": "Ovaries is the sum of the right and left contours and may be used for dose reporting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        }
+      ]
+    },
+    "ovary_r": {
+      "name": "Ovary_R",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ovaries is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-018",
+          "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+          "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-018",
+            "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+            "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the right ovary separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "reason": "Look in the ovarian fossa, next to the lateral pelvic wall. The ileocaecal junction, the caecum and the appendix lie above and lateral to the right ovary.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "mir1.txt, text L1154-1158",
+              "quote": "sha256:1c11d81925f57ac26b90e321c3709cdabd3381061a1aac0f01bf42e3b2008aae"
+            }
+          ]
+        },
+        {
+          "reason": "The posterior border is free and faces the peritoneum. It lies over the ureter and the upper part of the internal iliac artery and vein.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "mir1.txt, text L1158-1160",
+              "quote": "sha256:3bc9ab271d02986ccc13bae6dbf5b308208e8e801202c57f5ba3c96a3eb68f13"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Before the menopause, in reproductively mature women, the ovary is ovoid and measures 4 × 3 × 2 cm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "text": "Co-registration with T2-weighted MRI is advised, with both sagittal and axial views.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        },
+        {
+          "text": "Ovaries is the sum of the right and left contours and may be used for dose reporting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-018",
+              "locator": "Appendix A, consensus contouring guidance, text L1151-1164",
+              "quote": "sha256:966eee0ce31e26a753ec662a36ac434f74bf6af34b60808671788fb4fc2d0ef0"
+            }
+          ]
+        }
+      ]
+    },
+    "penilebulb": {
+      "name": "PenileBulb",
+      "definition_match": "unavailable",
+      "definition_note": "No CT mask of the penile bulb is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-019",
+          "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+          "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-019",
+            "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+            "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-010",
+            "locator": "mir1_tables.txt, text L9",
+            "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the part of the bulbous spongiosum of the penis immediately below the genitourinary diaphragm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-019",
+              "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+              "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+            }
+          ]
+        },
+        {
+          "reason": "Do not continue into the shaft of the penis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-019",
+              "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+              "quote": "sha256:8147e956c0b53a1e46536b8dd0591300edd6e15c121d2515650b898d55665f71"
+            }
+          ]
+        },
+        {
+          "reason": "On CT, the bulb is round and lies behind the urethra. On T2-weighted MRI, it is bright.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-019",
+              "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+              "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The bulb normally measures 9–10 mm from top to bottom.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-019",
+              "locator": "Appendix A, consensus contouring guidance, text L1220-1226",
+              "quote": "sha256:85807d18a16120e40c7ae3166feb3a01e70f88b81655208a9c8b57ecd3f16abd"
+            }
+          ]
+        }
+      ]
+    },
+    "rectum": {
+      "name": "Rectum",
+      "definition_match": "approximation",
+      "definition_note": "Check both ends and the outer wall on the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-020",
+          "locator": "Appendix A, consensus contouring guidance, text L1262-1270",
+          "quote": "sha256:f75712820a3bf458d0caba73c2fc6e09cf982d826146647177c1580e262114b6"
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "rectum"
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour to the outer surface of the rectal wall. Include the rectal contents.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-020",
+              "locator": "Appendix A, consensus contouring guidance, text L1262-1270",
+              "quote": "sha256:f75712820a3bf458d0caba73c2fc6e09cf982d826146647177c1580e262114b6"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the rectosigmoid flexure. It lies approximately at the S3 vertebral body.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-020",
+              "locator": "Appendix A, consensus contouring guidance, text L1264-1266",
+              "quote": "sha256:e110a11bfea4bde218954bd0df0630a311a5ed6bf8dfbbec70f4e5539d0d3cfe"
+            }
+          ]
+        },
+        {
+          "reason": "Stop at the anorectal junction. This is where the perirectal fat disappears and where the levator muscles and the puborectalis sling insert.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-020",
+              "locator": "Appendix A, consensus contouring guidance, text L1267-1270",
+              "quote": "sha256:ef0bfa81c72c9082d6300f380ad863168c368f4245f2305647bc47c17b58b4fd"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Sagittal views show the rectosigmoid flexure best.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-020",
+              "locator": "Appendix A, consensus contouring guidance, text L1264-1266",
+              "quote": "sha256:e110a11bfea4bde218954bd0df0630a311a5ed6bf8dfbbec70f4e5539d0d3cfe"
+            }
+          ]
+        },
+        {
+          "text": "Coronal views show the levator muscles and the puborectalis sling best.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-020",
+              "locator": "Appendix A, consensus contouring guidance, text L1267-1270",
+              "quote": "sha256:ef0bfa81c72c9082d6300f380ad863168c368f4245f2305647bc47c17b58b4fd"
+            }
+          ]
+        },
+        {
+          "text": "The Discussion calls bone landmarks such as the ischial tuberosities inaccurate for the lower border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-002",
+              "locator": "mir.txt, Discussion, text L115",
+              "quote": "sha256:e1817790a30514219fe68ba6efd73019b6d0b870918cd6d3d3dd52a1de9a48eb"
+            }
+          ]
+        }
+      ]
+    },
+    "spc_bowel": {
+      "name": "Spc_Bowel",
+      "definition_match": "unavailable",
+      "definition_note": "This is the space that the bowel may occupy, not the bowel loops. No mask with this definition is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-021",
+          "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+          "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de"
+        }
+      ],
+      "include_when": {
+        "includes": {
+          "fact": "bowel_structures",
+          "value": "bowel_space"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir-001",
+            "locator": "Bowel nomenclature and Discussion, text L93",
+            "quote": "sha256:42cf3626ff638fd23ae54cbd4210dc63bdb54cf4e00ed47ecf1570266af9209a"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-021",
+            "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+            "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-002",
+            "locator": "Appendix A, consensus contouring guidance, text L82-90",
+            "quote": "sha256:7c70c98be5495759d89adec2fe45548711c873de56de435d77461f2aba3a0c1d"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the space from the level of the pylorus to the recto-sigmoid junction. Extend it to the abdominopelvic side walls.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+              "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de"
+            }
+          ]
+        },
+        {
+          "reason": "Include the pelvis below the recto-sigmoid junction, because small bowel can lie there.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1318-1327",
+              "quote": "sha256:e222f3a00174508bb78c6c43ed477441d07ec1e5b8c8c8ecb9f867cf666bb5de"
+            }
+          ]
+        },
+        {
+          "reason": "Leave out the liver, spleen, pancreas, stomach, kidneys, ureters, bladder, reproductive organs, major vessels and muscles.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1324-1325",
+              "quote": "sha256:50be9680d3639dc4db05ea31c41b9c57b3e50c9d453a7b945a706c3e1d1fee14"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The list of excluded structures does not mention the rectum.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1324-1325",
+              "quote": "sha256:50be9680d3639dc4db05ea31c41b9c57b3e50c9d453a7b945a706c3e1d1fee14"
+            }
+          ]
+        },
+        {
+          "text": "For the bowel itself, use Bowel instead.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-021",
+              "locator": "Appendix A, consensus contouring guidance, text L1326-1327",
+              "quote": "sha256:8cde4c1162c81adf630eb12417bae7ba0de28804a3bd5a122b8b5c2cd345facd"
+            }
+          ]
+        },
+        {
+          "text": "The paper uses this name in place of Bag_Bowel, because the older name did not fit its contouring guidance.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir-001",
+              "locator": "Bowel nomenclature and Discussion, text L93-94",
+              "quote": "sha256:00fd12f1ec0060bbeacdebbd268b6edeadef4b95658e46842593c2e0b891a1db"
+            }
+          ]
+        }
+      ]
+    },
+    "testis_l": {
+      "name": "Testis_L",
+      "definition_match": "unavailable",
+      "definition_note": "The testis is an ovoid organ covered by the tunica albuginea and the tunica vaginalis. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-022",
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-022",
+            "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+            "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-010",
+            "locator": "mir1_tables.txt, text L9",
+            "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the left testis separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+            }
+          ]
+        },
+        {
+          "reason": "Include the tunica vaginalis and the epididymis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+            }
+          ]
+        },
+        {
+          "reason": "Leave out the spermatic cord.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:1d02b13390e15ae631f968d7aa9016678418def83e76b6f279cfd057b5cb9dc4"
+            }
+          ]
+        }
+      ]
+    },
+    "testis_r": {
+      "name": "Testis_R",
+      "definition_match": "unavailable",
+      "definition_note": "The testis is an ovoid organ covered by the tunica albuginea and the tunica vaginalis. No mask is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-022",
+          "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+          "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-022",
+            "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+            "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-010",
+            "locator": "mir1_tables.txt, text L9",
+            "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Contour the right testis separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+            }
+          ]
+        },
+        {
+          "reason": "Include the tunica vaginalis and the epididymis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:73c64c6fb4c1d4766ce8261b7ab56d787e06fdc8ff94ad3befce67395f6a1845"
+            }
+          ]
+        },
+        {
+          "reason": "Leave out the spermatic cord.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-022",
+              "locator": "Appendix A, consensus contouring guidance, text L1405-1410",
+              "quote": "sha256:1d02b13390e15ae631f968d7aa9016678418def83e76b6f279cfd057b5cb9dc4"
+            }
+          ]
+        }
+      ]
+    },
+    "ureter_l": {
+      "name": "Ureter_L",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ureters is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-023",
+          "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+          "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the left ureter separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the medial side of the kidney. In the abdomen, the ureter runs behind the peritoneum and in front of the psoas muscle.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Follow it down over the pelvic brim, at the bifurcation of the common iliac artery.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "At the level of the ischial spine, it turns forward and medially and enters the posterolateral wall of the bladder. It opens into the bladder at the ureteric orifice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Include all fibromuscular layers.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Ureters is the sum of the right and left contours and may be used for dose reporting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1443-1444",
+              "quote": "sha256:76311d7b1d93130b406e750431ee37bca6790eafd88a74c5017b39c84f0d6792"
+            }
+          ]
+        }
+      ]
+    },
+    "ureter_r": {
+      "name": "Ureter_R",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the ureters is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-023",
+          "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+          "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the right ureter separately from the other side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Start at the medial side of the kidney. In the abdomen, the ureter runs behind the peritoneum and in front of the psoas muscle.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Follow it down over the pelvic brim, at the bifurcation of the common iliac artery.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "At the level of the ischial spine, it turns forward and medially and enters the posterolateral wall of the bladder. It opens into the bladder at the ureteric orifice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        },
+        {
+          "reason": "Include all fibromuscular layers.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1433-1444",
+              "quote": "sha256:e7d80f51b1a78cb55e0d791ee4cc927c4f8d7a4e0fae108ba11377fe2bc70626"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Ureters is the sum of the right and left contours and may be used for dose reporting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-023",
+              "locator": "Appendix A, consensus contouring guidance, text L1443-1444",
+              "quote": "sha256:76311d7b1d93130b406e750431ee37bca6790eafd88a74c5017b39c84f0d6792"
+            }
+          ]
+        }
+      ]
+    },
+    "urethra": {
+      "name": "Urethra",
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the whole urethra is available.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-024",
+          "locator": "mir1.txt, text L1457-1459",
+          "quote": "sha256:4343661b1c722684d3f61fd50180a66891379903e5f3ccacf289ddafcba29397"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start at the internal urethral orifice at the bladder neck. Continue down to the external urethral orifice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1457-1459",
+              "quote": "sha256:4343661b1c722684d3f61fd50180a66891379903e5f3ccacf289ddafcba29397"
+            }
+          ]
+        },
+        {
+          "reason": "The urethra cannot be seen on CT. Contour it on T2-weighted MRI, where it is moderately bright.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1461-1467",
+              "quote": "sha256:c88fac747c40fe58cc74c649c944aacadd04e64cd48019bca78a16fd1010084c"
+            }
+          ]
+        },
+        {
+          "reason": "Include all muscle layers.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1461-1467",
+              "quote": "sha256:c88fac747c40fe58cc74c649c944aacadd04e64cd48019bca78a16fd1010084c"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Use sagittal views to help identify the urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1461-1467",
+              "quote": "sha256:c88fac747c40fe58cc74c649c944aacadd04e64cd48019bca78a16fd1010084c"
+            }
+          ]
+        },
+        {
+          "text": "The urethra is 4 cm long in women.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1460",
+              "quote": "sha256:efd22ac412bace42236a88422c704599c7cd5e35dac627b27eac66c1fb1d7a3c"
+            }
+          ]
+        },
+        {
+          "text": "The urethra is 17.5–20 cm long in men.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-028",
+              "locator": "mir1.txt, text L1460-1461",
+              "quote": "sha256:7778f02f88ce1e89f6169d08a199a196e057f027cda5d1822e4888686c39f329"
+            }
+          ]
+        },
+        {
+          "text": "A urinary catheter may change the position and shape of the urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-024",
+              "locator": "mir1.txt, text L1461-1467",
+              "quote": "sha256:c88fac747c40fe58cc74c649c944aacadd04e64cd48019bca78a16fd1010084c"
+            }
+          ]
+        }
+      ]
+    },
+    "urethra_prostatc": {
+      "name": "Urethra_Prostatc",
+      "definition_match": "unavailable",
+      "definition_note": "No matching mask is available. The limits of the prostate define both ends.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32504762",
+          "rule_id": "mir1-025",
+          "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+          "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-025",
+            "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+            "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+          },
+          {
+            "source_id": "pmid-32504762",
+            "rule_id": "mir1-010",
+            "locator": "mir1_tables.txt, text L9",
+            "quote": "sha256:6c9a5d5541772956ada204c1a25fa39a616b6fc274dc0e015e62ceda113d0ddf"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Draw the part of the urethra that runs through the prostate. The upper and lower borders are the limits of the gland.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        },
+        {
+          "reason": "This part cannot be seen on CT. Contour it on T2-weighted MRI, where it is moderately bright.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        },
+        {
+          "reason": "Include all muscle layers.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Use sagittal views to help identify the prostatic urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        },
+        {
+          "text": "The prostatic urethra is 3–4 cm long.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        },
+        {
+          "text": "A urinary catheter may change the position and shape of the prostatic urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-32504762",
+              "rule_id": "mir1-025",
+              "locator": "Appendix A, consensus contouring guidance, text L1480-1488",
+              "quote": "sha256:afec092ebcdbbd972660004da7f47408ba767b27945d089b44f64e94c51ca3a8"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

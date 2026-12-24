@@ -1,0 +1,32 @@
+{
+  "protocol_id": "rectum-ctv-international-2016",
+  "text": "Case review. The primary directly invades the ischiorectal fossa (IRF). Invasion is deep. The external anal sphincter is uninvolved.",
+  "expected": {
+    "ct4": null,
+    "abdominal_positive": null,
+    "mesorectal_n2": null,
+    "posterior_positive": null,
+    "anterior_positive": null,
+    "lower_vagina": null,
+    "inguinal_positive": null,
+    "anal_canal": null,
+    "external_sphincter": false,
+    "massive_extension": null,
+    "direct_irf": true,
+    "superficial_apr": false,
+    "sphincter_infiltration": null,
+    "anterior_organ": null,
+    "extramesorectal_node": null
+  },
+  "evidence": {
+    "external_sphincter": [
+      "The external anal sphincter is uninvolved."
+    ],
+    "direct_irf": [
+      "The primary directly invades the ischiorectal fossa (IRF)."
+    ],
+    "superficial_apr": [
+      "Invasion is deep."
+    ]
+  }
+}

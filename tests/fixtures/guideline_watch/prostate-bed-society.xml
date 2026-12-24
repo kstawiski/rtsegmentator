@@ -1,0 +1,76 @@
+<eSearchResult>
+<Count>69</Count><RetMax>69</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42144102</Id>
+	<Id>41609399</Id>
+	<Id>41469156</Id>
+	<Id>40914494</Id>
+	<Id>39908168</Id>
+	<Id>39749306</Id>
+	<Id>38421252</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37633499</Id>
+	<Id>37401187</Id>
+	<Id>37251620</Id>
+	<Id>37183078</Id>
+	<Id>37059334</Id>
+	<Id>37030538</Id>
+	<Id>36759200</Id>
+	<Id>36612040</Id>
+	<Id>36612013</Id>
+	<Id>36280446</Id>
+	<Id>35716849</Id>
+	<Id>34015368</Id>
+	<Id>33965893</Id>
+	<Id>33582104</Id>
+	<Id>33517323</Id>
+	<Id>33186618</Id>
+	<Id>31680490</Id>
+	<Id>31051281</Id>
+	<Id>31042111</Id>
+	<Id>30202803</Id>
+	<Id>29370651</Id>
+	<Id>28836985</Id>
+	<Id>28623847</Id>
+	<Id>28379660</Id>
+	<Id>27909738</Id>
+	<Id>27749412</Id>
+	<Id>27656107</Id>
+	<Id>27375167</Id>
+	<Id>26851164</Id>
+	<Id>26776443</Id>
+	<Id>26620454</Id>
+	<Id>26549865</Id>
+	<Id>26209446</Id>
+	<Id>25899220</Id>
+	<Id>25895763</Id>
+	<Id>25828420</Id>
+	<Id>25554010</Id>
+	<Id>25534278</Id>
+	<Id>25407875</Id>
+	<Id>25367321</Id>
+	<Id>25366677</Id>
+	<Id>29424605</Id>
+	<Id>24708639</Id>
+	<Id>24224003</Id>
+	<Id>23972722</Id>
+	<Id>23845839</Id>
+	<Id>23707439</Id>
+	<Id>22444999</Id>
+	<Id>24673924</Id>
+	<Id>21074194</Id>
+	<Id>20523209</Id>
+	<Id>20180062</Id>
+	<Id>19394158</Id>
+	<Id>18953445</Id>
+	<Id>18542740</Id>
+	<Id>18514340</Id>
+	<Id>17967303</Id>
+	<Id>17888706</Id>
+	<Id>17706307</Id>
+	<Id>10561174</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>("prostat*"[Title] AND ("bed"[Title] OR "prostatectom*"[Title] OR "postprostatectom*"[Title] OR "postoperative"[Title] OR "salvage"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))) OR ("prostat*"[Title/Abstract] AND ("prostatectom*"[Title/Abstract] OR "bed"[Title/Abstract]) AND ("target volume*"[Title] OR "anatomic boundaries"[Title]) AND ("Consensus"[Title/Abstract] OR "Consensus"[MeSH Terms] OR "guideline*"[Title/Abstract]))</QueryTranslation>
+
+</eSearchResult>

@@ -1,0 +1,455 @@
+{
+  "url": "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+  "links": [
+    {
+      "text": "Till cancercentrum.se",
+      "target": "https://cancercentrum.se/index.html"
+    },
+    {
+      "text": "logotyp",
+      "target": "https://cancercentrum.se/index.html"
+    },
+    {
+      "text": "Om databasen",
+      "target": "https://cancercentrum.se/utvecklingsarbeteutbildning/forskningochinnovation/cancerstudierisverige/omdatabasen.8943.html"
+    },
+    {
+      "text": "Patientmedverkan",
+      "target": "https://cancercentrum.se/utvecklingsarbeteutbildning/forskningochinnovation/cancerstudierisverige/patientmedverkan.8944.html"
+    },
+    {
+      "text": "Registera cancerstudie",
+      "target": "https://cancercentrum.se/utvecklingsarbeteutbildning/forskningochinnovation/cancerstudierisverige/registreracancerstudie.8945.html"
+    },
+    {
+      "text": "Registrera ny användare",
+      "target": "https://cancercentrum.se/utvecklingsarbeteutbildning/forskningochinnovation/cancerstudierisverige/registreracancerstudie/registreranyanvandare.8946.html"
+    },
+    {
+      "text": "Uppdatera befintligt konto",
+      "target": "https://cancercentrum.se/utvecklingsarbeteutbildning/forskningochinnovation/cancerstudierisverige/registreracancerstudie/uppdaterabefintligtkonto.8947.html"
+    },
+    {
+      "text": "Kunskapsbanken",
+      "target": "https://kunskapsbanken.cancercentrum.se/"
+    },
+    {
+      "text": "Barn",
+      "target": "https://kunskapsbanken.cancercentrum.se/barncancer/"
+    },
+    {
+      "text": "Läkemedelsregimer – Barn",
+      "target": "https://kunskapsbanken.cancercentrum.se/barncancer/"
+    },
+    {
+      "text": "Basfakta om läkemedel",
+      "target": "https://kunskapsbanken.cancercentrum.se/basfakta/"
+    },
+    {
+      "text": "Cancerstudier",
+      "target": "https://kunskapsbanken.cancercentrum.se/cancerstudier-i-sverige/"
+    },
+    {
+      "text": "Användaradministration",
+      "target": "https://kunskapsbanken.cancercentrum.se/cancerstudier-i-sverige/anvandaradministration/"
+    },
+    {
+      "text": "Aggressiva B-cellslymfom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/aggressiva-b-cellslymfom/vardprogram/"
+    },
+    {
+      "text": "Äggstockscancer, epitelial",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/aggstockscancer-epitelial/vardprogram/"
+    },
+    {
+      "text": "Äggstockscancer, icke epitelial",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/aggstockscancer-icke-epitelial/vardprogram/"
+    },
+    {
+      "text": "Akut lymfatisk leukemi, ALL",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/akut-lymfatisk-leukemi-all/vardprogram/"
+    },
+    {
+      "text": "Akut onkologi",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/akut-onkologi/vardprogram/"
+    },
+    {
+      "text": "Akut myeloisk leukemi, AML",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/aml/vardprogram/"
+    },
+    {
+      "text": "Analcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/analcancer/vardprogram/"
+    },
+    {
+      "text": "Ärftliga tumörrisksyndrom hos barn och vuxna",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/arftliga-tumorrisksyndrom-hos-barn-och-vuxna/vardprogram/"
+    },
+    {
+      "text": "Bäckencancerrehabilitering",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/backencancerrehabilitering/vardprogram/"
+    },
+    {
+      "text": "Basalcellscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/basalcellscancer/vardprogram/"
+    },
+    {
+      "text": "Binjuretumörer och paragangliom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/binjuretumorer/vardprogram/"
+    },
+    {
+      "text": "Bröstcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/brostcancer/vardprogram/"
+    },
+    {
+      "text": "Bröstcancerscreening",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/brostcancerscreening/vardprogram/"
+    },
+    {
+      "text": "Buksarkom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/buksarkom/Vardprogram/"
+    },
+    {
+      "text": "Gynekologiska sarkom bilaga i Buksarkom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/buksarkom/Vardprogram/gynekologiska-sarkom/"
+    },
+    {
+      "text": "Bukspottkörtelcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/bukspottkortelcancer/vardprogram/"
+    },
+    {
+      "text": "Cancer utan känd primärtumör, CUP",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/cancer-utan-kand-primartumor-cup/vardprogram/"
+    },
+    {
+      "text": "Cancerrehabilitering för barn och ungdom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/cancerrehabilitering-for-barn-och-ungdom/vardprogram/"
+    },
+    {
+      "text": "Cancerrehabilitering",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/cancerrehabilitering/vardprogram/"
+    },
+    {
+      "text": "Gallblåse- och gallvägscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/gallblase-och-gallvagscancer/vardprogram/"
+    },
+    {
+      "text": "Hjärntumörer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/hjarna/vardprogram/"
+    },
+    {
+      "text": "Hodgkins lymfom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/hodgkins-lymfom/vardprogram/"
+    },
+    {
+      "text": "Hudlymfom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/hudlymfom/vardprogram/"
+    },
+    {
+      "text": "Huvud- och halscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/huvud-och-halscancer/vardprogram/"
+    },
+    {
+      "text": "Hypofystumörer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/hypofystumorer/vardprogram/"
+    },
+    {
+      "text": "Indolenta B-cellslymfom och hårcellsleukemi",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/indolenta-b-cellslymfom/vardprogram/"
+    },
+    {
+      "text": "Kronisk lymfatisk leukemi, KLL",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/kll/vardprogram/"
+    },
+    {
+      "text": "Kronisk myeloisk leukemi, KML",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/kml/vardprogram/"
+    },
+    {
+      "text": "Långtidsuppföljning efter barncancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/langtidsuppfoljning-efter-barncancer/vardprogram/"
+    },
+    {
+      "text": "Levercellscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/levercellscancer/vardprogram/"
+    },
+    {
+      "text": "Livmoderhals- och vaginalcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/livmoderhals-och-vaginalcancer/vardprogram/"
+    },
+    {
+      "text": "Livmoderhalscancerprevention",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/livmoderhalscancerprevention/vardprogram/"
+    },
+    {
+      "text": "Livmoderkroppscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/livmoderkroppscancer/vardprogram/"
+    },
+    {
+      "text": "Lungcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/lungcancer/vardprogram/"
+    },
+    {
+      "text": "Mantelcellslymfom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/mantelcellslymfom/vardprogram/"
+    },
+    {
+      "text": "Matstrups- och magsäckscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/matstrups-och-magsackscancer/vardprogram/"
+    },
+    {
+      "text": "Melanom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/melanom/vardprogram/"
+    },
+    {
+      "text": "Merkelcellscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/merkelcellscancer/vardprogram/"
+    },
+    {
+      "text": "Myelodysplastiskt syndrom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/myelodysplastiskt-syndrom/nationellt-vardprogram-myelodysplastiskt-syndrom-mds/"
+    },
+    {
+      "text": "Myelom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/myelom/vardprogram/"
+    },
+    {
+      "text": "Myeloproliferativ neoplasi",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/myeloproliferativ-neoplasi/vardprogram/"
+    },
+    {
+      "text": "Neuroendokrina buktumörer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/neuroendokrina-buktumorer/vardprogram/"
+    },
+    {
+      "text": "Njurcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/njurcancer/vardprogram/"
+    },
+    {
+      "text": "Palliativ vård av barn",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/palliativ-vard-av-barn/vardprogram/"
+    },
+    {
+      "text": "Palliativ vård",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/palliativ-vard/vardprogram/"
+    },
+    {
+      "text": "Peniscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/peniscancer/vardprogram/"
+    },
+    {
+      "text": "Prostatacancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/prostatacancer/vardprogram/"
+    },
+    {
+      "text": "Skelett- och mjukdelssarkom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/sarkom/vardprogram/"
+    },
+    {
+      "text": "Skivepitelcancer i huden",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/skivepitelcancer-i-huden/vardprogram/"
+    },
+    {
+      "text": "Sköldkörtelcancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/skoldkortelcancer/vardprogram/"
+    },
+    {
+      "text": "T-cellslymfom",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/t-cellslymfom/vardprogram/"
+    },
+    {
+      "text": "Tjock- och ändtarmscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/tjock-och-andtarmscancer/vardprogram/"
+    },
+    {
+      "text": "Tjock- och ändtarmscancerscreening",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/tjock-och-andtarmscancerscreening/vardprogram/"
+    },
+    {
+      "text": "Trofoblast",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/trofoblast/vardprogram/"
+    },
+    {
+      "text": "Urinblåse- och urinvägscancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/urinblase-och-urinvagscancer/vardprogram/"
+    },
+    {
+      "text": "Vulvacancer",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/vulvacancer/vardprogram/"
+    },
+    {
+      "text": "Waldenströms makroglobulinemi",
+      "target": "https://kunskapsbanken.cancercentrum.se/diagnoser/waldenstroms-makroglobulinemi/vardprogram/"
+    },
+    {
+      "text": "Kontakt",
+      "target": "https://kunskapsbanken.cancercentrum.se/kontakt/"
+    },
+    {
+      "text": "Läkemedelsregimer – Vuxen",
+      "target": "https://kunskapsbanken.cancercentrum.se/lakemedelsregimer/"
+    },
+    {
+      "text": "Mitt konto",
+      "target": "https://kunskapsbanken.cancercentrum.se/logga-in/"
+    },
+    {
+      "text": "Mitt konto",
+      "target": "https://kunskapsbanken.cancercentrum.se/mina-sidor/?tab=Mitt+konto"
+    },
+    {
+      "text": "Kakor",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kakor/"
+    },
+    {
+      "text": "Om kakor på cancercentrum.se",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kakor/"
+    },
+    {
+      "text": "Om Kunskapsbanken",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kunskapsbanken/"
+    },
+    {
+      "text": "Integritetspolicy",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kunskapsbanken/integritetspolicy/"
+    },
+    {
+      "text": "Om vårdförlopp",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kunskapsbanken/om-vardforlopp/"
+    },
+    {
+      "text": "Om vårdprogram",
+      "target": "https://kunskapsbanken.cancercentrum.se/om-kunskapsbanken/om-vardprogram/"
+    },
+    {
+      "text": "Patient i cancervården",
+      "target": "https://kunskapsbanken.cancercentrum.se/patient-i-cancervarden/"
+    },
+    {
+      "text": "Patientinformation – Barn",
+      "target": "https://kunskapsbanken.cancercentrum.se/patientinformation--barn/"
+    },
+    {
+      "text": "Cancerformer",
+      "target": "https://kunskapsbanken.cancercentrum.se/patientinformation/"
+    },
+    {
+      "text": "Stöddokument",
+      "target": "https://kunskapsbanken.cancercentrum.se/stoddokument/"
+    },
+    {
+      "text": "Tillgänglighetsredogörelse",
+      "target": "https://kunskapsbanken.cancercentrum.se/tillganglighetsredogorelse/"
+    },
+    {
+      "text": "Uppdateringar",
+      "target": "https://kunskapsbanken.cancercentrum.se/uppdateringar/"
+    },
+    {
+      "text": "Vårdförlopp",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardforlopp/"
+    },
+    {
+      "text": "",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "A",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "B",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Barn",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "C",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "G",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "H",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "I",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "K",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "L",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "M",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "N",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "P",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Patientinformation",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Regimbiblioteket",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "S",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Sök",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "T",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Till sidinnehåll",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "U",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "V",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Vårdprogram",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "W",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "Ä",
+      "target": "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    },
+    {
+      "text": "vardpersonal.1177.se",
+      "target": "https://vardpersonal.1177.se/"
+    }
+  ],
+  "accepted_on": "2026-12-16",
+  "accept_note": "Swedish national care programmes for prostate, urinary tract and colorectal cancers."
+}

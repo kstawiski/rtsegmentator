@@ -1,0 +1,22 @@
+{
+  "enabled": {
+    "type": "boolean",
+    "question": "Is the switch on?"
+  },
+  "colour": {
+    "type": "enum",
+    "values": [
+      "red",
+      "blue"
+    ],
+    "question": "Which colour?"
+  },
+  "shapes": {
+    "type": "enum_set",
+    "values": [
+      "square",
+      "circle"
+    ],
+    "question": "Which shapes are marked?"
+  }
+}

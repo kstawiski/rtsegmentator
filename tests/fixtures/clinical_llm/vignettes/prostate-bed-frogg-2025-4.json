@@ -1,0 +1,13 @@
+{
+  "protocol_id": "prostate-bed-frogg-2025",
+  "text": "Case review. The patient is referred for radiotherapy after radical prostatectomy. Pathology showed one involved obturator node, and salvage treatment is now under consideration for a rising PSA.",
+  "expected": {
+    "macroscopic_disease": null,
+    "salvage_positive": true
+  },
+  "evidence": {
+    "salvage_positive": [
+      "Pathology showed one involved obturator node, and salvage treatment is now under consideration for a rising PSA."
+    ]
+  }
+}

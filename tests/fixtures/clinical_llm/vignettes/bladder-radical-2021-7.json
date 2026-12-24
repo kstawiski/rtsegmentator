@@ -1,0 +1,22 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. TURBT is now complete after an earlier incomplete resection.",
+  "expected": {
+    "sex": null,
+    "prostate_findings": null,
+    "turbt": "complete",
+    "treat_pelvic_nodes": null,
+    "alignment": null,
+    "index_plan": null,
+    "index_easy": null,
+    "index_focality": null,
+    "index_ratio": null,
+    "outside_dome": null,
+    "superior_anterior": null
+  },
+  "evidence": {
+    "turbt": [
+      "TURBT is now complete after an earlier incomplete resection."
+    ]
+  }
+}

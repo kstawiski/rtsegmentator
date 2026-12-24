@@ -1,0 +1,3701 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "prostate-bed-estro-acrop-2023",
+  "title": "ESTRO ACROP 2023 | Postoperative prostate bed CTV and minimum PTV margin",
+  "source_id": "pmid-37251620",
+  "topic": "prostate-bed",
+  "site": "Prostate",
+  "setting": "Adjuvant or early salvage radiotherapy without visible local disease",
+  "encoded_on": "2026-12-16",
+  "encoder_notes": "Draw one prostate bed CTV manually. Read the caudal and cranial borders together with the seminal vesicle bed extent. No dividing plane is specified. Pelvic nodes are outside this plan. The guideline was developed with conventional fractionation and gives no alternate schedule. The document gives no nodal volume. For organ delineation it refers to [11] and for image guidance to the ESTRO-ACROP localized prostate guideline [21]. Supply the complete clinician-drawn CTV_Bed for PTV_Bed.",
+  "facts": {
+    "bed_setting": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is this adjuvant radiation, salvage radiation with PSA progression or salvage radiation with persistently elevated PSA, with no radiographic evidence of local recurrence on imaging?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-001",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L110",
+          "quote": "sha256:13f5b2f02ac982cf715d1ec6377b1def64739c382aa2f1a0a2a996d55aca38eb"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-007",
+          "locator": "bed.txt, text L45",
+          "quote": "sha256:8b5f4827461e025f546a52f4032e276c178ebc510e29a011f325a18daea5c536"
+        },
+        {
+          "rule_id": "bedm2-001",
+          "quote": "sha256:8075ab4df96d0de7114d364924e3f4636b577875fdb57191566d9dd47fa5c215",
+          "locator": "bed.txt, text L34",
+          "source_id": "pmid-37251620"
+        },
+        {
+          "rule_id": "bedm2-002",
+          "quote": "sha256:be50a976154eb26141ed6c88072e7721fcf39ac438857bb687a27a86e3e02af1",
+          "locator": "bed.txt, text L39",
+          "source_id": "pmid-37251620"
+        }
+      ]
+    },
+    "imaging_basis": {
+      "type": "enum",
+      "question": "Is delineation based on CT alone or on CT and MRI?",
+      "values": [
+        "ct",
+        "ct_mri"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-007",
+          "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+          "locator": "Use of postoperative MRI, text L93"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-031",
+          "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+          "locator": "bed.txt, text L106"
+        }
+      ],
+      "labels": {
+        "ct": "CT alone",
+        "ct_mri": "CT and MRI"
+      }
+    },
+    "vua_visible": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Can you identify the vesico-urethral anastomosis (VUA), the slice below the last slice showing urine?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-016",
+          "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+          "locator": "bed.txt, text L64"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-001",
+          "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+        }
+      ]
+    },
+    "sv_invasion": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Does pathology show seminal vesicle invasion? The guideline describes absence as pT2–pT3a.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-020",
+          "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+          "locator": "bed.txt, text L68"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-006",
+          "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+          "locator": "bed.txt, text L87"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-013",
+          "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+          "locator": "bed.txt, text L87"
+        }
+      ]
+    },
+    "sv_imaging": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is preoperative MRI or diagnostic CT available to guide the preoperative seminal vesicle bed?",
+      "rule_refs": [
+        {
+          "rule_id": "bedm2-003",
+          "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+          "locator": "bed.txt, text L87",
+          "source_id": "pmid-37251620"
+        }
+      ]
+    },
+    "cranial_clips": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Are surgical clips present cranially?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-013",
+          "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+          "locator": "bed.txt, text L87"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-020",
+          "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+          "locator": "bed.txt, text L68"
+        }
+      ]
+    },
+    "fascia_visible": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is the mesorectal fascia clearly visible at the level of the seminal vesicle bed?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-004",
+          "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-018",
+          "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+          "locator": "bed.txt, text L66"
+        }
+      ]
+    },
+    "daily_reproducible_bladder": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is image guidance daily with consistent bladder reproducibility?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-002",
+          "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-010",
+          "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+          "locator": "Discussion, text L109"
+        }
+      ]
+    }
+  },
+  "parameters": {},
+  "anatomy": {
+    "vua": {
+      "definition_match": "unavailable",
+      "definition_note": "No VUA or last visible urine slice mask.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-001",
+          "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+        }
+      ]
+    },
+    "pubic_bone": {
+      "definition_match": "unavailable",
+      "definition_note": "No separate posterior pubic margin or mask for closure of the pubic bones.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-003",
+          "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-012",
+          "quote": "sha256:e49fa7c7cc22ec8bfba9b3982c80c3399b15c29a56ea79c783b4c364f36f1fc3",
+          "locator": "bed.txt, text L106"
+        }
+      ]
+    },
+    "symphysis": {
+      "definition_match": "unavailable",
+      "definition_note": "No symphysis height or midpoint mask.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-003",
+          "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-032",
+          "quote": "sha256:d77bc2ad9c0c511b20f2c285fdcc401a6b112054ca5ea6eb364bb86a5d7bdf77",
+          "locator": "bed.txt, text L107"
+        }
+      ]
+    },
+    "external_sphincter": {
+      "definition_match": "unavailable",
+      "definition_note": "No external urethral sphincter mask. A urethral model does not define this landmark.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-012",
+          "quote": "sha256:e49fa7c7cc22ec8bfba9b3982c80c3399b15c29a56ea79c783b4c364f36f1fc3",
+          "locator": "bed.txt, text L106"
+        }
+      ]
+    },
+    "obturator_internus": {
+      "definition_match": "unavailable",
+      "definition_note": "No bilateral internal muscle margin masks.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-005",
+          "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+        }
+      ]
+    },
+    "obturator_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "No mask of the obturator lymph node region.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-005",
+          "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+        }
+      ]
+    },
+    "levator_ani": {
+      "definition_match": "unavailable",
+      "definition_note": "No internal levator borders.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-005",
+          "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-007",
+          "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+          "locator": "Use of postoperative MRI, text L93"
+        }
+      ]
+    },
+    "mesorectal_fascia": {
+      "definition_match": "unavailable",
+      "definition_note": "No fascia mask.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-004",
+          "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+        }
+      ]
+    },
+    "clips": {
+      "definition_match": "unavailable",
+      "definition_note": "No surgical clip localisation or assessment of relevance.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-004",
+          "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-013",
+          "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+          "locator": "bed.txt, text L87"
+        }
+      ]
+    },
+    "vas_cut_end": {
+      "definition_match": "unavailable",
+      "definition_note": "No cut end of vas deferens mask.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-006",
+          "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+          "locator": "bed.txt, text L87"
+        }
+      ]
+    },
+    "sv_bed": {
+      "definition_match": "unavailable",
+      "definition_note": "An intact seminal vesicle label does not define the postoperative bed or residual tissue.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-025",
+          "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+          "locator": "bed.txt, text L87"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-006",
+          "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+          "locator": "bed.txt, text L87"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-013",
+          "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+          "locator": "bed.txt, text L87"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-007",
+          "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+          "locator": "Use of postoperative MRI, text L93"
+        }
+      ]
+    },
+    "positive_margin": {
+      "definition_match": "unavailable",
+      "definition_note": "No pathology-defined involved margin mask.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-008",
+          "quote": "sha256:2db98afbbe17b76af1b179e2e6094bb89b0440604aec9a8fead254abdb39c571",
+          "locator": "Expansion of the CTV at the area of positive margin, text L95"
+        }
+      ]
+    },
+    "bladder": {
+      "source": {
+        "kind": "model",
+        "task": "universal_model_swinunetr_ct",
+        "roi": "Bladder"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Whole bladder on CT. Identify the posterior wall, outer margin and base manually.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-002",
+          "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-007",
+          "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+          "locator": "Use of postoperative MRI, text L93"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-010",
+          "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+          "locator": "Discussion, text L109"
+        }
+      ]
+    },
+    "rectum": {
+      "source": {
+        "kind": "model",
+        "task": "universal_model_swinunetr_ct",
+        "roi": "Rectum"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Whole rectum on CT. Identify the anterior wall and anterolateral angles manually.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-004",
+          "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-011",
+          "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+          "locator": "Discussion, text L108"
+        }
+      ]
+    },
+    "penile_bulb": {
+      "source": {
+        "kind": "model",
+        "task": "adaptive_male_pelvis_t2_mr",
+        "roi": "PenileBulb"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "T2 MRI label only. It does not identify the slice immediately above the bulb on the planning images.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-001",
+          "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+          "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+        }
+      ]
+    },
+    "supplied_bed": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "CTV_Bed"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the completed prostate bed CTV including the indicated seminal vesicle bed extent. It is used as drawn and is not checked against the CTV rules.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-009",
+          "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+          "locator": "PTV margins, text L97"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-020",
+          "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+          "locator": "bed.txt, text L68"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {},
+  "volumes": [
+    {
+      "name": "CTV_BedCaudal",
+      "role": "Caudal borders and review of the whole prostate bed",
+      "dicom_type": "CTV",
+      "part_of_target": {
+        "name": "CTV_Bed",
+        "with": [
+          "CTV_BedCranial",
+          "CTV_SVBed"
+        ]
+      },
+      "include_when": {
+        "equals": {
+          "fact": "bed_setting",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bed-001",
+            "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L110",
+            "quote": "sha256:13f5b2f02ac982cf715d1ec6377b1def64739c382aa2f1a0a2a996d55aca38eb"
+          },
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bedm-007",
+            "locator": "bed.txt, text L45",
+            "quote": "sha256:8b5f4827461e025f546a52f4032e276c178ebc510e29a011f325a18daea5c536"
+          },
+          {
+            "rule_id": "bedm2-001",
+            "quote": "sha256:8075ab4df96d0de7114d364924e3f4636b577875fdb57191566d9dd47fa5c215",
+            "locator": "bed.txt, text L34",
+            "source_id": "pmid-37251620"
+          },
+          {
+            "rule_id": "bedm2-002",
+            "quote": "sha256:be50a976154eb26141ed6c88072e7721fcf39ac438857bb687a27a86e3e02af1",
+            "locator": "bed.txt, text L39",
+            "source_id": "pmid-37251620"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-016",
+          "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+          "locator": "bed.txt, text L64"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-017",
+          "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+          "locator": "bed.txt, text L65"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-018",
+          "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+          "locator": "bed.txt, text L66"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-019",
+          "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+          "locator": "bed.txt, text L67"
+        }
+      ],
+      "variants": [
+        {
+          "id": "bulb_ct",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "vua_visible",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-016",
+                    "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                    "locator": "bed.txt, text L64"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-001",
+                    "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "imaging_basis",
+                  "value": "ct"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-007",
+                    "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                    "locator": "Use of postoperative MRI, text L93"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-031",
+                    "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                    "locator": "bed.txt, text L106"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-016",
+                "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                "locator": "bed.txt, text L64"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-001",
+                "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-007",
+                "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                "locator": "Use of postoperative MRI, text L93"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-031",
+                "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                "locator": "bed.txt, text L106"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-016",
+              "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+              "locator": "bed.txt, text L64"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-001",
+              "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-007",
+              "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+              "locator": "Use of postoperative MRI, text L93"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-031",
+              "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+              "locator": "bed.txt, text L106"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Identify the VUA on the slice below the last slice showing urine. Routine contrast for this border is not recommended. The VUA is not identified. Start on the slice immediately above the penile bulb.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-016",
+                  "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                  "locator": "bed.txt, text L64"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-021",
+                  "quote": "sha256:50e4cefba136cee7e7744e30d5d2bf7c7ae25bd5fe329fd1e4a31110b4c0c524",
+                  "locator": "bed.txt, text L72"
+                }
+              ],
+              "anatomy": [
+                "vua",
+                "penile_bulb"
+              ]
+            },
+            {
+              "reason": "Caudally, the anterior border should end at the posterior margin of the pubic bone. It should extend up to half to two thirds of the symphysis pubis (Fig. 3c). On sagittal view the discussion calls this “half or two-thirds”. Do not reach the top or include normal bladder there. At the midpoint ensure VUA coverage. Judge coverage individually because VUA position varies.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-017",
+                  "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+                  "locator": "bed.txt, text L65"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-003",
+                  "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-022",
+                  "quote": "sha256:ba5976b70074e37551a3175e40bc33c3c12d0e4cf334b77eca2dbedf0c41488b",
+                  "locator": "bed.txt, text L76"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-032",
+                  "quote": "sha256:d77bc2ad9c0c511b20f2c285fdcc401a6b112054ca5ea6eb364bb86a5d7bdf77",
+                  "locator": "bed.txt, text L107"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "pubic_bone",
+                "symphysis",
+                "bladder",
+                "vua"
+              ]
+            },
+            {
+              "reason": "Stop at the anterior rectal wall. Extend the posterior contour to include the anterolateral rectal angles. Include existing surgical clips in the bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use the internal borders of the internal obturator or levator ani muscles caudally. The text gives no selection criterion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "levator_ani"
+              ]
+            },
+            {
+              "reason": "For the whole bed use CT for delineation. Postoperative MRI is recommended for soft tissue definition and to check for macroscopic recurrence. If available, co-register preoperative MRI to assess disease location and extent and guide adjustment. The recommendations also apply to MR-guided radiotherapy.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                }
+              ]
+            },
+            {
+              "reason": "For a microscopically involved margin, previous guidelines recommended 5 mm towards the margin except at the rectal wall. This panel reached no consensus. The radiation oncologist decides whether to expand there.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-008",
+                  "quote": "sha256:2db98afbbe17b76af1b179e2e6094bb89b0440604aec9a8fead254abdb39c571",
+                  "locator": "Expansion of the CTV at the area of positive margin, text L95"
+                }
+              ],
+              "anatomy": [
+                "positive_margin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bulb_mri",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "vua_visible",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-016",
+                    "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                    "locator": "bed.txt, text L64"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-001",
+                    "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "imaging_basis",
+                  "value": "ct_mri"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-007",
+                    "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                    "locator": "Use of postoperative MRI, text L93"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-031",
+                    "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                    "locator": "bed.txt, text L106"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-016",
+                "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                "locator": "bed.txt, text L64"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-001",
+                "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-007",
+                "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                "locator": "Use of postoperative MRI, text L93"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-031",
+                "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                "locator": "bed.txt, text L106"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-016",
+              "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+              "locator": "bed.txt, text L64"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-001",
+              "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-007",
+              "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+              "locator": "Use of postoperative MRI, text L93"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-031",
+              "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+              "locator": "bed.txt, text L106"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Identify the VUA on the slice below the last slice showing urine. Routine contrast for this border is not recommended. The VUA is not identified. Start on the slice immediately above the penile bulb.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-016",
+                  "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                  "locator": "bed.txt, text L64"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-021",
+                  "quote": "sha256:50e4cefba136cee7e7744e30d5d2bf7c7ae25bd5fe329fd1e4a31110b4c0c524",
+                  "locator": "bed.txt, text L72"
+                }
+              ],
+              "anatomy": [
+                "vua",
+                "penile_bulb"
+              ]
+            },
+            {
+              "reason": "Caudally, the anterior border should end at the posterior margin of the pubic bone. It should extend up to half to two thirds of the symphysis pubis (Fig. 3c). On sagittal view the discussion calls this “half or two-thirds”. Do not reach the top or include normal bladder there. At the midpoint ensure VUA coverage. Judge coverage individually because VUA position varies.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-017",
+                  "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+                  "locator": "bed.txt, text L65"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-003",
+                  "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-022",
+                  "quote": "sha256:ba5976b70074e37551a3175e40bc33c3c12d0e4cf334b77eca2dbedf0c41488b",
+                  "locator": "bed.txt, text L76"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-032",
+                  "quote": "sha256:d77bc2ad9c0c511b20f2c285fdcc401a6b112054ca5ea6eb364bb86a5d7bdf77",
+                  "locator": "bed.txt, text L107"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "pubic_bone",
+                "symphysis",
+                "bladder",
+                "vua"
+              ]
+            },
+            {
+              "reason": "Stop at the anterior rectal wall. Extend the posterior contour to include the anterolateral rectal angles. Include existing surgical clips in the bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use the internal borders of the internal obturator or levator ani muscles caudally. The text gives no selection criterion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "levator_ani"
+              ]
+            },
+            {
+              "reason": "For the whole bed use CT for delineation. Postoperative MRI is recommended for soft tissue definition and to check for macroscopic recurrence. If available, co-register preoperative MRI to assess disease location and extent and guide adjustment. The recommendations also apply to MR-guided radiotherapy.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                }
+              ]
+            },
+            {
+              "reason": "For CT with MRI, reproduce treatment conditions and address differences in bladder and rectal filling. Align the images before contouring. Initial alignment can use bony structures, for example closure of the pubic bones. Adjust at the external urethral sphincter.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-012",
+                  "quote": "sha256:e49fa7c7cc22ec8bfba9b3982c80c3399b15c29a56ea79c783b4c364f36f1fc3",
+                  "locator": "bed.txt, text L106"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum",
+                "pubic_bone",
+                "external_sphincter"
+              ]
+            },
+            {
+              "reason": "When using postoperative MRI, include T2-weighted imaging at three orthogonal levels, high b-value diffusion and dynamic contrast enhancement. Include the VUA, prostate bed, bladder base, levator ani, rectum and residual seminal vesicles. Postoperative MRI can help locate the VUA.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                }
+              ],
+              "anatomy": [
+                "vua",
+                "bladder",
+                "levator_ani",
+                "rectum",
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "For a microscopically involved margin, previous guidelines recommended 5 mm towards the margin except at the rectal wall. This panel reached no consensus. The radiation oncologist decides whether to expand there.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-008",
+                  "quote": "sha256:2db98afbbe17b76af1b179e2e6094bb89b0440604aec9a8fead254abdb39c571",
+                  "locator": "Expansion of the CTV at the area of positive margin, text L95"
+                }
+              ],
+              "anatomy": [
+                "positive_margin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vua_ct",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "vua_visible",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-016",
+                    "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                    "locator": "bed.txt, text L64"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-001",
+                    "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "imaging_basis",
+                  "value": "ct"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-007",
+                    "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                    "locator": "Use of postoperative MRI, text L93"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-031",
+                    "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                    "locator": "bed.txt, text L106"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-016",
+                "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                "locator": "bed.txt, text L64"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-001",
+                "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-007",
+                "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                "locator": "Use of postoperative MRI, text L93"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-031",
+                "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                "locator": "bed.txt, text L106"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-016",
+              "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+              "locator": "bed.txt, text L64"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-001",
+              "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-007",
+              "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+              "locator": "Use of postoperative MRI, text L93"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-031",
+              "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+              "locator": "bed.txt, text L106"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Identify the VUA on the slice below the last slice showing urine. Routine contrast for this border is not recommended. Start the CTV 8–12 mm below the VUA.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-016",
+                  "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                  "locator": "bed.txt, text L64"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-021",
+                  "quote": "sha256:50e4cefba136cee7e7744e30d5d2bf7c7ae25bd5fe329fd1e4a31110b4c0c524",
+                  "locator": "bed.txt, text L72"
+                }
+              ],
+              "anatomy": [
+                "vua"
+              ]
+            },
+            {
+              "reason": "Caudally, the anterior border should end at the posterior margin of the pubic bone. It should extend up to half to two thirds of the symphysis pubis (Fig. 3c). On sagittal view the discussion calls this “half or two-thirds”. Do not reach the top or include normal bladder there. At the midpoint ensure VUA coverage. Judge coverage individually because VUA position varies.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-017",
+                  "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+                  "locator": "bed.txt, text L65"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-003",
+                  "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-022",
+                  "quote": "sha256:ba5976b70074e37551a3175e40bc33c3c12d0e4cf334b77eca2dbedf0c41488b",
+                  "locator": "bed.txt, text L76"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-032",
+                  "quote": "sha256:d77bc2ad9c0c511b20f2c285fdcc401a6b112054ca5ea6eb364bb86a5d7bdf77",
+                  "locator": "bed.txt, text L107"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "pubic_bone",
+                "symphysis",
+                "bladder",
+                "vua"
+              ]
+            },
+            {
+              "reason": "Stop at the anterior rectal wall. Extend the posterior contour to include the anterolateral rectal angles. Include existing surgical clips in the bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use the internal borders of the internal obturator or levator ani muscles caudally. The text gives no selection criterion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "levator_ani"
+              ]
+            },
+            {
+              "reason": "For the whole bed use CT for delineation. Postoperative MRI is recommended for soft tissue definition and to check for macroscopic recurrence. If available, co-register preoperative MRI to assess disease location and extent and guide adjustment. The recommendations also apply to MR-guided radiotherapy.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                }
+              ]
+            },
+            {
+              "reason": "For a microscopically involved margin, previous guidelines recommended 5 mm towards the margin except at the rectal wall. This panel reached no consensus. The radiation oncologist decides whether to expand there.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-008",
+                  "quote": "sha256:2db98afbbe17b76af1b179e2e6094bb89b0440604aec9a8fead254abdb39c571",
+                  "locator": "Expansion of the CTV at the area of positive margin, text L95"
+                }
+              ],
+              "anatomy": [
+                "positive_margin"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vua_mri",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "vua_visible",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-016",
+                    "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                    "locator": "bed.txt, text L64"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-001",
+                    "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "imaging_basis",
+                  "value": "ct_mri"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-007",
+                    "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                    "locator": "Use of postoperative MRI, text L93"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-031",
+                    "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                    "locator": "bed.txt, text L106"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-016",
+                "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                "locator": "bed.txt, text L64"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-001",
+                "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-007",
+                "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                "locator": "Use of postoperative MRI, text L93"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-031",
+                "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                "locator": "bed.txt, text L106"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-016",
+              "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+              "locator": "bed.txt, text L64"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-001",
+              "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-007",
+              "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+              "locator": "Use of postoperative MRI, text L93"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-031",
+              "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+              "locator": "bed.txt, text L106"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Identify the VUA on the slice below the last slice showing urine. Routine contrast for this border is not recommended. Start the CTV 8–12 mm below the VUA.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-016",
+                  "quote": "sha256:0b6e1c31fad9cf86cbd48deadc3ff77fa25540336196271da369871e682900f9",
+                  "locator": "bed.txt, text L64"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-021",
+                  "quote": "sha256:50e4cefba136cee7e7744e30d5d2bf7c7ae25bd5fe329fd1e4a31110b4c0c524",
+                  "locator": "bed.txt, text L72"
+                }
+              ],
+              "anatomy": [
+                "vua"
+              ]
+            },
+            {
+              "reason": "Caudally, the anterior border should end at the posterior margin of the pubic bone. It should extend up to half to two thirds of the symphysis pubis (Fig. 3c). On sagittal view the discussion calls this “half or two-thirds”. Do not reach the top or include normal bladder there. At the midpoint ensure VUA coverage. Judge coverage individually because VUA position varies.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-017",
+                  "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+                  "locator": "bed.txt, text L65"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-003",
+                  "quote": "sha256:b0046bb81d70d9c7991e1c77f0132c2666b14c74c3b425694e41dde3f80cdb87",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L77"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-022",
+                  "quote": "sha256:ba5976b70074e37551a3175e40bc33c3c12d0e4cf334b77eca2dbedf0c41488b",
+                  "locator": "bed.txt, text L76"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-032",
+                  "quote": "sha256:d77bc2ad9c0c511b20f2c285fdcc401a6b112054ca5ea6eb364bb86a5d7bdf77",
+                  "locator": "bed.txt, text L107"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "pubic_bone",
+                "symphysis",
+                "bladder",
+                "vua"
+              ]
+            },
+            {
+              "reason": "Stop at the anterior rectal wall. Extend the posterior contour to include the anterolateral rectal angles. Include existing surgical clips in the bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use the internal borders of the internal obturator or levator ani muscles caudally. The text gives no selection criterion.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "levator_ani"
+              ]
+            },
+            {
+              "reason": "For the whole bed use CT for delineation. Postoperative MRI is recommended for soft tissue definition and to check for macroscopic recurrence. If available, co-register preoperative MRI to assess disease location and extent and guide adjustment. The recommendations also apply to MR-guided radiotherapy.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                }
+              ]
+            },
+            {
+              "reason": "For CT with MRI, reproduce treatment conditions and address differences in bladder and rectal filling. Align the images before contouring. Initial alignment can use bony structures, for example closure of the pubic bones. Adjust at the external urethral sphincter.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-031",
+                  "quote": "sha256:387df60d0e33e0a7780edefdcfea1a7363c41aff1e0affb19e83b69c273a54b0",
+                  "locator": "bed.txt, text L106"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-012",
+                  "quote": "sha256:e49fa7c7cc22ec8bfba9b3982c80c3399b15c29a56ea79c783b4c364f36f1fc3",
+                  "locator": "bed.txt, text L106"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum",
+                "pubic_bone",
+                "external_sphincter"
+              ]
+            },
+            {
+              "reason": "When using postoperative MRI, include T2-weighted imaging at three orthogonal levels, high b-value diffusion and dynamic contrast enhancement. Include the VUA, prostate bed, bladder base, levator ani, rectum and residual seminal vesicles. Postoperative MRI can help locate the VUA.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-001",
+                  "quote": "sha256:6c9220437cde9cee99c4b5d4060c7808672387b8cf6dfb9ab967f59dbd425ff5",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L70"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-007",
+                  "quote": "sha256:43a8bfd7c14df3f14420b1c6365780fcb2523f63a5ba490bc1a3d5980bdf0e2b",
+                  "locator": "Use of postoperative MRI, text L93"
+                }
+              ],
+              "anatomy": [
+                "vua",
+                "bladder",
+                "levator_ani",
+                "rectum",
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "For a microscopically involved margin, previous guidelines recommended 5 mm towards the margin except at the rectal wall. This panel reached no consensus. The radiation oncologist decides whether to expand there.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-008",
+                  "quote": "sha256:2db98afbbe17b76af1b179e2e6094bb89b0440604aec9a8fead254abdb39c571",
+                  "locator": "Expansion of the CTV at the area of positive margin, text L95"
+                }
+              ],
+              "anatomy": [
+                "positive_margin"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_BedCranial",
+      "role": "Cranial borders at the seminal vesicle bed",
+      "dicom_type": "CTV",
+      "part_of_target": {
+        "name": "CTV_Bed",
+        "with": [
+          "CTV_BedCaudal",
+          "CTV_SVBed"
+        ]
+      },
+      "include_when": {
+        "equals": {
+          "fact": "bed_setting",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bed-001",
+            "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L110",
+            "quote": "sha256:13f5b2f02ac982cf715d1ec6377b1def64739c382aa2f1a0a2a996d55aca38eb"
+          },
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bedm-007",
+            "locator": "bed.txt, text L45",
+            "quote": "sha256:8b5f4827461e025f546a52f4032e276c178ebc510e29a011f325a18daea5c536"
+          },
+          {
+            "rule_id": "bedm2-001",
+            "quote": "sha256:8075ab4df96d0de7114d364924e3f4636b577875fdb57191566d9dd47fa5c215",
+            "locator": "bed.txt, text L34",
+            "source_id": "pmid-37251620"
+          },
+          {
+            "rule_id": "bedm2-002",
+            "quote": "sha256:be50a976154eb26141ed6c88072e7721fcf39ac438857bb687a27a86e3e02af1",
+            "locator": "bed.txt, text L39",
+            "source_id": "pmid-37251620"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-017",
+          "quote": "sha256:8a73edd2057421cd6a060c46d66a27d53bac40e449a9ae5fe44b4b0312f0f2ce",
+          "locator": "bed.txt, text L65"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-018",
+          "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+          "locator": "bed.txt, text L66"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-019",
+          "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+          "locator": "bed.txt, text L67"
+        }
+      ],
+      "variants": [
+        {
+          "id": "coverage_rectum",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "fascia_visible",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-004",
+                    "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-018",
+                    "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                    "locator": "bed.txt, text L66"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "daily_reproducible_bladder",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-002",
+                    "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-010",
+                    "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                    "locator": "Discussion, text L109"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-004",
+                "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-018",
+                "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                "locator": "bed.txt, text L66"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-002",
+                "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-010",
+                "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                "locator": "Discussion, text L109"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-004",
+              "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-018",
+              "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+              "locator": "bed.txt, text L66"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-002",
+              "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-010",
+              "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+              "locator": "Discussion, text L109"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Cover 1–2 cm of the posterior bladder wall at the seminal vesicle bed. With daily IGRT and consistent bladder reproducibility the border may stop at the posterior bladder wall margin. The discussion recommends the outer wall margin and requires reproducible bladder and rectum volumes with daily IGRT for reduced coverage. The postero-superior CTV moves more. A larger antero-posterior PTV expansion of the upper bed was previously suggested. The conditions for reduction are not met.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-002",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74",
+                  "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-010",
+                  "locator": "Discussion, text L109",
+                  "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum"
+              ]
+            },
+            {
+              "reason": "Stop posteriorly at the anterior rectal wall. Include the anterolateral rectal angles and existing surgical clips.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Follow the internal margins of both internal obturator muscles cranially. Do not extend anterolaterally toward the obturator lymph nodes.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "obturator_nodes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "optional_rectum",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "fascia_visible",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-004",
+                    "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-018",
+                    "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                    "locator": "bed.txt, text L66"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "daily_reproducible_bladder",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-002",
+                    "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-010",
+                    "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                    "locator": "Discussion, text L109"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-004",
+                "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-018",
+                "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                "locator": "bed.txt, text L66"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-002",
+                "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-010",
+                "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                "locator": "Discussion, text L109"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-004",
+              "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-018",
+              "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+              "locator": "bed.txt, text L66"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-002",
+              "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-010",
+              "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+              "locator": "Discussion, text L109"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Cover 1–2 cm of the posterior bladder wall at the seminal vesicle bed. With daily IGRT and consistent bladder reproducibility the border may stop at the posterior bladder wall margin. The discussion recommends the outer wall margin and requires reproducible bladder and rectum volumes with daily IGRT for reduced coverage. The postero-superior CTV moves more. A larger antero-posterior PTV expansion of the upper bed was previously suggested. Check rectum reproducibility before reducing coverage.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-002",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74",
+                  "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-010",
+                  "locator": "Discussion, text L109",
+                  "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum"
+              ]
+            },
+            {
+              "reason": "Stop posteriorly at the anterior rectal wall. Include the anterolateral rectal angles and existing surgical clips.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Follow the internal margins of both internal obturator muscles cranially. Do not extend anterolaterally toward the obturator lymph nodes.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "obturator_nodes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "coverage_fascia",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "fascia_visible",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-004",
+                    "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-018",
+                    "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                    "locator": "bed.txt, text L66"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "daily_reproducible_bladder",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-002",
+                    "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-010",
+                    "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                    "locator": "Discussion, text L109"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-004",
+                "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-018",
+                "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                "locator": "bed.txt, text L66"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-002",
+                "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-010",
+                "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                "locator": "Discussion, text L109"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-004",
+              "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-018",
+              "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+              "locator": "bed.txt, text L66"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-002",
+              "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-010",
+              "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+              "locator": "Discussion, text L109"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Cover 1–2 cm of the posterior bladder wall at the seminal vesicle bed. With daily IGRT and consistent bladder reproducibility the border may stop at the posterior bladder wall margin. The discussion recommends the outer wall margin and requires reproducible bladder and rectum volumes with daily IGRT for reduced coverage. The postero-superior CTV moves more. A larger antero-posterior PTV expansion of the upper bed was previously suggested. The conditions for reduction are not met.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-002",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74",
+                  "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-010",
+                  "locator": "Discussion, text L109",
+                  "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum"
+              ]
+            },
+            {
+              "reason": "Stop posteriorly at the anterior rectal wall. At the seminal vesicle bed the clearly visible mesorectal fascia may serve as the posterior border. Include the anterolateral rectal angles and existing surgical clips.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips",
+                "mesorectal_fascia"
+              ]
+            },
+            {
+              "reason": "Follow the internal margins of both internal obturator muscles cranially. Do not extend anterolaterally toward the obturator lymph nodes.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "obturator_nodes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "optional_fascia",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "fascia_visible",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-004",
+                    "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-018",
+                    "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                    "locator": "bed.txt, text L66"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "daily_reproducible_bladder",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-002",
+                    "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                    "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-010",
+                    "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                    "locator": "Discussion, text L109"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-004",
+                "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-018",
+                "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                "locator": "bed.txt, text L66"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-002",
+                "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+                "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-010",
+                "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+                "locator": "Discussion, text L109"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-004",
+              "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-018",
+              "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+              "locator": "bed.txt, text L66"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-002",
+              "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2",
+              "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-010",
+              "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610",
+              "locator": "Discussion, text L109"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Cover 1–2 cm of the posterior bladder wall at the seminal vesicle bed. With daily IGRT and consistent bladder reproducibility the border may stop at the posterior bladder wall margin. The discussion recommends the outer wall margin and requires reproducible bladder and rectum volumes with daily IGRT for reduced coverage. The postero-superior CTV moves more. A larger antero-posterior PTV expansion of the upper bed was previously suggested. Check rectum reproducibility before reducing coverage.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-002",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L74",
+                  "quote": "sha256:fccb71a71cd05fd11ea63594a3ffa94634fff825fbae65f8a8b8a56b45aed3e2"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-010",
+                  "locator": "Discussion, text L109",
+                  "quote": "sha256:7f5d948e338575623a04116692d67c0deb1bd8021fbf30d479227c8f3a39c610"
+                }
+              ],
+              "anatomy": [
+                "bladder",
+                "rectum"
+              ]
+            },
+            {
+              "reason": "Stop posteriorly at the anterior rectal wall. At the seminal vesicle bed the clearly visible mesorectal fascia may serve as the posterior border. Include the anterolateral rectal angles and existing surgical clips.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-018",
+                  "quote": "sha256:11321181d2d6168aff6a5757049f9ec607b80fe39971ecbe3190a303c7ecdf17",
+                  "locator": "bed.txt, text L66"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-004",
+                  "quote": "sha256:a1bee2a61cbbff3fa42a925473329c55a32cf960e5ec6703c19046c2cb065b14",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L79"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-023",
+                  "quote": "sha256:d5d356d4838fd05d7685a08c574c55d79330dcae327c091c6c99d99ee51d7fb6",
+                  "locator": "bed.txt, text L81"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-011",
+                  "quote": "sha256:94d520196ef4edac2de63ac3e0e182233909771a8897e2345240f114bdbdaf46",
+                  "locator": "Discussion, text L108"
+                }
+              ],
+              "anatomy": [
+                "rectum",
+                "clips",
+                "mesorectal_fascia"
+              ]
+            },
+            {
+              "reason": "Follow the internal margins of both internal obturator muscles cranially. Do not extend anterolaterally toward the obturator lymph nodes.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-019",
+                  "quote": "sha256:5c1fb6189de4ddd712f38398fd6db05221c9dc99ef8d27e4601085128d66495c",
+                  "locator": "bed.txt, text L67"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-005",
+                  "quote": "sha256:dc787015f20b456fc039edbac00b57b1dd6f6bc5075ebb03c58565e92e526c2e",
+                  "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L83"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-024",
+                  "quote": "sha256:30bbaecd3d65e56c6a7af1b6fe5a9d0839591942566d035d4764596026d9b06b",
+                  "locator": "bed.txt, text L85"
+                }
+              ],
+              "anatomy": [
+                "obturator_internus",
+                "obturator_nodes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_SVBed",
+      "role": "Superior extent of both seminal vesicle beds",
+      "dicom_type": "CTV",
+      "part_of_target": {
+        "name": "CTV_Bed",
+        "with": [
+          "CTV_BedCaudal",
+          "CTV_BedCranial"
+        ]
+      },
+      "include_when": {
+        "equals": {
+          "fact": "bed_setting",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bed-001",
+            "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L110",
+            "quote": "sha256:13f5b2f02ac982cf715d1ec6377b1def64739c382aa2f1a0a2a996d55aca38eb"
+          },
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bedm-007",
+            "locator": "bed.txt, text L45",
+            "quote": "sha256:8b5f4827461e025f546a52f4032e276c178ebc510e29a011f325a18daea5c536"
+          },
+          {
+            "rule_id": "bedm2-001",
+            "quote": "sha256:8075ab4df96d0de7114d364924e3f4636b577875fdb57191566d9dd47fa5c215",
+            "locator": "bed.txt, text L34",
+            "source_id": "pmid-37251620"
+          },
+          {
+            "rule_id": "bedm2-002",
+            "quote": "sha256:be50a976154eb26141ed6c88072e7721fcf39ac438857bb687a27a86e3e02af1",
+            "locator": "bed.txt, text L39",
+            "source_id": "pmid-37251620"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-020",
+          "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+          "locator": "bed.txt, text L68"
+        },
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bedm-025",
+          "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+          "locator": "bed.txt, text L87"
+        }
+      ],
+      "variants": [
+        {
+          "id": "base_unguided",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "locator": "bed.txt, text L68",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "locator": "bed.txt, text L87",
+                    "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "locator": "bed.txt, text L68",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "locator": "bed.txt, text L87",
+                "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "locator": "bed.txt, text L68",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "locator": "bed.txt, text L87",
+              "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "Without invasion include the base (lower third) of the seminal vesicle bed up to the cut end of the vas deferens.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-006",
+                  "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "vas_cut_end"
+              ]
+            },
+            {
+              "reason": "If surgical clips are present superiorly, attempt to include them.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "locator": "bed.txt, text L68",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+                }
+              ],
+              "anatomy": [
+                "clips"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "base_guided",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "locator": "bed.txt, text L68",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "locator": "bed.txt, text L87",
+                    "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "locator": "bed.txt, text L68",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "locator": "bed.txt, text L87",
+                "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "locator": "bed.txt, text L68",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "locator": "bed.txt, text L87",
+              "quote": "sha256:446e3f5baa1dde76bfd42e60b57290411f110dd5a8db26d7cf62861a56fb15b8"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "Without invasion include the base (lower third) of the seminal vesicle bed up to the cut end of the vas deferens.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-006",
+                  "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "vas_cut_end"
+              ]
+            },
+            {
+              "reason": "If surgical clips are present superiorly, attempt to include them.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "locator": "bed.txt, text L68",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec"
+                }
+              ],
+              "anatomy": [
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use available preoperative MRI or diagnostic CT to guide delineation of the preoperative seminal vesicle bed.",
+              "rule_refs": [
+                {
+                  "rule_id": "bedm2-003",
+                  "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                  "locator": "bed.txt, text L87",
+                  "source_id": "pmid-37251620"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "whole_unguided",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "cranial_clips",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                "locator": "bed.txt, text L68"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-013",
+                "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+              "locator": "bed.txt, text L68"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-013",
+              "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "With invasion include the entire seminal vesicle bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-013",
+                  "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "clips"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "whole_unguided_clips",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "cranial_clips",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                "locator": "bed.txt, text L68"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-013",
+                "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+              "locator": "bed.txt, text L68"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-013",
+              "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "Include the entire seminal vesicle bed. Judge the relevance of each cranial surgical clip and include those considered relevant.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-013",
+                  "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "clips"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "whole_guided",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "cranial_clips",
+                  "value": false
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                "locator": "bed.txt, text L68"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-013",
+                "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+              "locator": "bed.txt, text L68"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-013",
+              "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "With invasion include the entire seminal vesicle bed.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-013",
+                  "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use available preoperative MRI or diagnostic CT to guide delineation of the preoperative seminal vesicle bed.",
+              "rule_refs": [
+                {
+                  "rule_id": "bedm2-003",
+                  "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                  "locator": "bed.txt, text L87",
+                  "source_id": "pmid-37251620"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "whole_guided_clips",
+          "when": {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sv_invasion",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-006",
+                    "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "sv_imaging",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "rule_id": "bedm2-003",
+                    "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                    "locator": "bed.txt, text L87",
+                    "source_id": "pmid-37251620"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "cranial_clips",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bed-013",
+                    "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                    "locator": "bed.txt, text L87"
+                  },
+                  {
+                    "source_id": "pmid-37251620",
+                    "rule_id": "bedm-020",
+                    "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                    "locator": "bed.txt, text L68"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bedm-020",
+                "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                "locator": "bed.txt, text L68"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-006",
+                "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-013",
+                "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                "locator": "bed.txt, text L87"
+              },
+              {
+                "rule_id": "bedm2-003",
+                "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                "locator": "bed.txt, text L87",
+                "source_id": "pmid-37251620"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-020",
+              "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+              "locator": "bed.txt, text L68"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-006",
+              "quote": "sha256:b7299df94611af707ea7b8f7585528fdea017292366d232097ba3e595ecde9ae",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-013",
+              "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+              "locator": "bed.txt, text L87"
+            },
+            {
+              "rule_id": "bedm2-003",
+              "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+              "locator": "bed.txt, text L87",
+              "source_id": "pmid-37251620"
+            }
+          ],
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Include both seminal vesicle regions. Draw a 3–5 mm bridge between the beds or remnants. The bridge axis is unspecified.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-025",
+                  "quote": "sha256:7078bb831f1579122ac3e5b6648c53c750ca23c1085d5dcafcdd65ef8d477b2c",
+                  "locator": "bed.txt, text L87"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-026",
+                  "quote": "sha256:7a1067ba49049ea948f3dc2c5844a7dbca4ef6330b09a9d3c88bf076b8df5aa5",
+                  "locator": "bed.txt, text L89"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            },
+            {
+              "reason": "Include the entire seminal vesicle bed. Judge the relevance of each cranial surgical clip and include those considered relevant.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bedm-020",
+                  "quote": "sha256:da95ad74ba0fd74b2303be386a5d5ddfb39163ed4771db686664611290d66bec",
+                  "locator": "bed.txt, text L68"
+                },
+                {
+                  "source_id": "pmid-37251620",
+                  "rule_id": "bed-013",
+                  "quote": "sha256:9e78a3f178cba28359241a6408184d3e78b15917f68cdc5a577567af9e43ec2b",
+                  "locator": "bed.txt, text L87"
+                }
+              ],
+              "anatomy": [
+                "sv_bed",
+                "clips"
+              ]
+            },
+            {
+              "reason": "Use available preoperative MRI or diagnostic CT to guide delineation of the preoperative seminal vesicle bed.",
+              "rule_refs": [
+                {
+                  "rule_id": "bedm2-003",
+                  "quote": "sha256:cbf2870dd12ef231e17f76fb347ece8e48af097049c3e619c31b620ce3a38c3c",
+                  "locator": "bed.txt, text L87",
+                  "source_id": "pmid-37251620"
+                }
+              ],
+              "anatomy": [
+                "sv_bed"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PTV_Bed",
+      "role": "Minimum isotropic expansion of the supplied whole prostate bed CTV",
+      "dicom_type": "PTV",
+      "include_when": {
+        "equals": {
+          "fact": "bed_setting",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bed-001",
+            "locator": "ESTRO ACROP summary recommendations, Table 1 and Figs. 2–6, text L110",
+            "quote": "sha256:13f5b2f02ac982cf715d1ec6377b1def64739c382aa2f1a0a2a996d55aca38eb"
+          },
+          {
+            "source_id": "pmid-37251620",
+            "rule_id": "bedm-007",
+            "locator": "bed.txt, text L45",
+            "quote": "sha256:8b5f4827461e025f546a52f4032e276c178ebc510e29a011f325a18daea5c536"
+          },
+          {
+            "rule_id": "bedm2-001",
+            "quote": "sha256:8075ab4df96d0de7114d364924e3f4636b577875fdb57191566d9dd47fa5c215",
+            "locator": "bed.txt, text L34",
+            "source_id": "pmid-37251620"
+          },
+          {
+            "rule_id": "bedm2-002",
+            "quote": "sha256:be50a976154eb26141ed6c88072e7721fcf39ac438857bb687a27a86e3e02af1",
+            "locator": "bed.txt, text L39",
+            "source_id": "pmid-37251620"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37251620",
+          "rule_id": "bed-009",
+          "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+          "locator": "PTV margins, text L97"
+        }
+      ],
+      "constructibility": "partial",
+      "steps": [
+        {
+          "id": "minimum_margin",
+          "op": "expand",
+          "inputs": [
+            "supplied_bed"
+          ],
+          "margin_mm": {
+            "value": 5,
+            "unit": "mm",
+            "qualifier": "minimum",
+            "clauses": [
+              "sha256:a00fc32e15998dcede6efce9f2bc22505b6d58e7bcbd33966022060a45d2de99"
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-37251620",
+                "rule_id": "bed-009",
+                "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+                "locator": "PTV margins, text L97"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-009",
+              "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+              "locator": "PTV margins, text L97"
+            }
+          ]
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Review the 5 mm isotropic minimum expansion against setup errors and other uncertainties for the institutional image guidance technique. No uniform final margin is specified.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bed-009",
+              "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+              "locator": "PTV margins, text L97"
+            }
+          ]
+        },
+        {
+          "reason": "For prostate bed treatment the preferred guidance is cone-beam CT, ideally daily or at a minimum of 3 times a week. Align to soft tissue and/or surgical clips. Train therapists in online soft tissue matching. Neither absent guidance nor bony alignment with cone-beam CT is recommended. Implanted fiducials are not recommended.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-028",
+              "quote": "sha256:a527ee89bd4901ecc61d030ced85ea51c1e5cbf550917095578f44ca16ff6ce3",
+              "locator": "bed.txt, text L99"
+            }
+          ],
+          "anatomy": [
+            "clips"
+          ]
+        },
+        {
+          "reason": "Use a protocol to maintain an empty rectum and comfortably full bladder. Routine rectal balloons are not recommended. Rectal spacers are not recommended.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-028",
+              "quote": "sha256:a527ee89bd4901ecc61d030ced85ea51c1e5cbf550917095578f44ca16ff6ce3",
+              "locator": "bed.txt, text L99"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-029",
+              "quote": "sha256:020ffe71107c194ac9e26a3fe9acfbd79b98c41a731e88d0f2f6c37cbf51820f",
+              "locator": "bed.txt, text L101"
+            },
+            {
+              "source_id": "pmid-37251620",
+              "rule_id": "bedm-030",
+              "quote": "sha256:7c41cfac8deb4a1814fc2d76708cd842a784ae8033dc64cd013391bb33a25e12",
+              "locator": "bed.txt, text L103"
+            }
+          ],
+          "anatomy": [
+            "rectum",
+            "bladder"
+          ]
+        }
+      ]
+    }
+  ],
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ]
+}

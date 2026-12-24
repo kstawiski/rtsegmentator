@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>9</Count><RetMax>9</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>41783373</Id>
+	<Id>40960003</Id>
+	<Id>40151044</Id>
+	<Id>40071235</Id>
+	<Id>39971233</Id>
+	<Id>32599279</Id>
+	<Id>25752378</Id>
+	<Id>21962822</Id>
+	<Id>19117696</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("GTV"[Title] OR "gross target"[Title] OR "gross tumor"[Title] OR "gross tumour"[Title] OR "boost"[Title] OR "dose escalation"[Title] OR (("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title])))</QueryTranslation>
+
+</eSearchResult>

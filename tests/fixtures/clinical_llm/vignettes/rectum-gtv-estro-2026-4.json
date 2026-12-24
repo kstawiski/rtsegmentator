@@ -1,0 +1,14 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. A nodal boost was planned previously. The team has cancelled it. No boost to tumoral deposits is planned.",
+  "expected": {
+    "nodal_or_deposit_disease": null,
+    "nodal_boost_planned": false
+  },
+  "evidence": {
+    "nodal_boost_planned": [
+      "The team has cancelled it.",
+      "No boost to tumoral deposits is planned."
+    ]
+  }
+}

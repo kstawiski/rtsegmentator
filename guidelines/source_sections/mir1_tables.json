@@ -1,0 +1,41 @@
+{
+  "file": "mir1_tables.txt",
+  "source_id": "pmid-32504762",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Appendix A"
+    },
+    {
+      "line": 3,
+      "label": "Appendix A, Esophagus_S"
+    },
+    {
+      "line": 4,
+      "label": "Appendix A, Eye_A_L, Eye_A_R"
+    },
+    {
+      "line": 5,
+      "label": "Appendix A, Eye_L, Eye_R, Eyes"
+    },
+    {
+      "line": 6,
+      "label": "Appendix A, Eye_P_L, Eye_P_R"
+    },
+    {
+      "line": 7,
+      "label": "Appendix A, FemurHeadNeck_L, FemurHeadNeck_R"
+    },
+    {
+      "line": 8,
+      "label": "Appendix A, Fossa_Pituitary"
+    },
+    {
+      "line": 9,
+      "label": "Appendix A, Genitals"
+    }
+  ],
+  "notes": [
+    "The file holds one page of the Appendix A table as rows. Each label names the table row by its structure name."
+  ]
+}

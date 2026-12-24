@@ -1,0 +1,38 @@
+<eSearchResult>
+<Count>31</Count><RetMax>31</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>43090737</Id>
+	<Id>42946126</Id>
+	<Id>41314142</Id>
+	<Id>38969528</Id>
+	<Id>38796338</Id>
+	<Id>38664178</Id>
+	<Id>38263844</Id>
+	<Id>37506982</Id>
+	<Id>37401187</Id>
+	<Id>37201758</Id>
+	<Id>37186452</Id>
+	<Id>36759200</Id>
+	<Id>36280446</Id>
+	<Id>34015368</Id>
+	<Id>33353272</Id>
+	<Id>32861817</Id>
+	<Id>32451312</Id>
+	<Id>31206236</Id>
+	<Id>31177044</Id>
+	<Id>30202803</Id>
+	<Id>29490670</Id>
+	<Id>27516051</Id>
+	<Id>26104940</Id>
+	<Id>24090107</Id>
+	<Id>23906929</Id>
+	<Id>23885662</Id>
+	<Id>23289478</Id>
+	<Id>21767193</Id>
+	<Id>20797823</Id>
+	<Id>18947938</Id>
+	<Id>15450515</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>"prostat*"[Title/Abstract] AND ("Radiotherapy"[MeSH Terms] OR "radiotherap*"[Title/Abstract] OR "radiation therap*"[Title/Abstract] OR "irradiation"[Title/Abstract] OR "SBRT"[Title/Abstract] OR "IMRT"[Title/Abstract]) AND ("node*"[Title/Abstract] OR "nodal"[Title/Abstract] OR "lymph*"[Title/Abstract] OR "para-aortic"[Title/Abstract] OR "paraaortic"[Title/Abstract]) AND ("target volume*"[Title/Abstract] OR "delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "CTV"[Title/Abstract] OR "GTV"[Title/Abstract]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus Statement"[Publication Type] OR ("guideline*"[Title] OR "Consensus"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "guidance"[Title]))</QueryTranslation>
+
+</eSearchResult>

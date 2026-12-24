@@ -1,0 +1,20 @@
+{
+  "protocol_id": "pelvic-oar-estro-rectum-2026",
+  "text": "Case review. A man with locally advanced rectal cancer is planned for long-course chemoradiation. He has no stoma. A boost to the involved lateral lymph nodes is planned.",
+  "expected": {
+    "sex": "male",
+    "stoma": "absent",
+    "nodal_boost": true
+  },
+  "evidence": {
+    "sex": [
+      "A man with locally advanced rectal cancer is planned for long-course chemoradiation."
+    ],
+    "stoma": [
+      "He has no stoma."
+    ],
+    "nodal_boost": [
+      "A boost to the involved lateral lymph nodes is planned."
+    ]
+  }
+}

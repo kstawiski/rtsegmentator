@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>13</Count><RetMax>13</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42639864</Id>
+	<Id>42579865</Id>
+	<Id>42462144</Id>
+	<Id>42144102</Id>
+	<Id>41469156</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37401187</Id>
+	<Id>36759200</Id>
+	<Id>34015368</Id>
+	<Id>33582104</Id>
+	<Id>29671005</Id>
+	<Id>27914899</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>"prostat*"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("recurren*"[Title] OR "salvage"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("macroscopic"[Title] OR "local"[Title]))</QueryTranslation>
+
+</eSearchResult>

@@ -1,0 +1,15 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "bladder-astro-2026",
+  "protocol_sha256": "bba0887ce93e5fc339700377cb4943bfdbedf24eefcfd8a5c4d49ac6130d9646",
+  "qualified_distances": [],
+  "review_sheet": [],
+  "rules_sha256": "70ef3b667f4fd0520e4ef2459948c97c329d6702253a98a86b7c6e1417049110",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

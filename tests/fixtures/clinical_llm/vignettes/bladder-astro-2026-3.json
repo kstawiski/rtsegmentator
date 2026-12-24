@@ -1,0 +1,47 @@
+{
+  "protocol_id": "bladder-astro-2026",
+  "text": "Case review. Urothelial bladder carcinoma presented with three metastatic sites at diagnosis. All three sites responded to systemic therapy. The bladder tumor causes recurrent hematuria. The tumor is low-lying at the trigone, without T4 disease, base or neck involvement or prostatic urethral involvement. The patient previously received radiotherapy to the prostate alone. Treatment is noncurative, and the metastases cause no symptoms and are not expected to soon.",
+  "expected": {
+    "course": "low",
+    "partial_boost": null,
+    "elective": null,
+    "extension": "trigone",
+    "male": null,
+    "pathology": null,
+    "positive_margin": null,
+    "residual": null,
+    "prior_prostate": true,
+    "neobladder": null,
+    "bowel_risk": null,
+    "nodes_only": null,
+    "local_symptoms": true,
+    "response": true,
+    "palliation": false
+  },
+  "acceptable_inference": {
+    "male": [
+      true
+    ]
+  },
+  "evidence": {
+    "course": [
+      "Urothelial bladder carcinoma presented with three metastatic sites at diagnosis."
+    ],
+    "extension": [
+      "The tumor is low-lying at the trigone, without T4 disease, base or neck involvement or prostatic urethral involvement."
+    ],
+    "prior_prostate": [
+      "The patient previously received radiotherapy to the prostate alone."
+    ],
+    "local_symptoms": [
+      "The bladder tumor causes recurrent hematuria."
+    ],
+    "response": [
+      "Urothelial bladder carcinoma presented with three metastatic sites at diagnosis.",
+      "All three sites responded to systemic therapy."
+    ],
+    "palliation": [
+      "Treatment is noncurative, and the metastases cause no symptoms and are not expected to soon."
+    ]
+  }
+}

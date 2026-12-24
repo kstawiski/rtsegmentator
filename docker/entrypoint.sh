@@ -3,6 +3,7 @@ set -eu
 
 case "${1:-portal}" in
   portal)
+    umask 077
     exec /opt/rtsegmentator/venv/bin/uvicorn app:app --host 0.0.0.0 --port "${PORT:-8080}" --workers 1
     ;;
   worker-ssh)

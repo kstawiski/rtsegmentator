@@ -191,7 +191,7 @@ def test_restart_stops_surviving_idle_runner_tree_before_dispatch(portal, monkey
     monkeypatch.setattr(portal, 'TASK_STOP_GRACE_SECONDS', .05)
     try:
         deadline = time.monotonic() + 5
-        while not marker.exists() and time.monotonic() < deadline:
+        while (not marker.exists() or not marker.read_text().strip()) and time.monotonic() < deadline:
             time.sleep(.01)
         assert marker.exists()
         child_pid = int(marker.read_text()); child_started = portal.proc_stat(child_pid)[2]
@@ -480,3 +480,17 @@ def test_retention_removes_only_finished_jobs_and_waits_for_recovery_locks(porta
     cleaner.join(10)
     assert active.is_dir() and racing.is_dir() and not finished.exists() and not leftover.exists()
     assert {j['id'] for j in portal.list_jobs()['jobs']} >= {'expired-active', 'expired-racing'}
+
+
+def test_retention_removes_only_jobs_and_uploads(portal):
+    names = ['20200101-000000-0123abcd', 'upload-20200101-000000-0123abcd', 'session-20200101-000000-0123abcd']
+    abandoned = [portal.BASE / name for name in names]  # interrupted before their JSON file was written
+    configured = [portal.BASE / name for name in ('config', 'private/quotes', 'upload-settings')]
+    for folder in abandoned + configured:
+        folder.mkdir(parents=True)
+        (folder / 'file').write_text('synthetic')
+        portal.os.utime(folder, (1, 1))
+    portal.os.utime(portal.BASE / 'private', (1, 1))
+    portal.cleanup_once()
+    assert not any(folder.exists() for folder in abandoned)
+    assert all((folder / 'file').is_file() for folder in configured)

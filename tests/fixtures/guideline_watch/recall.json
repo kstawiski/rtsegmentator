@@ -1,0 +1,230 @@
+{
+  "42946126": [
+    "prostate-intact"
+  ],
+  "16797094": [
+    "prostate-intact"
+  ],
+  "29628205": [
+    "prostate-intact",
+    "pelvic-oar"
+  ],
+  "35341986": [
+    "prostate-intact"
+  ],
+  "41662929": [
+    "rectum-ctv",
+    "pelvic-oar"
+  ],
+  "29496279": [
+    "prostate-intact"
+  ],
+  "37251620": [
+    "prostate-bed"
+  ],
+  "33186618": [
+    "prostate-bed"
+  ],
+  "37633499": [
+    "prostate-bed"
+  ],
+  "37729971": [
+    "prostate-bed"
+  ],
+  "19394158": [
+    "prostate-bed"
+  ],
+  "17706307": [
+    "prostate-bed"
+  ],
+  "37808453": [
+    "prostate-recurrence"
+  ],
+  "32861817": [
+    "prostate-nodes"
+  ],
+  "37506982": [
+    "prostate-nodes"
+  ],
+  "37201758": [
+    "prostate-nodes"
+  ],
+  "26104940": [
+    "prostate-nodes"
+  ],
+  "31177044": [
+    "prostate-nodes"
+  ],
+  "42744092": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "34118357": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "35691550": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "22339742": [
+    "bladder-directed"
+  ],
+  "27528121": [
+    "rectum-ctv"
+  ],
+  "19117696": [
+    "rectum-ctv"
+  ],
+  "40151044": [
+    "rectum-ctv"
+  ],
+  "41783373": [
+    "rectum-gtv"
+  ],
+  "40071235": [
+    "rectum-recurrence"
+  ],
+  "42364818": [
+    "rectum-recurrence"
+  ],
+  "22483697": [
+    "pelvic-oar"
+  ],
+  "38986900": [
+    "pelvic-oar"
+  ],
+  "40914494": [
+    "pelvic-oar"
+  ],
+  "40839895": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "33384390": [
+    "bladder-directed"
+  ],
+  "32461298": [
+    "bladder-directed"
+  ],
+  "39603501": [
+    "rectum-ctv"
+  ],
+  "39971233": [
+    "rectum-ctv"
+  ],
+  "42526651": [
+    "prostate-intact"
+  ],
+  "41314142": [
+    "prostate-intact",
+    "prostate-bed",
+    "prostate-nodes"
+  ],
+  "25955229": [
+    "pelvic-oar"
+  ],
+  "15450515": [
+    "prostate-nodes",
+    "rectum-ctv"
+  ],
+  "40934606": [
+    "rectum-ctv"
+  ],
+  "40822090": [
+    "rectum-recurrence",
+    "prostate-recurrence",
+    "pelvic-oar"
+  ],
+  "36092988": [
+    "pelvic-oar"
+  ],
+  "33118330": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "41429726": [
+    "pelvic-oar"
+  ],
+  "21199428": [
+    "prostate-intact"
+  ],
+  "30037499": [
+    "prostate-recurrence",
+    "prostate-bed",
+    "prostate-nodes"
+  ],
+  "26508669": [
+    "prostate-nodes"
+  ],
+  "32504762": [
+    "pelvic-oar"
+  ],
+  "42486233": [
+    "prostate-intact"
+  ],
+  "32099912": [
+    "rectum-ctv"
+  ],
+  "40154847": [
+    "prostate-intact"
+  ],
+  "34560186": [
+    "prostate-recurrence",
+    "rectum-recurrence",
+    "pelvic-oar"
+  ],
+  "41289930": [
+    "prostate-recurrence",
+    "rectum-recurrence",
+    "pelvic-oar"
+  ],
+  "22401917": [
+    "pelvic-oar"
+  ],
+  "42399065": [
+    "prostate-intact"
+  ],
+  "43112873": [
+    "prostate-intact",
+    "prostate-bed",
+    "prostate-recurrence",
+    "prostate-nodes"
+  ],
+  "31276989": [
+    "prostate-intact"
+  ],
+  "31668515": [
+    "prostate-intact"
+  ],
+  "17967303": [
+    "prostate-bed"
+  ],
+  "33965893": [
+    "prostate-recurrence"
+  ],
+  "36228761": [
+    "prostate-nodes"
+  ],
+  "34862133": [
+    "pelvic-oar"
+  ],
+  "41205455": [
+    "pelvic-oar"
+  ],
+  "27516050": [
+    "pelvic-oar"
+  ],
+  "22342301": [
+    "pelvic-oar"
+  ],
+  "34955419": [
+    "prostate-intact"
+  ],
+  "27521030": [
+    "bladder-directed"
+  ],
+  "30307776": [
+    "prostate-intact"
+  ]
+}

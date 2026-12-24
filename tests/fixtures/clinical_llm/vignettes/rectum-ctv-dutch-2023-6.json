@@ -1,0 +1,37 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. The right inguinal node is pathological on PET. An external iliac node is also pathological. The pelvic presacral nodes are normal. The upper edge of the tumour stays within the level of the mesorectum. Neither the tumour nor the mesorectal area drawn below it reaches the anus.",
+  "expected": {
+    "mrf_threatened": null,
+    "above_mesorectum": false,
+    "below_reflection": null,
+    "ct4": null,
+    "n2": null,
+    "sphincter_infiltration": null,
+    "fossa_infiltration": null,
+    "anus_extension": false,
+    "presacral_nodes": false,
+    "posterior_nodes": null,
+    "anterior_nodes": null,
+    "abdominal_nodes": null,
+    "inguinal_nodes": true,
+    "other_nodes": true
+  },
+  "evidence": {
+    "above_mesorectum": [
+      "The upper edge of the tumour stays within the level of the mesorectum."
+    ],
+    "anus_extension": [
+      "Neither the tumour nor the mesorectal area drawn below it reaches the anus."
+    ],
+    "presacral_nodes": [
+      "The pelvic presacral nodes are normal."
+    ],
+    "inguinal_nodes": [
+      "The right inguinal node is pathological on PET."
+    ],
+    "other_nodes": [
+      "An external iliac node is also pathological."
+    ]
+  }
+}

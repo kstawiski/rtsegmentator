@@ -1,0 +1,340 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "margin_mm",
+      "note": "Check that “not mandatory” leaves the 2–3 mm margin available at the treating physician’s discretion (Key recommendations).",
+      "parameter": "gtv_to_ptv",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "p42399065-048",
+      "step": "margin",
+      "volume": "PTV-GTV"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a rectum PRV is used.",
+      "parameter": "rectum_prv_margin",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "step": "margin",
+      "volume": "PRV-Rectum"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a bladder PRV is used.",
+      "parameter": "bladder_prv_margin",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "step": "margin",
+      "volume": "PRV-Bladder"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a urethra PRV is used.",
+      "parameter": "urethra_prv_margin",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "step": "margin",
+      "volume": "PRV-Urethra"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full bladder as in Table 3.",
+      "key": "bladder",
+      "label": "Bladder",
+      "name": "Bladder",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L278",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "rule_id": "p42399065-071",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L293-294",
+          "quote": "sha256:a811a793062cffc2f69d8c7e905c37be25fefdf9bd15fe2a03644330392e52c0",
+          "rule_id": "p42399065-041",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full rectum as in Table 3.",
+      "key": "rectum",
+      "label": "Rectum",
+      "name": "Rectum",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L278",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "rule_id": "p42399065-071",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L280",
+          "quote": "sha256:bd6120b3ca3eb36bd2397d2722e931bca787a61450743fd12979649711606d9f",
+          "rule_id": "p42399065-038",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full prostatic urethra as in Table 3.",
+      "key": "urethra",
+      "label": "Urethra",
+      "name": "Urethra",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L278",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "rule_id": "p42399065-071",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L291",
+          "quote": "sha256:88e76dffdebef95d31d696a26a1c9dd99a38ba912b88f56c3098ac69b25bd658",
+          "rule_id": "p42399065-039",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L306",
+          "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+          "rule_id": "p42399065-040",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "task": "—"
+    }
+  ],
+  "protocol_id": "prostate-boost-estro-2026",
+  "protocol_sha256": "aaede277d3f2087dc55d473de34b7d598c5f108413a1e79846e32c1c83bcc7f7",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "notice": "optional distance",
+      "parameter": "gtv_to_ptv",
+      "qualifier": "optional",
+      "rule_id": "p42399065-048",
+      "step": "margin",
+      "unit": "mm",
+      "value": [
+        2,
+        3
+      ],
+      "value_mm": [
+        2,
+        3
+      ],
+      "volume": "PTV-GTV"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:d67f63214e67deeaf814ee256ef4089003429c0d5d039a038c027686a32f8a38",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "optional",
+        "range": {
+          "max": 3,
+          "min": 2
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "p42399065.txt, text L362",
+      "mode": "manual",
+      "note": "Check that “not mandatory” leaves the 2–3 mm margin available at the treating physician’s discretion (Key recommendations).",
+      "operation": "expand drawn_gtv",
+      "parameter": "gtv_to_ptv",
+      "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "p42399065-048",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L240",
+          "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+          "rule_id": "p42399065-036",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L362",
+          "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+          "rule_id": "p42399065-048",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L329",
+          "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+          "rule_id": "p42399065-064",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L338",
+          "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+          "rule_id": "p42399065-065",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "sentence": "sha256:788772321d5ff4e6bec10f5c8c417cfa2eb76d6ae6cfac74f763be3d0f0946f0",
+      "source_id": "pmid-42399065",
+      "step": "margin",
+      "volume": "PTV-GTV"
+    },
+    {
+      "clause": "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17",
+      "conditional": true,
+      "encoded": {
+        "range": {
+          "max": 3,
+          "min": 2
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "p42399065.txt, text L241",
+      "mode": "manual",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a rectum PRV is used.",
+      "operation": "expand rectum",
+      "parameter": "rectum_prv_margin",
+      "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L241",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "rule_id": "p42399065-037",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L364",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "rule_id": "p42399065-050",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L347",
+          "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+          "rule_id": "p42399065-066",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L354",
+          "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+          "rule_id": "p42399065-067",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "sentence": "sha256:af72d194dc3f24bc4df38895ef95c66708f015653ffd41dbf696ffa3c1f08039",
+      "source_id": "pmid-42399065",
+      "step": "margin",
+      "volume": "PRV-Rectum"
+    },
+    {
+      "clause": "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17",
+      "conditional": true,
+      "encoded": {
+        "range": {
+          "max": 3,
+          "min": 2
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "p42399065.txt, text L241",
+      "mode": "manual",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a bladder PRV is used.",
+      "operation": "expand bladder",
+      "parameter": "bladder_prv_margin",
+      "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L241",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "rule_id": "p42399065-037",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L364",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "rule_id": "p42399065-050",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L362",
+          "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+          "rule_id": "p42399065-068",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "sentence": "sha256:af72d194dc3f24bc4df38895ef95c66708f015653ffd41dbf696ffa3c1f08039",
+      "source_id": "pmid-42399065",
+      "step": "margin",
+      "volume": "PRV-Bladder"
+    },
+    {
+      "clause": "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17",
+      "conditional": true,
+      "encoded": {
+        "range": {
+          "max": 3,
+          "min": 2
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "p42399065.txt, text L241",
+      "mode": "manual",
+      "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a urethra PRV is used.",
+      "operation": "expand urethra",
+      "parameter": "urethra_prv_margin",
+      "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+      "reason_code": "other_quantity",
+      "rule_id": "p42399065-037",
+      "rule_refs": [
+        {
+          "locator": "p42399065.txt, text L241",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "rule_id": "p42399065-037",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065.txt, text L364",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "rule_id": "p42399065-050",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L369",
+          "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+          "rule_id": "p42399065-069",
+          "source_id": "pmid-42399065"
+        },
+        {
+          "locator": "p42399065s1.txt, text L377",
+          "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+          "rule_id": "p42399065-070",
+          "source_id": "pmid-42399065"
+        }
+      ],
+      "sentence": "sha256:af72d194dc3f24bc4df38895ef95c66708f015653ffd41dbf696ffa3c1f08039",
+      "source_id": "pmid-42399065",
+      "step": "margin",
+      "volume": "PRV-Urethra"
+    }
+  ],
+  "rules_sha256": "12c15cd6c2b6eb837c320ab6bb39161fde63d38092a8477fd4a69b07c8d247f3",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

@@ -42,6 +42,31 @@ const archivedBatchJobs=fixtureSeries.slice(0,2).map((series,i)=>({id:'qa-archiv
   models:[i?'total_mr':'total'],batch_id:'qa-archived-batch',batch_index:i+1,batch_size:2,
   series:{...series,description:'Archived '+series.description}}));
 window.uiBatchRequests=[];
+const targetProtocol = {
+  id:'synthetic-switch', title:'Synthetic shapes', site:'Synthetic', setting:'Synthetic', encoder_notes:'Synthetic test only.',
+  replacements:{next:'New synthetic guideline'},
+  source:{status:'superseded',superseded_by:['next'],corrections:[
+    {citation:'Test erratum',reviewed:false},{citation:'Test update',reviewed:true}],title:'Synthetic guideline', issuing_body:'Test', year:2001, document_type:'guideline'},
+  evidence_verification:{status:'absent'},currency:{last_checked:'2005-01-01',stale:true,attention:['screening_incomplete'],unscreened_candidates:2,
+    newer_current_sources:[{title:'New synthetic guideline',issuing_body:'Test',year:2002,document_type:'guideline'}]},
+  model_sources:[{input:'seed',task:'total',roi:'liver',status:'available',required:true}],
+  supplied_sources:[{input:'seed',roi:'sample',alternative:true}],
+  facts:[{key:'enabled',kind:'clinical',type:'boolean',question:'Is the switch on?'},
+    {key:'reading',kind:'source_conflict',type:'enum',question:'Which shape?',values:['test_a','test_b'],
+      readings:{test_a:{label:'Round',rule_refs:[{locator:'First test passage'}]},
+        test_b:{label:'Square',rule_refs:[{locator:'Second test passage'}]}}}],
+  parameters:[{name:'size',options:[1,2],unit:'mm'},
+    ...['minimum','maximum'].map(qualifier=>({name:qualifier,qualifier,range:{min:2,max:4},unit:'mm'}))]
+};
+const targetOutput = {name:'Trimmed',dicom_type:'CTV',partial:true};
+const targetRecord = {title:targetProtocol.title,created:1700000000,state:'complete',id:'synthetic-build',
+  verification_status:'absent',superseded:true,
+  plan:{source:targetProtocol.source,evidence_verification:targetProtocol.evidence_verification,
+    volumes:[{name:'Dot',dicom_type:'CTV',status:'included',outputs:[],rules_not_executed:[{reason:'Draw the dot by hand.'}]}]},
+  counts:{complete:0,partial:1,not_constructed:0,manual_only:1},
+  structures:[{...targetOutput,outcome:'constructed',partial_causes:['protocol_partial','truncated_inputs'],inputs:{},
+    missing_required:[],omissions:{},truncated_inputs:['Shape'],volume_cm3:1}]};
+let targetCreated = false, targetQueued = false;
 const originalFetch=window.fetch.bind(window);
 window.fetch=async (input,options={})=>{
   const url=new URL(typeof input==='string'?input:input.url,location.href),path=url.pathname;
@@ -64,6 +89,51 @@ window.fetch=async (input,options={})=>{
   else if(/^\/api\/v1\/jobs\/[^/]+$/.test(path))body=[...fixtureJobs,...archivedBatchJobs].find(j=>j.id===path.split('/').at(-1))||{};
   else if(path.endsWith('/log'))body={task:url.searchParams.get('task'),lines:['RTSEG_PROGRESS {\"stage\":\"rtstruct_validation\",\"done\":43,\"total\":117}','Synthetic task log: <no markup>']};
   else if(path.endsWith('/report'))body=fixtureReport;
+  else if(path==='/api/v1/llm/status')body={configured:false};
+  else if(path.endsWith('/protocols'))body=[targetProtocol,...['foreign','stale','invalid'].map(status=>({
+    ...targetProtocol,id:'test-'+status,title:'Test '+status,
+    evidence_verification:{status,warning:status==='foreign'?'Record belongs to Sample':'Changed tool version'},
+    currency:{last_checked:null,stale:true,attention:['never_checked'],newer_current_sources:[]}
+  }))];
+  else if(path.endsWith('/targets/plan')){
+    window.targetPreview = JSON.parse(options.body);
+    body={plan:{title:targetProtocol.title,warnings:[],source_conflicts:{},unknown_facts:{},organs_at_risk:{},
+      visual_references:['test_landmark'],unanswered_not_needed:{extra:{question:'Is the test dot blue?'}},
+      parameter_selections:window.targetPreview.parameter_selections,
+      manual_evidence:[],clip_borders:[],volumes:[
+        {name:'Pending',status:'unresolved',common_manual_rules:[{reason:'Mark the centre.'}]},
+        {...targetOutput,inputs_used:{seed:{definition_match:'approximation',definition_note:'Test outline.'}},
+        part_of_target:{name:'Pair',warnings:['target_part_missing'],companions:[]},
+        qualified_distances:[{step:'private_trim',field:'margin_mm',parameter:'minimum',qualifier:'minimum',
+          unit:'mm',value:2,rule_id:'Test rule',notice:'minimum above the printed range, permitted by the minimum'}],status:'included',effective_constructibility:'partial',
+        outputs:[{name:'Trimmed'}],rules_not_executed:[{reason:'Manual dot'}]}]},
+      steps:{Trimmed:[{id:'private_trim',op:'contract',inputs:['Shape'],margin_mm:6}]}};
+  }
+  else if(path.endsWith('/targets')){
+    if(options.method==='POST'){
+      window.targetSubmission = options.body;
+      targetCreated = targetQueued = true;
+      body={id:targetRecord.id,state:'queued'};
+    }else body=targetCreated?[targetRecord]:[];
+  }
+  else if(path.endsWith('/targets/synthetic-build')){
+    if(options.method==='DELETE'){window.targetDeleteSent=true;targetCreated=false;}
+    else body=targetQueued?{...targetRecord,state:'queued',queue_position:1}:targetRecord;
+    targetQueued=false;
+  }
+  else if(path.endsWith('/viewer') && targetCreated){
+    body={series:{...fixtureSeries[0],slices:1,default_window:'test',window_presets:[{id:'test',label:'Test'}]},
+      contours_ready:true,structure_sets:[{model:'Guideline targets',label:targetProtocol.title+' · Protocol not verified (absent) · Source superseded',build_id:targetRecord.id,
+        rois:[{...targetOutput,key:'trimmed',slices:[0],color:'#ff888d'}]},
+        {model:'total',label:'RTstruct',rois:[{name:'liver',key:'liver',slices:[0],color:'#112233'}]},
+        {model:'failed',label:'Other build',build_id:'failed',overlay_status:'failed',rois:[]}]};
+  }
+  else if(path.endsWith('/viewer/slices/0.png')){
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=32;
+    return new Response(await new Promise(resolve=>canvas.toBlob(resolve)));
+  }
+  else if(path.endsWith('/viewer/contours/0'))body={index:0,rois:[{key:'trimmed',paths:[[[4,4],[4,16],[16,16],[16,4]]]}]};
   else if(path.endsWith('/viewer')){body={detail:'Synthetic UI fixture: no image pixels supplied.'};status=404;}
   else if(path==='/api/v1/upload-sessions')body={session_id:'ui-fixture',max_request_bytes:1048576};
   else if(path.includes('/files/'))body={received:options.body.size};

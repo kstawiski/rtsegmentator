@@ -1,0 +1,2432 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "prostate-nodes-gfru-2024",
+  "title": "GFRU 2024 | Pelvic nodal CTV for prostate cancer",
+  "site": "Prostate",
+  "setting": "Prophylactic pelvic nodal irradiation, definitive or postoperative",
+  "encoded_on": "2026-12-24",
+  "encoder_notes": "Start from the clinical decision to irradiate the pelvic nodes and choose how the vessel margin is handled at the bowel. The build covers the iliac vessels with their margin. Complete the borders of the common, external and internal iliac areas by hand. Draw the obturator and presacral areas by hand. The three parts form one pelvic nodal CTV. The paper gives no PTV margin and no nodal boost volume. Executed steps use contours from CT segmentation tasks.",
+  "source_id": "pmid-37506982",
+  "topic": "prostate-nodes",
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ],
+  "facts": {
+    "treat_pelvic_nodes": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Has the clinical team decided to irradiate the pelvic lymph nodes?",
+      "note": "According to the paper, prophylactic pelvic nodal irradiation is often proposed for localised or locally advanced tumours at risk of nodal spread, and after surgery for biochemical relapse. The paper calls the rationale controversial and sets no criteria for treatment.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-001",
+          "locator": "gfrun.txt, text L35",
+          "quote": "sha256:4c920a82d34d72171e7bfeafbbed44fbc32d7ee548cd75eebce76035f9bd3ae2"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-009",
+          "locator": "gfrun.txt, text L75",
+          "quote": "sha256:f761154dee5f50e8054ff33fe15de1e2817ce9d0dd83ed1d7fb3de16f7a58207"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-027",
+          "locator": "gfrun.txt, text L157",
+          "quote": "sha256:d8de5582eeeadb3f9f7d31d5b8b13f5dc97baf256f9c00d6171aee48a4f99d98"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-001",
+          "locator": "Table 1, consensus and Fig. 2, text L67",
+          "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+        }
+      ]
+    },
+    "bowel_margin": {
+      "scope": "protocol",
+      "kind": "policy",
+      "type": "enum",
+      "question": "How does the radiation oncologist handle the vessel margin where it meets the bowel?",
+      "note": "Table 2 lists bowel among the structures to edit out of the CTV. The Consensus section leaves a degree of freedom, according to local practice and the patient’s anatomy and comorbidities.",
+      "values": [
+        "stop",
+        "extend",
+        "planning_volume"
+      ],
+      "labels": {
+        "stop": "Stop the margin at the bowel bag, as the GFRU experts do",
+        "extend": "Let the margin extend into the bowel",
+        "planning_volume": "Use a planning organ at risk volume for the bowel"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ]
+    }
+  },
+  "anatomy": {
+    "iliac_artery_left": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_artery_left"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac artery mask on this side. It does not separate the common, external and internal segments. Check for missing branches and for excess length at both ends.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        }
+      ]
+    },
+    "iliac_artery_right": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_artery_right"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac artery mask on this side. It does not separate the common, external and internal segments. Check for missing branches and for excess length at both ends.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        }
+      ]
+    },
+    "iliac_vena_left": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_vena_left"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac vein mask on this side. It does not separate the common, external and internal segments. Check for missing branches and for excess length at both ends.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        }
+      ]
+    },
+    "iliac_vena_right": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_vena_right"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac vein mask on this side. It does not separate the common, external and internal segments. Check for missing branches and for excess length at both ends.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        }
+      ]
+    },
+    "bones": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_559_body_regions",
+        "roi": "bones"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Bone means the bones region of the model. Check the margins of individual bones for gaps.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ]
+    },
+    "muscle": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_559_body_regions",
+        "roi": "muscle"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Muscle means the muscle region of the model. Check the pelvic muscles for omissions.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ]
+    },
+    "urinary_bladder": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Bladder means the urinary bladder mask. The paper gives no bladder contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ]
+    },
+    "bowel_bag": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "bowel_bag"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The paper names the bowel bag without defining its contour. Check the mask beside the vessels.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ]
+    },
+    "Table 1": {
+      "definition_match": "unavailable",
+      "definition_note": "Lists the six borders of each nodal area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-007",
+          "locator": "gfrun.txt, text L58",
+          "quote": "sha256:cdea85065d56258ba63e6960b52bce413969ad44c32ec8e72903841ed6de9b26"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-008",
+          "locator": "gfrun.txt, text L60",
+          "quote": "sha256:4e9931d8850fb46f630d9e748a7a85bacb53048df442ca8b593803969d188058"
+        }
+      ]
+    },
+    "Figure 1": {
+      "definition_match": "unavailable",
+      "definition_note": "Marks where the workshop contours differed. Panel A shows the upper limit, B the change from the inguinal to the external iliac area, C the obturator strip with 18 mm at the upper arrow and 22 mm at the lower arrow, D the presacral area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-002",
+          "locator": "gfrun.txt, text L53",
+          "quote": "sha256:2d33d2442e601da62d5ae8042659dad710bb5cf66579979fce33c60b460d5273"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-003",
+          "locator": "gfrun.txt, text L53",
+          "quote": "sha256:d4be8347a5269631ceb7f138ee83510a5379f976aec32a2e0cab5f699f12ba17"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-004",
+          "locator": "gfrun.txt, text L53",
+          "quote": "sha256:4f572e9c3715ae955f4ab09d73d8fd4627a3f3eb79b8c3746c5af20432f06980"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-005",
+          "locator": "gfrun.txt, text L53",
+          "quote": "sha256:123e85f37117aac508d664033c403746d55314f4e34b2cf75777c4c64349a386"
+        }
+      ]
+    },
+    "Figure 2A": {
+      "definition_match": "unavailable",
+      "definition_note": "Shows the margin around the vessels.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        }
+      ]
+    },
+    "Figure 2B and 2C": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the cranial edge of the CTV.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        }
+      ]
+    },
+    "Figure 2D and 2E": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the posterior edge of the common iliac area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        }
+      ]
+    },
+    "Figure 2F": {
+      "definition_match": "unavailable",
+      "definition_note": "Shows the internal and external iliac areas.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        }
+      ]
+    },
+    "Figure 2G and 2H": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the caudal edge of the obturator area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-009",
+          "locator": "Table 1, consensus and Fig. 2, text L71",
+          "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+        }
+      ]
+    },
+    "Figure 2I and 2J": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the medial and anterior edges of the obturator area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-009",
+          "locator": "Table 1, consensus and Fig. 2, text L71",
+          "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+        }
+      ]
+    },
+    "Figure 2K and 2L": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the posterior edge of the obturator area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-009",
+          "locator": "Table 1, consensus and Fig. 2, text L71",
+          "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+        }
+      ]
+    },
+    "Figure 2M and 2N": {
+      "definition_match": "unavailable",
+      "definition_note": "Show the presacral area.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrunm-006",
+          "locator": "gfrun.txt, text L57",
+          "quote": "sha256:47b3ca8a910b5e0835dc7fbae5d3f4d2b584b250cc16d86b06d905c5ede45562"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-010",
+          "locator": "Table 1, consensus and Fig. 2, text L72",
+          "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {},
+  "parameters": {},
+  "volumes": [
+    {
+      "name": "CTV_Iliac",
+      "role": "Common, external and internal iliac areas",
+      "dicom_type": "CTV",
+      "definition": "The common, external and internal iliac arteries and veins with a 7 mm margin, cropped at muscle, bone and pelvic organs.",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-001",
+            "locator": "gfrun.txt, text L35",
+            "quote": "sha256:4c920a82d34d72171e7bfeafbbed44fbc32d7ee548cd75eebce76035f9bd3ae2"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-009",
+            "locator": "gfrun.txt, text L75",
+            "quote": "sha256:f761154dee5f50e8054ff33fe15de1e2817ce9d0dd83ed1d7fb3de16f7a58207"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-027",
+            "locator": "gfrun.txt, text L157",
+            "quote": "sha256:d8de5582eeeadb3f9f7d31d5b8b13f5dc97baf256f9c00d6171aee48a4f99d98"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-001",
+            "locator": "Table 1, consensus and Fig. 2, text L67",
+            "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-007",
+            "locator": "Table 1, consensus and Fig. 2, text L69",
+            "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-008",
+            "locator": "Table 1, consensus and Fig. 2, text L70",
+            "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Pelvic nodal CTV",
+        "with": [
+          "CTV_Obturator",
+          "CTV_Presacral"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-006",
+          "locator": "Table 1, consensus and Fig. 2, text L68",
+          "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-007",
+          "locator": "Table 1, consensus and Fig. 2, text L69",
+          "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-005",
+          "locator": "Table 1, consensus and Fig. 2, text L65",
+          "quote": "sha256:c34ec2ac2f24104b29482a35f428a365b06b547c1a1a9d24d7ef17d3574b9d13"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-002",
+          "locator": "Table 1, consensus and Fig. 2, text L62",
+          "quote": "sha256:9d203c2ade25b01b5efc39a6ea9c4b6c443604c59e98d8b6ff9a5df819b4560e"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-003",
+          "locator": "Table 1, consensus and Fig. 2, text L63",
+          "quote": "sha256:adc03b2c6005688f522254a5b06f9859803f3883e22f843fc16b2d1b8b286672"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-015",
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-012",
+          "locator": "gfrun.txt, text L81",
+          "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Vessels. Include the artery and the vein of the common, external and internal iliac segments. Add missing segments to the masks and remove excess length.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-008",
+              "locator": "Table 1, consensus and Fig. 2, text L70",
+              "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+            }
+          ],
+          "anatomy": [
+            "iliac_artery_left",
+            "iliac_artery_right",
+            "iliac_vena_left",
+            "iliac_vena_right"
+          ]
+        },
+        {
+          "reason": "Margin. The build adds 7 mm in the axial plane, as Table 2 states, and nothing above or below a vessel. The Consensus section places the margin around the vessels, so check segments that run horizontally. The paper calls the 7 mm margin mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-015",
+              "locator": "Table 2, GFRU column, text L80",
+              "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-008",
+              "locator": "Table 1, consensus and Fig. 2, text L70",
+              "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-013",
+              "locator": "gfrun.txt, text L80",
+              "quote": "sha256:1aee3f3773b29df329bfdc691d1f627c6cd9af76dca0050b5419c074aa0b6609"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-017",
+              "locator": "gfrun.txt, text L89",
+              "quote": "sha256:f36b1d4a1e6caf1982e865e31ffe66cb4b56d3cfd4205ab87b09463b76556a9c"
+            }
+          ],
+          "anatomy": [
+            "Figure 2A"
+          ]
+        },
+        {
+          "reason": "Crop. Muscle and bone are always excluded from the margin. The build removes the muscle, bone and bladder masks. Table 1 also adjusts the margins for pelvic organs without listing them. Make that adjustment by hand.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-008",
+              "locator": "Table 1, consensus and Fig. 2, text L70",
+              "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:3531c21eff98f7772b1b3de9132f4bd189ef41eca53a021fd168640dd7ad11dd"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:d8d6d549eb565cdd1e72956347948fadaddac3995f32ddda2e4a42d06f4045b8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:937f7248e6b0b0e063e4a5520498454d9532f831e22a65a16b529c7e0da8fdca"
+            }
+          ],
+          "anatomy": [
+            "bones",
+            "muscle",
+            "urinary_bladder"
+          ]
+        },
+        {
+          "reason": "Common iliac area, cranial border. Start at the lower edge of the aortic bifurcation into the common iliac arteries. Table 1 places it at approximately the L4-L5 junction. Cover the whole common iliac area, distal and proximal. Leave out the para-aortic area above the bifurcation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:a0dc0208f0e011fb08f615f827b47f790195db4021b9b507bf9d18b35f741828"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-013",
+              "locator": "Table 2, GFRU column, text L78",
+              "quote": "sha256:9f9b6f701c9497b919872fa67fb5761f45153218f24903e270f2fb3257eb4f02"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-020",
+              "locator": "gfrun.txt, text L92",
+              "quote": "sha256:334795c8edae299db98bcd9f357dd3f9af5856a349433d7fdc9bfa1aae2f8f2e"
+            }
+          ],
+          "anatomy": [
+            "Table 1",
+            "Figure 1",
+            "Figure 2B and 2C"
+          ]
+        },
+        {
+          "reason": "Common iliac area, posterior border. Follow the iliopsoas muscle and the anterior edge of the lumbar and sacral vertebrae. Do not enter the sacral foramen. The margin should be widened posteriorly and laterally to include the lumbosacral fossa of Cuneo and Marcille, which contains the iliolumbar vessels.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:54eada1ad64b987d89150c0900599a82eabe92ed5ffd7b4f6068c293dab4d601"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            }
+          ],
+          "anatomy": [
+            "Figure 2D and 2E"
+          ]
+        },
+        {
+          "reason": "Common iliac area, medial border. Cranially, Table 1 uses the lateral edge of the lumbar and sacral vertebrae. The Consensus section uses the iliopsoas muscle and the anterior edge of the vertebrae. Caudally, the area meets the presacral area. The build adds 7 mm medially and posteriorly here as well. Replace that margin with these borders.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:2da3fe8d7bb21b11798a0a1a4168aea7b5fcd43014183ec3a973146201badfe3"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            }
+          ]
+        },
+        {
+          "reason": "Common iliac area, anterior and lateral borders. Limit them to 7 mm around the common iliac vessels, except at the lumbosacral fossa. Adjust the anterior border for pelvic organs and the lateral border for the iliopsoas muscle.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:3531c21eff98f7772b1b3de9132f4bd189ef41eca53a021fd168640dd7ad11dd"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:016df328012f926759967067b52ce88c16828e983c943944e32054c76b82ebf7"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            }
+          ]
+        },
+        {
+          "reason": "Common iliac area, caudal border. End where the internal and external iliac areas begin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-005",
+              "locator": "Table 1, consensus and Fig. 2, text L65",
+              "quote": "sha256:16f95027c29ddec3421b4d7e443a0e4620336708ccae71dabcbc93538ce1a50c"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-007",
+              "locator": "Table 1, consensus and Fig. 2, text L69",
+              "quote": "sha256:6c35afe6aeb44e05ec0e8ade286e78c937075d2eb81483d4df99d2fc315935a3"
+            }
+          ]
+        },
+        {
+          "reason": "External iliac area, caudal border. The area begins where the vessels take a horizontal path above the upper edge of the iliopubic ramus and cross a coronal plane between the anterior edges of the iliac bones. The paper does not recommend including the inguinal areas.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:78ab21f5073b178f928904360c9ec99004f9ad55f5739356e359a861722861bb"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-018",
+              "locator": "gfrun.txt, text L93",
+              "quote": "sha256:7d48b7b08a99e320ab4f23bb6a87428b0758d396ece90616606545e1baf3f39f"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-019",
+              "locator": "gfrun.txt, text L93",
+              "quote": "sha256:208d0a1d98ec1feeec677a14021074034c6bfe3490717b869cc33510f19aa286"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-017",
+              "locator": "Table 2, GFRU column, text L83",
+              "quote": "sha256:bf3e690f82888a94b4cfeb97f228789375fb2ec110af27d2bbd0d5bc02da26bd"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-015",
+              "locator": "gfrun.txt, text L83",
+              "quote": "sha256:5a71416d454d6775ed97b31d7ffe49c5c24fcf7a1ad2a4c625a2fe1fd19a0549"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-003",
+              "locator": "gfrun.txt, text L53",
+              "quote": "sha256:d4be8347a5269631ceb7f138ee83510a5379f976aec32a2e0cab5f699f12ba17"
+            }
+          ],
+          "anatomy": [
+            "Figure 1",
+            "Figure 2I and 2J"
+          ]
+        },
+        {
+          "reason": "External iliac area, lateral border. Table 1 gives the sartorius, the rectus femoris, the iliac bone and the obturator internus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:701d8c94b0ca9a96d37a9c120f8b37cc61f451c72b84c8b8c3c7a763315116be"
+            }
+          ],
+          "anatomy": [
+            "Figure 2F"
+          ]
+        },
+        {
+          "reason": "External iliac area, other borders. Cranially, the area meets the common iliac area. Posteriorly, it meets the obturator area. Anteriorly and medially, use the 7 mm margin adjusted for pelvic organs.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:ec8a1b78e971bb6df9a0c102961a8b48056be8c56784928e814ee589d4038cba"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:55d47a221e5d8c8ae5dfdc8fb72b6ce2a241a1e2597683cf7176a861dc13c1ee"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-002",
+              "locator": "Table 1, consensus and Fig. 2, text L62",
+              "quote": "sha256:d8d6d549eb565cdd1e72956347948fadaddac3995f32ddda2e4a42d06f4045b8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-008",
+              "locator": "Table 1, consensus and Fig. 2, text L70",
+              "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+            }
+          ],
+          "anatomy": [
+            "Figure 2F"
+          ]
+        },
+        {
+          "reason": "Internal iliac area, caudal border. End where the middle rectal, internal pudendal and inferior gluteal vessels converge.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:efcadf22d13512c4f786d4ae2dbe63240191e41f377e50cdd24431fa9150f038"
+            }
+          ]
+        },
+        {
+          "reason": "Internal iliac area, posterior and lateral borders. Posteriorly, use the 7 mm margin adjusted for the piriformis muscle. Laterally, use the medial edge of the iliac bone and the piriformis muscle.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:6122b44ae71f3293fd641907a231e92f20185af6f0d7066de8e325c7e3d88593"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:f3a30da41c2f345c7e0ce44825ebf7cdc52214f0cea8ec8a338f59b4d46a8ffd"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-008",
+              "locator": "Table 1, consensus and Fig. 2, text L70",
+              "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+            }
+          ],
+          "anatomy": [
+            "Figure 2F"
+          ]
+        },
+        {
+          "reason": "Internal iliac area, medial border. Cranially, the area meets the presacral area. Caudally, use the 7 mm margin adjusted for pelvic organs.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:937f7248e6b0b0e063e4a5520498454d9532f831e22a65a16b529c7e0da8fdca"
+            }
+          ]
+        },
+        {
+          "reason": "Internal iliac area, cranial and anterior borders. Cranially, the area meets the common iliac area. Anteriorly, it meets the obturator area.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:ec8a1b78e971bb6df9a0c102961a8b48056be8c56784928e814ee589d4038cba"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-003",
+              "locator": "Table 1, consensus and Fig. 2, text L63",
+              "quote": "sha256:55d47a221e5d8c8ae5dfdc8fb72b6ce2a241a1e2597683cf7176a861dc13c1ee"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The CTV should follow the vessels, which reflect the drainage pathways and the patient’s own anatomy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L67",
+              "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+            }
+          ]
+        },
+        {
+          "text": "Bony landmarks only help to find the vessels.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L67",
+              "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+            }
+          ]
+        },
+        {
+          "text": "The paper uses the same nodal areas for definitive and postoperative treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L67",
+              "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-028",
+              "locator": "gfrun.txt, text L158",
+              "quote": "sha256:56195d3c3e15c14745be82ca7d6284a9d5551a9d4328a973a12bad01e6ea68f4"
+            }
+          ]
+        },
+        {
+          "text": "The perirectal, mesorectal and para-aortic nodal areas are not routinely included.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-011",
+              "locator": "Table 1, consensus and Fig. 2, text L73",
+              "quote": "sha256:38f4853f4ea06d7badd083775d30cc85e89a0b742671547054a1152741e656e7"
+            }
+          ]
+        },
+        {
+          "text": "The interface between the margin and the organs at risk remained a point of discussion in the workshops.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            }
+          ]
+        },
+        {
+          "text": "A degree of freedom there stays with the radiation oncologist, according to local practice and the patient’s anatomy and comorbidities.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            }
+          ]
+        },
+        {
+          "text": "The consensus does not cover every clinical situation, for example the position of involved nodes on MRI or next-generation imaging.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-021",
+              "locator": "gfrun.txt, text L97",
+              "quote": "sha256:692c0f5f7d4b713c87ad2c1aa9804e8f322efc97e1f279bb74326b7016576d3f"
+            }
+          ]
+        },
+        {
+          "text": "The paper gives no dose constraints for organs at risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-021",
+              "locator": "gfrun.txt, text L97",
+              "quote": "sha256:692c0f5f7d4b713c87ad2c1aa9804e8f322efc97e1f279bb74326b7016576d3f"
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "stop",
+          "when": {
+            "equals": {
+              "fact": "bowel_margin",
+              "value": "stop"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-006",
+                "locator": "Table 1, consensus and Fig. 2, text L68",
+                "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+              },
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-012",
+                "locator": "gfrun.txt, text L81",
+                "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-015",
+              "locator": "Table 2, GFRU column, text L80",
+              "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            }
+          ],
+          "constructibility": "partial",
+          "steps": [
+            {
+              "id": "iliac_vessels",
+              "op": "union",
+              "inputs": [
+                "iliac_artery_left",
+                "iliac_artery_right",
+                "iliac_vena_left",
+                "iliac_vena_right"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            },
+            {
+              "id": "margin",
+              "op": "expand",
+              "inputs": [
+                "iliac_vessels"
+              ],
+              "left_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "right_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "anterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "posterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "superior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "inferior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-015",
+                  "locator": "Table 2, GFRU column, text L80",
+                  "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-012",
+                  "locator": "gfrun.txt, text L80",
+                  "quote": "sha256:9ba45324686fe59a8ae14d1cc6090742d1ca648ce29f953fe6b8f780160d9e1f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-010",
+                  "locator": "gfrun.txt, text L77",
+                  "quote": "sha256:3943246dcca8726e8cc5f6b0215481ec8820cfaf083c277733e3b08db937d093"
+                }
+              ]
+            },
+            {
+              "id": "crop",
+              "op": "subtract",
+              "inputs": [
+                "margin",
+                "bones",
+                "muscle",
+                "urinary_bladder",
+                "bowel_bag"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ]
+            },
+            {
+              "id": "keep_vessels",
+              "op": "preserve",
+              "inputs": [
+                "crop",
+                "iliac_vessels"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Bowel. The build stops the margin at the bowel bag mask and keeps the vessels. Check that the mask covers all bowel near the vessels and does not cut the margin elsewhere.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ],
+              "anatomy": [
+                "bowel_bag"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "extend",
+          "when": {
+            "equals": {
+              "fact": "bowel_margin",
+              "value": "extend"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-006",
+                "locator": "Table 1, consensus and Fig. 2, text L68",
+                "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+              },
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-012",
+                "locator": "gfrun.txt, text L81",
+                "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-015",
+              "locator": "Table 2, GFRU column, text L80",
+              "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            }
+          ],
+          "constructibility": "partial",
+          "steps": [
+            {
+              "id": "iliac_vessels",
+              "op": "union",
+              "inputs": [
+                "iliac_artery_left",
+                "iliac_artery_right",
+                "iliac_vena_left",
+                "iliac_vena_right"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            },
+            {
+              "id": "margin",
+              "op": "expand",
+              "inputs": [
+                "iliac_vessels"
+              ],
+              "left_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "right_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "anterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "posterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "superior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "inferior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-015",
+                  "locator": "Table 2, GFRU column, text L80",
+                  "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-012",
+                  "locator": "gfrun.txt, text L80",
+                  "quote": "sha256:9ba45324686fe59a8ae14d1cc6090742d1ca648ce29f953fe6b8f780160d9e1f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-010",
+                  "locator": "gfrun.txt, text L77",
+                  "quote": "sha256:3943246dcca8726e8cc5f6b0215481ec8820cfaf083c277733e3b08db937d093"
+                }
+              ]
+            },
+            {
+              "id": "crop",
+              "op": "subtract",
+              "inputs": [
+                "margin",
+                "bones",
+                "muscle",
+                "urinary_bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ]
+            },
+            {
+              "id": "keep_vessels",
+              "op": "preserve",
+              "inputs": [
+                "crop",
+                "iliac_vessels"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Bowel. The build does not remove bowel. Decide by hand how far the margin extends into it. The paper gives no limit.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "planning_volume",
+          "when": {
+            "equals": {
+              "fact": "bowel_margin",
+              "value": "planning_volume"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-006",
+                "locator": "Table 1, consensus and Fig. 2, text L68",
+                "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+              },
+              {
+                "source_id": "pmid-37506982",
+                "rule_id": "gfrun-012",
+                "locator": "gfrun.txt, text L81",
+                "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-006",
+              "locator": "Table 1, consensus and Fig. 2, text L68",
+              "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-015",
+              "locator": "Table 2, GFRU column, text L80",
+              "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            }
+          ],
+          "constructibility": "partial",
+          "steps": [
+            {
+              "id": "iliac_vessels",
+              "op": "union",
+              "inputs": [
+                "iliac_artery_left",
+                "iliac_artery_right",
+                "iliac_vena_left",
+                "iliac_vena_right"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            },
+            {
+              "id": "margin",
+              "op": "expand",
+              "inputs": [
+                "iliac_vessels"
+              ],
+              "left_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "right_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "anterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "posterior_mm": {
+                "value": 7,
+                "unit": "mm",
+                "clauses": [
+                  "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda"
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ],
+                "evidence_check": {
+                  "mode": "manual",
+                  "reason_code": "table_header",
+                  "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides."
+                }
+              },
+              "superior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "inferior_mm": {
+                "zero": "not_stated",
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-37506982",
+                    "rule_id": "gfrun-015",
+                    "locator": "Table 2, GFRU column, text L80",
+                    "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                  }
+                ]
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-015",
+                  "locator": "Table 2, GFRU column, text L80",
+                  "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-012",
+                  "locator": "gfrun.txt, text L80",
+                  "quote": "sha256:9ba45324686fe59a8ae14d1cc6090742d1ca648ce29f953fe6b8f780160d9e1f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrunm-010",
+                  "locator": "gfrun.txt, text L77",
+                  "quote": "sha256:3943246dcca8726e8cc5f6b0215481ec8820cfaf083c277733e3b08db937d093"
+                }
+              ]
+            },
+            {
+              "id": "crop",
+              "op": "subtract",
+              "inputs": [
+                "margin",
+                "bones",
+                "muscle",
+                "urinary_bladder"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ]
+            },
+            {
+              "id": "keep_vessels",
+              "op": "preserve",
+              "inputs": [
+                "crop",
+                "iliac_vessels"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:d224b817bc2c6b2604441e0550af066c72eac07e792b75bea9f604d416369370"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Bowel. The build does not remove bowel. Apply your planning organ at risk volume by hand. The paper does not say how large it is or how to use it.",
+              "rule_refs": [
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-006",
+                  "locator": "Table 1, consensus and Fig. 2, text L68",
+                  "quote": "sha256:e3e3aebbcd0e991a78fa01d0d33c2dd4500af8ae9980bb0bb7e921db9d47804f"
+                },
+                {
+                  "source_id": "pmid-37506982",
+                  "rule_id": "gfrun-012",
+                  "locator": "gfrun.txt, text L81",
+                  "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Obturator",
+      "role": "Obturator area",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-001",
+            "locator": "gfrun.txt, text L35",
+            "quote": "sha256:4c920a82d34d72171e7bfeafbbed44fbc32d7ee548cd75eebce76035f9bd3ae2"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-009",
+            "locator": "gfrun.txt, text L75",
+            "quote": "sha256:f761154dee5f50e8054ff33fe15de1e2817ce9d0dd83ed1d7fb3de16f7a58207"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-027",
+            "locator": "gfrun.txt, text L157",
+            "quote": "sha256:d8de5582eeeadb3f9f7d31d5b8b13f5dc97baf256f9c00d6171aee48a4f99d98"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-001",
+            "locator": "Table 1, consensus and Fig. 2, text L67",
+            "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-008",
+            "locator": "Table 1, consensus and Fig. 2, text L70",
+            "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Pelvic nodal CTV",
+        "with": [
+          "CTV_Iliac",
+          "CTV_Presacral"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-008",
+          "locator": "Table 1, consensus and Fig. 2, text L70",
+          "quote": "sha256:e726eef494639b1b2a61bbe32030ff1f9b22f3a2071a413d7894f79c865762e8"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-009",
+          "locator": "Table 1, consensus and Fig. 2, text L71",
+          "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-001",
+          "locator": "Table 1, consensus and Fig. 2, text L61",
+          "quote": "sha256:ec7e1244d20623e9e0ac08b0c5ee8e402cf386b2decff4d4851c00c6e98fa1f8"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-018",
+          "locator": "Table 2, GFRU column, text L84",
+          "quote": "sha256:ed48b6f8189bed8ee96d4dea90930289e5efdce2e9541a4986ab7ee9aaa047fc"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Strip. Draw a strip 18 to 22 mm wide, medial to the inner edge of the obturator internus muscle, the iliopubic ramus and the iliopsoas muscle. The strip links the external and internal iliac areas. The Discussion makes a minimum of 18 mm mandatory. It calls one specific width, either 18 or 22 mm, more robust.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:37546bedf4718310696f0caadd8b8bfd2bd941d7d897f5dcd4cb2df488e17602"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:fabca2c7ca3831659ab77f6229428c801252d868e25c3ddcc23aba698c0e8cba"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-009",
+              "locator": "gfrun.txt, text L71",
+              "quote": "sha256:4a898c7b911c316e4607b7edae62b6fd6f2b56dbecc1f6a16a23f11cd145c140"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-018",
+              "locator": "Table 2, GFRU column, text L84",
+              "quote": "sha256:ed48b6f8189bed8ee96d4dea90930289e5efdce2e9541a4986ab7ee9aaa047fc"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-016",
+              "locator": "gfrun.txt, text L84",
+              "quote": "sha256:b047dcce618ad76b24f9a701239dd2c8ab931e76968b95b6fff794a2267c647f"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-017",
+              "locator": "gfrun.txt, text L89",
+              "quote": "sha256:f36b1d4a1e6caf1982e865e31ffe66cb4b56d3cfd4205ab87b09463b76556a9c"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-019",
+              "locator": "gfrun.txt, text L94",
+              "quote": "sha256:da387a5a35b907fa5021bd896468d01573705fe9d21770731d22d767e8d3d572"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-021",
+              "locator": "gfrun.txt, text L94",
+              "quote": "sha256:68004863c701da88083955967a7bde679c34470bf9ab9745fffa73ef12148773"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-004",
+              "locator": "gfrun.txt, text L53",
+              "quote": "sha256:4f572e9c3715ae955f4ab09d73d8fd4627a3f3eb79b8c3746c5af20432f06980"
+            }
+          ],
+          "anatomy": [
+            "Table 1",
+            "Figure 1",
+            "Figure 2G and 2H",
+            "Figure 2I and 2J"
+          ]
+        },
+        {
+          "reason": "Cranial border. Start where the internal and external iliac veins converge.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:8bcf2497cb0750d3328b381a475153dc6c195087797e9cc63ae483cd723ba9ed"
+            }
+          ]
+        },
+        {
+          "reason": "Caudal border. End at the horizontal plane that touches the upper edge of the pubic symphysis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:3f9ee690887e6cc8a566306a49ddf77b08af8c2f8fc686ccb1ca5bd427aeb093"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-009",
+              "locator": "Table 1, consensus and Fig. 2, text L71",
+              "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-014",
+              "locator": "Table 2, GFRU column, text L79",
+              "quote": "sha256:d8cf93c3ec0a02f3db83120659f172bdecc53f0ca9af6bee3158d1efca51e73c"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-026",
+              "locator": "gfrun.txt, text L96",
+              "quote": "sha256:673882e62a8ca25834c91e0ccef7d2f3637ece6ffd2db4c62e88898717ec01c0"
+            }
+          ],
+          "anatomy": [
+            "Figure 2G and 2H"
+          ]
+        },
+        {
+          "reason": "Anterior border. Caudally, use the coronal plane tangent to the anterior edges of the iliac bones and stay out of the inguinal area. Cranially, join the external iliac area where the vessels run horizontally above the upper edge of the iliopubic ramus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:822c05d5084c2407178fef6ead4c19d670068c4d911fababddc42de5913a9170"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-009",
+              "locator": "Table 1, consensus and Fig. 2, text L71",
+              "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-017",
+              "locator": "Table 2, GFRU column, text L83",
+              "quote": "sha256:bf3e690f82888a94b4cfeb97f228789375fb2ec110af27d2bbd0d5bc02da26bd"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-018",
+              "locator": "Table 2, GFRU column, text L84",
+              "quote": "sha256:ed48b6f8189bed8ee96d4dea90930289e5efdce2e9541a4986ab7ee9aaa047fc"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-024",
+              "locator": "gfrun.txt, text L96",
+              "quote": "sha256:e8eddeb471a3dec06f2e3c6a408efb1dd9b5455940e8d6982579daea2eded3e3"
+            }
+          ],
+          "anatomy": [
+            "Figure 2I and 2J"
+          ]
+        },
+        {
+          "reason": "Posterior border. Caudally, use the coronal plane tangent to the posterior edges of the iliac bones. Limit it further by the anterior aspect of the mesorectal fascia and the piriformis muscle. Cranially, extend posteriorly to join the internal iliac area, at the level where the inferior gluteal, internal pudendal and middle rectal vessels meet.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:860bd4b57fc03f34a286759cdf206c3e255983fe954948d3fff613080e34310d"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-009",
+              "locator": "Table 1, consensus and Fig. 2, text L71",
+              "quote": "sha256:89f7e7012d0c46b45f3312287208a1724abec83d025f848ceff8a1924c2325c8"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-018",
+              "locator": "Table 2, GFRU column, text L84",
+              "quote": "sha256:ed48b6f8189bed8ee96d4dea90930289e5efdce2e9541a4986ab7ee9aaa047fc"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-025",
+              "locator": "gfrun.txt, text L96",
+              "quote": "sha256:88667450045a16529d70b8e96647b1534fe1289a7416dfd1e068593a70e7d19d"
+            }
+          ],
+          "anatomy": [
+            "Figure 2K and 2L"
+          ]
+        },
+        {
+          "reason": "Organs. Exclude the prostate, the seminal vesicles and the mesorectum. Table 1 adjusts the strip for pelvic organs. Table 2 edits bowel, bladder, bone and muscle out of the nodal CTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-009",
+              "locator": "gfrun.txt, text L71",
+              "quote": "sha256:4a898c7b911c316e4607b7edae62b6fd6f2b56dbecc1f6a16a23f11cd145c140"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-001",
+              "locator": "Table 1, consensus and Fig. 2, text L61",
+              "quote": "sha256:37546bedf4718310696f0caadd8b8bfd2bd941d7d897f5dcd4cb2df488e17602"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Many small vessels lie medial to the strip.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-020",
+              "locator": "gfrun.txt, text L94",
+              "quote": "sha256:589e4b4cac1847c4a3e809790ace9e9ced167173db596824377f44bd868b66c3"
+            }
+          ]
+        },
+        {
+          "text": "The Discussion calls their inclusion unnecessary and potentially harmful to the rectum and bladder.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-020",
+              "locator": "gfrun.txt, text L94",
+              "quote": "sha256:589e4b4cac1847c4a3e809790ace9e9ced167173db596824377f44bd868b66c3"
+            }
+          ]
+        },
+        {
+          "text": "According to the paper, imaging and surgical studies show no lymph nodes below the symphysis plane.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-011",
+              "locator": "gfrun.txt, text L79",
+              "quote": "sha256:f0a95339b6c2b5a664e99b35fff12d43d0404ff8f3a7dae8a3630b136bf16fd0"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-026",
+              "locator": "gfrun.txt, text L96",
+              "quote": "sha256:673882e62a8ca25834c91e0ccef7d2f3637ece6ffd2db4c62e88898717ec01c0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_Presacral",
+      "role": "Presacral area",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-001",
+            "locator": "gfrun.txt, text L35",
+            "quote": "sha256:4c920a82d34d72171e7bfeafbbed44fbc32d7ee548cd75eebce76035f9bd3ae2"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-009",
+            "locator": "gfrun.txt, text L75",
+            "quote": "sha256:f761154dee5f50e8054ff33fe15de1e2817ce9d0dd83ed1d7fb3de16f7a58207"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrunm-027",
+            "locator": "gfrun.txt, text L157",
+            "quote": "sha256:d8de5582eeeadb3f9f7d31d5b8b13f5dc97baf256f9c00d6171aee48a4f99d98"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-001",
+            "locator": "Table 1, consensus and Fig. 2, text L67",
+            "quote": "sha256:c9eccbbdbf778f6ed768d08d920ac03234257d580a54b4986f85bb20c0eb5303"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-010",
+            "locator": "Table 1, consensus and Fig. 2, text L72",
+            "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+          },
+          {
+            "source_id": "pmid-37506982",
+            "rule_id": "gfrun-004",
+            "locator": "Table 1, consensus and Fig. 2, text L64",
+            "quote": "sha256:f8c317fb80f236a30f81ed0a9ada5d619e8975922e026594a9c9ce15687804b7"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Pelvic nodal CTV",
+        "with": [
+          "CTV_Iliac",
+          "CTV_Obturator"
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-010",
+          "locator": "Table 1, consensus and Fig. 2, text L72",
+          "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-004",
+          "locator": "Table 1, consensus and Fig. 2, text L64",
+          "quote": "sha256:f8c317fb80f236a30f81ed0a9ada5d619e8975922e026594a9c9ce15687804b7"
+        },
+        {
+          "source_id": "pmid-37506982",
+          "rule_id": "gfrun-016",
+          "locator": "Table 2, GFRU column, text L82",
+          "quote": "sha256:478deb71825999d2d7c95caafd6ae5c1fe3e729d554ab6ee78b2a5b145c25dd2"
+        }
+      ],
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Strip. Draw a strip 12 mm deep in front of the sacrum. The Consensus section and Table 2 call it prevertebral. Adjust it for the bowel and the peritoneal bag. Table 1 adjusts it for pelvic organs. Table 2 edits bowel, bladder, bone and muscle out of the nodal CTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:d2bbacb7f8d88f26baddab036c1b2af2ace8370b58908919868ee81763a6f7e0"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-010",
+              "locator": "Table 1, consensus and Fig. 2, text L72",
+              "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-016",
+              "locator": "Table 2, GFRU column, text L82",
+              "quote": "sha256:478deb71825999d2d7c95caafd6ae5c1fe3e729d554ab6ee78b2a5b145c25dd2"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-014",
+              "locator": "gfrun.txt, text L82",
+              "quote": "sha256:48e7cab77f142226b2fc766b7f3392baf48bc4d3c9bf364028e5b1b2b30c26fe"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-023",
+              "locator": "gfrun.txt, text L95",
+              "quote": "sha256:7c4056a495d48cbfe5e6c0c481d71ee236c1991f7672c0c01500c757edb284ea"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-012",
+              "locator": "gfrun.txt, text L81",
+              "quote": "sha256:a59ef7081bb90a82e6890fc2d7e6073986afbcd5cec365178f76eb77e0326e7f"
+            }
+          ],
+          "anatomy": [
+            "Table 1",
+            "Figure 1",
+            "Figure 2M and 2N"
+          ]
+        },
+        {
+          "reason": "Cranial border. Table 1 starts the area at the sacral promontory and the convergence of the common iliac veins. The Consensus section extends it up to the proximal common iliac region. Table 2 gives S1-S3.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:9db9dcf0186480fbe2f729971bcdbfdedf8ee39d4dd479f119b2ceb8bb59d3d5"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-010",
+              "locator": "Table 1, consensus and Fig. 2, text L72",
+              "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-016",
+              "locator": "Table 2, GFRU column, text L82",
+              "quote": "sha256:478deb71825999d2d7c95caafd6ae5c1fe3e729d554ab6ee78b2a5b145c25dd2"
+            }
+          ],
+          "anatomy": [
+            "Figure 2M and 2N"
+          ]
+        },
+        {
+          "reason": "Caudal border. End at the horizontal plane tangent to the lower edge of S3, at the S3-S4 interspace.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:d26b8b39cfb3de79b363d1f8cfc0c8a003df65e1b2d3d4c096094c2165e96376"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-010",
+              "locator": "Table 1, consensus and Fig. 2, text L72",
+              "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-016",
+              "locator": "Table 2, GFRU column, text L82",
+              "quote": "sha256:478deb71825999d2d7c95caafd6ae5c1fe3e729d554ab6ee78b2a5b145c25dd2"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-022",
+              "locator": "gfrun.txt, text L95",
+              "quote": "sha256:d5d47d80d3347075caeeb7082e2851cfd371b12bf0915b011b37ae1e362fad2f"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-005",
+              "locator": "gfrun.txt, text L53",
+              "quote": "sha256:123e85f37117aac508d664033c403746d55314f4e34b2cf75777c4c64349a386"
+            }
+          ],
+          "anatomy": [
+            "Figure 1",
+            "Figure 2M and 2N"
+          ]
+        },
+        {
+          "reason": "Posterior border. Follow the anterior edge of the sacrum. Do not enter the sacral foramina.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:f474c12953c5203670e0dd5366f882ec54e4ab59eb39d49e4d94eeabbf5dc258"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-010",
+              "locator": "Table 1, consensus and Fig. 2, text L72",
+              "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border. Use the piriformis muscle and the internal and common iliac areas. Table 1 gives no medial border.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:221d8e6c41af987720dd0245bf617f15dd645a13c5866506acb7ac2e5797103a"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-004",
+              "locator": "Table 1, consensus and Fig. 2, text L64",
+              "quote": "sha256:f8c317fb80f236a30f81ed0a9ada5d619e8975922e026594a9c9ce15687804b7"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-010",
+              "locator": "Table 1, consensus and Fig. 2, text L72",
+              "quote": "sha256:36d0f151ce6d0ae9653bc877a571329d61b255c80d4294dc162f5e777e311af6"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Most workshop participants stopped no lower than the S2-S3 interspace.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-022",
+              "locator": "gfrun.txt, text L95",
+              "quote": "sha256:d5d47d80d3347075caeeb7082e2851cfd371b12bf0915b011b37ae1e362fad2f"
+            },
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-005",
+              "locator": "gfrun.txt, text L53",
+              "quote": "sha256:123e85f37117aac508d664033c403746d55314f4e34b2cf75777c4c64349a386"
+            }
+          ]
+        },
+        {
+          "text": "Mapping studies show that drainage can lie lower.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrunm-022",
+              "locator": "gfrun.txt, text L95",
+              "quote": "sha256:d5d47d80d3347075caeeb7082e2851cfd371b12bf0915b011b37ae1e362fad2f"
+            }
+          ]
+        },
+        {
+          "text": "The perirectal and mesorectal nodal areas are not routinely included.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-37506982",
+              "rule_id": "gfrun-011",
+              "locator": "Table 1, consensus and Fig. 2, text L73",
+              "quote": "sha256:38f4853f4ea06d7badd083775d30cc85e89a0b742671547054a1152741e656e7"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

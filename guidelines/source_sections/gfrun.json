@@ -1,0 +1,100 @@
+{
+  "file": "gfrun.txt",
+  "source_id": "pmid-37506982",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 34,
+      "label": "Introduction"
+    },
+    {
+      "line": 38,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 43,
+      "label": "Results"
+    },
+    {
+      "line": 44,
+      "label": "Results, Quantitative and qualitative analysis"
+    },
+    {
+      "line": 53,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 54,
+      "label": "Results, Consensus"
+    },
+    {
+      "line": 57,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 58,
+      "label": "Table 1"
+    },
+    {
+      "line": 67,
+      "label": "Results, Consensus"
+    },
+    {
+      "line": 74,
+      "label": "Discussion"
+    },
+    {
+      "line": 76,
+      "label": "Table 2"
+    },
+    {
+      "line": 88,
+      "label": "Fig. 3 legend"
+    },
+    {
+      "line": 89,
+      "label": "Discussion"
+    },
+    {
+      "line": 98,
+      "label": "Conclusion"
+    },
+    {
+      "line": 100,
+      "label": "References"
+    },
+    {
+      "line": 129,
+      "label": "Disclosures"
+    },
+    {
+      "line": 131,
+      "label": "Acknowledgments"
+    },
+    {
+      "line": 132,
+      "label": "References"
+    },
+    {
+      "line": 156,
+      "label": "Results, Quantitative and qualitative analysis"
+    },
+    {
+      "line": 157,
+      "label": "Results, Consensus"
+    },
+    {
+      "line": 158,
+      "label": "Discussion"
+    }
+  ],
+  "notes": [
+    "Lines 1-33 hold page navigation and the abstract; they share the label Title and abstract.",
+    "The saved copy prints three paragraphs at its end (lines 156-158). Each opens with the heading it belongs to and carries that heading as its label.",
+    "Lines 49-52, 55-56 and 86-87 are image links and are folded into the neighbouring anchor.",
+    "Lines 132-155 are recommended articles, citing articles and metrics of the web page. They are not sections of the paper and are folded into References."
+  ]
+}

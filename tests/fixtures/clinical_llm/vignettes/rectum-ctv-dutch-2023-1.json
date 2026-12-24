@@ -1,0 +1,34 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. Rectal cancer, cT3 cN1. The mesorectal fascia is clear. The tumour lies above the peritoneal reflection.",
+  "expected": {
+    "mrf_threatened": false,
+    "above_mesorectum": null,
+    "below_reflection": false,
+    "ct4": false,
+    "n2": false,
+    "sphincter_infiltration": null,
+    "fossa_infiltration": null,
+    "anus_extension": null,
+    "presacral_nodes": null,
+    "posterior_nodes": null,
+    "anterior_nodes": null,
+    "abdominal_nodes": null,
+    "inguinal_nodes": null,
+    "other_nodes": null
+  },
+  "evidence": {
+    "mrf_threatened": [
+      "The mesorectal fascia is clear."
+    ],
+    "below_reflection": [
+      "The tumour lies above the peritoneal reflection."
+    ],
+    "ct4": [
+      "Rectal cancer, cT3 cN1."
+    ],
+    "n2": [
+      "Rectal cancer, cT3 cN1."
+    ]
+  }
+}

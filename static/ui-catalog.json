@@ -479,10 +479,18 @@
     "antspynet_deep_flash_t1": {},
     "antspynet_cerebellum_t1": {},
     "antspynet_dkt_t1": {},
-    "cads_open_552_vertebrae": {},
-    "cads_open_554_bones_muscles": {},
-    "cads_open_555_ribs": {},
-    "cads_open_556_rt_oars": {},
+    "cads_open_552_vertebrae": {
+      "title": "Vertebrae · CADS"
+    },
+    "cads_open_554_bones_muscles": {
+      "title": "Bones and muscles · CADS"
+    },
+    "cads_open_555_ribs": {
+      "title": "Ribs · CADS"
+    },
+    "cads_open_556_rt_oars": {
+      "title": "Radiotherapy organs at risk · CADS"
+    },
     "cerr_ct_heart_substructures_smit": {},
     "cerr_mr_rectum_gtv_smit": {},
     "cerr_ct_lung_oar_mrrn": {},

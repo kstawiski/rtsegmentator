@@ -1,0 +1,22 @@
+{
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "text": "Case review. Delineation uses CT alone. No cranial surgical clips are present.",
+  "expected": {
+    "bed_setting": null,
+    "imaging_basis": "ct",
+    "vua_visible": null,
+    "sv_invasion": null,
+    "sv_imaging": null,
+    "cranial_clips": false,
+    "fascia_visible": null,
+    "daily_reproducible_bladder": null
+  },
+  "evidence": {
+    "imaging_basis": [
+      "Delineation uses CT alone."
+    ],
+    "cranial_clips": [
+      "No cranial surgical clips are present."
+    ]
+  }
+}

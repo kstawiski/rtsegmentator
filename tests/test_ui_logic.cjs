@@ -163,6 +163,28 @@ test('ROI visibility uses structure-set keys, survives filtering, and jumps to a
   assert.equal(viewer.middleSlice({slices:[]}),null);
 });
 
+test('contour groups show the model title, keep the task name and leave ROI names alone',t=>{
+  const element=tag=>Object.assign(new TargetElement(tag),{dataset:{},style:{}});
+  global.document={createElement:element};
+  t.after(()=>{delete global.document;});
+  const parts={overlays:element('div'),empty:element('p'),groups:element('div')};
+  const roi={name:'heart_atrium_left',key:'k',slices:[1],color:'#fff'};
+  const view={overlays:true,rois:[roi],modelTitle:name=>ui.presentation(task(name),metadata).title,
+    el:name=>parts[name],contoursBuilding:()=>false,syncROIs(){},filterROIs(){},
+    info:{structure_sets:[{model:'total',label:'RTstruct',rois:[roi]},
+      {model:'total',label:'RTstruct',rois:[],overlay_status:'failed'},{build_id:'b',model:'total',label:'My build',rois:[]}]}};
+  viewer.Viewer.prototype.renderROIs.call(view);
+  const [set,failed,build]=parts.groups.find('summary');
+  assert.equal(set.textContent.trim(),'Whole-body organs · TotalSegmentator · RTstruct · 1 ROI');
+  assert.equal(set.title,'total');
+  assert.match(failed.dataset.search,/whole-body organs.*\btotal$/);
+  assert.equal(build.textContent.trim(),'My build · 0 ROIs');
+  assert.equal(build.title,undefined);
+  const row=parts.groups.find('div').find(d=>d.className==='roi-row');
+  assert.match(row.dataset.search,/whole-body organs · totalsegmentator.* total heart_atrium_left$/);
+  assert.equal(row.find('span')[1].textContent.trim(),'heart_atrium_left');
+});
+
 test('primary actions require explicit choice, support either or both, and use modality defaults',()=>{
   const catalog=[task('total'),task('total_mr',{modality:'MR'}),task('other'),task('nv_reason_ct_report',{output:'report'})];
   const selected=new Set();
@@ -487,6 +509,50 @@ test('models accepted with no structures are shown as completed with their durat
   assert.equal(rows[0].text,'✓ total · done · 15s');
 });
 
+test('job progress and checklist use the catalog title of a model',()=>{
+  const title=name=>ui.presentation(task(name),metadata).title;
+  const job={status:'processing',models:['total','cads_open_556_rt_oars'],completed_models:['total'],current_task:'cads_open_556_rt_oars',
+    stage:'Running',stage_done:1,stage_total:2,created:100,task_timings:{}};
+  assert.deepEqual(ui.modelChecklist(job,200,title).map(row=>row.text),
+    ['✓ Whole-body organs · TotalSegmentator · done','Radiotherapy organs at risk · CADS · running']);
+  assert.match(ui.jobProgress(job,200,title).text,/^Radiotherapy organs at risk · CADS: Running/);
+});
+
+test('job messages show the titles of the models of the job',()=>{
+  const title=name=>ui.presentation(task(name),metadata).title;
+  const job={status:'complete_with_errors',models:['total','cads_open_556_rt_oars'],created:100,finished:200,
+    detail:'No structures found by total, cads_open_556_rt_oars. See total_mr.'};
+  assert.equal(ui.jobProgress(job,200,title).text,
+    'No structures found by Whole-body organs · TotalSegmentator, Radiotherapy organs at risk · CADS. See total_mr.');
+});
+
+test('a finished transfer shows one size',()=>{
+  assert.equal(ui.transferText({}),'');
+  assert.equal(ui.transferText({transferred_bytes:93847552,total_bytes:93847552}),'89.5 MiB sent to the worker');
+  assert.equal(ui.transferText({transferred_bytes:1048576,total_bytes:93847552}),'1.0 MiB of 89.5 MiB sent to the worker');
+});
+
+test('the job count covers every job and names the active ones',()=>{
+  const jobs=['complete','failed','processing'].map(status=>({status}));
+  assert.deepEqual(ui.jobCount([]),{text:'0',label:'0 jobs, 0 active'});
+  assert.deepEqual(ui.jobCount(jobs.slice(0,2)),{text:'2',label:'2 jobs, 0 active'});
+  assert.deepEqual(ui.jobCount(jobs),{text:'3 · 1 active',label:'3 jobs, 1 active'});
+});
+
+test('worker status is green when reachable, amber when limited and red only when unreachable',()=>{
+  const ssh={status:'ok',worker_mode:'ssh',worker_reachable:true,gpu_free_mb:20173,gpu_total_mb:24576};
+  assert.deepEqual(ui.workerStatus(ssh),{text:'Worker reachable · GPU memory 19.7 / 24.0 GiB free',level:'good'});
+  assert.deepEqual(ui.workerStatus({...ssh,gpu_free_mb:null,gpu_total_mb:null}),
+    {text:'Worker reachable · GPU memory not reported',level:'warning'});
+  assert.deepEqual(ui.workerStatus({...ssh,status:'degraded',worker_reachable:false,gpu_free_mb:null,gpu_total_mb:null}),
+    {text:'Worker unreachable',level:'bad'});
+  assert.equal(ui.workerStatus({...ssh,status:'degraded'}).level,'warning');
+  assert.match(ui.workerStatus({...ssh,status:'degraded',catalog_error:'x'}).text,/Model list could not be refreshed/);
+  const remote=ui.workerStatus({...ssh,status:'degraded',worker_mode:'local',remote_gpu_tasks:['x'],remote_worker_reachable:false});
+  assert.deepEqual(remote,{text:'GPU available · 19.7 / 24.0 GiB free · Remote GPU worker unreachable',level:'warning'});
+  assert.equal(ui.workerStatus({status:'ok',worker_mode:'colab',worker_reachable:true}).level,'good');
+});
+
 test('GTRC PET/CT options require user-entered FDG threshold, allow PSMA default/override, and resolve multiple matching CTs',()=>{
   const petSeries={...pet,key:'pet1'};
   const ct1={...ct,key:'ct1'};
@@ -513,4 +579,1294 @@ test('GTRC PET/CT options require user-entered FDG threshold, allow PSMA default
   const explicitCt=ui.validateGtrcOptions(new Set(['gtrc_psma_petct_ttb']),[petSeries],[petSeries,ct1,ct2],{psmaThreshold:'3.0',ctSeriesKey:'ct2'});
   assert.equal(explicitCt.error,'');
   assert.equal(explicitCt.taskOptions.gtrc_psma_petct_ttb.ct_series_key,'ct2');
+});
+
+// Minimal DOM for the same control readers and renderers the portal uses.
+const targets = ui.GuidelineTargets;
+class TargetElement {
+  constructor(tag) { this.tag = tag; this.children = []; this.value = ''; }
+  append(...items) { this.children.push(...items); }
+  replaceChildren(...items) { this.children = items; }
+  set textContent(text) { this.label = text; this.children = []; }
+  get textContent() { return [this.label, ...this.children.map(x => x.textContent)].join(' '); }
+  find(tag) { return [...(this.tag === tag ? [this] : []), ...this.children.flatMap(x => x.find(tag))]; }
+  get childElementCount() { return this.children.length; }
+  setAttribute(name, value) { this[name] = value; }
+  focus() { this.focused = true; }
+  reportValidity() { return true; }
+  set innerHTML(_) { throw Error('Unexpected HTML'); }
+}
+function targetTest(name, fn) {
+  test('targets · ' + name, t => {
+    global.document = {createElement:tag => new TargetElement(tag)};
+    t.after(() => { delete global.document; });
+    return fn(new TargetElement('div'),t);
+  });
+}
+targetTest('unknown, false, true, enum, set and empty set', box => {
+  const fields = ['boolean','enum','enum_set'].map(type => [type, targets.question(box,
+    {type, kind:'clinical', question:type, values:['left','right']})]);
+  const read = () => targets.answers('example', fields, []);
+  assert.deepEqual(read(), {schema:'rtsegmentator.clinical-facts',schema_version:'1.0',protocol_id:'example',
+    facts:{},parameter_selections:{}});
+  const [bool, choice] = box.find('select');
+  const [unknown, left, right] = box.find('input');
+  assert.equal(unknown.checked, true);
+  unknown.checked = false;
+  unknown.onchange();
+  bool.value = 'no';
+  choice.value = 'left';
+  assert.deepEqual(read().facts, {boolean:false,enum:'left',enum_set:[]});
+  bool.value = 'yes';
+  left.checked = right.checked = true;
+  left.onchange();
+  assert.deepEqual(read().facts, {boolean:true,enum:'left',enum_set:['left','right']});
+  unknown.checked = true;
+  unknown.onchange();
+  assert.equal(left.checked, false);
+  assert.equal(read().facts.enum_set, undefined);
+  right.checked = true;
+  right.onchange();
+  assert.deepEqual(read().facts.enum_set, ['right']);
+});
+targetTest('parameters start blank and preserve zero', box => {
+  const params = [['distance',targets.parameter(box,{name:'distance',unit:'mm',qualifier:'approximate',range:{min:5,max:7}})],
+    ['offset',targets.parameter(box,{name:'offset',unit:'cm',options:[0,1]})]];
+  const read = () => targets.answers('example', [], params).parameter_selections;
+  assert.deepEqual(read(), {});
+  const [number] = box.find('input');
+  assert.deepEqual([number.min,number.max,number.step],[5,7,'any']);
+  assert.match(box.textContent,/about 5 to 7 mm/);
+  number.value = '5.5';
+  box.find('select')[0].value = '0';
+  assert.deepEqual(read(), {distance:5.5,offset:0});
+});
+targetTest('outdated plan and late preview cannot start a build', () => {
+  const gate = targets.planGate();
+  assert.equal(gate.ready(), false);
+  const first = gate.invalidate();
+  gate.accept(first);
+  assert.equal(gate.ready(), true);
+  gate.invalidate();
+  gate.accept(first);
+  assert.equal(gate.ready(), false);
+  gate.accept(gate.invalidate());
+  assert.equal(gate.ready(), true);
+});
+targetTest('catalog text, warnings and citations', box => {
+  const markup = '<b onclick="bad()">ROI</b>';
+  const source = {title:markup,year:2001,issuing_body:'Test',document_type:'guideline'};
+  targets.catalogEntry(box, {title:markup,source,encoder_notes:markup,currency:{stale:true,unscreened_candidates:1,
+    newer_current_sources:[source]},evidence_verification:{status:'absent'},
+    model_sources:[{roi:markup,task:'total',status:'missing',reason:'missing_file'}],
+    supplied_sources:[{roi:markup,definition_note:markup}]});
+  targets.question(box,{type:'boolean',question:markup,note:markup,kind:'source_conflict',
+    rule_refs:[{locator:'Test location',rule_id:'test',quote:markup}]});
+  assert.ok(box.textContent.split(markup).length >= 8);
+  assert.equal(box.find('b').length,0);
+  for (const text of ['never checked','have not been read yet','Quotations not yet checked','total','Test location','Two passages of the guideline differ here.']) assert.ok(box.textContent.includes(text));
+  assert.equal(viewer.roiLabel({name:markup,dicom_type:'CTV',partial:true}),markup+' · CTV · partial');
+});
+targetTest('citations print the paper place when present and the locator otherwise', box => {
+  targets.question(box, {type:'boolean', question:'Place?', kind:'clinical', rule_refs:[
+    {source_id:'example', rule_id:'r1', locator:'uro.txt, text L144', place:'Table 4'},
+    {source_id:'example', rule_id:'r2', locator:'p. 1'}]});
+  assert.ok(box.textContent.includes('example · r1 · Table 4'), box.textContent);
+  assert.ok(!box.textContent.includes('uro.txt'), box.textContent);
+  assert.ok(box.textContent.includes('example · r2 · p. 1'), box.textContent);
+});
+targetTest('plan decisions, companions, blockers, operations and checklist', box => {
+  const items = ['included','excluded','unresolved','included','included'].map((status,i) => ({name:'V'+i,status,
+    outputs:i===0 || i===4 ? [{name:'V'+i}] : [],effective_constructibility:i===4?'partial':'full',
+    unknown_facts:i===2?['flag']:[],condition:{equals:{fact:'flag',value:true}}}));
+  items[0].part_of_target = {name:'Pair',companions:[{name:'V2',status:'unresolved',outputs:[]}],warnings:['target_part_missing']};
+  items[3].rules_not_executed = [{reason:'Draw by hand',rule_refs:[{rule_id:'manual',locator:'Test'}]}];
+  const plan = {title:'Test',volumes:items,organs_at_risk:{organ:{name:'Organ',status:'unresolved',unknown_facts:['flag']}},
+    warnings:[{message:'Overdue'}],unknown_facts:{flag:{question:'Flag?'}},source_conflicts:{},manual_evidence:[],clip_borders:[]};
+  targets.renderPlan(box,{plan,steps:{V0:[{id:'grow',op:'expand',inputs:['seed'],anterior_mm:2},
+    {id:'cut',op:'limit_extent',inputs:['grow','seed'],border:'inferior',direction:'superior',landmark:'centroid'}]}},
+    {facts:[{key:'flag',question:'Flag?'}]});
+  for (const text of ['Included when','Excluded.','Not decided yet.','Part of Pair','no output planned','Needed for · V2, Organ',
+    'Flag?” answered Yes','To be drawn manually','Will be built by rule.','Will be built in part.','Draw by hand','manual',
+    'anterior 2 mm','inferior border','keep superior']) assert.ok(box.textContent.includes(text),text);
+  assert.ok(!box.find('article')[4].textContent.includes('Manual work remains.'));
+});
+const outcome = {name:'Shape',dicom_type:'CTV',outcome:'constructed',volume_cm3:2,inputs:{},partial_causes:[],
+  omissions:{},missing_required:[],truncated_inputs:[]};
+for (const [cause,text] of Object.entries({protocol_partial:'manual completion',omitted_inputs:'Optional inputs',
+  truncated_inputs:'image boundary',target_part_missing:'companion structure'})) {
+  targetTest('partial cause ' + cause, box => {
+    assert.equal(targets.renderBuild(box,{state:'complete',structures:[{...outcome,partial:true,partial_causes:[cause]}]}),true);
+    assert.ok(box.textContent.includes(text));
+    assert.match(box.textContent,/partial/);
+  });
+}
+targetTest('constructed, omitted and missing inputs, no output, failure and timeout', box => {
+  const render = structures => targets.renderBuild(box,{state:'complete',structures});
+  assert.equal(render([outcome]),true);
+  assert.match(box.textContent,/Constructed.*2 cm³/);
+  assert.equal(render([{...outcome,volume_cm3:122.34532739257813}]),true);
+  assert.match(box.textContent,/Constructed.*122\.3 cm³/);
+  assert.doesNotMatch(box.textContent,/122\.34/);
+  const input = status => ({source_kind:'supplied_rtstruct',source:{roi:'GTV'},status});
+  render([{...outcome,inputs:{drawn:input('segmented'),other:input('truncated_at_field_edge')}}]);
+  assert.match(box.textContent,/drawn · Supplied RTSTRUCT · GTV other · Supplied RTSTRUCT · GTV · truncated at field edge/);
+  assert.equal(render([{...outcome,outcome:'not_constructed',missing_required:['seed'],reason:'missing_required_input',
+    omissions:{region:'failed'},truncated_inputs:['sample']}]),false);
+  assert.match(box.textContent,/Nothing was built.*Not built.*Omitted region.*Cut at the image boundary · sample.*Missing required inputs · seed/);
+  assert.doesNotMatch(box.textContent,/cm³/);
+  assert.equal(render([]),false);
+  assert.match(box.textContent,/Nothing was built/);
+  for (const [reason,text] of [['timeout','timed out'],['builder_failed','export failed']]) {
+    targets.renderBuild(box,{state:'failed',reason,detail:'Private log'});
+    assert.ok(box.textContent.includes(text));
+    assert.doesNotMatch(box.textContent,/Private log/);
+  }
+});
+targetTest('no persistent answers or HTML interpolation', () => {
+  const source = require('node:fs').readFileSync(require.resolve('../static/app.js'),'utf8');
+  const code = source.slice(source.indexOf('const GuidelineTargets'),source.indexOf("if (typeof document !== 'undefined')"));
+  assert.ok(code.includes('clinical-facts'));
+  assert.doesNotMatch(code,/localStorage|sessionStorage|cookie|indexedDB|innerHTML|insertAdjacentHTML|location\./i);
+});
+targetTest('job form, multipart build, viewer, history, delete and cleanup', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},evidence_verification:{status:'verified'},
+    model_sources:[],supplied_sources:[{input:'seed',roi:'Sample'}],facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],parameters:[]};
+  const record = {id:'abc',created:1,title:'Sample',state:'complete',structures:[outcome]};
+  const requests = [], views = [];
+  const previous = global.fetch;
+  let built = false;
+  t.after(() => { global.fetch = previous; delete global.confirm; });
+  global.fetch = async (url, options) => {
+    const route = url.replace('/api/v1/jobs/example/targets','');
+    requests.push({route,...options});
+    let data;
+    if (route === '/protocols') data = [protocol];
+    else if (route === '/plan?steps=true') data = {plan:{title:'Sample',warnings:[],source_conflicts:{},unknown_facts:{},
+      volumes:[],organs_at_risk:{}},steps:{}};
+    else if (options.method === 'POST') { built = true; data = {id:'abc'}; }
+    else if (options.method === 'DELETE') { built = false; data = {}; }
+    else data = route === '/abc' ? record : built ? [record] : [];
+    return {ok:true,text:async () => JSON.stringify(data)};
+  };
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',id => views.push(id));
+  await settle();
+  const [form] = host.find('form');
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  form.onchange();
+  const button = text => host.find('button').find(b => b.label === text);
+  const [file] = host.find('input');
+  file.files = [];
+  const answer = host.find('select')[1];
+  answer.value = 'no';
+  form.onchange();
+  await button('Review plan').onclick();
+  assert.equal(button('Start build').disabled,false);
+  file.files = [new Blob(['synthetic'])];
+  form.onchange();
+  assert.ok(button('Start build').disabled);
+  await button('Review plan').onclick();
+  await button('Start build').onclick();
+  await settle();
+  const posts = requests.filter(r => r.method === 'POST');
+  assert.deepEqual(posts.map(p => p.route),['/plan?steps=true','/plan?steps=true','']);
+  assert.equal(posts[2].body.get('facts'),posts[1].body);
+  assert.equal(JSON.parse(posts[1].body).facts.flag,false);
+  assert.equal(await posts[2].body.get('rtstruct').text(),'synthetic');
+  assert.equal(answer.value,'no');
+  assert.equal(host.find('a')[0].href,'/api/v1/jobs/example/targets/abc/download');
+  assert.ok(button('Sample · Build finished · '+new Date(1000).toLocaleString()));
+  button('Show in viewer').onclick();
+  global.confirm = () => false;
+  await button('Delete build').onclick();
+  assert.ok(built);
+  global.confirm = () => true;
+  await button('Delete build').onclick();
+  await settle();
+  assert.deepEqual(views,['abc',undefined]);
+  assert.match(host.textContent,/No builds yet/);
+  clear();
+  assert.equal(host.childElementCount,0);
+  assert.ok(requests.every(r => r.signal.aborted));
+});
+
+targetTest('a 409 build refusal clears the preview until the plan is reviewed again', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},supplied_sources:[],
+    model_sources:[{roi:'sample',task:'test_task',required:true,status:'missing',reason:'missing_file'}],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],parameters:[]};
+  const record = {id:'abc',created:1,title:'Sample',state:'complete',structures:[]};
+  const requests = [];
+  const previous = global.fetch;
+  let refuse = true;
+  t.after(() => { global.fetch = previous; });
+  global.fetch = async (url, options = {}) => {
+    const route = url.replace('/api/v1/jobs/example/targets','');
+    requests.push({route,...options});
+    if (route === '/protocols') return {ok:true,text:async () => JSON.stringify([protocol])};
+    if (route === '/plan?steps=true') return {ok:true,text:async () => JSON.stringify({plan:{title:'Sample',
+      plan_sha256:'a'.repeat(64),warnings:[],source_conflicts:{},unknown_facts:{},volumes:[],organs_at_risk:{}},steps:{}})};
+    if (options.method === 'POST') return refuse
+      ? {ok:false,status:409,text:async () => JSON.stringify({detail:'The plan changed after the preview. Preview it again.'})}
+      : {ok:true,text:async () => JSON.stringify({id:'abc'})};
+    return {ok:true,text:async () => JSON.stringify(route === '/abc' ? record : [])};
+  };
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name);
+  await settle();
+  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model/);
+  const [form] = host.find('form');
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  form.onchange();
+  const button = text => host.find('button').find(b => b.label === text);
+  const posts = () => requests.filter(r => r.method === 'POST').length;
+  await button('Review plan').onclick();
+  assert.equal(button('Start build').disabled,false);
+  assert.match(host.textContent,/Plan ready\./);
+  assert.match(host.textContent,/Plan · Sample/);
+  await button('Start build').onclick();
+  await settle();
+  assert.equal(posts(),2);
+  assert.ok(host.find('p').some(p => p.label === 'The plan changed after the preview. Preview it again.'));
+  assert.equal(button('Start build').disabled,true);
+  assert.doesNotMatch(host.textContent,/Plan ready\./);
+  assert.doesNotMatch(host.textContent,/Plan · Sample/);
+  await button('Start build').onclick();
+  await settle();
+  assert.equal(posts(),2);
+  refuse = false;
+  await button('Review plan').onclick();
+  assert.equal(button('Start build').disabled,false);
+  await button('Start build').onclick();
+  await settle();
+  assert.equal(posts(),4);
+  clear();
+});
+
+targetTest('one-sided range limits and outside-range notice', box => {
+  for (const qualifier of ['minimum','maximum'])
+    targets.parameter(box,{name:qualifier,qualifier,range:{min:2,max:4},unit:'mm'});
+  const [lo,hi] = box.find('input');
+  assert.deepEqual([lo.min,lo.max,hi.min,hi.max],[2,undefined,undefined,4]);
+  const volume = {name:'Test',status:'included',outputs:[{name:'Test'}],
+    inputs_used:{seed:{definition_match:'approximation',definition_note:'Test outline'}},
+    part_of_target:{name:'Pair',warnings:['target_part_missing'],companions:[]},
+    qualified_distances:[{step:'internal_step',parameter:'min',unit:'mm',qualifier:'minimum',field:'margin_mm',
+      value:[2,4],notice:'Above the printed range',rule_id:'Example'}]};
+  const plan = {title:'Test',warnings:[],parameter_selections:{min:6},parameters:{min:{range:{min:2,max:4}}},
+    unanswered_not_needed:{extra:{question:'Test question?'}},visual_references:['test_landmark'],
+    unknown_facts:{},source_conflicts:{},manual_evidence:[],clip_borders:[],organs_at_risk:{},
+    volumes:[volume,{name:'Other',status:'unresolved',common_manual_rules:[{reason:'Shared instruction'}]}]};
+  targets.renderPlan(box,{plan,steps:{Test:[{id:'internal_step',op:'expand',inputs:['seed']}]}},{facts:[]});
+  for (const phrase of ['Expand seed for Test','margin at least 6 mm (chosen; the guideline gives 2 to 4 mm; Above the printed range)','Pair · incomplete',
+    'seed · approximation','These questions cannot change the plan','Test question?',
+    'Holds under every answer','Shared instruction','Figures and landmarks to consult','test landmark'])
+    assert.ok(box.textContent.includes(phrase),phrase);
+  assert.doesNotMatch(box.textContent,/internal_step/);
+  assert.doesNotMatch(box.textContent,/Example/);
+});
+
+targetTest('verification, corrections and topic attention', box => {
+  const source = {title:'Sample',status:'superseded',superseded_by:['next'],
+    corrections:[{reviewed:true,citation:'First'},{reviewed:false,citation:'Second'}]};
+  for (const [status,phrase] of Object.entries({verified:'Quotations checked against the source text.',
+    absent:'Quotations not yet checked against the source text.',stale:'The protocol or its sources changed',
+    foreign:'The quotation check belongs to another file.',invalid:'The quotation check is invalid.'})) {
+    box.replaceChildren();
+    targets.catalogEntry(box,{title:'Sample',source,replacements:{next:'Second edition'},model_sources:[],supplied_sources:[],
+      evidence_verification:{status,warning:'Example reason'},currency:{stale:true,newer_current_sources:[],
+        attention:['never_checked','document_changed','report_incomplete','strategies_changed','replacement_withdrawn']}});
+    for (const text of [phrase,'Source superseded by Second edition','Correction reviewed · First','Correction not reviewed · Second',
+      'Topic never checked.','A document change awaits review.','The check report is incomplete or outdated.',
+      'The saved searches changed.','A replacement was withdrawn.']) assert.ok(box.textContent.includes(text),text);
+    assert.equal(box.textContent.includes('Example reason'),['stale','foreign'].includes(status));
+    assert.doesNotMatch(box.textContent,/older than|overdue/);
+  }
+});
+
+targetTest('manual-only build reports its saved instructions and source status', box => {
+  for (const status of ['absent','stale','invalid','foreign']) {
+    const record = {state:'complete',title:'Sample',structures:[],
+      counts:{complete:0,partial:0,not_constructed:0,manual_only:1},
+      plan:{evidence_verification:{status},source:{status:'current'},additional_sources:[{status:'superseded'}],
+        volumes:[{name:'Point',dicom_type:'CTV',status:'included',outputs:[],rules_not_executed:[{reason:'Draw a point.'}]}]}};
+    assert.equal(targets.renderBuild(box,record),false);
+    assert.ok(box.textContent.includes('Protocol not verified ('+status+')'));
+    assert.match(box.textContent,/Source superseded.*Point · CTV.*Draw a point/);
+    assert.match(targets.buildSummary(record),/^Nothing was built\. See the manual work in the plan\./);
+    assert.doesNotMatch(targets.buildSummary(record),/complete/);
+  }
+});
+
+targetTest('reading labels and citations precede planning', box => {
+  const read = targets.question(box,{kind:'source_conflict',type:'enum',question:'Choose',values:['test_value'],
+    readings:{test_value:{label:'First passage',rule_refs:[{rule_id:'Example',locator:'Test page'}]}}});
+  assert.match(box.textContent,/Two passages of the guideline differ here\. Choose the one your department follows\./);
+  assert.match(box.textContent,/First passage.*Test page/);
+  assert.doesNotMatch(box.textContent,/test_value/);
+  box.find('select')[0].value='test_value';
+  assert.equal(read(),'test_value');
+});
+
+const previewPlan = changes => ({title:'Sample',warnings:[],source_conflicts:{},unknown_facts:{},
+  manual_evidence:[],clip_borders:[],volumes:[],organs_at_risk:{},...changes});
+
+targetTest('states and restriction citations in list and detail', box => {
+  const plan = previewPlan({clinical_decision:'The clinical decision on every structure remains with the clinician.',
+    volumes:[{name:'Outer',state:'excluded by rule',status:'excluded',restriction_refs:[{locator:'Rule 12'}]},
+      {name:'Inner',state:'not indicated by the answers given',status:'excluded'},
+      {name:'Gap',state:'no rule of the protocol applies',status:'no_applicable_rule'}]});
+  targets.renderPlan(box,{plan},{facts:[]});
+  assert.equal(box.textContent.split(plan.clinical_decision).length,2);
+  assert.ok(box.textContent.indexOf(plan.clinical_decision)<box.textContent.indexOf('Outer'));
+  for (const group of [box.find('li'),box.find('article')]) {
+    assert.equal(group.length,3);
+    assert.match(group[0].textContent,/Outer.*Excluded by a rule of the guideline\..*Rule 12/);
+    assert.ok(group[0].find('details')[0].open);
+    assert.match(group[1].textContent,/Inner.*Not indicated by the answers given\./);
+    assert.notEqual(group[0].find('p')[0].className,group[1].find('p')[0].className);
+    assert.match(group[2].textContent,/No rule of the guideline applies to these answers\./);
+  }
+});
+
+targetTest('executed steps preserve advice, full construction and distance qualifiers', box => {
+  const plan = previewPlan({anatomy:{seed:{source:{roi:'urinary_bladder'}}},
+    volumes:[{name:'Outline',state:'included',status:'included',effective_constructibility:'full',
+      outputs:[{name:'Outline',executed_steps:['Expand urinary_bladder, margin 5 mm (minimum).',
+        'Contract the result of step 1, margin 4 mm (maximum).',
+        'Expand the result of step 2, anterior 2 mm (approximate).',
+        'Set the border, offset 3 mm toward superior (optional).']}],
+      advice:[{text:'Check the border.',rule_refs:[{locator:'Page one'}]},
+        {text:'Review the outline.',rule_refs:[{locator:'Page two'}]}]}]});
+  targets.renderPlan(box,{plan,steps:{Outline:[{id:'private_step',op:'expand',inputs:['seed'],rule_refs:[{locator:'Step passage'}]}]}},{facts:[]});
+  const card=box.find('article')[0];
+  assert.match(card.textContent,/Will be built by rule\..*Advice from the guideline.*Check the border.*Page one.*Review the outline.*Page two/);
+  assert.doesNotMatch(card.textContent,/Manual work|urinary_bladder|private_step|seed/);
+  assert.match(card.textContent,/Expand Urinary bladder, margin at least 5 mm\..*Step passage.*at most 4 mm.*about 2 mm.*optional 3 mm toward superior/);
+});
+
+targetTest('undecided work, labelled answers, open questions and enumeration limit', box => {
+  const plan=previewPlan({answered_questions:[{question:'Which colour?',answer:'test_red',label:'Red sample'}],
+    unknown_facts:{private_flag:{question:'Which shape?'}},unanswered_not_needed:{extra:{question:'Which size?'}},
+    enumeration:{limit_reached:['Outline']},warnings:[{code:'enumeration_limit',message:'Generic limit'}],
+    volumes:[{name:'Outline',state:'unresolved',status:'unresolved',unknown_facts:['private_flag'],
+      common_manual_rules:[{reason:'Draw the outline.',rule_refs:[{locator:'Page one'}]}],
+      rules_not_executed:[{reason:'Conditional work'}],advice:[{text:'Check the border.',rule_refs:[{locator:'Page two'}]}]},
+      {name:'Other',state:'unresolved',status:'unresolved'}]});
+  targets.renderPlan(box,{plan},{facts:[]});
+  assert.match(box.textContent,/Your answers.*Which colour\? · Red sample.*Unanswered questions.*Which shape.*These questions cannot change the plan.*Which size/);
+  assert.doesNotMatch(box.textContent,/private_flag|test_red|Conditional work|Generic limit|unresolved/i);
+  const [first,other]=box.find('article');
+  assert.match(first.textContent,/Not decided yet\..*Waits for · Which shape\?.*Holds under every answer.*Manual work.*Draw the outline.*Page one.*Advice from the guideline.*Check the border.*Page two/);
+  assert.ok(first.textContent.includes('Too many open questions to check every combination. Answer more questions to decide this structure.'));
+  assert.doesNotMatch(other.textContent,/Too many open questions/);
+});
+
+targetTest('enumeration labels and fallback preserve submitted values and conditions', box => {
+  const fact={key:'colour',type:'enum',question:'Select test_red or no_label.',values:['test_red','no_label'],labels:{test_red:'Red sample'}};
+  const read=targets.question(box,fact);
+  targets.question(box,{...fact,type:'enum_set'});
+  assert.deepEqual(box.find('option').map(o=>o.label),['Unknown','Red sample','no label']);
+  assert.ok(box.find('label').some(l=>l.label==='Red sample'));
+  assert.doesNotMatch(box.textContent,/test_red|no_label/);
+  box.find('select')[0].value='test_red';
+  assert.equal(read(),'test_red');
+  const plan=previewPlan({volumes:[{name:'Ring',status:'unresolved',state:'unresolved',
+    condition:{equals:{fact:'colour',value:'test_red'}}}]});
+  targets.renderPlan(box,{plan},{facts:[fact]});
+  assert.match(box.textContent,/Select Red sample or no label.*answered Red sample/);
+  assert.doesNotMatch(box.textContent,/test_red|no_label/);
+});
+
+targetTest('regional link opens a separate protocol and organs need no target section', box => {
+  const plan=previewPlan({organ_protocols:[{id:'regional'}]});
+  let opened;
+  targets.renderPlan(box,{plan},{facts:[]},[{id:'regional',title:'Regional protocol'}],id=>{opened=id;});
+  const [link]=box.find('button');
+  assert.equal(link.label,'Organs at risk for this region: Regional protocol');
+  assert.equal(box.find('article').length,0);
+  link.onclick();
+  assert.equal(opened,'regional');
+  const manual={name:'Ring',status:'included',state:'to be drawn manually',rules_not_executed:[{reason:'Draw the ring.'}]};
+  const organs=previewPlan({organs_at_risk:{ring:manual,copy:{name:'Sample',status:'included',state:'included',
+    executed_steps:['Copy test_outline to Sample.'],source:{roi:'test_outline'}}}});
+  targets.renderPlan(box,{plan:organs},{facts:[]});
+  assert.doesNotMatch(box.textContent,/Target structures/);
+  assert.match(box.textContent,/Organs at risk.*Ring.*To be drawn manually\. Instructions below\..*Draw the ring.*Copied from the model's test outline\./);
+  targets.renderBuild(box,{state:'complete',plan:organs,structures:[]});
+  assert.match(box.textContent,/Ring.*To be drawn manually\. Instructions below\..*Draw the ring/);
+});
+
+targetTest('visual references show their note and citations, newer sources show their title', box => {
+  const ref = {source_id:'guideline-x',rule_id:'r-1',place:'Figure 2',locator:'L12'};
+  const plan = previewPlan({
+    anatomy:{test_landmark:{definition_note:'Inspect the landmark on the planning scan.',rule_refs:[ref]}},
+    visual_references:['test_landmark'],
+    warnings:[{code:'newer_current_source',message:'The topic has a newer current source.',
+      detail:{newer_sources:[{id:'new-document',year:2025,title:'Fresh consensus on pelvic targets'}]}}],
+    evidence_verification:{status:'verified'},currency:{last_checked:'2026-01-01'},
+    source:{id:'sample',title:'Sample guideline',status:'current'},additional_sources:[]});
+  targets.renderPlan(box,{plan},{facts:[],currency:{newer_current_sources:[]}});
+  assert.ok(box.textContent.includes('Figures and landmarks to consult'));
+  assert.ok(box.textContent.includes('test landmark: Inspect the landmark on the planning scan.'));
+  assert.ok(box.find('details').some(d => d.textContent.includes('guideline-x · r-1 · Figure 2')));
+  assert.ok(box.textContent.includes('Fresh consensus on pelvic targets'));
+  assert.doesNotMatch(box.textContent,/new-document|new document/);
+});
+
+targetTest('a question keeps its words when one of them is also a stored value', box => {
+  const fact = {key:'stage', type:'enum', question:'Was the resection complete?', values:['complete','incomplete'],
+    labels:{complete:'Complete resection', incomplete:'Incomplete resection'}};
+  targets.question(box, fact);
+  assert.ok(box.textContent.includes('Was the resection complete?'));
+  const equals = value => ({equals:{fact:'stage', value}});
+  const other = {equals:{fact:'flag', value:true}};
+  const plan = previewPlan({volumes:[{name:'Ring', status:'unresolved', state:'unresolved',
+    condition:{any:[equals('complete'), {all:[{any:[equals('complete'), equals('incomplete')]}, other]}, equals('incomplete')]}}]});
+  targets.renderPlan(box, {plan}, {facts:[fact, {key:'flag', type:'boolean', question:'Flag?'}]});
+  assert.ok(box.textContent.includes('Included when · “Was the resection complete?” answered Complete resection or Incomplete resection' +
+    ' or ((“Was the resection complete?” answered Complete resection or Incomplete resection) and “Flag?” answered Yes)'), box.textContent);
+});
+
+targetTest('a long condition is a list', box => {
+  const question = key => 'Question ' + key + ' ' + 'word '.repeat(15).trim() + '?';
+  const facts = ['a','b','c','d'].map(key => ({key, type:'boolean', question:question(key)}));
+  facts.push({key:'stage', type:'enum', question:'Stage?', values:['one','two'], labels:{one:'Stage I', two:'Stage II'}});
+  const yes = fact => ({equals:{fact, value:true}});
+  const stage = value => ({equals:{fact:'stage', value}});
+  const condition = {all:[yes('a'), {any:[yes('b'), stage('one'), stage('two')]}, {not:{all:[yes('c'), yes('d')]}},
+    {not:{any:[{all:[yes('b'), yes('c')]}, yes('d')]}}]};
+  targets.renderPlan(box, {plan:previewPlan({volumes:[{name:'Ring', status:'unresolved', state:'unresolved', condition}]})}, {facts});
+  const card = box.find('article')[0].textContent.replace(/ +/g, ' ');
+  assert.ok(card.includes(`Included when all of these are true: “${question('a')}” answered Yes ` +
+    `Any of these is true: “${question('b')}” answered Yes “Stage?” answered Stage I or Stage II `), card);
+  assert.ok(card.includes('None of these is true: All of these are true:'), card);
+  assert.doesNotMatch(card, /\(“|Not \(/);
+});
+
+// The rendered list is read back and compared with the condition for every combination of answers.
+targetTest('the list shown for every protocol condition means the same as the condition', box => {
+  const fs = require('node:fs'), folder = require('node:path').join(__dirname, '../guidelines/protocols');
+  const conditions = value => !value || typeof value !== 'object' ? [] :
+    Array.isArray(value.all || value.any) || value.not || value.equals?.fact || value.includes?.fact ? [value] :
+      Object.values(value).flatMap(conditions);
+  const holds = (c, given) => c.all ? c.all.every(v => holds(v, given)) : c.any ? c.any.some(v => holds(v, given)) :
+    c.not ? !holds(c.not, given) : c.equals ? given[c.equals.fact] === c.equals.value :
+    c.includes ? given[c.includes.fact].includes(c.includes.value) : c.always;
+  const used = c => c.all || c.any ? (c.all || c.any).flatMap(used) : c.not ? used(c.not) : c.always ? [] : [(c.equals || c.includes).fact];
+  const answers = fact => fact.type === 'boolean' ? [true, false] : fact.type === 'enum' ? fact.values :
+    fact.values.reduce((sets, value) => sets.flatMap(set => [set, [...set, value]]), [[]]);
+  const joins = {'all of these are true:':v => v.every(Boolean), 'any of these is true:':v => v.some(Boolean),
+    'not all of these are true:':v => !v.every(Boolean), 'none of these is true:':v => !v.some(Boolean)};
+  // The text and list of one condition as a function of the answers.
+  const read = (text, list) => {
+    text = text.replace(/^Included when /, '');
+    const join = joins[text.toLowerCase()];
+    if (join) {
+      const items = list.children.map(row => read(row.children[0].label, row.children[1]));
+      return given => join(items.map(item => item(given)));
+    }
+    const [, key, verb, value] = text.match(/^“(\w+) x+” (answered other than|answered|includes|does not include) (.+)$/);
+    const values = value.split(' or ');
+    return given => {
+      const answer = typeof given[key] === 'boolean' ? given[key] ? 'Yes' : 'No' : given[key];
+      return (Array.isArray(answer) ? answer.includes(value) : values.includes(answer)) === !/other|not/.test(verb);
+    };
+  };
+  let checked = 0;
+  for (const file of fs.readdirSync(folder).filter(name => name.endsWith('.json') && !name.includes('.verification.'))) {
+    const protocol = JSON.parse(fs.readFileSync(folder + '/' + file, 'utf8'));
+    // Long questions force the list. The values stand for themselves.
+    const facts = Object.entries(protocol.facts).map(([key, fact]) => ({key, type:fact.type, values:fact.values,
+      question:key + ' ' + 'x'.repeat(200), labels:Object.fromEntries((fact.values || []).map(value => [value, value]))}));
+    const all = conditions({...protocol, facts:null});
+    targets.renderPlan(box, {plan:previewPlan({volumes:all.map((condition, i) =>
+      ({name:'V' + i, status:'unresolved', state:'unresolved', condition}))})}, {facts});
+    box.find('article').forEach((card, i) => {
+      const at = card.children.findIndex(child => child.label?.startsWith('Included when'));
+      const shown = read(card.children[at].label, card.children[at + 1]);
+      let rows = [{}];
+      for (const key of new Set(used(all[i])))
+        rows = rows.flatMap(row => answers(protocol.facts[key]).map(value => ({...row, [key]:value})));
+      for (const row of rows) assert.equal(shown(row), holds(all[i], row), file + ' ' + JSON.stringify([all[i], row]));
+      checked += rows.length;
+    });
+  }
+  assert.ok(checked > 5000, String(checked));
+});
+
+targetTest('a notice keeps its last word when the parameter is named minimum', box => {
+  const plan = previewPlan({volumes:[{name:'Ring', status:'included', state:'included', qualified_distances:[
+    {step:'grow', parameter:'minimum', value:[1,2], unit:'mm', notice:'minimum above the printed range, permitted by the minimum'}]}]});
+  targets.renderPlan(box, {plan}, {facts:[]});
+  assert.ok(box.textContent.includes('permitted by the minimum'), box.textContent);
+});
+
+targetTest('an open passage choice, a manual companion and a supplied contour are described plainly', box => {
+  const conflict = value => ({question:'Which passage?', value, rule_refs:[],
+    readings:{one:{label:'First passage', rule_refs:[]}, two:{label:'Second passage', rule_refs:[]}}});
+  const manual = (name, peer) => ({name, status:'included', state:'to be drawn manually', outputs:[],
+    rules_not_executed:[{reason:'Draw it.'}],
+    part_of_target:{name:'Pair', warnings:['target_part_missing'], companions:[{name:peer, status:'included', outputs:[]}]}});
+  const plan = value => previewPlan({source_conflicts:{pick:conflict(value)}, visual_references:['fold'],
+    volumes:[manual('Left','Right'), manual('Right','Left')],
+    organs_at_risk:{organ:{name:'Organ', status:'included', state:'included', constructibility:'full',
+      executed_steps:['Copy Organ to Organ.'], source:{kind:'supplied_rtstruct', roi:'Organ'}}}});
+  targets.renderPlan(box, {plan:plan('unknown')}, {facts:[]});
+  assert.match(box.textContent, /No reading chosen yet\./);
+  assert.match(box.textContent, /Find these on the images yourself\./);
+  const [left,, organ] = box.find('article');
+  assert.ok(left.find('p').some(p => p.textContent === 'Right · To be drawn manually.'));
+  assert.match(organ.textContent, /Copied from the supplied contour\./);
+  assert.doesNotMatch(organ.textContent, /model/);
+  targets.renderPlan(box, {plan:plan('two')}, {facts:[]});
+  assert.match(box.textContent, /Reading · Second passage/);
+});
+
+targetTest('a copy names the sources the build can use and a declared input is not copied', box => {
+  const plan = declarations => previewPlan({declarations, anatomy:{seed:{source:{kind:'model', roi:'liver'}}},
+    volumes:[{name:'Shape', status:'included', state:'included', inputs_used:{seed:{}},
+      outputs:[{name:'Shape', executed_steps:['Expand liver, margin 1 mm.']}]}],
+    organs_at_risk:{organ:{name:'Organ', status:'included', state:'included', executed_steps:['Copy gland to Organ.'],
+      source:{kind:'model', roi:'gland'}, alternatives:[{kind:'supplied_rtstruct', roi:'Organ'}]}}});
+  targets.renderPlan(box, {plan:plan({})}, {facts:[]});
+  assert.match(box.find('article')[1].textContent,
+    /Copied from the model's gland, or from the supplied contour if the model has none\./);
+  targets.renderPlan(box, {plan:plan({organ:{status:'outside_field_of_view'}, seed:{status:'failed'}})}, {facts:[]});
+  const [shape, organ] = box.find('article');
+  assert.match(organ.textContent, /Will not be copied: Organ was declared outside the field of view\./);
+  assert.match(shape.textContent, /Will not be built: Liver was declared failed\./);
+  assert.doesNotMatch(box.textContent, /Copied from|Expand|Will be built/);
+});
+
+targetTest('passages of one rule at the same place share one citation line', box => {
+  const ref = (locator, quote) => ({source_id:'s', rule_id:'r', place:'Table 1', locator, quote});
+  const plan = refs => previewPlan({volumes:[{name:'Ring', status:'included', state:'included', rule_refs:refs}]});
+  targets.renderPlan(box, {plan:plan([ref('L1'), ref('L2')])}, {facts:[]});
+  assert.equal(box.textContent.split('s · r · Table 1').length, 2);
+  targets.renderPlan(box, {plan:plan([ref('L1', 'One.'), ref('L2', 'Two.')])}, {facts:[]});
+  assert.deepEqual(box.find('blockquote').map(q => q.textContent), ['One.', 'Two.']);
+});
+
+targetTest('parameter form shows its label instead of the key', box => {
+  targets.parameter(box,{name:'daily_soft_sa',label:'superior and anterior margin with daily soft-tissue alignment',
+    unit:'cm',range:{min:1.5,max:2}});
+  assert.ok(box.textContent.includes('Superior and anterior margin with daily soft-tissue alignment'));
+  assert.doesNotMatch(box.textContent,/daily soft sa|daily_soft_sa/);
+  targets.parameter(box,{name:'other_key',unit:'mm',options:[1,2]});
+  assert.match(box.textContent,/other key/i);
+});
+
+targetTest('value to choose and organ states', box => {
+  const plan = previewPlan({
+    parameters: {bony_sa: {unit: 'cm', range: {min: 0, max: 2}}, bony_other: {unit: 'cm', range: {min: 0, max: 2}}},
+    volumes: [{name: 'PTV_Bladder', status: 'unresolved', state: 'value to choose',
+      unknown_facts: [], unresolved_parameters: ['bony_other', 'bony_sa']}],
+    organs_at_risk: {
+      bladder: {name: 'Bladder', status: 'included', state: 'included', constructibility: 'full',
+        executed_steps: ['Copy urinary_bladder to Bladder.'], source: {roi: 'urinary_bladder'}},
+      sigmoid: {name: 'Sigmoid', status: 'excluded', state: 'excluded by rule',
+        restriction_refs: [{locator: 'Rule 12'}]},
+      rectum: {name: 'Rectum', status: 'excluded', state: 'not indicated by the answers given'},
+      bulb: {name: 'Penile bulb', status: 'included', state: 'to be drawn manually', constructibility: 'none',
+        action: 'to be drawn manually', rules_not_executed: [{reason: 'Draw the bulb.'}]}
+    }});
+  targets.renderPlan(box, {plan}, {facts: []});
+  assert.match(box.textContent, /PTV_Bladder.*A value is still to be chosen\./);
+  assert.doesNotMatch(box.textContent, /bony other|bony sa/);
+  assert.match(box.textContent, /Bladder.*Will be built by rule\./);
+  assert.match(box.textContent, /Sigmoid.*Excluded by a rule of the guideline\..*Rule 12/);
+  assert.match(box.textContent, /Rectum.*Not indicated by the answers given\./);
+  assert.match(box.textContent, /Penile bulb.*To be drawn manually\. Instructions below\./);
+});
+
+targetTest('excluded cards show only the state sentence and citations', box => {
+  const plan = previewPlan({
+    volumes: [{name:'Boost', status:'excluded', state:'not indicated by the answers given',
+      condition:{equals:{fact:'flag',value:true}}, definition_note:'Approximation note',
+      inputs_used:{seed:{definition_match:'approximation', definition_note:'Approximate outline'}},
+      rules_not_executed:[{reason:'Draw the boost by hand.'}],
+      advice:[{text:'Advice from the old plan.', rule_refs:[{rule_id:'a-1',locator:'L1'}]}],
+      outputs:[{name:'Boost'}], executed_steps:['Copy seed to Boost.'],
+      qualified_distances:[{step:'grow',parameter:'min',field:'margin_mm',unit:'mm',value:5,rule_id:'q-1'}],
+      restriction_refs:[{rule_id:'r-1',locator:'Rule 1'}], rule_refs:[{rule_id:'r-2',locator:'Rule 2'}]}],
+    manual_evidence:[{volume:'Boost', step:'grow', field:'margin_mm', rule_id:'r-3', reason_code:['other_quantity'], note:'Source check note.'}]});
+  targets.renderPlan(box, {plan, steps:{Boost:[{id:'grow', op:'expand', inputs:['seed']}]}}, {facts:[]});
+  const card = box.find('article')[0];
+  const text = card.textContent;
+  assert.match(text, /Not indicated by the answers given\./);
+  assert.match(text, /r-1 · Rule 1/);
+  assert.ok(card.find('details').some(d => d.textContent.includes('r-2')));
+  for (const phrase of ['Manual work','Draw the boost by hand','Advice from the guideline','Advice from the old plan',
+    'Approximation note','Approximate outline','Included when','Copied from','Check Expand','r-3','Source check note',
+    'Approximate'])
+    assert.ok(!text.includes(phrase), phrase);
+});
+
+targetTest('a chosen value is shown with the guideline range', box => {
+  const plan = previewPlan({
+    parameter_selections:{vessel_margin:6, index_sa:2.5},
+    parameters:{vessel_margin:{unit:'mm',range:{min:5,max:7}}, index_sa:{unit:'cm',range:{min:1.5,max:2}},
+      node_margin:{unit:'mm',range:{min:5,max:7}}},
+    volumes:[
+      {name:'Boost', status:'included', outputs:[{name:'Boost'}], qualified_distances:[
+        {step:'grow', parameter:'vessel_margin', field:'margin_mm', unit:'mm', qualifier:'approximate', value:[5,7], toward:'posterior'},
+        {step:'grow', parameter:'index_sa', field:'margin_mm', unit:'cm', qualifier:'minimum', value:[1.5,2],
+          notice:'index_sa above the printed range, permitted by the minimum'}]},
+      {name:'Plain', status:'included', outputs:[{name:'Plain'}], qualified_distances:[
+        {step:'grow', parameter:'node_margin', field:'margin_mm', unit:'mm', qualifier:'approximate', value:[5,7]}]}]});
+  targets.renderPlan(box, {plan, steps:{Boost:[{id:'grow', op:'expand', inputs:['seed']}], Plain:[{id:'grow', op:'expand', inputs:['seed']}]}}, {facts:[]});
+  const [boost, plain] = box.find('article').map(a => a.textContent);
+  assert.match(boost, /Check Expand · Boost · margin about 6 mm toward posterior \(chosen; the guideline gives 5 to 7 mm\)/);
+  assert.match(boost, /Check Expand · Boost · margin at least 2.5 cm \(chosen; the guideline gives 1.5 to 2 cm; above the printed range, permitted by the minimum\)/);
+  assert.doesNotMatch(boost, /index_sa|\bindex sa\b/);
+  assert.match(plain, /Check Expand · Plain · margin about 5 to 7 mm/);
+  assert.doesNotMatch(plain, /chosen/);
+});
+
+targetTest('no internal identifiers in clinician text', box => {
+  const plan = previewPlan({
+    parameters:{index_sa:{unit:'cm',range:{min:1.5,max:2}},
+      bony_sa:{unit:'cm',range:{min:0,max:2},label:'Unreduced superior and anterior margin'}},
+    parameter_selections:{index_sa:2.5},
+    volumes:[
+      {name:'CTV_Prostate', status:'included', variant:'mr_higher_dre_negative_prose_l89',
+        outputs:[{name:'CTV_Prostate'}], rule_refs:[{source_id:'pmid-1', rule_id:'intact-049', locator:'L89'}],
+        qualified_distances:[{step:'grow', parameter:'index_sa', field:'margin_mm', unit:'cm', qualifier:'minimum',
+          value:[1.5,2], rule_id:'intact-007'}]},
+      {name:'PTV', status:'unresolved', state:'value to choose', unknown_facts:[], unresolved_parameters:['bony_sa']},
+      {name:'Alt', status:'included', outputs:[{name:'Alt', alternative_of:'CTV_Prostate', parameters:{bony_sa:1}}]}],
+    manual_evidence:[{volume:'CTV_Prostate', step:'grow', field:'anterior_mm', parameter:'index_sa',
+      variant:'mr_higher_dre_negative_prose_l89', rule_id:'intact-049',
+      reason_code:['other_quantity','direction_implied'], note:'Thresholds concern risk, not distance.',
+      what_to_check:['Check which number is the distance.','Check the direction.']}]});
+  targets.renderPlan(box, {plan, steps:{CTV_Prostate:[{id:'grow', op:'expand', inputs:['seed']}],
+    Alt:[{id:'grow', op:'expand', inputs:['seed']}], PTV:[{id:'grow', op:'expand', inputs:['seed']}]}}, {facts:[]});
+  const [prostate] = box.find('article');
+  const text = prostate.textContent;
+  const lines = [];
+  const walk = el => {
+    if (el.tag === 'details') return;
+    if (el.tag === 'p') lines.push(el.textContent);
+    (el.children || []).forEach(walk);
+  };
+  walk(prostate);
+  assert.doesNotMatch(box.textContent, /Variant|mr higher|variant/);
+  assert.doesNotMatch(text, /anterior mm|index sa/);
+  assert.match(text, /anterior margin/);
+  assert.match(text, /margin at least 2.5 cm \(chosen; the guideline gives 1.5 to 2 cm\)/);
+  assert.match(text, /Check against the source · Expand · CTV_Prostate · anterior margin · Thresholds concern risk, not distance\./);
+  assert.ok(lines.includes('Check which number is the distance.'));
+  assert.ok(lines.includes('Check the direction.'));
+  assert.ok(!lines.some(line => /other quantity|direction implied|intact-049|intact-007/.test(line)));
+  assert.ok(prostate.find('details').some(d => d.textContent.includes('intact-049')));
+  assert.match(box.textContent, /A value is still to be chosen: Unreduced superior and anterior margin\./);
+  assert.match(box.textContent, /Alternative · Alt Unreduced superior and anterior margin · 1 cm/);
+});
+
+targetTest('one check for several directions is shown once', box => {
+  const row = (field, note) => ({volume:'Ring', step:'grow', field, rule_id:'r-1', reason_code:'other', note,
+    what_to_check:['Read the whole passage.']});
+  const plan = previewPlan({volumes:[{name:'Ring', status:'included', outputs:[{name:'Ring'}]}],
+    manual_evidence:[row('left_mm','Check the sides.'), row('right_mm','Check the sides.'), row('superior_mm','Check the top.')]});
+  targets.renderPlan(box, {plan, steps:{Ring:[{id:'grow', op:'expand', inputs:['seed']}]}}, {facts:[]});
+  const text = box.find('article')[0].textContent;
+  assert.match(text, /Check against the source · Expand · Ring · left margin, right margin · Check the sides\. Read the whole passage\. Check against the source · Expand · Ring · superior margin · Check the top\./);
+  assert.equal(text.split('Read the whole passage.').length, 3);
+});
+
+targetTest('an undecided part is not reported as missing', box => {
+  const part = (name, peer, warnings) => ({name, status:'unresolved', state:'unresolved',
+    part_of_target:{name:'Pair', warnings, companions:[{name:peer, status:'unresolved', outputs:[]}]}});
+  const show = warnings => {
+    targets.renderPlan(box, {plan:previewPlan({volumes:[part('Left','Right',warnings), part('Right','Left',warnings)]})}, {facts:[]});
+    return box.find('article')[0].textContent;
+  };
+  const waiting = show([]);
+  assert.match(waiting, /Part of Pair Right · Not decided yet\./);
+  assert.doesNotMatch(waiting, /incomplete|no output planned/);
+  assert.match(show(['target_part_missing']), /Part of Pair · incomplete Right · Not decided yet\. · no output planned/);
+});
+
+targetTest('organ copy text and exact organ names', box => {
+  const plan = previewPlan({
+    volumes:[{name:'CTV', status:'included', outputs:[{name:'CTV',
+      executed_steps:['Subtract Rectum and Femur_L from the result of step 1.']}]}],
+    organs_at_risk:{
+      rectum: {name:'Rectum', status:'included', state:'included', constructibility:'full',
+        executed_steps:['Copy rectum to Rectum.'], source:{roi:'rectum'}},
+      femur_l: {name:'Femur_L', status:'included', state:'included', constructibility:'full',
+        executed_steps:['Copy femur_left to Femur_L.'], source:{roi:'femur_left'}},
+      bladder: {name:'Bladder', status:'included', state:'included', constructibility:'full',
+        executed_steps:['Copy urinary_bladder to Bladder.'], source:{roi:'urinary_bladder'}}}});
+  targets.renderPlan(box, {plan}, {facts:[]});
+  const [ctv, rectum, femur, bladder] = box.find('article').map(a => a.textContent);
+  assert.match(ctv, /Subtract Rectum and Femur_L from the result of step 1\./);
+  assert.match(rectum, /Copied from the model\./);
+  assert.match(femur, /Copied from the model's femur left\./);
+  assert.match(bladder, /Copied from the model's urinary bladder\./);
+  assert.match(femur, /Femur_L · ORGAN/);
+  assert.doesNotMatch(box.textContent, /Copy |Femur L\b/);
+});
+
+targetTest('structure headlines match the content', box => {
+  const plan = previewPlan({
+    organs_at_risk:{
+      small: {name:'SmallBowelLoops', status:'included', state:'included', constructibility:'partial',
+        effective_constructibility:'partial', definition_match:'approximation', definition_note:'This mask covers the small bowel.',
+        executed_steps:['Copy small_bowel to SmallBowelLoops.'], source:{roi:'small_bowel'}},
+      rectum: {name:'Rectum', status:'included', state:'included', constructibility:'full',
+        definition_match:'approximation', definition_note:'Rectum mask.', executed_steps:['Copy rectum to Rectum.'],
+        rules_not_executed:[{reason:'Edit both ends.'}], source:{roi:'rectum'}},
+      canal: {name:'AnalCanal', status:'included', state:'to be drawn manually', constructibility:'none',
+        definition_note:'No anal canal mask.', rules_not_executed:[]},
+      blank: {name:'Blank', status:'included', state:'included', outputs:[], rules_not_executed:[]}}});
+  targets.renderPlan(box, {plan}, {facts:[]});
+  const [small, rectum, canal, blank] = box.find('article').map(a => a.textContent);
+  assert.match(small, /Will be built from an approximate model structure\. Check the note below\./);
+  assert.doesNotMatch(small, /Manual work|Instructions below/);
+  assert.match(rectum, /Will be built in part\. Manual work remains\./);
+  assert.match(canal, /To be drawn manually\./);
+  assert.doesNotMatch(canal, /Instructions below|Manual work/);
+  assert.match(blank, /To be drawn manually\./);
+  assert.doesNotMatch(blank, /Instructions below/);
+});
+
+targetTest('plan notes and warning details are shown', box => {
+  const plan = previewPlan({
+    encoder_notes:'Read the CTV notes before planning.',
+    warnings:[
+      {code:'source_superseded', message:'The source has been replaced.', detail:{superseded_by:['old'], current_replacements:['new']}},
+      {code:'source_has_corrections', message:'Corrections are recorded.',
+        detail:{corrections:[{reviewed:false, citation:'Radiother Oncol 2020', review_note:'Erratum check pending'}]}},
+      {code:'evidence_verification_stale', message:'Verification is stale.', detail:{}}],
+    evidence_verification:{status:'stale', warning:'The protocol changed after verification.'},
+    unknown_facts:{flag:{question:'Flag?', note:'Ask the treating clinician.'}},
+    unanswered_not_needed:{extra:{question:'Extra?', note:'Unused question note.'}},
+    source_conflicts:{side:{question:'Which side?', note:'Two passages differ on the side.', value:'left',
+      readings:{left:{label:'Left', rule_refs:[{rule_id:'c-1', locator:'L1'}]},
+        right:{label:'Right', rule_refs:[{rule_id:'c-2', locator:'L2'}]}}}}});
+  targets.renderPlan(box, {plan}, {facts:[{key:'flag', question:'Flag?'}]});
+  const text = box.textContent;
+  assert.match(text, /Notes from the encoding Read the CTV notes before planning\./);
+  assert.equal(text.split('Notes from the encoding').length, 2);
+  for (const phrase of ['The source has been replaced.', 'Superseded by · old', 'Current replacement · new',
+    'Corrections are recorded.', 'Correction · not reviewed · Radiother Oncol 2020 · Erratum check pending',
+    'The protocol or its sources changed after the quotations were checked.', 'The protocol changed after verification.',
+    'Flag? Ask the treating clinician.', 'Extra? Unused question note.', 'Which side? Two passages differ on the side.'])
+    assert.ok(text.includes(phrase), phrase);
+});
+
+targetTest('invalid preview and archived warning remain distinct from unchecked quotations', box => {
+  const plan=previewPlan({evidence_verification:{status:'invalid'},warnings:[{code:'evidence_verification_invalid'}]});
+  targets.renderPlan(box,{plan},{facts:[]});
+  assert.match(box.textContent,/The quotation check is invalid\. Protocol not verified\./);
+  plan.evidence_verification={status:'absent',warning:'Invalid verification record'};
+  targets.renderBuild(box,{state:'complete',plan,structures:[]});
+  assert.match(box.textContent,/Protocol not verified \(invalid\)/);
+  plan.warnings=[];
+  targets.renderBuild(box,{state:'complete',plan,structures:[]});
+  assert.match(box.textContent,/Protocol not verified \(absent\)/);
+});
+
+targetTest('catalog and plan say when the quotations are not stored', box => {
+  const notice='The quotations checked on 2001-02-03 are not stored on this server.';
+  const source={title:'Test',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const evidence_verification={status:'verified',notice};
+  targets.catalogEntry(box,{title:'Sample',source,currency:{newer_current_sources:[]},evidence_verification,
+    model_sources:[],supplied_sources:[]});
+  assert.equal(box.textContent.split(notice).length,2);
+  targets.renderPlan(box,{plan:previewPlan({evidence_verification})},{facts:[]});
+  assert.equal(box.textContent.split(notice).length,2);
+  targets.renderPlan(box,{plan:previewPlan({evidence_verification:{status:'verified'}})},{facts:[]});
+  assert.doesNotMatch(box.textContent,/not stored|undefined/);
+});
+
+targetTest('newer document count agrees with the noun', box => {
+  const source={title:'Test',issuing_body:'Test',year:2001,document_type:'guideline'};
+  for (const n of [1,2]) {
+    box.replaceChildren();
+    targets.catalogEntry(box,{title:'Sample',source,currency:{newer_current_sources:Array(n).fill(source)},
+      evidence_verification:{status:'verified'},model_sources:[],supplied_sources:[]});
+    assert.ok(box.textContent.includes(n===1?'1 newer document on this topic':'2 newer documents on this topic'));
+  }
+});
+
+targetTest('missing parts of a document or protocol leave no empty place', box => {
+  const source = {title:'Radical cystectomy', issuing_body:'', year:2021, document_type:null};
+  targets.catalogEntry(box, {title:'Sample', site:'Bladder', setting:null, source, currency:{newer_current_sources:[source]},
+    evidence_verification:{status:'verified'}, model_sources:[], supplied_sources:[]});
+  const texts = box.find('p').map(p => p.label);
+  assert.equal(texts.filter(text => text === 'Radical cystectomy · 2021').length, 2, texts.join('|'));
+  assert.ok(texts.includes('Bladder'));
+  assert.doesNotMatch(box.textContent, /· +·|· *$|null|undefined/);
+});
+
+targetTest('a plan folds the newer documents', box => {
+  const detail = {newer_sources:[{id:'one', title:'First newer'}, {id:'two', title:'Second newer'}]};
+  targets.renderPlan(box, {plan:previewPlan({warnings:[{code:'newer_sources', message:'Newer documents exist.', detail}]})},
+    {facts:[], currency:{newer_current_sources:[]}});
+  const list = box.find('details').find(d => d.textContent.includes('First newer'));
+  assert.ok(list?.textContent.includes('2 newer documents on this topic') && list.textContent.includes('Second newer'));
+});
+
+targetTest('a note proposal sets an answer only when the clinician accepts it', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},model_sources:[],supplied_sources:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'},
+      {key:'sides',type:'enum_set',kind:'clinical',question:'Sides?',values:['left','right']},
+      {key:'grade',type:'enum',kind:'clinical',question:'Grade?',values:['low','high']}],parameters:[]};
+  const proposal = {model:'scripted',proposal_sha256:'f'.repeat(64),semantic_limit:'Check every answer.',
+    facts:{flag:{status:'proposed',value:true,excerpts:[{text:'<b>flag present</b>',places:[]}]},
+      sides:{status:'proposed',value:['right','left'],excerpts:[{text:'both sides',places:[]}]},
+      grade:{status:'not_found',value:null,excerpts:[]}}};
+  const requests = [];
+  let approved = false;
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  global.fetch = async (url, options = {}) => {
+    requests.push({url,...options});
+    let data = [];
+    if (url === '/api/v1/llm/status') data = {configured:true,model:'example-model',patient_data_approved:approved};
+    else if (url.endsWith('/protocols')) data = [protocol];
+    else if (url.endsWith('/propose-facts')) data = proposal;
+    else if (url.endsWith('/plan?steps=true')) data = {plan:{title:'Sample',plan_sha256:'a'.repeat(64),warnings:[],
+      source_conflicts:{},unknown_facts:{},volumes:[],organs_at_risk:{}},steps:{}};
+    return {ok:true,text:async () => JSON.stringify(data)};
+  };
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [form] = host.find('form');
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  form.onchange();
+  const button = text => host.find('button').find(b => b.label === text);
+  assert.match(host.textContent,/Propose answers from a clinical note/);
+  assert.match(host.textContent,/has not approved this model for patient data/);
+  const [note] = host.find('textarea');
+  const invented = host.find('input').find(i => i.type === 'checkbox' && host.find('label')
+    .some(l => l.label?.startsWith('The note is invented') && l.children.includes(i)));
+  assert.ok(invented);
+  await button('Review plan').onclick();
+  assert.equal(button('Start build').disabled,false);
+  // Typing the note does not invalidate the reviewed plan.
+  let stopped = 0;
+  note.value = 'Invented note.';
+  note.oninput({stopPropagation:() => { stopped += 1; }});
+  assert.equal(stopped,1);
+  await button('Propose answers').onclick();
+  assert.equal(requests.filter(r => r.url.endsWith('/propose-facts')).length,0);
+  assert.match(host.textContent,/Confirm that the note is invented/);
+  invented.checked = true;
+  await button('Propose answers').onclick();
+  const asked = requests.filter(r => r.url.endsWith('/propose-facts'));
+  assert.equal(asked.length,1);
+  assert.equal(asked[0].url,'/api/v1/guidelines/protocols/example/propose-facts');
+  assert.deepEqual(JSON.parse(asked[0].body),{text:'Invented note.',synthetic:true});
+  assert.match(host.textContent,/<b>flag present<\/b>/);
+  assert.equal(host.find('b').length,0);
+  assert.match(host.textContent,/Not found in the note or without a usable excerpt: Grade\?/);
+  // Nothing changes until an answer is used.
+  const [flagSelect] = host.find('select').slice(1);
+  assert.equal(flagSelect.value,'');
+  assert.equal(button('Start build').disabled,false);
+  const uses = host.find('button').filter(b => b.label === 'Use this answer');
+  assert.equal(uses.length,2);
+  uses[0].onclick();
+  assert.equal(flagSelect.value,'yes');
+  assert.ok(button('Start build').disabled);
+  assert.ok(uses[0].disabled);
+  uses[1].onclick();
+  await button('Review plan').onclick();
+  const plan = JSON.parse(requests.filter(r => r.url.endsWith('/plan?steps=true')).at(-1).body);
+  assert.deepEqual(plan.facts,{flag:true,sides:['left','right']});
+  assert.deepEqual(plan.basis,{flag:'note-proposal:ffffffffffffffff',sides:'note-proposal:ffffffffffffffff'});
+  // A changed answer loses its note basis.
+  flagSelect.value = 'no';
+  await button('Review plan').onclick();
+  const changed = JSON.parse(requests.filter(r => r.url.endsWith('/plan?steps=true')).at(-1).body);
+  assert.deepEqual(changed.basis,{sides:'note-proposal:ffffffffffffffff'});
+  clear();
+});
+
+targetTest('no note box without a configured model, and an approved model needs no confirmation', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},model_sources:[],supplied_sources:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],parameters:[]};
+  let status = {configured:false,model:null,patient_data_approved:false};
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  global.fetch = async url => ({ok:true,text:async () => JSON.stringify(url === '/api/v1/llm/status' ? status :
+    url.endsWith('/protocols') ? [protocol] : [])});
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  for (const [state, box, confirm] of [[status,false,false],
+    [{configured:true,model:'m',patient_data_approved:true},true,false]]) {
+    status = state;
+    const clear = targets.mount(host,'example',() => {});
+    await settle();
+    const [picker] = host.find('select');
+    picker.value = 'example';
+    picker.onchange();
+    assert.equal(/Propose answers from a clinical note/.test(host.textContent),box);
+    assert.equal(/The note is invented/.test(host.textContent),confirm);
+    if (box) assert.match(host.textContent,/approved this model for patient data/);
+    clear();
+  }
+});
+
+targetTest('guidelines appear before the contours of the job are checked', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = status => ({id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},supplied_sources:[],facts:[],parameters:[],
+    model_sources:[{roi:'bladder',task:'total',required:true,...(status ? {status} : {})}]});
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  let answer;
+  const reply = data => ({ok:true,text:async () => JSON.stringify(data)});
+  global.fetch = url => url === '/api/v1/guidelines/protocols' ? Promise.resolve(reply([protocol()])) :
+    url === '/api/v1/jobs/example/targets/protocols' ? new Promise(resolve => { answer = resolve; }) :
+    Promise.resolve(reply(url === '/api/v1/llm/status' ? {configured:false} : []));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  assert.match(host.textContent,/Checking the contours of this job/);
+  answer(reply([protocol('available')]));
+  await settle();
+  assert.doesNotMatch(host.textContent,/Checking the contours of this job/);
+  assert.match(host.textContent,/Available from total/);
+  assert.equal(host.find('select')[0].value,'example');
+  clear();
+});
+
+test('admin · sign in, save without echoing the key, test and sign out', async t => {
+  global.document = {createElement:tag => new TargetElement(tag)};
+  const previous = global.fetch;
+  t.after(() => { delete global.document; global.fetch = previous; });
+  const requests = [];
+  let signedIn = false, saved = {base_url:'',model:'',timeout_seconds:120,max_output_tokens:null,max_input_chars:20000,
+    patient_data_approved:false,api_key_set:false,api_key_hint:null,updated:null,source:null};
+  global.fetch = async (url, options = {}) => {
+    requests.push({url,...options});
+    const reply = (data, status = 200) => ({ok:status < 300,status,text:async () => JSON.stringify(data)});
+    if (url === '/api/v1/admin/session') return reply({password_set:true,signed_in:signedIn});
+    if (url === '/api/v1/admin/login') {
+      if (JSON.parse(options.body).password !== 'right password') return reply({detail:'Wrong password.'},401);
+      signedIn = true; return reply({signed_in:true});
+    }
+    if (url === '/api/v1/admin/logout') { signedIn = false; return reply({signed_in:false}); }
+    if (!signedIn) return reply({detail:'Sign in as administrator.'},401);
+    if (url === '/api/v1/admin/llm' && options.method === 'PUT') {
+      const body = JSON.parse(options.body);
+      saved = {...saved,...body,api_key_set:saved.api_key_set || !!body.api_key,
+        api_key_hint:body.api_key ? '…' + body.api_key.slice(-4) : saved.api_key_hint,updated:'2026-12-18T00:00:00Z',source:'portal'};
+      delete saved.api_key; delete saved.clear_api_key;
+      return reply(saved);
+    }
+    if (url === '/api/v1/admin/llm') return reply(saved);
+    if (url === '/api/v1/admin/llm/test') return reply({ok:true,model:'scripted',seconds:1.2,statuses:{not_found:2,left_to_clinician:1}});
+    return reply({detail:'unexpected'},404);
+  };
+  const host = new TargetElement('div');
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const event = {preventDefault() {}};
+  await ui.AdminSettings.mount(host);
+  let [password] = host.find('input');
+  assert.equal(password.type,'password');
+  password.value = 'wrong';
+  await host.find('form')[0].onsubmit(event);
+  assert.match(host.textContent,/Wrong password/);
+  password.value = 'right password';
+  await host.find('form')[0].onsubmit(event);
+  await settle();
+  assert.match(host.textContent,/Language model/);
+  assert.match(host.textContent,/No key is saved/);
+  const inputs = () => host.find('input');
+  const [base, model, key] = inputs();
+  assert.equal(key.type,'password');
+  base.value = 'https://api.example.test/v1';
+  model.value = 'example-model';
+  key.value = 'fake-key-abcd1234';
+  await host.find('form')[0].onsubmit(event);
+  await settle();
+  const put = requests.find(r => r.method === 'PUT');
+  assert.equal(put.headers['Content-Type'],'application/json');
+  assert.deepEqual(JSON.parse(put.body),{base_url:'https://api.example.test/v1',model:'example-model',
+    clear_api_key:false,timeout_seconds:120,max_output_tokens:null,max_input_chars:20000,patient_data_approved:false,
+    api_key:'fake-key-abcd1234'});
+  assert.match(host.textContent,/Saved\./);
+  assert.match(host.textContent,/A key is saved \(…1234\)\. Leave this blank to keep it\./);
+  assert.doesNotMatch(host.textContent,/fake-key/);
+  assert.equal(inputs()[2].value,'');
+  // A blank key field keeps the saved key.
+  await host.find('form')[0].onsubmit(event);
+  await settle();
+  assert.equal('api_key' in JSON.parse(requests.filter(r => r.method === 'PUT')[1].body),false);
+  await host.find('button').find(b => b.label === 'Test connection').onclick();
+  assert.match(host.textContent,/Connected\. scripted answered in 1\.2 s: 2 not found, 1 left to clinician\./);
+  await host.find('button').find(b => b.label === 'Sign out').onclick();
+  assert.match(host.textContent,/Administrator password/);
+  assert.equal(ui.AdminSettings.testText({ok:false,message:'Endpoint returned HTTP 401'}),
+    'The test failed: Endpoint returned HTTP 401');
+});
+
+test('admin · without a password the page explains how to set one', async t => {
+  global.document = {createElement:tag => new TargetElement(tag)};
+  const previous = global.fetch;
+  t.after(() => { delete global.document; global.fetch = previous; });
+  global.fetch = async () => ({ok:true,text:async () => JSON.stringify({password_set:false,signed_in:false})});
+  const host = new TargetElement('div');
+  await ui.AdminSettings.mount(host);
+  assert.match(host.textContent,/set-admin-password/);
+  assert.equal(host.find('input').length,0);
+  assert.deepEqual(host.find('pre').map(block => block.label),[
+    'python portal_llm.py set-admin-password --data /data',
+    'docker compose exec rtsegmentator /opt/rtsegmentator/venv/bin/python portal_llm.py set-admin-password']);
+  assert.match(host.textContent,/PORTAL_DATA.*PORTAL_CONFIG_DIR.*--config-dir/);
+  assert.doesNotMatch(host.textContent,/--data PORTAL_DATA/);
+});
+
+async function adminPage(t, routes, change = {}) {
+  global.document = {createElement:tag => new TargetElement(tag)};
+  const previous = global.fetch;
+  t.after(() => { delete global.document; global.fetch = previous; });
+  const requests = [], settings = {base_url:'https://api.example.test/v1',model:'old-model',timeout_seconds:120,
+    max_output_tokens:null,max_input_chars:20000,patient_data_approved:true,api_key_set:true,api_key_hint:'…1234',
+    updated:null,source:'portal',warnings:[],...change};
+  global.fetch = async (url, options = {}) => {
+    const body = options.body && JSON.parse(options.body);
+    requests.push({url,method:options.method,body});
+    const [data, status = 200] = routes[(options.method || 'GET') + ' ' + url]?.(body) ||
+      [url === '/api/v1/admin/session' ? {password_set:true,signed_in:true} : settings];
+    return {ok:status < 300,status,text:async () => JSON.stringify(data)};
+  };
+  const host = new TargetElement('div');
+  await ui.AdminSettings.mount(host);
+  return {host,requests,button:text => host.find('button').find(b => b.label === text),
+    box:() => host.find('input').filter(i => i.type === 'checkbox').at(-1),event:{preventDefault() {}}};
+}
+
+test('admin · list models, pick one and confirm the approval again', async t => {
+  const {host,requests,button,box,event} = await adminPage(t,{
+    'POST /api/v1/admin/llm/models':body => [body.base_url.includes('silent') ?
+      {ok:false,models:[],message:'Endpoint returned HTTP 404'} : {ok:true,models:['a-model','b-model']}],
+    'PUT /api/v1/admin/llm':() => [{notices:['The saved API key was removed.']}]},
+    {warnings:['Other accounts on the server could read llm.json.']});
+  assert.match(host.textContent,/Other accounts on the server could read llm\.json/);
+  const [base, model] = host.find('input');
+  assert.equal(box().checked,true);
+  await button('List models').onclick();
+  assert.deepEqual(requests.at(-1).body,{base_url:'https://api.example.test/v1'});
+  const [choice] = host.find('select');
+  assert.deepEqual(choice.find('option').map(o => o.value),['','a-model','b-model']);
+  choice.value = 'b-model';
+  choice.onchange();
+  assert.equal(model.value,'b-model');
+  assert.equal(box().checked,false);
+  assert.match(host.textContent,/Tick the box again only if the approval covers the new one/);
+  base.value = 'https://silent.example.test/v1';
+  base.oninput();
+  await button('List models').onclick();
+  assert.equal(host.find('select').length,0);
+  assert.match(host.textContent,/Endpoint returned HTTP 404\. Type the model name\./);
+  await host.find('form')[0].onsubmit(event);
+  let sent = requests.filter(r => r.method === 'PUT').at(-1).body;
+  assert.equal(sent.patient_data_approved,false);
+  assert.equal('patient_data_confirmed' in sent,false);
+  assert.match(host.textContent,/Saved\. The saved API key was removed\./);
+  // The page was drawn again from the saved settings.
+  await host.find('form')[0].onsubmit(event);
+  sent = requests.filter(r => r.method === 'PUT').at(-1).body;
+  assert.equal(sent.patient_data_approved,true);
+  assert.equal('patient_data_confirmed' in sent,false);
+  host.find('input')[1].value = 'c-model';
+  host.find('input')[1].oninput();
+  box().checked = true;
+  await host.find('form')[0].onsubmit(event);
+  sent = requests.filter(r => r.method === 'PUT').at(-1).body;
+  assert.deepEqual([sent.model,sent.patient_data_approved,sent.patient_data_confirmed],['c-model',true,true]);
+});
+
+test('admin · every change of the address or the model clears the approval', async t => {
+  const {host,requests,button,box,event} = await adminPage(t,{
+    'POST /api/v1/admin/llm/models':() => [{ok:true,models:['c-model']}]});
+  const [base, model] = host.find('input');
+  await button('List models').onclick();
+  const [choice] = host.find('select');
+  for (const change of [() => { model.value = 'b-model'; model.oninput(); },
+    () => { base.value = 'https://other.example.test/v1'; base.oninput(); },
+    () => { choice.value = 'c-model'; choice.onchange(); }]) {
+    box().checked = true;
+    change();
+    assert.equal(box().checked,false);
+  }
+  // A box ticked after the last change stays, also when the same name is entered again.
+  box().checked = true;
+  choice.onchange();
+  assert.equal(box().checked,true);
+  await host.find('form')[0].onsubmit(event);
+  const sent = requests.find(r => r.method === 'PUT').body;
+  assert.deepEqual([sent.base_url,sent.model,sent.patient_data_approved,sent.patient_data_confirmed],
+    ['https://other.example.test/v1','c-model',true,true]);
+});
+
+test('admin · change the password', async t => {
+  let wrong = true;
+  const {host,requests,event} = await adminPage(t,{
+    'PUT /api/v1/admin/password':() => wrong ? [{detail:'Wrong password.'},400] : [{signed_in:true}]});
+  const form = host.find('form')[1], [old, fresh, again] = form.find('input');
+  assert.deepEqual([old,fresh,again].map(i => i.type),['password','password','password']);
+  old.value = 'old passphrase'; fresh.value = 'new passphrase'; again.value = 'other passphrase';
+  await form.onsubmit(event);
+  assert.match(form.textContent,/The two new passwords differ/);
+  assert.equal(requests.some(r => r.method === 'PUT'),false);
+  again.value = fresh.value;
+  await form.onsubmit(event);
+  assert.match(form.textContent,/Wrong password/);
+  wrong = false;
+  await form.onsubmit(event);
+  assert.deepEqual(requests.at(-1).body,{current_password:'old passphrase',new_password:'new passphrase'});
+  assert.match(form.textContent,/Password changed/);
+  assert.deepEqual([old.value,fresh.value,again.value],['','','']);
+});
+
+const reportDraft = require('../static/report-draft.js');
+const settled = () => new Promise(resolve => setImmediate(resolve));
+function reportPage(t, status, replies) {
+  global.document = {createElement:tag => new TargetElement(tag)};
+  t.after(() => { delete global.document; });
+  const requests = [];
+  const request = async (url, options) => {
+    requests.push({url, ...options});
+    if (url === '/api/v1/llm/status') return status;
+    const reply = replies(url, options);
+    if (reply instanceof Error) throw reply;
+    return reply;
+  };
+  const host = new TargetElement('div');
+  const control = (title, n = 0) => host.find('label').filter(l => l.label === title)[n].children[0];
+  const press = title => host.find('button').find(b => b.label === title && !b.hidden).onclick();
+  const submit = () => host.find('form')[0].onsubmit({preventDefault() {}});
+  return {host, request, requests, control, press, submit};
+}
+const reportJob = {id:'job-1',status:'complete',series:{modality:'CT',description:'NAME IN HEADER',series_uid:'1.2.3'}};
+
+test('report draft · without a model the page says so and offers no form', async t => {
+  const status = {configured:false,model:null,patient_data_approved:false};
+  const {host, request, press} = reportPage(t, status, () => null);
+  reportDraft.show(host, {...reportJob,id:'job-0',status:'processing'}, request);
+  assert.equal(host.hidden,true);
+  reportDraft.show(host, {...reportJob,id:'job-0'}, request);
+  await settled();
+  assert.match(host.textContent,/No language model is configured\. The administrator can set one on the Admin page\./);
+  assert.equal(host.find('form').length,0);
+  Object.assign(status,{configured:true,model:'m'});
+  await press('Check again');
+  assert.equal(host.find('form').length,1);
+});
+
+test('report draft · sends the entered items, shows sources, rejections and unused findings', async t => {
+  const draft = {model:'m',template_version:'report-2.0',limits:'Limits <text>.',
+    sections:{technique:[{text:'Axial CT.',ids:['examination']}],findings:[{text:'The left <b>kidney</b> measures 36.9 mL.',ids:['F1','F1'],not_in_findings:['atrophic','<b>']}],impression:[]},
+    rejected:[{section:'impression',text:'Focus of 9 mm.',reason:'unsupported measurement'}],unused:['F2']};
+  let measured = 0, answer = draft;
+  const {host, request, requests, control, press, submit} = reportPage(t, {configured:true,model:'m',patient_data_approved:false},
+    url => url.endsWith('/volumes') ? (measured += 1, {structures:[{model:'total',name:'liver',volume_ml:900},
+      {model:'total',name:'kidney_left',volume_ml:36.9}]}) : answer);
+  reportDraft.show(host, reportJob, request);
+  await settled();
+  assert.match(host.textContent,/not from the images/);
+  assert.match(host.textContent,/radiologist must review and sign/);
+  assert.match(host.textContent,/has not approved this model for patient data/);
+  assert.equal(control('Modality').value,'CT');
+  control('Body region').value = ' abdomen ';
+  control('Technique').value = 'Axial CT';
+  control('Finding').value = 'Small left kidney.';
+  await press('Add a structure volume');
+  const volumes = control('Add a structure volume');
+  assert.deepEqual(volumes.find('option').map(o => o.label),['Choose a structure','liver · 900 mL','kidney left · 36.9 mL']);
+  volumes.value = '1';
+  volumes.onchange();
+  press('Add finding');
+  control('Finding',1).value = 'No free fluid.';
+  const invented = host.find('input').find(i => i.type === 'checkbox');
+  assert.equal(invented.required,true);
+  invented.checked = true;
+  await submit();
+  const sent = requests.at(-1);
+  assert.equal(sent.url,'/api/v1/llm/draft-report?synthetic=true');
+  assert.deepEqual(JSON.parse(sent.body),{schema:'rtsegmentator.report-findings',schema_version:'1.0',
+    examination:{modality:'CT',body_region:'abdomen',technique:'Axial CT'},
+    findings:[{id:'F1',text:'Small left kidney.',measurements:[{name:'volume',value:36.9,unit:'mL',structure:'kidney left'}]},
+      {id:'F2',text:'No free fluid.'}]});
+  assert.match(host.textContent,/The left <b>kidney<\/b> measures 36\.9 mL\. +Based on Finding 1: Small left kidney\. · kidney left volume 36\.9 mL/);
+  assert.deepEqual(host.find('p').filter(p => /^Not in the cited/.test(p.label)).map(p => [p.label,p.className]),
+    [['Not in the cited findings: atrophic, <b>.','target-warning small']]);
+  assert.match(host.textContent,/Based on Examination: CT · abdomen · Axial CT/);
+  assert.match(host.textContent,/Focus of 9 mm\. +Impression\. It gives a measurement that the findings it cites do not contain\./);
+  assert.match(host.textContent,/Findings not used in the draft +Finding 2: No free fluid\./);
+  assert.doesNotMatch(host.textContent,/findings changed/);
+  // A later edit marks the draft; a failed request keeps it and says why.
+  host.find('form')[0].oninput();
+  assert.match(host.textContent,/The findings changed after this draft/);
+  answer = Error('Endpoint returned HTTP 401');
+  await submit();
+  assert.match(host.textContent,/Endpoint returned HTTP 401/);
+  assert.match(host.textContent,/Focus of 9 mm/);
+  // One measurement serves all findings of the job, and each job keeps its own form.
+  await press('Add a structure volume');
+  assert.equal(measured,1);
+  reportDraft.show(host, {...reportJob,id:'job-2'}, request);
+  await settled();
+  assert.equal(control('Finding').value,'');
+  reportDraft.show(host, reportJob, request);
+  assert.equal(control('Finding').value,'Small left kidney.');
+  press('Remove finding');
+  assert.equal(control('Finding').value,'No free fluid.');
+  assert.deepEqual(host.find('legend').map(l => l.label),['Examination','Finding 1']);
+});
+
+test('report draft · an approved model needs no confirmation', async t => {
+  const {host, request, requests, control, submit} = reportPage(t, {configured:true,model:'m',patient_data_approved:true},
+    () => Error('Not now'));
+  reportDraft.show(host, {...reportJob,id:'job-3'}, request);
+  await settled();
+  assert.equal(host.find('input').some(i => i.type === 'checkbox'),false);
+  control('Finding').value = 'Text';
+  await submit();
+  assert.equal(requests.at(-1).url,'/api/v1/llm/draft-report?synthetic=false');
+});
+
+test('report draft · copy leaves out rejected sentences and Markdown keeps everything escaped', () => {
+  const data = {examination:{modality:'CT',body_region:'chest',technique:'Axial CT'},clinical_question:'Why?',
+    findings:[{id:'F1',text:'A *focus*.'},{id:'F2',text:'Two <b>.'}]};
+  const draft = {model:'m_1',template_version:'report-2.0',limits:'Limits.',
+    sections:{technique:[],findings:[{text:'A *focus*.',ids:['F1']}],impression:[{text:'Focus.',ids:['F1'],not_in_findings:['cT_x','new']}]},
+    rejected:[{section:'findings',text:'Bad # sentence.',reason:'unsupported number'}],unused:['F2']};
+  const text = reportDraft.plainText(draft);
+  assert.match(text,/^DRAFT\. A language model wrote this draft from the supplied findings, not from the images\. A radiologist must review and sign it\.\n\nFindings\nA \*focus\*\.\n\nImpression\nFocus\.\n$/);
+  const markdown = reportDraft.markdown(draft,data);
+  for (const part of ['Model m\\_1 · Template report-2.0','- A \\*focus\\*. [Finding 1]\n',
+    '- Focus. [Finding 1]\n  - Not in the cited findings: cT\\_x, new.\n','- Findings: Bad \\# sentence. (It gives a number',
+    '## Findings not used in the draft\n\n- Finding 2: Two &lt;b&gt;.','- Clinical question: Why?','## Limits of the checks\n\nLimits.'])
+    assert.ok(markdown.includes(part),part);
+  assert.doesNotMatch(markdown,/## Technique/);
+});
+
+test('report draft · nothing is stored and model text never becomes HTML', () => {
+  const code = require('node:fs').readFileSync(require.resolve('../static/report-draft.js'),'utf8');
+  assert.doesNotMatch(code,/localStorage|sessionStorage|cookie|indexedDB|innerHTML|insertAdjacentHTML|console\./i);
 });

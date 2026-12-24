@@ -1,0 +1,15 @@
+{
+  "file": "p42399065s1.txt",
+  "source_id": "pmid-42399065",
+  "anchors": [
+    {"line": 1, "label": "Supplementary 1"},
+    {"line": 2, "label": "Supplementary 1, Patient selection"},
+    {"line": 131, "label": "Supplementary 1, Treatment schemes"},
+    {"line": 240, "label": "Supplementary 1, Definition of the boost volume"},
+    {"line": 322, "label": "Supplementary 1, Planning and treatment techniques"},
+    {"line": 388, "label": "Supplementary 1, Image guidance and motion management"}
+  ],
+  "notes": [
+    "The file is the supplement titled 'Supplementary 1. Final Delphi consensus questions/statements and answers'; each section label carries Supplementary 1 as the parent."
+  ]
+}

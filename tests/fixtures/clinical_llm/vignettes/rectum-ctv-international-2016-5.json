@@ -1,0 +1,22 @@
+{
+  "protocol_id": "rectum-ctv-international-2016",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "ct4": null,
+    "abdominal_positive": null,
+    "mesorectal_n2": null,
+    "posterior_positive": null,
+    "anterior_positive": null,
+    "lower_vagina": null,
+    "inguinal_positive": null,
+    "anal_canal": null,
+    "external_sphincter": null,
+    "massive_extension": null,
+    "direct_irf": null,
+    "superficial_apr": null,
+    "sphincter_infiltration": null,
+    "anterior_organ": null,
+    "extramesorectal_node": null
+  },
+  "evidence": {}
+}

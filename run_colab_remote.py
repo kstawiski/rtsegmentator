@@ -29,12 +29,14 @@ p.add_argument("--app-root", type=Path, required=True)
 p.add_argument("--model-root", type=Path, required=True)
 p.add_argument("--runtime-root", type=Path, required=True)
 p.add_argument("--colab", default=str(Path.home() / ".local/bin/colab"))
+p.add_argument("--tasks", nargs="+", help="Run only these models; job.json keeps the full request")
 a = p.parse_args()
 
 work = a.job / "colab-stage"
 work.mkdir(parents=True, exist_ok=True)
 app_archive, job_archive = work / "app.tar.gz", work / "job.tar.gz"
 data = json.loads((a.job / "job.json").read_text())
+data["models"] = a.tasks or data["models"]
 cache_root = a.model_root / "runtime-homes/colab-bundles"
 cache_root.mkdir(parents=True, exist_ok=True)
 status_file, results_file = work / "status.json", work / "results.zip"
@@ -179,9 +181,13 @@ try:
         info.size = len(payload)
         archive.addfile(info, io.BytesIO(payload))
     with tarfile.open(job_archive, "w:gz") as archive:
-        for name in ("input", "input_ct", "prompt.json", "job.json"):
+        for name in ("input", "input_ct", "prompt.json"):
             path = a.job / name
             if path.exists(): archive.add(path, arcname=f"job/{name}")
+        payload = json.dumps(data, indent=2).encode()
+        info = tarfile.TarInfo("job/job.json")
+        info.size = len(payload)
+        archive.addfile(info, io.BytesIO(payload))
 
     roots = []
     asset_tasks = []

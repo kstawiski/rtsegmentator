@@ -1,0 +1,41 @@
+{
+  "protocol_id": "rectum-ctv-international-2016",
+  "text": "Case review. The primary tumour is cT3. No anterior pelvic organ infiltration. Neither anal sphincter is infiltrated. A positive node lies outside the mesorectum, separate from the lateral, abdominal presacral and inguinal groups.",
+  "expected": {
+    "ct4": false,
+    "abdominal_positive": null,
+    "mesorectal_n2": null,
+    "posterior_positive": null,
+    "anterior_positive": null,
+    "lower_vagina": null,
+    "inguinal_positive": null,
+    "anal_canal": null,
+    "external_sphincter": false,
+    "massive_extension": false,
+    "direct_irf": null,
+    "superficial_apr": null,
+    "sphincter_infiltration": false,
+    "anterior_organ": false,
+    "extramesorectal_node": true
+  },
+  "evidence": {
+    "ct4": [
+      "The primary tumour is cT3."
+    ],
+    "external_sphincter": [
+      "Neither anal sphincter is infiltrated."
+    ],
+    "massive_extension": [
+      "Neither anal sphincter is infiltrated."
+    ],
+    "sphincter_infiltration": [
+      "Neither anal sphincter is infiltrated."
+    ],
+    "anterior_organ": [
+      "No anterior pelvic organ infiltration."
+    ],
+    "extramesorectal_node": [
+      "A positive node lies outside the mesorectum, separate from the lateral, abdominal presacral and inguinal groups."
+    ]
+  }
+}

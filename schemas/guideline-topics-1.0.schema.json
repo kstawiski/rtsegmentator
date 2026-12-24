@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guideline topics",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "site": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "setting": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "description": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "search_strategies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "query": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "name",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "index_pages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "current_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "last_checked": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "last_screened_through": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "strategies_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "index_pages_digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "ingested_report": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "ingested_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{6}\\+00:00$"
+      },
+      "pending_pages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        }
+      },
+      "checked_pages": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        }
+      },
+      "checked_strategies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "name",
+            "digest"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "site",
+      "setting",
+      "description",
+      "search_strategies",
+      "index_pages",
+      "current_sources",
+      "last_checked",
+      "last_screened_through"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 0,
+  "uniqueItems": true
+}

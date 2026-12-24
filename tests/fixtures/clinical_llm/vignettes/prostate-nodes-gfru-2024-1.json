@@ -1,0 +1,12 @@
+{
+  "protocol_id": "prostate-nodes-gfru-2024",
+  "text": "Case review. High-risk prostate cancer with no visible nodal disease. Definitive radiotherapy is planned. The team decided to irradiate the pelvic lymph nodes as well as the prostate.",
+  "expected": {
+    "treat_pelvic_nodes": true
+  },
+  "evidence": {
+    "treat_pelvic_nodes": [
+      "The team decided to irradiate the pelvic lymph nodes as well as the prostate."
+    ]
+  }
+}

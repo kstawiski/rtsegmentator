@@ -1,0 +1,13 @@
+{
+  "protocol_id": "prostate-nodes-gfru-2024",
+  "text": "Case review. The PSA is rising after prostatectomy. Radiotherapy will cover the prostate bed only. No pelvic nodal irradiation will be given.",
+  "expected": {
+    "treat_pelvic_nodes": false
+  },
+  "evidence": {
+    "treat_pelvic_nodes": [
+      "Radiotherapy will cover the prostate bed only.",
+      "No pelvic nodal irradiation will be given."
+    ]
+  }
+}

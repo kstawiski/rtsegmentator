@@ -367,7 +367,12 @@ function structureInfo(task) {
 function modalityName(m) { return m === 'PT' ? 'PET' : m; }
 function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function formatBytes(n) { if (!Number.isFinite(n)) return '—'; const units = ['B','KiB','MiB','GiB']; let i=0; while(n>=1024 && i<3){n/=1024;i++;} return `${n.toFixed(i?1:0)} ${units[i]}`; }
-function jobProgress(job, now = Date.now()/1000) {
+// The portal writes task names into its messages. The page shows the title of the job's own models.
+function titledDetail(job, title) {
+  const names=(job.models||[]).join('|');
+  return names?(job.detail||'').replace(new RegExp(`\\b(?:${names})\\b`,'g'),title):job.detail||'';
+}
+function jobProgress(job, now = Date.now()/1000, title = name => name) {
   const active=!TERMINAL.has(job.status),end=active?now:(job.finished||job.completed||job.updated||job.created||now);
   const task=job.current_task||'',stage=job.stage||'';
   const timing=(job.task_timings||{})[task];
@@ -376,7 +381,7 @@ function jobProgress(job, now = Date.now()/1000) {
   const counts=known?` · ${job.stage_done}/${job.stage_total}${['rtstruct_contours','rtstruct_validation'].includes(job.stage_key)?' structures':''}`:'';
   const activity=job.task_remote?job.last_activity:Math.max(job.last_activity||0,job.last_cpu_activity||0);
   const age=activity?Math.max(0,Math.floor(end-activity)):null;
-  const text=runningStage?[task,stage].filter(Boolean).join(': ')+counts:(job.detail||stage);
+  const text=runningStage?[title(task),stage].filter(Boolean).join(': ')+counts:titledDetail(job,title)||stage;
   const elapsed=`${active?'Elapsed':'Duration'} ${duration(end-(job.created||end))}`;
   const stageTime=runningStage&&job.stage_started?`stage ${duration(end-job.stage_started)}`:'';
   const last=runningStage&&age!==null?`last activity ${age} s ago`:'';
@@ -386,15 +391,35 @@ function jobProgress(job, now = Date.now()/1000) {
     percent:known?Math.max(0,Math.min(100,100*job.stage_done/job.stage_total)):
       (Number.isFinite(job.progress)?Math.max(0,Math.min(100,job.progress)):null)};
 }
-function modelChecklist(job, now = Date.now()/1000) {
+function modelChecklist(job, now = Date.now()/1000, title = name => name) {
   return (job.models||[]).map(name=>{
     const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
     const status=done?'done':running?'running':failed?'failed':'waiting';
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
-    return {name,status,text:`${done?'✓ ':''}${name} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}`};
+    return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}`};
   });
+}
+function transferText(job) {
+  if(!job.total_bytes)return '';
+  const sent=job.transferred_bytes||0;
+  return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to the worker`:`${formatBytes(job.total_bytes)} sent to the worker`;
+}
+function jobCount(jobs) {
+  const active=jobs.filter(j=>j.status&&!TERMINAL.has(j.status)).length;
+  return {text:active?`${jobs.length} · ${active} active`:String(jobs.length),label:`${counted(jobs.length,'job')}, ${active} active`};
+}
+// Green: the worker answers. Amber: something is limited. Red: no worker.
+function workerStatus(h) {
+  const known=h.gpu_total_mb>0,colab=h.worker_mode==='colab',gib=mb=>(mb/1024).toFixed(1),pieces=[];
+  if(known)pieces.push(`${h.worker_mode==='ssh'?'Worker reachable · GPU memory':'GPU available ·'} ${gib(h.gpu_free_mb)} / ${gib(h.gpu_total_mb)} GiB free`);
+  else if(h.worker_mode==='local')pieces.push('GPU unavailable / memory not reported');
+  else pieces.push(!h.worker_reachable?'Worker unreachable':colab?'Worker reachable':'Worker reachable · GPU memory not reported');
+  if(h.remote_gpu_tasks?.length)pieces.push('Remote GPU worker '+(h.remote_worker_reachable===true?'reachable':h.remote_worker_reachable===false?'unreachable':'status unknown'));
+  if(h.catalog_error)pieces.push('Model list could not be refreshed');
+  const level=!h.worker_reachable&&!known?'bad':h.status==='ok'&&(known||colab)?'good':'warning';
+  return {text:pieces.join(' · '),level};
 }
 
 function duration(seconds) { const n=Math.max(0,Math.floor(seconds)); return n<60?`${n}s`:n<3600?`${Math.floor(n/60)}m ${n%60}s`:`${Math.floor(n/3600)}h ${Math.floor(n%3600/60)}m`; }
@@ -404,9 +429,1239 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function request(url, options={}) {
   const response=await fetch(url,options), text=await response.text(); let body;
   try { body=JSON.parse(text); } catch (_) { body={detail:text || `HTTP ${response.status}`}; }
-  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;throw error;}
+  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;error.detail=body.detail;throw error;}
   return body;
 }
+
+// Administrator settings for the language-model endpoint. The key is write-only.
+const AdminSettings = (() => {
+  function el(tag, text, style) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (style) node.className = style;
+    return node;
+  }
+  function labelled(parent, title, control, hint) {
+    const box = control.type === 'checkbox';
+    const label = el('label', box ? null : title, box ? 'check-label' : null);
+    label.append(control);
+    if (box) label.append(el('span', title));
+    parent.append(label);
+    if (hint) parent.append(el('p', hint, 'small muted'));
+    return control;
+  }
+  function input(type, value) {
+    const control = el('input');
+    control.type = type;
+    if (value != null) control.value = String(value);
+    return control;
+  }
+  function command(text) {
+    const block = el('pre', text, 'command');
+    block.tabIndex = 0;
+    return block;
+  }
+  const json = (method, body) => ({method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body ?? {})});
+  const testText = result => result.ok
+    ? 'Connected. ' + result.model + ' answered in ' + result.seconds + ' s: ' +
+      Object.entries(result.statuses).map(([state, n]) => n + ' ' + state.replaceAll('_', ' ')).join(', ') + '.'
+    : 'The test failed: ' + result.message;
+  async function mount(host) {
+    host.replaceChildren(el('p', 'Loading…'));
+    let session;
+    try { session = await request('/api/v1/admin/session'); }
+    catch (error) { host.replaceChildren(el('p', error.message, 'error')); return; }
+    if (!session.password_set) {
+      host.replaceChildren(el('h2', 'No administrator password'),
+        el('p', 'Set the first password on the portal server. Sign in there with the account that runs the portal, go to the portal program folder and run this command with the Python that runs the portal:'),
+        command('python portal_llm.py set-admin-password --data /data'),
+        el('p', 'Replace /data with the data folder of the portal (its PORTAL_DATA setting). If the portal runs with PORTAL_CONFIG_DIR, give that folder with --config-dir instead of --data.'),
+        el('p', 'If the portal runs with the Docker Compose file of this project, run this in the folder of that file:'),
+        command('docker compose exec rtsegmentator /opt/rtsegmentator/venv/bin/python portal_llm.py set-admin-password'),
+        el('p', 'The command asks for the password twice. It needs at least 12 characters. Then reload this page and sign in.'));
+      return;
+    }
+    return session.signed_in ? settings(host) : signIn(host);
+  }
+  function signIn(host) {
+    const form = el('form'), message = el('p', null, 'error');
+    message.setAttribute('role', 'alert');
+    const password = labelled(form, 'Administrator password', input('password'));
+    password.autocomplete = 'current-password';
+    password.required = true;
+    const submit = el('button', 'Sign in', 'primary');
+    submit.type = 'submit';
+    form.append(submit, message);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      message.textContent = '';
+      try {
+        await request('/api/v1/admin/login', json('POST', {password:password.value}));
+        password.value = '';
+        await mount(host);
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    };
+    host.replaceChildren(el('h2', 'Sign in'), form);
+  }
+  async function settings(host, notice = '') {
+    let current;
+    try { current = await request('/api/v1/admin/llm'); }
+    catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
+    const form = el('form'), status = el('p', notice);
+    status.setAttribute('role', 'status');
+    form.autocomplete = 'off';
+    for (const warning of current.warnings || []) form.append(el('p', warning, 'notice'));
+    if (current.source === 'environment')
+      form.append(el('p', 'The portal now uses the server environment settings. Saving here replaces them.', 'small muted'));
+    const base = labelled(form, 'Endpoint address', input('url', current.base_url),
+      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this server.');
+    const model = labelled(form, 'Model', input('text', current.model), 'The model name exactly as the endpoint lists it.');
+    const list = el('button', 'List models'), found = el('div'), listed = el('p', null, 'small');
+    list.type = 'button';
+    listed.setAttribute('role', 'status');
+    form.append(list, listed, found);
+    const key = labelled(form, 'API key', input('password'),
+      current.api_key_set ? 'A key is saved (' + current.api_key_hint + '). Leave this blank to keep it.' : 'No key is saved.');
+    key.autocomplete = 'new-password';
+    const clear = labelled(form, 'Remove the saved key', input('checkbox'));
+    clear.disabled = !current.api_key_set;
+    const timeout = labelled(form, 'Timeout (seconds)', input('number', current.timeout_seconds));
+    Object.assign(timeout, {min:1, max:3600, required:true});
+    const tokens = labelled(form, 'Maximum output tokens (optional)', input('number', current.max_output_tokens ?? ''),
+      'Leave blank to use the endpoint default. Reasoning models need room for their reasoning.');
+    tokens.min = 1;
+    const chars = labelled(form, 'Maximum input length (characters)', input('number', current.max_input_chars));
+    Object.assign(chars, {min:1, required:true});
+    const approved = labelled(form, 'This endpoint is approved for patient data', input('checkbox'),
+      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the portal sends only text the user marks as invented.');
+    approved.checked = current.patient_data_approved;
+    const withdrawn = el('p', null, 'small');
+    withdrawn.setAttribute('role', 'status');
+    form.append(withdrawn);
+    // The approval covers one endpoint and model. The server enforces this too.
+    const moved = () => base.value.trim().replace(/\/+$/, '') !== current.base_url || model.value.trim() !== current.model;
+    // Every change clears the box, also after it was ticked again.
+    const address = () => base.value.trim().replace(/\/+$/, '') + ' ' + model.value.trim();
+    let named = address();
+    base.oninput = model.oninput = () => {
+      if (address() === named) return;
+      named = address();
+      if (!approved.checked) return;
+      approved.checked = false;
+      withdrawn.textContent = 'The endpoint or the model changed. Tick the box again only if the approval covers the new one.';
+    };
+    list.onclick = async () => {
+      const body = {base_url:base.value};
+      if (key.value.trim()) body.api_key = key.value;
+      list.disabled = true;
+      found.replaceChildren();
+      listed.textContent = 'Asking the endpoint…';
+      try {
+        const result = await request('/api/v1/admin/llm/models', json('POST', body));
+        if (!result.models.length) {
+          listed.textContent = (result.ok ? 'The endpoint lists no models.' : result.message.replace(/\.?$/, '.')) + ' Type the model name.';
+          return;
+        }
+        listed.textContent = 'The endpoint lists ' + counted(result.models.length, 'model') + '.';
+        const choice = labelled(found, 'Choose a model', el('select'));
+        for (const name of ['', ...result.models]) {
+          const option = el('option', name || 'Keep the name above');
+          option.value = name;
+          choice.append(option);
+        }
+        choice.onchange = () => {
+          if (!choice.value) return;
+          model.value = choice.value;
+          model.oninput();
+        };
+      } catch (error) {
+        if (error.status === 401) return signIn(host);
+        listed.textContent = error.message;
+      } finally {
+        list.disabled = false;
+      }
+    };
+    const save = el('button', 'Save', 'primary'), test = el('button', 'Test connection'), out = el('button', 'Sign out');
+    save.type = 'submit';
+    test.type = out.type = 'button';
+    const row = el('div', null, 'button-row');
+    row.append(save, test, out);
+    form.append(row, status);
+    if (current.updated) form.append(el('p', 'Last saved ' + current.updated + '.', 'small muted'));
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const body = {base_url:base.value, model:model.value, clear_api_key:clear.checked === true,
+        timeout_seconds:Number(timeout.value), max_output_tokens:tokens.value === '' ? null : Number(tokens.value),
+        max_input_chars:Number(chars.value), patient_data_approved:approved.checked === true};
+      if (key.value.trim()) body.api_key = key.value;
+      if (approved.checked && moved()) body.patient_data_confirmed = true;
+      save.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        const saved = await request('/api/v1/admin/llm', json('PUT', body));
+        key.value = '';
+        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
+      } catch (error) {
+        if (error.status === 401) return signIn(host);
+        status.textContent = error.message;
+      } finally {
+        save.disabled = false;
+      }
+    };
+    test.onclick = async () => {
+      test.disabled = true;
+      status.textContent = 'Sending an invented note to the saved endpoint…';
+      try { status.textContent = testText(await request('/api/v1/admin/llm/test', json('POST'))); }
+      catch (error) { status.textContent = error.message; }
+      finally { test.disabled = false; }
+    };
+    out.onclick = async () => {
+      try { await request('/api/v1/admin/logout', json('POST')); } catch (_) { /* the session ends anyway */ }
+      signIn(host);
+    };
+    host.replaceChildren(el('h2', 'Language model'), form, el('h2', 'Administrator password'), passwordForm(host));
+  }
+  function passwordForm(host) {
+    const form = el('form'), status = el('p');
+    status.setAttribute('role', 'status');
+    const [old, fresh, again] = [['Current password', 'current-password'],
+      ['New password (at least 12 characters)', 'new-password'], ['New password again', 'new-password']].map(([title, purpose]) => {
+      const control = labelled(form, title, input('password'));
+      control.autocomplete = purpose;
+      control.required = true;
+      return control;
+    });
+    const change = el('button', 'Change password');
+    change.type = 'submit';
+    const row = el('div', null, 'button-row');
+    row.append(change);
+    form.append(row, el('p', 'Changing the password signs out every other session.', 'small muted'), status);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (fresh.value !== again.value) { status.textContent = 'The two new passwords differ.'; return; }
+      change.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        await request('/api/v1/admin/password', json('PUT', {current_password:old.value, new_password:fresh.value}));
+        old.value = fresh.value = again.value = '';
+        status.textContent = 'Password changed. Every other session has ended.';
+      } catch (error) {
+        if (error.status === 401) return signIn(host);
+        status.textContent = error.message;
+      } finally {
+        change.disabled = false;
+      }
+    };
+    return form;
+  }
+  return {mount, testText};
+})();
+
+// Guideline answers exist only in the controls for the active job and guideline.
+const GuidelineTargets = (() => {
+  function node(tag, text, style) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (style) el.className = style;
+    return el;
+  }
+  function line(parent, text, warn=false) {
+    if (text) parent.append(node('p', text, warn ? 'target-warning' : ''));
+  }
+  function button(text, action, style) {
+    const el = node('button', text, style);
+    el.type = 'button';
+    el.onclick = action;
+    return el;
+  }
+  function field(parent, title, control) {
+    const label = node('label', title);
+    label.append(control);
+    parent.append(label);
+    return control;
+  }
+  function group(parent, title) {
+    const box = node('fieldset');
+    box.append(node('legend', title));
+    parent.append(box);
+    return box;
+  }
+  function details(parent, title) {
+    const box = node('details');
+    box.append(node('summary', title));
+    parent.append(box);
+    return box;
+  }
+  function cite(parent, refs, open=false) {
+    if (!refs?.length) return;
+    const box = details(parent, 'Citations');
+    box.open = open;
+    // Several passages of one rule can share a place. It appears once.
+    const places = new Map();
+    for (const ref of refs) {
+      const place = [ref.source_id, ref.rule_id, ref.place || ref.locator].filter(Boolean).join(' · ');
+      places.set(place, [...(places.get(place) || []), ...(ref.quote ? [ref.quote] : [])]);
+    }
+    for (const [place, quotes] of places) {
+      line(box, place);
+      for (const quote of new Set(quotes)) box.append(node('blockquote', quote));
+    }
+  }
+  const words = value => String(value).replaceAll('_', ' ');
+  const qualifier = value => ({approximate:'about ', optional:'optional ', minimum:'at least ', maximum:'at most '})[value] || '';
+  const documentName = source => [(source.title || '').replace(/\.$/, ''), source.issuing_body, source.year, words(source.document_type || '')].filter(Boolean).join(' · ');
+  const reasons = {
+    no_supplied_contours:'This plan uses no supplied contour.',
+    unsupported_transfer_syntax:'Unsupported transfer syntax. Use Implicit VR Little Endian or Explicit VR Little Endian.',
+    empty_roi:'No voxel of this ROI lies in the image.',
+    timeout:'The build timed out.', interrupted:'The portal restarted during the build.',
+    input_failed:'An input could not be read.', no_series:'No retained series is available.',
+    multiple_series:'More than one series is present.',
+    ineligible:'The job is no longer available.', builder_failed:'Construction or export failed.',
+    invalid_rtstruct:'The file is not a valid RT Structure Set.', invalid_roi:'Check the ROI names and contour geometry.',
+    frame_mismatch:'The frame of reference differs.', series_mismatch:'The image series differs.',
+    image_mismatch:'The file references an image outside the retained series.',
+    no_retained_series:'A unique retained image series is unavailable.', too_large:'The upload exceeds the size limit.',
+    missing_file:'The model file is missing.', missing_roi:'The required ROI is missing.',
+    protocol_partial:'The guideline requires manual completion.', truncated_inputs:'An input reaches the image boundary.',
+    omitted_inputs:'Optional inputs were omitted.', target_part_missing:'A companion structure is missing.',
+    empty_result:'The result was empty.', unsupported_grid:'The image grid does not support this operation.',
+    missing_required_input:'A required input is missing.', missing_reference_input:'A reference input is missing.',
+    reference_excluded:'The reference was excluded.', invalid_step:'A construction step failed.'
+  };
+  const reason = code => Object.hasOwn(reasons, code) ? reasons[code] : words(code);
+
+  const verification = {
+    verified:'Quotations checked against the source text.',
+    stale:'The protocol or its sources changed after the quotations were checked.',
+    absent:'Quotations not yet checked against the source text.',
+    foreign:'The quotation check belongs to another file.',
+    invalid:'The quotation check is invalid. Protocol not verified.'
+  };
+  const attention = {
+    clock_before_last_check:'The planning date precedes the last check.',
+    screening_incomplete:'Screening does not cover the last check.',
+    unreviewed_corrections:'A correction or retraction awaits review.',
+    document_check_stale:'A web document has no recent confirmed check.',
+    replacement_withdrawn:'A replacement was withdrawn.',
+    document_changed:'A document change awaits review.',
+    report_not_ingested:'The latest report differs from the one on file.',
+    report_incomplete:'The check report is incomplete or outdated.',
+    strategies_changed:'The saved searches changed.',
+    index_pages_changed:'The watched pages changed.'
+  };
+  const conflictPrompt = 'Two passages of the guideline differ here. Choose the one your department follows.';
+  const readingLabel = (fact, value) => fact?.readings?.[value]?.label || fact?.labels?.[value] || words(value);
+  const fieldLabel = field => ({margin_mm:'margin', offset_mm:'offset', offset:'offset', thickness_mm:'wall thickness'})[field] ||
+    (String(field || '').endsWith('_mm') ? words(String(field).slice(0, -3)) + ' margin' : words(field || ''));
+  function parameterName(plan, protocol, key) {
+    if (!key) return '';
+    const listed = (protocol?.parameters || []).find(entry => entry.name === key) || {};
+    const entry = plan?.parameters?.[key] || {};
+    return [entry.label, listed.label, entry.question, listed.question, entry.description, listed.description]
+      .find(value => value) || '';
+  }
+  const distanceName = (plan, protocol, d) => parameterName(plan, protocol, d.parameter) || fieldLabel(d.field);
+  function noticeText(d, plan, protocol) {
+    let text = d.notice || '';
+    if (!d.parameter) return text;
+    const label = parameterName(plan, protocol, d.parameter);
+    for (const form of new Set([d.parameter, words(d.parameter)])) {
+      if (text.startsWith(form + ' ')) text = text.slice(form.length + 1);
+      else if (text.includes(form)) text = text.replaceAll(form, label || '');
+    }
+    return text.trim();
+  }
+  let modelTitle = name => name;
+  // The build takes the first source that has the contour. The plan cannot know which one that is.
+  function copyText(model, organ) {
+    const supplied = source => source?.kind === 'supplied_rtstruct';
+    const first = supplied(organ.source) ? 'supplied contour' : 'model';
+    const other = (organ.alternatives || []).some(s => supplied(s) !== supplied(organ.source)) &&
+      (first === 'model' ? 'supplied contour' : 'model');
+    return 'Copied from the ' + first +
+      (first === 'model' && model.toLowerCase() !== organ.name.toLowerCase() ? "'s " + words(model) : '') +
+      (other ? ', or from the ' + other + ' if the ' + first + ' has none' : '') + '.';
+  }
+
+  const newerList = (parent, items) =>
+    details(parent, items.length === 1 ? '1 newer document on this topic' : items.length + ' newer documents on this topic');
+
+  function catalogEntry(parent, p) {
+    const entry = node('article', null, 'target-card');
+    parent.append(entry);
+    entry.append(node('h3', p.title));
+    line(entry, [p.site, p.setting].filter(Boolean).join(' · '));
+    line(entry, documentName(p.source));
+    line(entry, p.encoder_notes);
+    for (const source of [p.source, ...(p.additional_sources || [])]) {
+      if (source.status === 'superseded') {
+        const names = source.superseded_by.map(id => p.replacements?.[id] || id);
+        line(entry, (source.title || source.id) + ' · Source superseded' +
+          (names.length ? ' by ' + names.join(', ') : ''), true);
+      }
+      for (const correction of source.corrections || []) {
+        line(entry, [source.title || source.id, correction.reviewed ? 'Correction reviewed' : 'Correction not reviewed',
+          correction.citation || correction.pmid, correction.review_note].filter(Boolean).join(' · '), !correction.reviewed);
+      }
+    }
+    const c = p.currency;
+    if (!c.last_checked) line(entry, 'Topic never checked.', true);
+    else {
+      line(entry, 'Topic last checked for new guidelines on ' + c.last_checked + '.');
+      if (c.stale && !c.attention?.includes('clock_before_last_check')) line(entry, 'This check is older than the review interval. Newer guidelines may exist.', true);
+    }
+    if (c.unscreened_candidates) line(entry, c.unscreened_candidates + ' newly found documents on this topic have not been read yet.', true);
+    for (const code of c.attention || []) {
+      if (!['never_checked','check_stale','unscreened_candidates'].includes(code))
+        line(entry, attention[code] || words(code), true);
+    }
+    const newer = c.newer_current_sources;
+    if (newer.length) {
+      const list = newerList(entry, newer);
+      newer.forEach(s => line(list, documentName(s)));
+    } else line(entry, 'No newer document on this topic.');
+    const status = p.evidence_verification.status;
+    line(entry, verification[status], status !== 'verified');
+    line(entry, p.evidence_verification.notice);
+    if (['stale','foreign'].includes(status)) line(entry, p.evidence_verification.warning, true);
+    entry.append(node('h4', 'Inputs'));
+    const role = s => (s.alternative ? 'alternative for ' : '') + (s.required ? 'required input' : 'optional input');
+    for (const s of p.model_sources) {
+      const available = s.status === 'available';
+      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (!s.status ? 'Checking the contours of this job…' :
+        available ? 'Available from ' + modelTitle(s.task) :
+        humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
+    }
+    for (const s of p.supplied_sources) {
+      line(entry, 'Supplied ROI ' + s.roi + ' (' + role(s) + ')');
+      line(entry, s.definition_note);
+    }
+    if (!p.model_sources.length && !p.supplied_sources.length) line(entry, 'No contour inputs listed.');
+    return entry;
+  }
+
+  function select(parent, label, values, blank) {
+    const control = field(parent, label, node('select'));
+    for (const [value, text] of [['', blank], ...values]) {
+      const option = node('option', text);
+      option.value = value;
+      control.append(option);
+    }
+    return control;
+  }
+  // An ordinary word such as “complete” can also be a stored value. It stays as the question has it.
+  function questionText(fact) {
+    return fact.question.replace(/\b\w+_\w+\b/g, token =>
+      fact.values?.includes(token) ? readingLabel(fact, token) : token);
+  }
+  function question(parent, fact) {
+    const box = group(parent, questionText(fact));
+    line(box, {clinical:'Clinical finding', policy:'Department policy choice',
+      source_conflict:conflictPrompt}[fact.kind]);
+    line(box, fact.note);
+    cite(box, fact.rule_refs);
+    for (const [value, reading] of Object.entries(fact.readings || {})) {
+      line(box, readingLabel(fact, value));
+      cite(box, reading.rule_refs, true);
+    }
+    if (fact.type === 'enum_set') {
+      const check = label => {
+        const el = node('input');
+        el.type = 'checkbox';
+        return field(box, label, el);
+      };
+      const unknown = check('Unknown');
+      unknown.checked = true;
+      line(box, 'To answer "none of these", untick Unknown and leave every box empty.');
+      const checks = fact.values.map(value => {
+        const choice = check(readingLabel(fact, value));
+        choice.onchange = () => { if (choice.checked) unknown.checked = false; };
+        return choice;
+      });
+      unknown.onchange = () => { if (unknown.checked) checks.forEach(c => { c.checked = false; }); };
+      const get = () => unknown.checked ? undefined : fact.values.filter((_, i) => checks[i].checked);
+      get.set = value => {
+        unknown.checked = false;
+        checks.forEach((c, i) => { c.checked = value.includes(fact.values[i]); });
+      };
+      return get;
+    }
+    const boolean = fact.type === 'boolean';
+    const choice = select(box, 'Answer', boolean ? [['yes','Yes'],['no','No']] : fact.values.map(v => [v,readingLabel(fact,v)]), 'Unknown');
+    const get = () => !choice.value ? undefined : boolean ? choice.value === 'yes' : choice.value;
+    get.set = value => { choice.value = boolean ? (value ? 'yes' : 'no') : value; };
+    return get;
+  }
+  // Set answers compare without regard to order.
+  const sameAnswer = (a, b) => JSON.stringify(Array.isArray(a) ? [...a].sort() : a) ===
+    JSON.stringify(Array.isArray(b) ? [...b].sort() : b);
+  function proposalValue(fact, value) {
+    if (fact.type === 'boolean') return value ? 'Yes' : 'No';
+    if (Array.isArray(value)) return value.length ? value.map(v => readingLabel(fact, v)).join(', ') : 'None of these';
+    return readingLabel(fact, value);
+  }
+  // A proposal changes no answer until the clinician chooses “Use this answer”.
+  function renderProposal(parent, proposal, facts, use) {
+    parent.replaceChildren();
+    line(parent, proposal.semantic_limit);
+    const missing = [];
+    let shown = 0;
+    for (const fact of facts) {
+      const row = proposal.facts?.[fact.key];
+      if (!row) continue;
+      if (row.status !== 'proposed') {
+        if (row.status === 'not_found' || row.status === 'dropped') missing.push(questionText(fact));
+        continue;
+      }
+      shown += 1;
+      const card = node('article', null, 'target-card');
+      card.append(node('h4', questionText(fact)));
+      line(card, 'Proposed answer: ' + proposalValue(fact, row.value));
+      for (const excerpt of row.excerpts) card.append(node('blockquote', excerpt.text));
+      const apply = button('Use this answer', () => {
+        use(fact.key, row.value);
+        apply.disabled = true;
+        apply.textContent = 'Answer set';
+      });
+      card.append(apply);
+      parent.append(card);
+    }
+    if (!shown) line(parent, 'The model proposed no answer with a supporting excerpt.', true);
+    if (missing.length) line(parent, 'Not found in the note or without a usable excerpt: ' + missing.join(' · '));
+    line(parent, 'Choose “Use this answer” for each answer you accept, then review the plan.');
+    return shown;
+  }
+  function parameter(parent, param) {
+    const box = group(parent, param.label ? param.label[0].toUpperCase() + param.label.slice(1) : humanize(param.name));
+    const prefix = qualifier(param.qualifier);
+    let choice;
+    if (param.range) {
+      const {min, max} = param.range;
+      choice = field(box, prefix + min + ' to ' + max + ' ' + param.unit, node('input'));
+      Object.assign(choice, {type:'number', step:'any'});
+      if (param.qualifier !== 'maximum') choice.min = min;
+      if (param.qualifier !== 'minimum') choice.max = max;
+    } else {
+      choice = select(box, 'Distance', param.options.map(v => [v, prefix + v + ' ' + param.unit]), 'Not answered');
+    }
+    cite(box, param.rule_refs);
+    return () => choice.value === '' ? undefined : Number(choice.value);
+  }
+  function answers(id, questions, parameters) {
+    const read = pairs => Object.fromEntries(pairs.map(([key, get]) => [key, get()]).filter(([,v]) => v !== undefined));
+    return {schema:'rtsegmentator.clinical-facts', schema_version:'1.0', protocol_id:id,
+      facts:read(questions), parameter_selections:read(parameters)};
+  }
+  const answerText = (fact, value) => typeof value === 'boolean' ? value ? 'Yes' : 'No' : readingLabel(fact, value);
+  // The same condition without the parts that the rest of its group already settles.
+  // `settled` lists conditions known from the enclosing groups, each with whether it holds.
+  function simplify(c, settled = []) {
+    const text = v => JSON.stringify(v, ['all','any','not','equals','includes','known','always','fact','value']);
+    const known = settled.find(([other]) => text(other) === text(c));
+    if (known) return {always:known[1]};
+    if (c.equals && settled.some(([other, holds]) => holds && other.equals?.fact === c.equals.fact)) return {always:false};
+    if (c.not) {
+      const inner = simplify(c.not, settled);
+      if ('always' in inner) return {always:!inner.always};
+      if (typeof inner.equals?.value === 'boolean') return {equals:{...inner.equals, value:!inner.equals.value}};
+      return inner.not || {not:inner};
+    }
+    const op = c.all ? 'all' : c.any ? 'any' : '';
+    if (!op) return c;
+    // An item matters only while the others hold in “all”, or fail in “any”.
+    const holds = op === 'all';
+    const items = c[op].flatMap(v => v[op] || [v]);
+    for (let i = 0; i < items.length;) {
+      const others = items.filter((_, j) => j !== i).map(v => v.not ? [v.not, !holds] : [v, holds]);
+      const item = simplify(items[i], [...settled, ...others]);
+      if (item.always === !holds) return item;
+      const kept = 'always' in item ? [] : item[op] || [item];
+      items.splice(i, 1, ...kept);
+      i += kept.length;
+    }
+    return items.length > 1 ? {[op]:items} : items[0] || {always:holds};
+  }
+  // A statement is a text. A group is {all, negated, items}.
+  function outline(c, labels, facts, negated = false) {
+    if (c.not) return outline(c.not, labels, facts, !negated);
+    if ('always' in c) return c.always === negated ? 'Never' : 'Always';
+    if (c.known) return (negated ? 'No answer for “' : 'Answer known for “') + labels[c.known] + '”';
+    const statement = (fact, values, verb) => '“' + labels[fact] + '” ' + verb + values.map(v => answerText(facts[fact], v)).join(' or ');
+    const answered = negated ? 'answered other than ' : 'answered ';
+    if (c.includes) return statement(c.includes.fact, [c.includes.value], negated ? 'does not include ' : 'includes ');
+    if (c.equals) return typeof c.equals.value === 'boolean' ? statement(c.equals.fact, [c.equals.value !== negated], 'answered ') :
+      statement(c.equals.fact, [c.equals.value], answered);
+    if (c.all) return {all:true, negated, items:c.all.map(v => outline(v, labels, facts))};
+    // Several answers to one question name the question once.
+    const parts = new Map();
+    c.any.forEach((v, i) => {
+      const key = v.equals ? v.equals.fact : i;
+      parts.set(key, [...(parts.get(key) || []), v.equals ? v.equals.value : v]);
+    });
+    const merged = ([key, values], verb) => typeof key === 'string' ? statement(key, values, verb) : outline(values[0], labels, facts);
+    const [first, ...rest] = parts;
+    if (!rest.length && typeof first[0] === 'string') return {items:[merged(first, answered)]};
+    return {negated, items:[...parts].map(part => merged(part, 'answered '))};
+  }
+  const inline = o => typeof o === 'string' ? o :
+    (o.negated ? 'Not (' : '(') + o.items.map(inline).join(o.all ? ' and ' : ' or ') + ')';
+  function showOutline(parent, o, before = '') {
+    if (o.items?.length === 1) o = o.items[0];
+    if (typeof o === 'string') return line(parent, before + o);
+    const title = before + (o.negated ? o.all ? 'not all of these are true:' : 'none of these is true:' :
+      o.all ? 'all of these are true:' : 'any of these is true:');
+    line(parent, title[0].toUpperCase() + title.slice(1));
+    const list = node('ul', null, 'target-condition');
+    for (const item of o.items) {
+      const row = node('li');
+      showOutline(row, item);
+      list.append(row);
+    }
+    parent.append(list);
+  }
+  function showCondition(parent, when, labels, facts) {
+    const text = inline(outline(when, labels, facts)).replace(/^\((.*)\)$/, '$1');
+    if (text.length <= 200) line(parent, 'Included when · ' + text);
+    else showOutline(parent, outline(simplify(when), labels, facts), 'Included when ');
+  }
+  function companions(parent, group, plan, protocol) {
+    if (!group) return;
+    const incomplete = group.warnings.includes('target_part_missing');
+    line(parent, 'Part of ' + group.name + (incomplete ? ' · incomplete' : ''), incomplete);
+    for (const peer of group.companions) {
+      const states = Object.entries(peer.outcomes || {}).map(([name, state]) => name + ' ' + words(state));
+      const volume = plan?.volumes.find(v => v.name === peer.name);
+      const description = volume ? stateText(volume, plan, protocol).replace(' Instructions below.', '') : humanize(peer.status);
+      const absent = incomplete && !states.length && peer.status !== 'excluded' && !peer.outputs.length;
+      line(parent, [peer.name, description, ...states, ...(absent && !description.startsWith('To be drawn manually') ?
+        ['no output planned'] : [])].join(' · '));
+    }
+  }
+  function manual(parent, items, name) {
+    if (!items?.length) return;
+    parent.append(node('h4', 'Manual work'));
+    for (const item of items) {
+      line(parent, [item.organ && name(item.organ), item.reason].filter(Boolean).join(' · '));
+      cite(parent, item.rule_refs);
+    }
+  }
+  const declaredAs = {outside_field_of_view:'outside the field of view', anatomically_absent:'anatomically absent'};
+  // What a declaration changes for an included structure, and whether the build can still attempt it.
+  function declared(item, plan) {
+    const declarations = plan?.declarations || {}, organs = plan?.organs_at_risk || {};
+    const used = Object.keys(item.inputs_used || {});
+    const keys = used.length ? used : Object.keys(organs).filter(key => organs[key] === item);
+    const missing = keys.filter(key => declarations[key]);
+    if (item.status !== 'included' || !(item.outputs?.length || item.executed_steps?.length) || !missing.length) return null;
+    const name = inputNames(plan), state = key => declaredAs[declarations[key].status] || words(declarations[key].status);
+    return missing.length === keys.length ?
+      {built:false, text:'Will not be ' + (item.outputs?.length ? 'built' : 'copied') + ': ' +
+        missing.map(key => name(key) + ' was declared ' + state(key)).join(' and ') + '.'} :
+      {built:true, text:'Will be built without ' +
+        missing.map(key => name(key) + ' (declared ' + state(key) + ')').join(' and ') + ', or not at all.'};
+  }
+  function stateText(item, plan, protocol) {
+    const state = item.state || item.status;
+    const missing = declared(item, plan);
+    if (missing) return missing.text;
+    const instructions = (item.rules_not_executed || item.common_manual_rules || []).length ? ' Instructions below.' : '';
+    if (state === 'value to choose') {
+      const names = (item.unresolved_parameters || [])
+        .map(key => parameterName(plan, protocol, key)).filter(Boolean);
+      return 'A value is still to be chosen' + (names.length ? ': ' + names.join(', ') : '') + '.';
+    }
+    if (state === 'included') {
+      if (!item.outputs?.length && !item.executed_steps?.length)
+        return 'To be drawn manually.' + instructions;
+      if ((item.rules_not_executed || []).length) return 'Will be built in part. Manual work remains.';
+      if (item.definition_match === 'approximation')
+        return 'Will be built from an approximate model structure. Check the note below.';
+      const partial = item.effective_constructibility === 'partial' || item.constructibility === 'partial';
+      return partial ? 'Will be built in part.' : 'Will be built by rule.';
+    }
+    return ({
+      'to be drawn manually':'To be drawn manually.' + instructions,
+      'not indicated by the answers given':'Not indicated by the answers given.',
+      'excluded by rule':'Excluded by a rule of the guideline.',
+      unresolved:'Not decided yet.',
+      'no rule of the protocol applies':'No rule of the guideline applies to these answers.',
+      no_applicable_rule:'No rule of the guideline applies to these answers.',
+      blocked:'Construction is blocked.',
+      excluded:item.role === 'organ_at_risk' ? 'Not indicated by the answers given.' : 'Excluded.'
+    })[state] || humanize(state);
+  }
+  function showState(parent, item, plan, protocol) {
+    const text = stateText(item, plan, protocol);
+    line(parent, text, !['Will be built by rule.', 'Not indicated by the answers given.'].includes(text));
+  }
+  function advice(parent, items) {
+    if (!items?.length) return;
+    parent.append(node('h4', 'Advice from the guideline'));
+    for (const item of items) {
+      line(parent, item.text);
+      cite(parent, item.rule_refs);
+    }
+  }
+  function inputNames(plan) {
+    const names = new Map();
+    for (const volume of plan.volumes || []) names.set(volume.name, volume.name);
+    for (const [key, item] of Object.entries({...plan.anatomy, ...plan.organs_at_risk})) {
+      const roi = item.source?.roi;
+      const display = item.name || item.display_name || (roi && humanize(roi)) || words(key);
+      names.set(key, display);
+      if (item.name) names.set(item.name, item.name);
+      if (roi && roi !== key) names.set(roi, item.name || item.display_name || humanize(roi));
+    }
+    return (key, fallback) => names.get(key) || fallback || words(key);
+  }
+  function executedText(text, name, item) {
+    const copy = /^Copy (\S+) to (\S+)\.$/.exec(text);
+    if (copy && item && copy[2] === item.name)
+      return copyText(copy[1], item);
+    return text.replace(/\b\w+\b/g, token => name(token))
+      .replace(/([\d.]+ mm)( toward [a-z]+)? \((minimum|maximum|approximate|optional)\)/g,
+        (_, distance, direction, kind) => qualifier(kind) + distance + (direction || ''));
+  }
+  function stepText(step, output, sequence, name) {
+    const operands = step.inputs.map(key => {
+      const index = sequence.findIndex(s => s.id === key);
+      return index < 0 ? name(key) : 'result of step ' + (index + 1);
+    });
+    const parts = ['Step ' + (sequence.indexOf(step) + 1), humanize(step.op) + ' ' + operands.join(', ') + ' for ' + output];
+    if (step.border) parts.push(step.border + ' border');
+    if (step.landmark) parts.push(words(step.landmark));
+    if (step.direction) parts.push('keep ' + step.direction);
+    if (step.mode || step.side) parts.push(words(step.mode || step.side));
+    for (const [key, value] of Object.entries(step)) {
+      if (key.endsWith('_mm')) parts.push(words(key.slice(0,-3)) + ' ' + value + ' mm');
+    }
+    return parts.join(' · ');
+  }
+  function decision(parent, item, plan, steps, labels, facts, name, protocol) {
+    const card = node('article', null, 'target-card');
+    parent.append(card);
+    card.append(node('h4', item.name + ' · ' + (item.dicom_type || 'ORGAN')));
+    showState(card, item, plan, protocol);
+    cite(card, item.restriction_refs, true);
+    if (item.status === 'excluded') {
+      cite(card, item.rule_refs);
+      return;
+    }
+    if (plan.enumeration?.limit_reached.includes(item.name))
+      line(card, 'Too many open questions to check every combination. Answer more questions to decide this structure.', true);
+    for (const key of item.unknown_facts || []) line(card, 'Waits for · ' + (labels[key] || plan.unknown_facts[key]?.question), true);
+    if (plan.exclusivity_unproven?.includes(item.name)) line(card, 'More than one variant may apply. Check which one fits.', true);
+    if (item.reason) line(card, reason(item.reason), true);
+    const when = item.condition || item.include_when;
+    if (when && !when.always && item.status !== 'included') showCondition(card, when, labels, facts);
+    for (const [key, title] of [['blocked_by','Waits for'],['unresolved_parameters','Choose a value for'],['dropped_operands','Inputs left out']]) {
+      const values = (item[key] || []).map(value => key === 'unresolved_parameters' ?
+        parameterName(plan, protocol, value) : name(value, 'Intermediate result')).filter(Boolean);
+      if (values.length) line(card, title + ' · ' + values.join(', '), true);
+    }
+    const outputs = declared(item, plan)?.built === false ? [] :
+      item.outputs || (item.executed_steps?.length || steps[item.name] ? [item] : []);
+    line(card, item.definition);
+    line(card, item.definition_note);
+    for (const [key, input] of Object.entries(item.inputs_used || {})) {
+      const approximate = input.definition_match === 'approximation';
+      if (input.definition_note || approximate)
+        line(card, [name(key), approximate && 'approximation', input.definition_note].filter(Boolean).join(' · '), approximate);
+    }
+    companions(card, item.part_of_target, plan, protocol);
+    cite(card, item.rule_refs);
+    for (const output of outputs) {
+      if (output.alternative_of) {
+        line(card, 'Alternative · ' + output.name);
+        for (const [key, value] of Object.entries(output.parameters || {})) {
+          line(card, [parameterName(plan, protocol, key), value + ' ' + (plan.parameters?.[key]?.unit || '')].filter(Boolean).join(' · '));
+        }
+      }
+      const sequence = steps[output.name] || [];
+      if (output.executed_steps?.length) {
+        output.executed_steps.forEach((text, i) => {
+          line(card, executedText(text, name, output === item ? item : null));
+          cite(card, sequence[i]?.rule_refs);
+        });
+      } else {
+        for (const step of sequence) {
+          line(card, stepText(step, output.name, sequence, name));
+          cite(card, step.rule_refs);
+        }
+      }
+    }
+    const pending = item.status === 'unresolved';
+    if (pending && (item.common_manual_rules?.length || item.advice?.length))
+      card.append(node('h4', 'Holds under every answer'));
+    manual(card, pending ? item.common_manual_rules : item.rules_not_executed, name);
+    advice(card, item.advice);
+    const operation = id => {
+      const step = outputs.flatMap(o => steps[o.name] || []).find(s => s.id === id);
+      return step ? humanize(step.op) + ' · ' + item.name : item.name;
+    };
+    for (const d of item.qualified_distances || []) {
+      const printedValue = Array.isArray(d.value) ? d.value.join(plan.parameters?.[d.parameter]?.range ? ' to ' : ' or ') : d.value;
+      const printed = printedValue + ' ' + d.unit;
+      const selected = plan.parameter_selections?.[d.parameter];
+      const shown = qualifier(d.qualifier) + (selected != null ? selected + ' ' + d.unit : printed) +
+        (d.toward ? ' toward ' + d.toward : '');
+      const note = d.notice ? noticeText(d, plan, protocol) : '';
+      line(card, 'Check ' + operation(d.step) + ' · ' +
+        [distanceName(plan, protocol, d), shown].filter(Boolean).join(' ') +
+        (selected != null ? ' (chosen; the guideline gives ' + printed + (note ? '; ' + note : '') + ')'
+          : note ? ' · ' + note : ''), true);
+    }
+    for (const d of item.zero_distances || []) {
+      line(card, 'Check ' + operation(d.step) + ' · ' + fieldLabel(d.field) + (d.zero === 'not_stated' ? ' · 0 mm, because the cited passage gives no distance' : ' · 0 mm, as the guideline states'), true);
+      cite(card, d.rule_refs);
+    }
+    // One check can cover several directions of the same margin.
+    const checks = new Map();
+    for (const d of plan.manual_evidence.filter(x => x.volume === item.name)) {
+      const key = JSON.stringify([d.step, d.note, d.what_to_check]);
+      if (!checks.has(key)) checks.set(key, {...d, names:new Set()});
+      checks.get(key).names.add(distanceName(plan, protocol, d));
+    }
+    for (const d of checks.values()) {
+      line(card, ['Check against the source', operation(d.step), [...d.names].filter(Boolean).join(', '), d.note].filter(Boolean).join(' · '), true);
+      for (const sentence of d.what_to_check || []) line(card, sentence, true);
+    }
+    for (const d of plan.clip_borders.filter(x => x.volume === item.name)) {
+      const offset = d.offset && [
+        d.offset.parameter ? parameterName(plan, protocol, d.offset.parameter)
+          : qualifier(d.offset.qualifier) + d.offset.value + ' ' + d.offset.unit,
+        d.offset.toward && 'toward ' + d.offset.toward].filter(Boolean).join(' ');
+      line(card, ['Check this border against the source', operation(d.step), d.border + ' border', words(d.landmark),
+        offset].filter(Boolean).join(' · '), true);
+      cite(card, d.offset?.rule_refs);
+    }
+  }
+  function renderPlan(parent, {plan, steps={}}, protocol, catalog=[], openProtocol) {
+    const facts = Object.fromEntries(protocol.facts.map(f => [f.key, f]));
+    const labels = Object.fromEntries(protocol.facts.map(f => [f.key, questionText(f)]));
+    const questionNames = new Map(protocol.facts.map(f => [f.question, labels[f.key]]));
+    const prompt = text => questionNames.get(text) || text;
+    parent.replaceChildren(node('h3', 'Plan · ' + plan.title));
+    if (plan.encoder_notes) {
+      parent.append(node('h3', 'Notes from the encoding'));
+      line(parent, plan.encoder_notes);
+    }
+    for (const warning of plan.warnings) {
+      if (warning.code === 'enumeration_limit') continue;
+      const status = plan.evidence_verification?.status;
+      const message = warning.code?.startsWith('evidence_verification_') ? verification[status] :
+        warning.code === 'topic_check_stale' ? 'This check is older than the review interval. Newer guidelines may exist.' :
+        warning.code === 'topic_never_checked' ? 'Topic never checked.' : warning.message;
+      line(parent, message, true);
+      const newer = warning.detail?.newer_sources || [];
+      const list = newer.length && newerList(parent, newer);
+      for (const doc of newer) {
+        const match = protocol.currency.newer_current_sources.find(s => s.id === doc.id);
+        line(list, doc.title || match?.title || doc.id);
+      }
+      for (const id of warning.detail?.superseded_by || [])
+        line(parent, 'Superseded by · ' + (protocol?.replacements?.[id] || id));
+      for (const id of warning.detail?.current_replacements || [])
+        line(parent, 'Current replacement · ' + (protocol?.replacements?.[id] || id));
+      for (const correction of warning.detail?.corrections || [])
+        line(parent, ['Correction', correction.reviewed ? 'reviewed' : 'not reviewed',
+          correction.citation || correction.pmid, correction.review_note].filter(Boolean).join(' · '));
+      if (warning.code?.startsWith('evidence_verification_') && plan.evidence_verification?.warning)
+        line(parent, plan.evidence_verification.warning);
+    }
+    line(parent, plan.evidence_verification?.notice);
+    for (const conflict of Object.values(plan.source_conflicts)) {
+      line(parent, conflictPrompt + ' ' + prompt(conflict.question), true);
+      line(parent, conflict.note);
+      line(parent, conflict.value === 'unknown' ? 'No reading chosen yet.' : 'Reading · ' + readingLabel(conflict, conflict.value));
+      cite(parent, conflict.rule_refs);
+      for (const [value, reading] of Object.entries(conflict.readings)) {
+        const box = details(parent, readingLabel(conflict, value));
+        cite(box, reading.rule_refs, true);
+      }
+    }
+    if (plan.answered_questions?.length) parent.append(node('h3', 'Your answers'));
+    for (const answer of plan.answered_questions || []) line(parent, prompt(answer.question) + ' · ' + answer.label);
+    const organs = Object.values(plan.organs_at_risk);
+    const name = inputNames(plan);
+    if (Object.keys(plan.unknown_facts).length) parent.append(node('h3', 'Unanswered questions'));
+    for (const [key, fact] of Object.entries(plan.unknown_facts)) {
+      const blocked = [...plan.volumes, ...organs].filter(v => v.unknown_facts?.includes(key)).map(v => v.name);
+      line(parent, prompt(fact.question));
+      line(parent, fact.note);
+      line(parent, blocked.length ? 'Needed for · ' + blocked.join(', ') : 'No structure waits for this answer.');
+    }
+    const unused = Object.values(plan.unanswered_not_needed || {});
+    if (unused.length) parent.append(node('h3', 'These questions cannot change the plan'));
+    for (const fact of unused) {
+      line(parent, prompt(fact.question));
+      line(parent, fact.note);
+    }
+    if (plan.visual_references?.length) {
+      parent.append(node('h3','Figures and landmarks to consult'));
+      line(parent, 'Find these on the images yourself. The program has no contour of them or only an approximate one.');
+    }
+    for (const key of plan.visual_references || []) {
+      const data = plan.anatomy?.[key] || {};
+      line(parent, (name(key) + ': ' + (data.definition_note || '')).replace(/: $/, ''));
+      cite(parent, data.rule_refs);
+    }
+    for (const ref of plan.organ_protocols || []) {
+      const linked = catalog.find(p => p.id === ref.id);
+      if (linked) parent.append(button('Organs at risk for this region: ' + linked.title, () => openProtocol(linked.id)));
+    }
+    line(parent, plan.clinical_decision);
+    const all = [...plan.volumes, ...organs];
+    if (all.length) {
+      const list = node('ul', null, 'target-states');
+      for (const item of all) {
+        const row = node('li');
+        row.append(node('strong', item.name));
+        showState(row, item, plan, protocol);
+        cite(row, item.restriction_refs, true);
+        list.append(row);
+      }
+      parent.append(list);
+    }
+    for (const [title, items] of [['Target structures', plan.volumes], ['Organs at risk', organs]]) {
+      if (items.length) parent.append(node('h3', title));
+      items.forEach(item => decision(parent, item, plan, steps, labels, facts, name, protocol));
+    }
+  }
+  const nothingBuilt = 'Nothing was built. See the manual work in the plan.';
+  function buildSummary(record) {
+    if (record.state !== 'complete') return humanize(record.state);
+    const c = record.counts;
+    if (!c) return 'Build finished';
+    const counts = [c.complete + ' built in full', c.partial + ' partial',
+      c.not_constructed + ' not built', c.manual_only + ' manual only'].join(' · ');
+    return c.complete || c.partial ? counts : nothingBuilt + ' ' + counts;
+  }
+  function buildWarnings(record) {
+    const plan = record.plan;
+    const legacyInvalid = plan?.warnings?.some(w => w.code === 'evidence_verification_invalid');
+    const status = record.verification_status || (legacyInvalid ? 'invalid' : plan?.evidence_verification?.status);
+    const superseded = record.superseded || [plan?.source, ...(plan?.additional_sources || [])]
+      .some(s => s?.status === 'superseded');
+    return [status && status !== 'verified' && 'Protocol not verified (' + status + ')',
+      superseded && 'Source superseded'].filter(Boolean);
+  }
+  function renderBuild(parent, record) {
+    parent.replaceChildren(node('h3', record.title));
+    for (const warning of buildWarnings(record)) line(parent, warning, true);
+    if (record.created) line(parent, new Date(record.created * 1000).toLocaleString());
+    line(parent, buildSummary(record));
+    if (record.queue_position) line(parent, 'Queue position · ' + record.queue_position);
+    if (record.state === 'failed') line(parent, [reason(record.reason), record.task && modelTitle(record.task)].filter(Boolean).join(' · '), true);
+    if (record.state !== 'complete') return false;
+    const name = inputNames(record.plan || {volumes:[]});
+    const built = record.structures.some(s => s.outcome !== 'not_constructed');
+    if (!built && !record.counts) line(parent, nothingBuilt, true);
+    for (const item of [...(record.plan?.volumes || []), ...Object.values(record.plan?.organs_at_risk || {})]) {
+      const manualOnly = item.state === 'to be drawn manually' ||
+        (item.status === 'included' && (item.outputs?.length === 0 || item.definition_match === 'unavailable'));
+      if (!manualOnly) continue;
+      const card = node('article', null, 'target-card');
+      parent.append(card);
+      card.append(node('h4', item.name + ' · ' + (item.dicom_type || 'ORGAN')));
+      line(card, stateText(item, record.plan), true);
+      manual(card, item.rules_not_executed, name);
+      advice(card, item.advice);
+      cite(card, item.rule_refs);
+    }
+    for (const source of record.supplied_rtstruct?.sources || []) {
+      line(parent, 'Supplied ROI ' + source.roi + (source.found ? ' found' : ' missing'), !source.found);
+    }
+    for (const s of record.structures) {
+      const card = node('article', null, 'target-card');
+      parent.append(card);
+      card.append(node('h4', s.name + ' · ' + s.dicom_type));
+      const absent = s.outcome === 'not_constructed';
+      line(card, (absent ? 'Not built' : humanize(s.outcome)) + (s.partial ? ' · partial' : ''), absent || s.partial);
+      if (s.reason) line(card, reason(s.reason), true);
+      if (!absent && s.volume_cm3 != null) line(card, (Math.round(Number(s.volume_cm3) * 10) / 10) + ' cm³');
+      for (const cause of s.partial_causes) line(card, reason(cause), true);
+      companions(card, s.part_of_target, record.plan);
+      for (const [key, input] of Object.entries(s.inputs)) {
+        const source = {model_rtstruct:'Model RTSTRUCT', supplied_rtstruct:'Supplied RTSTRUCT', nifti_mask:'NIfTI mask'}[input.source_kind];
+        line(card, [name(key), source, input.source?.task && modelTitle(input.source.task), input.source?.roi && (input.source_kind === 'model_rtstruct' ? humanize(input.source.roi) : input.source.roi),
+          input.status !== 'segmented' && words(input.status)].filter(Boolean).join(' · '));
+      }
+      for (const [key, status] of Object.entries(s.omissions)) line(card, 'Omitted ' + name(key) + ' · ' + words(status), true);
+      if (s.truncated_inputs.length) line(card, 'Cut at the image boundary · ' + s.truncated_inputs.map(key => name(key)).join(', '), true);
+      if (s.missing_required.length) line(card, 'Missing required inputs · ' + s.missing_required.map(key => name(key)).join(', '), true);
+      manual(card, s.rules_not_executed, name);
+    }
+    return built;
+  }
+
+  // A revision also identifies a pending preview. A late response cannot re-enable a build.
+  function planGate() {
+    let revision = 0, accepted = null;
+    return {
+      invalidate() { accepted = null; return ++revision; },
+      current(token) { return token === revision; },
+      accept(token) { if (token === revision) accepted = token; },
+      ready() { return accepted === revision; },
+      token() { return accepted === revision ? accepted : null; }
+    };
+  }
+  function mount(host, jobId, reloadViewer, titleOf) {
+    if (titleOf) modelTitle = titleOf;
+    const base = '/api/v1/jobs/' + encodeURIComponent(jobId) + '/targets';
+    const controller = new AbortController();
+    const {signal} = controller;
+    const api = (path, options) => request(base + path, {...options, signal});
+    const form = node('form'), catalog = node('div'), controls = node('div'), preview = node('section');
+    const history = node('section'), result = node('section'), notice = node('p'), buildStatus = node('p');
+    form.autocomplete = 'off';
+    form.onsubmit = e => e.preventDefault();
+    for (const el of [notice, buildStatus]) {
+      el.setAttribute('role','status');
+      el.setAttribute('aria-live','polite');
+    }
+    const gate = planGate();
+    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {};
+    const planButton = button('Review plan', review);
+    const buildButton = button('Start build', build, 'primary');
+    planButton.disabled = buildButton.disabled = true;
+    form.append(catalog, controls, planButton);
+    history.className = 'target-history';
+    result.className = 'target-detail';
+    host.replaceChildren(form, notice, preview, buildButton, buildStatus, result, history);
+    function invalidate() {
+      buildButton.disabled = true;
+      if (preview.childElementCount || notice.textContent) {
+        preview.replaceChildren();
+        notice.textContent = 'The answers changed. Review the plan again.';
+      }
+      return gate.invalidate();
+    }
+    form.oninput = form.onchange = invalidate;
+
+    async function load() {
+      catalog.textContent = 'Loading guidelines…';
+      controls.replaceChildren();
+      protocol = read = null;
+      planButton.disabled = true;
+      const status = request('/api/v1/llm/status', {signal}).then(value => { llm = value; }, () => { llm = null; });
+      // Checking the contours of a job can take many seconds. The guidelines appear before that.
+      const checked = api('/protocols');
+      const listed = request('/api/v1/guidelines/protocols', {signal}).catch(() => checked);
+      try {
+        items = await Promise.race([checked, listed]);
+        await status;
+        catalog.replaceChildren();
+        if (!items.length) return line(catalog, 'No guidelines available.');
+        picker = select(catalog, 'Guideline', items.map(p => [p.id, p.title]), 'Choose a guideline');
+        const cards = node('div');
+        const showCards = () => {
+          cards.replaceChildren();
+          for (const p of protocol ? [protocol] : items) catalogEntry(cards, p);
+        };
+        catalog.append(cards);
+        showCards();
+        picker.onchange = () => {
+          protocol = items.find(p => p.id === picker.value);
+          showCards();
+          controls.replaceChildren();
+          file = read = null;
+          planButton.disabled = !protocol;
+          if (!protocol) return;
+          if (protocol.supplied_sources.length) {
+            file = field(controls, 'Supply contours in one DICOM RTSTRUCT', node('input'));
+            file.type = 'file';
+            controls.append(button('Clear file', () => { file.value = ''; invalidate(); }));
+          }
+          accepted = {};
+          const noteBox = llm?.configured && protocol.facts.length ? details(controls, 'Propose answers from a clinical note') : null;
+          controls.append(node('h3', 'Questions'));
+          const questions = protocol.facts.map(f => [f.key, question(controls, f)]);
+          const parameters = protocol.parameters.map(p => [p.name, parameter(controls, p)]);
+          read = () => {
+            const record = answers(protocol.id, questions, parameters);
+            const basis = Object.fromEntries(Object.entries(accepted)
+              .filter(([key, item]) => sameAnswer(record.facts[key], item.value))
+              .map(([key, item]) => [key, 'note-proposal:' + item.digest.slice(0, 16)]));
+            if (Object.keys(basis).length) record.basis = basis;
+            return record;
+          };
+          if (noteBox) proposals(noteBox, protocol, questions);
+        };
+        const complete = await checked;
+        for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
+        showCards();
+      } catch (error) {
+        catalog.replaceChildren(node('p', error.message, 'target-warning'), button('Retry guidelines', load));
+      }
+    }
+    const post = body => ({method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    function proposals(box, current, questions) {
+      line(box, 'Model: ' + (llm.model || 'configured by the administrator') + '.');
+      line(box, llm.patient_data_approved ? 'The administrator approved this model for patient data.' :
+        'The administrator has not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
+      const text = field(box, 'Clinical note', node('textarea'));
+      text.rows = 6;
+      let invented = null;
+      if (!llm.patient_data_approved) {
+        invented = node('input');
+        invented.type = 'checkbox';
+        field(box, 'The note is invented and contains no patient data', invented);
+      }
+      // The note is not an answer: typing it leaves the reviewed plan valid.
+      for (const control of [text, invented].filter(Boolean)) control.oninput = control.onchange = e => e.stopPropagation();
+      const status = node('p'), results = node('div');
+      status.setAttribute('role', 'status');
+      const ask = button('Propose answers', async () => {
+        if (!text.value.trim()) { status.textContent = 'Paste the clinical note first.'; return; }
+        if (invented && !invented.checked) { status.textContent = 'Confirm that the note is invented.'; return; }
+        ask.disabled = true;
+        status.textContent = 'Reading the note…';
+        results.replaceChildren();
+        try {
+          const proposal = await request('/api/v1/guidelines/protocols/' + encodeURIComponent(current.id) + '/propose-facts',
+            {...post({text:text.value, synthetic:!!invented?.checked}), signal});
+          if (protocol !== current) return;
+          status.textContent = 'Answer from ' + proposal.model + '.';
+          renderProposal(results, proposal, current.facts, (key, value) => {
+            questions.find(([name]) => name === key)?.[1].set(value);
+            accepted[key] = {value, digest:proposal.proposal_sha256};
+            invalidate();
+          });
+        } catch (error) {
+          if (error.name !== 'AbortError') status.textContent = error.message;
+        } finally {
+          ask.disabled = false;
+        }
+      });
+      box.append(ask, status, results);
+    }
+    let previewDigest;
+    async function review() {
+      if (!read || !form.reportValidity()) return;
+      const token = invalidate();
+      notice.textContent = 'Preparing plan…';
+      try {
+        const response = await api('/plan?steps=true', post(read()));
+        if (!gate.current(token)) return;
+        renderPlan(preview, response, protocol, items, id => {
+          invalidate();
+          picker.value = id;
+          picker.onchange();
+          picker.focus();
+        });
+        previewDigest = response.plan.plan_sha256;
+        gate.accept(token);
+        buildButton.disabled = building;
+        notice.textContent = 'Plan ready.' + (file ? ' The uploaded file is checked when the build starts.' : '');
+        preview.tabIndex = -1;
+        preview.focus();
+      } catch (error) {
+        if (gate.current(token)) notice.textContent = error.message;
+      }
+    }
+    async function build() {
+      if (!gate.ready() || building || !form.reportValidity()) return;
+      const token = gate.token();
+      building = buildButton.disabled = true;
+      buildStatus.textContent = 'Submitting build…';
+      try {
+        const payload = post({...read(), expected_plan_sha256:previewDigest});
+        if (file?.files.length) {
+          const body = new FormData();
+          body.append('facts', payload.body);
+          body.append('rtstruct', file.files[0], 'input.dcm');
+          delete payload.headers;
+          payload.body = body;
+        }
+        const created = await api('', payload);
+        show(created.id);
+        list();
+      } catch (error) {
+        const detail = error.detail;
+        if (error.status === 409 && gate.token() === token) {
+          // The portal plan no longer matches this preview. Drop it until a new preview succeeds.
+          gate.invalidate();
+          preview.replaceChildren();
+          notice.textContent = '';
+          previewDigest = null;
+        }
+        buildStatus.textContent = detail?.reason ?
+          [reason(detail.reason), detail.roi || detail.task && modelTitle(detail.task)].filter(Boolean).join(' · ') : reason(error.message);
+      } finally {
+        building = false;
+        buildButton.disabled = !gate.ready();
+      }
+    }
+    async function list() {
+      const token = ++historyRequest;
+      try {
+        const records = await api('');
+        if (token !== historyRequest) return;
+        history.replaceChildren(node('h3','Build history'), button('Refresh builds', list));
+        if (!records.length) line(history, 'No builds yet.');
+        for (const r of records) {
+          history.append(button([r.title, buildSummary(r), ...buildWarnings(r), new Date(r.created*1000).toLocaleString()].filter(Boolean).join(' · '), () => show(r.id)));
+        }
+      } catch (error) {
+        if (token === historyRequest) history.replaceChildren(node('p',error.message), button('Retry builds', list));
+      }
+    }
+    async function show(id) {
+      clearTimeout(poll);
+      const token = selected = {};
+      const path = '/' + encodeURIComponent(id);
+      try {
+        const record = await api(path);
+        if (selected !== token || signal.aborted) return;
+        const built = renderBuild(result, record);
+        buildStatus.textContent = record.state === 'complete' ? '' : 'Build ' + record.state + (record.queue_position ? ' · Queue position ' + record.queue_position : '');
+        if (['queued','running'].includes(record.state)) {
+          poll = setTimeout(() => show(id), 1500);
+          return;
+        }
+        list();
+        const actions = node('div', null, 'button-row');
+        if (built) actions.append(button('Show in viewer', () => reloadViewer(id)));
+        if (record.state === 'complete') {
+          const link = node('a', 'Download ZIP', 'button');
+          link.href = base + path + '/download';
+          link.download = 'targets.zip';
+          actions.append(link);
+        }
+        actions.append(button('Delete build', async () => {
+          if (!confirm('Delete this build, its supplied file and its results?')) return;
+          try {
+            await api(path, {method:'DELETE'});
+            if (signal.aborted) return;
+            if (selected === token) {
+              result.replaceChildren();
+              buildStatus.textContent = 'Build deleted.';
+            }
+            list();
+            reloadViewer();
+          } catch (error) { buildStatus.textContent = error.message; }
+        }, 'danger'));
+        result.append(actions);
+      } catch (error) {
+        if (selected === token) {
+          buildStatus.textContent = error.message;
+          result.replaceChildren(button('Retry build status', () => show(id)));
+        }
+      }
+    }
+    load();
+    list();
+    return () => { clearTimeout(poll); controller.abort(); host.replaceChildren(); };
+  }
+  return {mount, answers, question, parameter, planGate, catalogEntry, renderPlan, renderBuild, buildSummary, renderProposal, simplify};
+})();
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
@@ -432,6 +1687,7 @@ if (typeof document !== 'undefined') {
   const chosen=()=>[...state.selected].map(name=>state.catalog.find(t=>t.name===name)||{name,enabled:false,modalities:[],status:'Model no longer available in catalogue'});
   const prompted=()=>chosen().filter(t=>t.prompt);
   const meta=t=>presentation(t,state.metadata);
+  const modelTitle=name=>meta(state.catalog.find(t=>t.name===name)||{name}).title;
   const isRemote=t=>executesRemotely(t,state.config,state.health);
   const selectedSeries=()=>state.upload?.series.filter(s=>state.seriesKeys.includes(s.key))||[];
   const reason=t=>batchBlockedReason(t,selectedSeries(),state.upload?.series||[],reportTask());
@@ -443,8 +1699,9 @@ if (typeof document !== 'undefined') {
     const match = /^jobs\/([A-Za-z0-9-]+)$/.exec(area);
     const id = match?.[1] || null;
     if(match) area='detail';
-    if(!['new','jobs','tools','detail'].includes(area)) area='new';
+    if(!['new','jobs','tools','detail','admin'].includes(area)) area='new';
     if(detailId !== id){
+      hideTargets();
       detailId=id; ++detailToken; detailLoaded=false; detailLoading=false; detailInfo=null; detailReport=null;
       jobViewer?.destroy();jobViewer=null;$('jobResults').hidden=true;showError($('jobDetailError'),'');
       $('batchSiblings').replaceChildren();$('batchSiblings').hidden=true;
@@ -452,11 +1709,12 @@ if (typeof document !== 'undefined') {
       $('jobDetailModels').replaceChildren();$('jobDetailLog').textContent='';$('jobDetailStall').hidden=true;$('jobDetailLiveLog').hidden=true;$('jobDetailStatus').textContent='Loading…';$('jobDetailProgress').textContent='';$('jobDetailReportStatus').textContent='';$('jobDetailErrors').hidden=true;$('retryDetail').hidden=true;$('jobDetailBar').removeAttribute('value');
       selectResultTab('report');
     }
-    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('jobDetailPage').hidden=area!=='detail';
+    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('adminPage').hidden=area!=='admin';$('jobDetailPage').hidden=area!=='detail';
     $('moreTools').open=false;
     document.querySelectorAll('[data-area]').forEach(a=>{if(a.dataset.area===(area==='detail'?'jobs':area))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(area==='detail')refreshDetail();
-    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):$('toolsTitle')).focus();
+    if(area==='admin')AdminSettings.mount($('adminContent'));
+    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):area==='admin'?$('adminTitle'):$('toolsTitle')).focus();
   }
   window.addEventListener('hashchange',()=>setArea(location.hash.slice(1),true));
   function steps(){
@@ -891,8 +2149,8 @@ if (typeof document !== 'undefined') {
     const elapsed=(busy?Date.now()/1000:(j.finished||j.completed||j.updated||j.created))-j.created;
     updateText(field('meta'),`${new Date(j.created*1000).toLocaleString()} · ${busy?'Elapsed':'Duration'} ${duration(elapsed)} · ${j.batch_size>1?`Series ${j.batch_index} of ${j.batch_size} · `:''}${j.id}`);
     updateText(field('status'),humanize(j.status));field('status').className='pill '+(TERMINAL.has(j.status)||['processing','transferring','retrieving','queued'].includes(j.status)?j.status:'');
-    const stage=jobProgress(j),hasStage=stage.activeStage;updateText(field('stage'),hasStage?[stage.text,stage.stageTime,stage.warning||stage.last].filter(Boolean).join(' · '):'');field('stage').classList.toggle('stall-warning',Boolean(stage.warning));field('detail').hidden=hasStage;
-    updateText(field('models'),models.map(name=>meta(state.catalog.find(t=>t.name===name)||{name}).title).join(' · '));updateText(field('detail'),j.detail||'');
+    const stage=jobProgress(j,undefined,modelTitle),hasStage=stage.activeStage;updateText(field('stage'),hasStage?[stage.text,stage.stageTime,stage.warning||stage.last].filter(Boolean).join(' · '):'');field('stage').classList.toggle('stall-warning',Boolean(stage.warning));field('detail').hidden=hasStage;
+    updateText(field('models'),models.map(modelTitle).join(' · '));updateText(field('detail'),titledDetail(j,modelTitle));
     field('progressWrap').hidden=!busy&&pct===null;if(pct===null)field('progress').removeAttribute('value');else field('progress').value=pct;
     const progress=[];if(j.model_index&&total)progress.push(`Model ${j.model_index} of ${total}`);else if(busy&&total)progress.push(`${counted(total,'model')} queued`);
     if(j.total_bytes&&(j.status==='transferring'||j.status==='retrieving'))progress.push(`${formatBytes(j.transferred_bytes||0)} / ${formatBytes(j.total_bytes)}`);
@@ -915,23 +2173,43 @@ if (typeof document !== 'undefined') {
       if(failed)showError($('jobsError'),`${failed} job detail request${failed===1?'':'s'} failed. Retained rows may be out of date; the next refresh will retry.`);
       if(jobs.length){$('jobs').querySelector('.empty')?.remove();jobs.forEach((j,i)=>{const row=updateJob(j),current=$('jobs').children[i];if(current!==row)$('jobs').insertBefore(row,current||null);});}
       else if(listSucceeded&&!failed&&!jobRows.size)$('jobs').innerHTML='<p class="empty panel">No jobs yet. Start with a study in New job.</p>';
-      const count=(listSucceeded?summaries:jobs).filter(j=>j.status&&!TERMINAL.has(j.status)).length;updateText($('activeCount'),String(count));$('activeCount').setAttribute('aria-label',`${counted(count,'active job')}`);
+      const count=jobCount(listSucceeded?summaries:jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
       if(detailId)refreshDetail();
     }finally{polling=false;}
   }
   async function retryJob(id,row){const button=row.querySelector('[data-field=retry]'),error=row.querySelector('[data-field=retryError]');button.disabled=true;showError(error,'');try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});await pollJobs();}catch(e){showError(error,e.message);}finally{button.disabled=false;}}
   $('refreshJobs').onclick=pollJobs;
+  let clearTargets;
+  function hideTargets(){
+    clearTargets?.();
+    clearTargets = null;
+    $('targetsTab').hidden = true;
+    if (!$('targetsPanel').hidden) selectResultTab('report');
+  }
   function selectResultTab(name, focus=false){
+    if(name === 'targets' && !clearTargets && !$('targetsTab').hidden){
+      const id = detailId;
+      clearTargets = GuidelineTargets.mount($('targetsContent'), id, buildId => {
+        if (id !== detailId || !jobViewer) return;
+        detailInfo = null;
+        $('structuresContent').textContent = 'Loading structures…';
+        jobViewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId);
+        if (buildId) selectResultTab('structures', true);
+      }, name => meta({name}).title);
+    }
     document.querySelectorAll('[data-result-tab]').forEach(button=>{
       const selected=button.dataset.resultTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
       $(button.getAttribute('aria-controls')).hidden=!selected;if(selected&&focus)button.focus();
     });
+    // Leaving a long plan part-way down would show the end of the next panel.
+    const side=document.querySelector('.results-side');if(side.getBoundingClientRect().top<0)side.scrollIntoView();
   }
   document.querySelectorAll('[data-result-tab]').forEach(button=>{
     button.onclick=()=>selectResultTab(button.dataset.resultTab);
     button.onkeydown=e=>{
-      const names=['report','structures','downloads'],i=names.indexOf(button.dataset.resultTab);
-      let next;if(e.key==='ArrowRight')next=(i+1)%3;else if(e.key==='ArrowLeft')next=(i+2)%3;else if(e.key==='Home')next=0;else if(e.key==='End')next=2;else return;
+      const names=[...document.querySelectorAll('[data-result-tab]')].filter(b=>!b.hidden).map(b=>b.dataset.resultTab);
+      const i=names.indexOf(button.dataset.resultTab), count=names.length;
+      let next;if(e.key==='ArrowRight')next=(i+1)%count;else if(e.key==='ArrowLeft')next=(i+count-1)%count;else if(e.key==='Home')next=0;else if(e.key==='End')next=count-1;else return;
       e.preventDefault();selectResultTab(names[next],true);
     };
   });
@@ -944,7 +2222,7 @@ if (typeof document !== 'undefined') {
       jobData.set(id,job);showError($('jobDetailError'),'');
       const models=job.models||[];
       $('jobDetailTitle').textContent=jobTitle(job,reportTask(),true);
-      $('jobDetailMeta').textContent=`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(name=>meta(state.catalog.find(t=>t.name===name)||{name}).title).join(' · ')}`;
+      $('jobDetailMeta').textContent=`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`;
       let siblings=job.batch_size>1?groupBatchJobs([...jobData.values()].filter(j=>j.batch_id===job.batch_id)):[];
       if(job.batch_size>1&&siblings.length<job.batch_size){
         try{
@@ -956,14 +2234,13 @@ if (typeof document !== 'undefined') {
       $('batchSiblings').hidden=!siblings.length;
       $('batchSiblings').innerHTML=siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join('');
       $('jobDetailStatus').textContent=humanize(job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
-      const progress=jobProgress(job);
-      $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,
-        job.total_bytes?`${formatBytes(job.transferred_bytes||0)} / ${formatBytes(job.total_bytes)}`:''].filter(Boolean).join(' · ');
+      const progress=jobProgress(job,undefined,modelTitle);
+      $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,transferText(job)].filter(Boolean).join(' · ');
       if(progress.percent!==null)$('jobDetailBar').value=progress.percent;else $('jobDetailBar').removeAttribute('value');
       $('jobDetailBar').hidden=TERMINAL.has(job.status);
       $('jobDetailStall').hidden=!progress.warning;$('jobDetailStall').textContent=progress.warning;
-      $('jobDetailModels').replaceChildren(...modelChecklist(job).map(item=>{
-        const li=document.createElement('li');li.textContent=item.text;li.dataset.status=item.status;return li;
+      $('jobDetailModels').replaceChildren(...modelChecklist(job,undefined,modelTitle).map(item=>{
+        const li=document.createElement('li');li.textContent=item.text;li.title=item.name;li.dataset.status=item.status;return li;
       }));
       $('jobDetailLiveLog').hidden=!job.current_task;
       if($('jobDetailLiveLog').open)refreshLiveLog(job,token);
@@ -973,6 +2250,9 @@ if (typeof document !== 'undefined') {
       $('deleteJob').title=canDeleteJob(job)?'Delete job and its files':'Deletion is available after the job stops running';
       if($('deleteDialog').open)$('confirmDelete').disabled=deleting||!canDeleteJob(job);
       $('jobResults').hidden=job.status!=='complete';
+      if (job.status === 'complete' && !job.tool) $('targetsTab').hidden = false;
+      else hideTargets();
+      ReportDraft.show($('reportDraft'), job, request);
       if(job.status==='complete'&&!detailLoaded&&!detailLoading)loadResults(job,token);
       if(job.status!=='complete'&&detailLoaded){detailLoaded=false;jobViewer?.destroy();jobViewer=null;}
     }catch(error){if(token===detailToken&&serial===detailRequest){showError($('jobDetailError'),`Could not load this job: ${error.message}`);$('deleteJob').disabled=true;}}
@@ -993,7 +2273,7 @@ if (typeof document !== 'undefined') {
     const base=`/api/v1/jobs/${encodeURIComponent(job.id)}`;
     $('reportContent').textContent='Loading report…';$('structuresContent').textContent='Loading structures…';$('reportDownloads').hidden=true;showError($('downloadError'),'');
     $('resultDownload').href=base+'/result';$('jsonDownload').href=base+'/report';$('htmlDownload').href=base+'/report/html';
-    jobViewer?.destroy();jobViewer=new DicomUI.Viewer($('jobViewer'),{overlays:true,onMetadata:info=>{
+    jobViewer?.destroy();jobViewer=new DicomUI.Viewer($('jobViewer'),{overlays:true,modelTitle,onMetadata:info=>{
       if(token!==detailToken)return;detailInfo=info;renderStructures();
     }});
     const [metadata,report]=await Promise.allSettled([jobViewer.load(base+'/viewer'),request(base+'/report')]);
@@ -1012,13 +2292,48 @@ if (typeof document !== 'undefined') {
     if(!detailInfo){$('structuresContent').textContent='Structure metadata is unavailable. Use Refresh to retry. Downloads remain available.';return;}
     if(detailInfo.contours_state==='failed'){$('structuresContent').textContent=`Contours unavailable: ${detailInfo.contours_error}`;return;}
     if(detailInfo.contours_ready===false){$('structuresContent').textContent='Contours loading…';return;}
-    const rows=detailInfo.structure_sets.flatMap(set=>set.rois.map(roi=>({model:set.model,roi})));
-    if(!rows.length){$('structuresContent').textContent='No RTSTRUCT structures are available for this job.';return;}
-    $('structuresContent').innerHTML=`<div class="table-scroll"><table><thead><tr><th>Model</th><th>ROI</th><th>Slice range (index)</th><th>Approx. mL</th></tr></thead><tbody>${rows.map(({model,roi})=>{
-      const candidates=(detailReport?.segmentation_summary||[]).filter(s=>s.model===model).flatMap(s=>s.rois||[]).filter(r=>r.name===roi.name);
-      const volume=candidates.length===1?candidates[0].approx_volume_ml:null;
-      return `<tr><td>${esc(model)}</td><td>${esc(roi.name)}</td><td>${roi.slices.length?`${roi.slices[0]}–${roi.slices.at(-1)}`:'No matching slices'}</td><td>${Number.isFinite(volume)?esc(volume):'—'}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
+    const content = $('structuresContent');
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const title of ['Structure set','ROI','Slice range (index)','Approx. mL']) {
+      const cell = document.createElement('th');
+      cell.textContent = title;
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const set of detailInfo.structure_sets) {
+      const addSet = row => {
+        const cell = row.insertCell();
+        cell.textContent = set.build_id ? set.label : modelTitle(set.model);
+        if (!set.build_id) cell.title = set.model;
+      };
+      if (set.overlay_status === 'failed') {
+        const row = body.insertRow();
+        addSet(row);
+        const message = row.insertCell();
+        message.colSpan = 3;
+        message.className = 'target-warning';
+        message.textContent = 'Overlay failed';
+        continue;
+      }
+      for (const roi of set.rois) {
+        const matches = set.build_id ? [] : (detailReport?.segmentation_summary || [])
+          .filter(s => s.model === set.model).flatMap(s => s.rois || []).filter(r => r.name === roi.name);
+        const volume = matches.length === 1 ? matches[0].approx_volume_ml : null;
+        const row = body.insertRow();
+        addSet(row);
+        const cell = row.insertCell();
+        cell.textContent = DicomUI.roiLabel(roi);
+        if (roi.partial) cell.className = 'target-warning';
+        row.insertCell().textContent = roi.slices.length ? roi.slices[0] + '–' + roi.slices.at(-1) : 'No matching slices';
+        row.insertCell().textContent = Number.isFinite(volume) ? volume : '—';
+      }
+    }
+    if (!body.rows.length) { content.textContent = 'No RTSTRUCT structures are available for this job.'; return; }
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll';
+    wrapper.append(table);
+    content.replaceChildren(wrapper);
   }
   $('refreshDetail').onclick=()=>{detailLoaded=false;refreshDetail();};
   $('retryDetail').onclick=async()=>{
@@ -1049,12 +2364,10 @@ if (typeof document !== 'undefined') {
     finally{deleting=false;$('cancelDelete').disabled=false;$('confirmDelete').disabled=false;if(detailId)refreshDetail();}
   };
   async function refreshHealth(){
-    try{const h=await request('/api/v1/health');state.health=h;const pieces=[];
-      if(Number.isFinite(h.gpu_total_mb)&&h.gpu_total_mb>0){pieces.push(`GPU available · ${(h.gpu_free_mb/1024).toFixed(1)} / ${(h.gpu_total_mb/1024).toFixed(1)} GiB free`);}else pieces.push(h.worker_mode==='local'?'GPU unavailable / memory not reported':h.worker_reachable?'Worker reachable · GPU memory not reported':'Worker unreachable');
-      const remote=[...(h.remote_gpu_tasks||[]),...(state.config?.remote_gpu_tasks||[])].length>0;if(remote)pieces.push(h.remote_worker_reachable===true?'Remote GPU worker reachable':h.remote_worker_reachable===false?'Remote GPU worker unreachable':'Remote GPU worker status unknown');
-      $('health').textContent=pieces.join(' · ');$('health').className='health pill '+(h.status==='ok'&&h.gpu_total_mb!==0&&h.gpu_total_mb!=null?'good':'warning');$('version').textContent=h.version||state.config?.version||'';
+    try{const h=await request('/api/v1/health'),worker=workerStatus(h);state.health=h;
+      $('health').textContent=worker.text;$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
       if(state.step===3){const crop=cropAvailable();$('postprocessPanel').hidden=!crop;if(!crop)$('prostatePostprocess').checked=false;}
-    }catch(error){$('health').textContent='Worker status unavailable';$('health').className='health pill warning';}
+    }catch(error){$('health').textContent='Worker status unavailable';$('health').className='health pill bad';}
   }
   async function loadConfig(){
     try{state.config=await request('/api/v1/config');const c=state.config;if(Number.isFinite(c.retention_hours))$('retention').textContent=`Uploads and results are deleted automatically after ${c.retention_hours} hours.`;
@@ -1064,9 +2377,9 @@ if (typeof document !== 'undefined') {
   }
   async function initialize(){
     setArea(location.hash.slice(1));steps();resetPrompt();pollJobs();loadConfig().then(refreshHealth);
-    try{state.metadata=await request('/static/ui-catalog.json');}catch(_){/* Explicit classification and title fallbacks remain available offline. */}
+    try{state.metadata=await request('/static/ui-catalog.json');if(jobViewer?.info){jobViewer.renderROIs();renderStructures();}}catch(_){/* Explicit classification and title fallbacks remain available offline. */}
     loadCatalog();
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};

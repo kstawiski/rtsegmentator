@@ -1,0 +1,10 @@
+{
+  "file": "intrect_tables.txt",
+  "source_id": "pmid-27528121",
+  "anchors": [
+    {"line": 1, "label": "Table 3"}
+  ],
+  "notes": [
+    "The file holds only the cells of Table 3. Line 1 names it (intrect.html Table 3) and intrect.txt has the matching caption of Table 3, which lists the elective nodal subsites for each stage and location."
+  ]
+}

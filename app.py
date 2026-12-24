@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import glob
 import json
 import logging
 import io
@@ -11,11 +12,13 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tarfile
 import zipfile
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from threading import Event, current_thread
 
@@ -37,6 +40,9 @@ from crop_prostate_sbrt import NoSelectedROIError, crop_ct_rtstruct, discover_di
 import result_manifest
 from rtseg_version import __version__
 from viewer import ViewerService
+from portal_targets import TargetService
+from portal_llm import LLMService
+from portal_report import report_router
 from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
                         resolve_roles, input_directories, input_identity)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
@@ -48,7 +54,8 @@ from gtrc_models import (
 )
 
 BASE = Path(os.environ.get("PORTAL_DATA", Path(__file__).parent / "data"))
-WORKER = os.environ.get("SEGMENTATION_WORKER", "worker@rtsegmentator-worker")
+# ssh takes an IPv6 address without brackets; worker_path() adds them for scp and rsync.
+WORKER = re.sub(r"[\[\]]", "", os.environ.get("SEGMENTATION_WORKER", "worker@rtsegmentator-worker"))
 WORKER_MODE = os.environ.get("WORKER_MODE", "local").lower()
 if WORKER_MODE not in {"local", "ssh", "colab", "auto"}:
     raise RuntimeError("WORKER_MODE must be 'local', 'ssh', 'colab', or 'auto'")
@@ -114,7 +121,15 @@ def load_nodal_model_details(path):
 
 NODAL_MODEL_DETAILS = load_nodal_model_details(Path(__file__).resolve().parent / "catalog/nodal-models.json")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+class RevalidatedStatic(StaticFiles):
+    """Browsers revalidate the page files on each load, so a redeployed page is never stale."""
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/static", RevalidatedStatic(directory=STATIC_DIR), name="static")
 
 queue_guard = threading.RLock()
 submission_lock = threading.RLock()
@@ -148,6 +163,11 @@ def tracked_job_worker(function):
 logger = logging.getLogger(__name__)
 viewer = ViewerService(globals())
 app.include_router(viewer.router)
+targets = TargetService(viewer, LOCAL_PYTHON or sys.executable)
+app.include_router(targets.router)
+llm = LLMService(BASE)
+app.include_router(llm.router)
+app.include_router(report_router(viewer, llm))
 
 FALLBACK_TASKS = ["total", "total_mr", "total_v3", "body", "body_mr", "vertebrae_mr", "lung_vessels", "lung_vessels_LEGACY", "cerebral_bleed", "hip_implant", "coronary_arteries", "coronary_arteries_LEGACY", "pleural_pericard_effusion", "head_glands_cavities", "head_muscles", "headneck_bones_vessels", "headneck_muscles", "liver_vessels", "liver_segments", "liver_segments_mr", "liver_lesions", "liver_lesions_mr", "oculomotor_muscles", "lung_nodules", "kidney_cysts", "breasts", "ventricle_parts", "tissue_types", "tissue_types_mr", "tissue_4_types", "brain_structures", "vertebrae_body", "face", "thigh_shoulder_muscles", "thigh_shoulder_muscles_mr", "appendicular_bones", "appendicular_bones_mr", "aortic_sinuses", "heartchambers_highres", "trunk_cavities", "brain_aneurysm"]
 EXTERNAL_TASKS = {
@@ -728,11 +748,16 @@ def save_metadata(job: Path, **changes):
 _rsync_zstd_supported: dict[str, bool] = {}
 
 
+def worker_path(path):
+    user, at, host = WORKER.rpartition("@")
+    return f"{user}{at}[{host}]:{path}" if ":" in host else f"{WORKER}:{path}"
+
+
 def worker_rsync_command(source, destination, *, compressed=True):
     command = ["rsync", "-a", "--info=progress2", "--no-inc-recursive"]
     if compressed:
         command.extend(["--compress", "--compress-choice=zstd", "--compress-level=3"])
-    return [*command, str(source), f"{WORKER}:{destination}"]
+    return [*command, str(source), worker_path(destination)]
 
 
 def rsync_compression_rejected(output):
@@ -874,15 +899,18 @@ for pid in filter(str.isdigit, os.listdir("/proc")):
 
 def stop_remote_task(remote: str, task: str):
     """Stop this job's run_task.py on the worker; killing the local ssh client would leave it running there."""
-    command = shlex.join([REMOTE_PYTHON, "-c", REMOTE_STOP_SCRIPT, REMOTE_RUNNER, remote, task])
     try:
-        subprocess.run(["ssh", WORKER, command], capture_output=True, text=True, timeout=60)
+        subprocess.run(remote_command(REMOTE_PYTHON, "-c", REMOTE_STOP_SCRIPT, REMOTE_RUNNER, remote, task),
+                       capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         pass
 
 def remote_command(*args):
-    """One shell-quoted command: OpenSSH joins command arguments before remote execution."""
-    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", WORKER, shlex.join(args)]
+    """One shell-quoted command: OpenSSH joins command arguments before remote execution.
+
+    The worker's shell still expands a leading ~/."""
+    command = " ".join("~/" + shlex.quote(arg[2:]) if arg.startswith("~/") else shlex.quote(arg) for arg in args)
+    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", WORKER, command]
 
 
 def remote_environment():
@@ -906,7 +934,20 @@ def reject_report_cbct(input_dir, models):
         raise ValueError("CBCT is not supported for AI reports; diagnostic CT is required")
 
 
+def task_result(job, task):
+    return job / "output" / ("report/nv_reason_ct_report.json" if task == REPORT_TASK else f"{task}_RTSTRUCT.dcm")
+
+
+def clear_staging(job):
+    """Remove what interrupted writers and transfers left in output; never delete through a symbolic link."""
+    if (job / "output").is_symlink():
+        raise ValueError("The job's output folder is a symbolic link; nothing in it was deleted")
+    for path in list((job / "output").rglob(".rtstruct-partial-*")):
+        shutil.rmtree(path, ignore_errors=True)
+
+
 def reset_job_output(job, data):
+    clear_staging(job)
     if REPORT_TASK in data.get("models", []):
         shutil.rmtree(job / "output/report", ignore_errors=True)
         save_metadata(job, report_status="pending", report_reason="")
@@ -944,17 +985,50 @@ def prepare_worker_job(job, remote, tasks):
         archive.unlink(missing_ok=True)
 
 
+def copy_from_worker(job, sources, timeout=600):
+    """Copy worker files into output. Only complete files appear under their final names."""
+    output = job / "output"
+    output.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".rtstruct-partial-", dir=output, ignore_cleanup_errors=True) as staging:
+        subprocess.run(["scp", "-q", "-r", *map(worker_path, sources), staging + "/"],
+                       check=True, timeout=timeout)
+        names = [path.relative_to(staging) for path in Path(staging).rglob("*") if path.is_file()]
+        # A task counts as finished once its RTSTRUCT or report exists, so these move last.
+        for name in sorted(names, key=lambda name: (name.name.endswith("_RTSTRUCT.dcm") or
+                                                   name.name == f"{REPORT_TASK}.json", name)):
+            if any(part.startswith(".rtstruct-partial-") for part in name.parts): continue
+            (output / name).parent.mkdir(parents=True, exist_ok=True)
+            os.replace(Path(staging, name), output / name)
+
+
 def retrieve_worker_results(job, remote, task=None):
     """Whole SSH jobs copy all output; routed tasks copy only the output they own."""
-    (job / "output").mkdir(exist_ok=True)
-    source = "output/." if task is None else ("output/report" if task == REPORT_TASK else f"output/{task}_RTSTRUCT.dcm*")
+    # The probe and scp both expand patterns, so the literal folder is escaped.
+    output = glob.escape(f"{remote}/output")
     # The task-owned prefix includes the orientation record and also supports
     # recovery from older workers that emitted only the DICOM file.
-    sources = [f"{WORKER}:{remote}/{source}"]
+    sources = [f"{output}/." if task is None else f"{output}/report" if task == REPORT_TASK else
+               f"{output}/{task}_RTSTRUCT.dcm*"]
     if task == "lnctvseg_nnunet_v1":
-        sources.append(f"{WORKER}:{remote}/output/{task}")
-    subprocess.run(["scp", "-q", "-r", *sources, str(job / "output") + "/"],
-                   check=True, timeout=600)
+        sources.append(f"{output}/{task}")
+    if task is not None:
+        # A refused/empty export can leave no task files. Probe over SSH before scp;
+        # only the explicit no-match status is empty. Transport errors still fail.
+        available = []
+        for source in sources:
+            probe = subprocess.run(remote_command(
+                REMOTE_PYTHON, "-c",
+                "import glob, sys; sys.exit(0 if glob.glob(sys.argv[1]) else 3)",
+                source), capture_output=True, text=True, timeout=30)
+            if probe.returncode == 3:
+                continue
+            if probe.returncode:
+                probe.check_returncode()
+            available.append(source)
+        if not available:
+            return
+        sources = available
+    copy_from_worker(job, sources)
 
 
 def remove_worker_job(job, remote, timeout=30):
@@ -972,9 +1046,13 @@ def cleanup_worker_job(job, remote):
         save_metadata(job, remote_task_active=None, remote_results_retained=False, remote_cleanup_pending=True)
 
 
-def recover_remote_results(job, remote, task=None):
+def recover_remote_results(job, remote, task=None, finished=()):
+    """Fetch the results, then drop the worker copy. Every task that finished on the worker must have one."""
     try:
         retrieve_worker_results(job, remote, task)
+        missing = [name for name in finished if not task_result(job, name).is_file()]
+        if missing:
+            raise RuntimeError(f"{', '.join(missing)} finished on the worker, but no result could be retrieved")
     except Exception:
         save_metadata(job, remote_results_retained=True)
         raise
@@ -984,23 +1062,26 @@ def recover_remote_results(job, remote, task=None):
 def run_remote_gpu_task(job, task, index, total):
     remote = f"{REMOTE_BASE}/{job.name}"
     prior = metadata(job)
-    if prior.get("remote_results_retained"):
+    # A retained result of this same task is stale: the rerun replaces it, so it is not fetched back.
+    if prior.get("remote_results_retained") and prior.get("remote_task_active") != task:
         recover_remote_results(job, remote, prior.get("remote_task_active"))
     save_metadata(job, remote_task_active=task, execution_backend="ssh_task")
-    empty = None
+    empty, finished = None, []
     try:
+        reset_task_output(job, task, remote)
         prepare_worker_job(job, remote, [task])
         try:
             run_worker_task(job, remote, task, index, total)
+            finished = [task]
         except Exception as exc:
             if not is_empty_prediction(exc):
                 raise
             empty = exc
         save_metadata(job, status="retrieving", detail=f"Retrieving {task} results", progress=None)
-        recover_remote_results(job, remote, task)
+        recover_remote_results(job, remote, task, finished)
     except Exception:
         # Preserve local contours. If retrieval cannot finish, retain the remote copy for recovery.
-        try: recover_remote_results(job, remote, task)
+        try: recover_remote_results(job, remote, task, finished)
         except Exception: pass
         raise
     if empty is not None:
@@ -1009,9 +1090,9 @@ def run_remote_gpu_task(job, task, index, total):
 
 def execute_job_task(job, task, index, total, remote=None):
     data = metadata(job)
-    result = job / "output" / ("report/nv_reason_ct_report.json" if task == REPORT_TASK else f"{task}_RTSTRUCT.dcm")
-    if task in data.get("completed_models", []) and result.is_file():
+    if task in data.get("completed_models", []) and task_result(job, task).is_file():
         return
+    reset_task_output(job, task, remote)
     if task == REPORT_TASK: save_metadata(job, report_status="running", report_reason="")
     if remote is not None:
         run_worker_task(job, remote, task, index, total)
@@ -1040,18 +1121,28 @@ def process_cpu_times(root):
 def reset_task_output(job, task, remote=None):
     """Discard only this task's partial results and work; keep completed models."""
     if not re.fullmatch(r"[A-Za-z0-9_]+", task): raise ValueError("Invalid task")
-    relative = [f"external/{task}", "output/report" if task == REPORT_TASK else f"output/{task}"]
-    relative.extend(p.relative_to(job).as_posix() for p in (job / "output").glob(f"{task}_RTSTRUCT.dcm*"))
-    for name in relative:
+    clear_staging(job)
+    folders = [f"external/{task}", "output/report" if task == REPORT_TASK else f"output/{task}"]
+    if task == "total":  # the crop is derived from this task's structure set
+        folders.append("output/prostate_sbrt_crop")
+    files = [p.relative_to(job).as_posix() for p in (job / "output").glob(f"{task}_RTSTRUCT.dcm*")]
+    for name in folders + files:
         path = job / name
-        if path.is_dir(): shutil.rmtree(path)
+        # A runner's work folder can hold read-only files. It is never packaged, so it must not fail the task.
+        if path.is_dir(): shutil.rmtree(path, ignore_errors=name.startswith("external/"))
         else: path.unlink(missing_ok=True)
     if remote is not None:
-        # Shell expansion is restricted to a validated task identifier.
-        prefix = shlex.quote(f"{remote}/output/{task}_RTSTRUCT.dcm") + "*"
-        paths = [f"{remote}/external/{task}", f"{remote}/output/{'report' if task == REPORT_TASK else task}"]
-        command = "rm -rf -- " + " ".join(shlex.quote(path) for path in paths) + " " + prefix
-        subprocess.run(["ssh", WORKER, command], check=True, timeout=30)
+        # Every argument is quoted, so the worker's login shell expands nothing. find matches the prefix
+        # and, unlike a shell glob, fails when the folder cannot be listed. As locally, a work folder that
+        # cannot be removed does not fail the task.
+        script = ('output=$1; prefix=$2; work=$3; shift 3; '
+                  '[ ! -L "$output" ] || { echo "output folder is a symbolic link" >&2; exit 1; }; '
+                  'rm -rf -- "$work"; rm -rf -- "$@" || exit; [ -e "$output" ] || exit 0; '
+                  'find "$output" -mindepth 1 -maxdepth 1 \\( -name "$prefix*" -o -name ".rtstruct-partial-*" \\) '
+                  '-exec rm -rf -- {} +')
+        subprocess.run(remote_command("sh", "-c", script, "sh", f"{remote}/output", f"{task}_RTSTRUCT.dcm",
+                                      *[f"{remote}/{name}" for name in folders]),
+                       check=True, timeout=30)
 
 
 def run_monitored_task(job, task, index, total, command, *, environment=None, remote=None):
@@ -1164,8 +1255,13 @@ def run_worker_task(job: Path, remote: str, task: str, index: int, total: int):
     run_monitored_task(job, task, index, total, command, remote=remote)
 
 
+def model_environment():
+    """The portal's environment for local model code, which never needs the language model key."""
+    return {name: value for name, value in os.environ.items() if name != "RTSEG_LLM_API_KEY"}
+
+
 def run_local_task(job: Path, task: str, index: int, total: int):
-    environment = os.environ.copy()
+    environment = model_environment()
     worker_local = WORKER_MODE == "auto"
     runner = REMOTE_RUNNER if worker_local else LOCAL_RUNNER
     python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
@@ -1183,14 +1279,15 @@ def is_gpu_oom(exc: Exception) -> bool:
     return any(marker in message for marker in markers)
 
 def gpu_memory_mb() -> tuple[int | None, int | None]:
-    """Return aggregate (free, total) GPU memory without making health depend on it."""
+    """(free, total) MiB of the GPU a local task uses, without making health depend on it."""
+    # As in WORKER_PROBE: every runner uses the first GPU that CUDA offers it.
+    gpu = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0].strip() or "0"
     try:
         result = subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits"],
+            ["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits", "-i", gpu],
             capture_output=True, text=True, check=True, timeout=10)
-        values = [tuple(int(value.strip()) for value in line.split(","))
-                  for line in result.stdout.splitlines() if line.strip()]
-        return sum(value[0] for value in values), sum(value[1] for value in values)
+        free, total = map(int, result.stdout.split(","))
+        return free, total
     except Exception:
         return None, None
 
@@ -1304,23 +1401,16 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
     archive = job / "selected-series.tar"
     members = [name for name in input_directories(metadata(job)) if (job / name).is_dir()] + ["job.json"]
     if (job / "prompt.json").is_file(): members.append("prompt.json")
-    if tasks:
-        data = metadata(job); data["models"] = tasks
-        task_metadata = job / "colab-job.json"
-        task_metadata.write_text(json.dumps(data, indent=2))
-        members.remove("job.json"); members.append("colab-job.json")
     try:
         subprocess.run(["tar", "-C", str(job), "-cf", str(archive), *members], check=True, timeout=600)
-        subprocess.run(["ssh", WORKER, "mkdir", "-p", f"{remote}/input", f"{remote}/output"], check=True, timeout=30)
+        subprocess.run(remote_command("mkdir", "-p", f"{remote}/input", f"{remote}/output"), check=True, timeout=30)
         transfer_to_worker(job, archive, f"{remote}/selected-series.tar")
-        extract_command = f"tar -C {shlex.quote(remote)} -xf {shlex.quote(remote + '/selected-series.tar')}"
-        if tasks:
-            extract_command += f" && mv {shlex.quote(remote + '/colab-job.json')} {shlex.quote(remote + '/job.json')}"
-        subprocess.run(["ssh", WORKER, extract_command], check=True, timeout=600)
-        command = ["ssh", WORKER, REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
-                   remote, "--session", session, "--gpu", COLAB_GPU,
-                   "--app-root", REMOTE_APP_ROOT, "--model-root", REMOTE_MODEL_ROOT,
-                   "--runtime-root", REMOTE_RUNTIME_ROOT]
+        subprocess.run(remote_command("tar", "-C", remote, "-xf", f"{remote}/selected-series.tar"),
+                       check=True, timeout=600)
+        command = remote_command(REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
+                                 remote, "--session", session, "--gpu", COLAB_GPU,
+                                 "--app-root", REMOTE_APP_ROOT, "--model-root", REMOTE_MODEL_ROOT,
+                                 "--runtime-root", REMOTE_RUNTIME_ROOT, *(["--tasks", *tasks] if tasks else []))
         log = job / "colab.log"
         with log.open("w") as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, text=True)
@@ -1331,34 +1421,25 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
         if process.returncode:
             raise RuntimeError(log.read_text(errors="replace")[-12000:] or
                                f"Remote Colab orchestrator exited with status {process.returncode}")
-        subprocess.run(["scp", "-q", f"{WORKER}:{remote}/output/*.dcm*", str(job / "output") + "/"],
-                       check=True, timeout=3600)
+        copy_from_worker(job, [glob.escape(f"{remote}/output") + "/*.dcm*"], timeout=3600)
         if finalize: finalize_results(job)
     finally:
         archive.unlink(missing_ok=True)
-        (job / "colab-job.json").unlink(missing_ok=True)
-        subprocess.run(["ssh", WORKER, "rm", "-rf", remote], timeout=60,
+        subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=60,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Run the NFS-aware Colab orchestrator directly on the model worker."""
     reject_multirole_colab(job)
     session = f"rtseg-{job.name[-12:]}"
-    if tasks:
-        data = metadata(job)
-        # The NFS orchestrator reads the model subset from job.json; keep the original
-        # request so the result manifest still describes every requested model.
-        data.setdefault("requested_models", data.get("models", []))
-        data["models"] = tasks
-        (job / "job.json").write_text(json.dumps(data, indent=2))
     command = [REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
                str(job), "--session", session, "--gpu", COLAB_GPU,
                "--app-root", REMOTE_APP_ROOT, "--model-root", REMOTE_MODEL_ROOT,
-               "--runtime-root", REMOTE_RUNTIME_ROOT, "--colab", COLAB_CLI]
+               "--runtime-root", REMOTE_RUNTIME_ROOT, "--colab", COLAB_CLI, *(["--tasks", *tasks] if tasks else [])]
     log = job / "colab-orchestrator.log"
     progress_file = job / "colab-progress.json"
     with log.open("w") as output:
-        process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, text=True)
+        process = subprocess.Popen(command, env=model_environment(), stdout=output, stderr=subprocess.STDOUT, text=True)
         while process.poll() is None:
             progress = None
             detail = "Colab GPU segmentation orchestrated on model worker"
@@ -1393,34 +1474,57 @@ def is_empty_prediction(exc: Exception) -> bool:
     message = str(exc)
     return any(marker in message for marker in EMPTY_PREDICTION_MARKERS)
 
-def conversion_notes(job: Path) -> list[str]:
-    """Surface converter omissions from retained local/SSH/Colab worker logs."""
-    notes = []
-    for path in sorted(job.glob("*.log")):
+def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
+    """Converter notes from retained local/SSH/Colab worker logs.
+
+    Returns structures dropped from a non-empty mask, then one line per model listing the structures
+    it did not predict. Only the first kind belongs in the job status line.
+    """
+    notes = {}
+    # Only a task's last attempt counts: a newer log or a stall retry replaces what the task reported before.
+    for path in sorted(job.glob("*.log"), key=lambda path: path.stat().st_mtime):
+        notes.pop(path.stem, None)
         with path.open(errors="replace") as log:
             for line in log:
+                if line.startswith("Automatic stall retry "):
+                    notes.pop(path.stem, None)
                 if not line.startswith("RTSTRUCT_CONVERSION_NOTE "):
                     continue
                 try:
                     record = json.loads(line.removeprefix("RTSTRUCT_CONVERSION_NOTE "))
                     model = record["output"].removesuffix("_RTSTRUCT.dcm")
+                    omitted, absent = notes.setdefault(model, ([], []))
                     for roi in record["omitted_rois"]:
-                        note = (f"{model}: omitted ROI {roi['name']} ({int(roi['voxels'])} voxels; "
-                                f"{roi['reason']}).")
-                        if note not in notes:
-                            notes.append(note)
+                        voxels, name = int(roi["voxels"]), str(roi["name"])
+                        if roi["reason"] == "the model wrote no mask":  # Not a finding: the structure is unknown.
+                            target, entry = omitted, f"{model}: the model wrote no mask for {name}."
+                        elif voxels == 0:
+                            target, entry = absent, name
+                        else:
+                            target, entry = omitted, f"{model}: omitted ROI {name} ({voxels} voxels; {roi['reason']})."
+                        if entry not in target:
+                            target.append(entry)
                 except (ValueError, KeyError, TypeError, AttributeError):
                     logger.warning("Could not parse an RTSTRUCT conversion note in %s", path.name)
-    return notes
+    return ([note for _, (omitted, _) in sorted(notes.items()) for note in omitted],
+            [f"{model}: not present in the prediction: {', '.join(absent)}."
+             for model, (_, absent) in sorted(notes.items()) if absent])
 
 def finalize_results(job: Path, empty=()):
-    results = sorted((job / "output").glob("*.dcm"))
     empty = list(empty)
+    clear_staging(job)
+    # Only the structure set and its export record go: an empty run's own lesion tables, maps and
+    # provenance are results, and reset_task_output already removed anything from an earlier run.
+    excluded = {name for task in empty for name in (f"{task}_RTSTRUCT.dcm", f"{task}_RTSTRUCT.dcm.orientation.json")}
+    def include(path):
+        staged = any(part.startswith(".rtstruct-partial-") for part in path.parts)
+        return not staged and path.name not in excluded
+    results = sorted(path for path in (job / "output").glob("*.dcm") if include(path))
     report_path = job / "output/report" / (REPORT_TASK + ".json")
     report = json.loads(report_path.read_text()) if report_path.is_file() else None
     if not results and not empty and report is None:
         raise RuntimeError("Worker completed without producing an RTSTRUCT file")
-    omissions = conversion_notes(job)
+    omissions, absent = conversion_notes(job)
     if "biomedparse_prompted" in empty:
         sidecar = job / "output" / biomedparse_artifact_names("biomedparse_prompted")[0]
         if sidecar.is_file():
@@ -1437,7 +1541,7 @@ def finalize_results(job: Path, empty=()):
     declared = [output / name for task in metadata(job).get("models", [])
                 for name in (*prostate_artifact_names(task), *gtrc_artifact_names(task), *biomedparse_artifact_names(task))
                 if (output / name).is_file()]
-    artifacts = sorted(set(results + sidecars + nested + declared))
+    artifacts = sorted(path for path in set(results + sidecars + nested + declared) if include(path))
     if any(path.is_symlink() or output.resolve() not in path.resolve().parents for path in artifacts):
         raise ValueError("Result artifacts must be files inside the output directory")
     if sum(path.stat().st_size for path in artifacts) > MAX_RESULT_BYTES:
@@ -1447,10 +1551,10 @@ def finalize_results(job: Path, empty=()):
         members.append(("NO_STRUCTURES_FOUND.txt",
                         ("These models ran to completion but found no structures in the selected series, "
                          "so no RTSTRUCT was created for them:\n" + "".join(f"- {name}\n" for name in empty)).encode()))
-    if omissions:
-        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions) + "\n").encode()))
+    if omissions or absent:
+        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions + absent) + "\n").encode()))
     record = metadata(job)
-    manifest_notes = list(record.get("postprocess_notes", [])) + omissions
+    manifest_notes = list(record.get("postprocess_notes", [])) + omissions + absent
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
@@ -1484,7 +1588,7 @@ def finalize_results(job: Path, empty=()):
     notes = metadata(job).get("postprocess_notes", []) + omissions
     if notes: detail += "; " + "; ".join(notes)
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
-                  conversion_notes=omissions)
+                  conversion_notes=omissions + absent)
 
 def manifest_catalog(models) -> dict:
     """Descriptive model fields for the result manifest, from static metadata and the cached catalog.
@@ -1509,7 +1613,8 @@ def note_prostate_not_cropped(job: Path, reason: str):
     save_metadata(job, postprocess_notes=metadata(job).get("postprocess_notes", []) + [note])
 
 def postprocess_prostate_crop(job: Path):
-    save_metadata(job, detail="Cropping total CT + RTSTRUCT to prostate ±15 cm", progress=None)
+    save_metadata(job, detail="Cropping CT + RTSTRUCT to prostate ±15 cm", progress=None)
+    shutil.rmtree(job / "output" / "prostate_sbrt_crop", ignore_errors=True)  # a retry reruns the crop
     ct_files, _ = discover_dicom(job / "input")
     try:
         crop_ct_rtstruct(ct_files, [job / "output" / "total_RTSTRUCT.dcm"],
@@ -1961,15 +2066,19 @@ def process(job: Path):
         if WORKER_MODE == "auto":
             prior = metadata(job)
             if prior.get("fallback_reason") == "gpu_oom":
-                unsupported = [name for name in tasks_to_run if not task_uses_remote(name) and not colab_capable(name)]
+                # The worker GPU settled some tasks before it ran out of memory; one of these without a file was empty.
+                done = prior.get("completed_models", [])
+                local_tasks = [name for name in tasks_to_run if not task_uses_remote(name)]
+                empty += [name for name in local_tasks if name in done and not task_result(job, name).is_file()]
+                pending = [name for name in local_tasks if name not in done]
+                unsupported = [name for name in pending if not colab_capable(name)]
                 if unsupported:
                     raise RuntimeError("Worker GPU previously ran out of memory, but these models are not "
                                        f"validated for Colab: {', '.join(unsupported)}")
                 save_metadata(job, status="transferring",
                               detail="Resuming Colab fallback after previously confirmed worker GPU OOM",
                               progress=0, execution_backend="colab")
-                local_tasks = [name for name in tasks_to_run if not task_uses_remote(name)]
-                if local_tasks: run_colab_job_on_nfs_worker(job, tasks=local_tasks, finalize=False)
+                if pending: run_colab_job_on_nfs_worker(job, tasks=pending, finalize=False)
                 for index, task in enumerate(tasks_to_run, 1):
                     if task_uses_remote(task): run_completed_task(task, index)
                 finalize_results(job, empty)
@@ -2044,7 +2153,7 @@ def process(job: Path):
         for i,task in enumerate(tasks_to_run,1):
             run_completed_task(task, i, remote=remote)
         save_metadata(job,status="retrieving",detail="Retrieving RTSTRUCT results from GPU worker",progress=None)
-        recover_remote_results(job, remote)
+        recover_remote_results(job, remote, finished=[task for task in tasks_to_run if task not in empty])
         finalize_results(job, empty)
     except Exception as exc:
         report_job = REPORT_TASK in metadata(job).get("models", [])
@@ -2059,7 +2168,7 @@ def process(job: Path):
         save_metadata(job,status="failed",detail="Processing failed",error=str(exc), **changes)
 
 @app.get("/",response_class=HTMLResponse)
-def home(): return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+def home(): return FileResponse(STATIC_DIR / "index.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 def enabled_external_models():
     """ENABLED_EXTERNAL_MODELS plus one model name per line in ENABLED_MODELS_FILE ('#' comments allowed)."""
@@ -2183,10 +2292,9 @@ def build_catalog():
     code="from totalsegmentator.map_to_binary import class_map,commercial_models; import json, importlib.util; C=__import__('totalsegmentator.map_tasks_config',fromlist=['TASK_CONFIGS']).TASK_CONFIGS if importlib.util.find_spec('totalsegmentator.map_tasks_config') else None; print(json.dumps({'tasks':sorted(t for t in class_map if C is None or t in C),'licensed':list(commercial_models)}))"
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
-            cp=subprocess.run([LOCAL_PYTHON,"-c",code],capture_output=True,text=True,timeout=20,check=True)
+            cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True)
         elif WORKER_MODE in {"ssh", "colab"}:
-            command=f"{shlex.quote(REMOTE_PYTHON)} -c {shlex.quote(code)}"
-            cp=subprocess.run(["ssh",WORKER,command],capture_output=True,text=True,timeout=20,check=True)
+            cp=subprocess.run(remote_command(REMOTE_PYTHON,"-c",code),capture_output=True,text=True,timeout=20,check=True)
         else:
             raise RuntimeError("Colab runtimes are provisioned only while processing jobs")
         remote=json.loads(cp.stdout.strip().splitlines()[-1]); licensed=set(remote["licensed"])
@@ -2196,7 +2304,7 @@ def build_catalog():
     preflight = {}
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
-            environment = os.environ.copy()
+            environment = model_environment()
             app_root = REMOTE_APP_ROOT if COLAB_ORCHESTRATOR == "nfs" else str(Path(LOCAL_RUNNER).parent)
             python = REMOTE_PYTHON if COLAB_ORCHESTRATOR == "nfs" else LOCAL_PYTHON
             environment.setdefault("RTSEG_APP_ROOT", app_root)
@@ -3139,8 +3247,10 @@ async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(.
 @app.get("/api/jobs/{jid}")
 @app.get("/api/v1/jobs/{jid}", tags=["automation"])
 def get_job(jid: str):
-    if not re.fullmatch(r"[A-Za-z0-9-]+",jid): raise HTTPException(404)
-    return metadata(BASE/jid)
+    if (not re.fullmatch(r"[A-Za-z0-9-]+", jid) or len(jid) > 128
+            or (BASE / jid).is_symlink() or (BASE / jid / "job.json").is_symlink()):
+        raise HTTPException(404)
+    return dict(metadata(BASE/jid), target_builds=len(targets.states(BASE/jid)))
 
 @app.get("/api/v1/jobs/{jid}/log", tags=["automation"])
 def get_job_log(jid: str, task: str | None = None, lines: int = 40):
@@ -3195,7 +3305,8 @@ def retry_job(jid: str):
         if data.get("status") != "failed": raise HTTPException(409,"Only failed jobs can be retried")
         if not input_manifest_complete(job, data):
             raise HTTPException(409,"The retained input series is unavailable or incomplete; upload it again")
-        reset_job_output(job, data)
+        try: reset_job_output(job, data)
+        except ValueError as exc: raise HTTPException(409, str(exc)) from exc
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
                       recovery_count=int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
@@ -3254,13 +3365,49 @@ def view_report(jid: str):
                         headers={"Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'"})
 
 
-def remote_worker_reachable():
+# Every runner uses the first GPU that CUDA offers it. An nvidia-smi failure must not look like a lost worker.
+WORKER_PROBE = ('gpu=${CUDA_VISIBLE_DEVICES%%,*}; timeout 3 nvidia-smi --query-gpu=memory.free,memory.total '
+                '--format=csv,noheader,nounits -i "${gpu:-0}" 2>/dev/null || true')
+WORKER_PROBE_TTL, WORKER_PROBE_WAIT, WORKER_PROBE_KEEP = 20, 1.5, 120
+WORKER_PROBE_LIMIT = 8  # A little above the time limit in probe_worker, which a stuck SSH process can outlast.
+worker_probe_pool = ThreadPoolExecutor(1, thread_name_prefix="worker-probe")
+worker_probe_lock = threading.Lock()
+worker_probe = {"future": None, "started": 0, "last": None}
+
+
+def probe_worker():
+    """(reachable, free MiB, total MiB) of the SSH worker, in one bounded call."""
     try:
-        check = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3",
-                                WORKER, "true"], capture_output=True, timeout=5)
-        return check.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+        check = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", WORKER, WORKER_PROBE],
+                               capture_output=True, text=True, timeout=6)
+    except Exception:
+        return False, None, None
+    if check.returncode:
+        return False, None, None
+    try:
+        free, total = map(int, check.stdout.split(","))
+        return True, free, total
+    except Exception:
+        return True, None, None
+
+
+def remote_worker_status():
+    """The latest probe. While a recent answer exists, a slow worker holds the caller only briefly.
+    A probe that outlasts WORKER_PROBE_LIMIT counts as no answer, and no other starts until it ends."""
+    now = time.monotonic()
+    with worker_probe_lock:
+        future = worker_probe["future"]
+        if future is None or future.done() and now - worker_probe["started"] > WORKER_PROBE_TTL:
+            if future is not None:
+                worker_probe["last"] = worker_probe["started"], future.result()
+            future = worker_probe_pool.submit(probe_worker)
+            worker_probe.update(future=future, started=now)
+        last, deadline = worker_probe["last"], worker_probe["started"] + WORKER_PROBE_LIMIT
+    recent = last is not None and now - last[0] < WORKER_PROBE_KEEP
+    remaining = max(0, deadline - now)
+    wait([future], min(WORKER_PROBE_WAIT, remaining) if recent else remaining)
+    if future.done(): return future.result()
+    return last[1] if recent and time.monotonic() < deadline else (False, None, None)
 
 
 @app.get("/api/config")
@@ -3271,27 +3418,29 @@ def config():
             "version": app.version, "report_task": REPORT_TASK}
 
 
+def answers(command, timeout):
+    try: return subprocess.run(command, capture_output=True, text=True, timeout=timeout).returncode == 0
+    except (OSError, subprocess.SubprocessError): return False
+
+
 @app.get("/api/v1/health", tags=["automation"])
 def health():
     worker_ok = True
     detail = "local worker runtime"
+    free_mb, total_mb = None, None
     if WORKER_MODE == "ssh":
-        worker_ok = remote_worker_reachable()
+        worker_ok, free_mb, total_mb = remote_worker_status()
         detail = WORKER
     if WORKER_MODE == "colab":
-        command = (["ssh", WORKER, str(Path.home() / ".local/bin/colab"), "--auth=oauth2", "sessions"]
-                   if COLAB_ORCHESTRATOR == "worker" else colab_command("sessions"))
-        check = subprocess.run(command, capture_output=True, text=True, timeout=20)
-        colab_ok = check.returncode == 0
-        worker_ok = colab_ok
+        worker_ok = answers(remote_command(str(Path.home() / ".local/bin/colab"), "--auth=oauth2", "sessions")
+                            if COLAB_ORCHESTRATOR == "worker" else colab_command("sessions"), 20)
         detail = f"Colab {COLAB_GPU} via {COLAB_AUTH} authentication"
     if WORKER_MODE == "auto":
-        local = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True, timeout=10)
-        colab_check = subprocess.run(colab_command("sessions"), capture_output=True, text=True, timeout=20)
-        worker_ok = local.returncode == 0 and colab_check.returncode == 0
+        worker_ok = answers(["nvidia-smi", "-L"], 10) and answers(colab_command("sessions"), 20)
         detail = f"worker GPU first; Colab {COLAB_GPU} fallback on GPU OOM"
-    free_mb, total_mb = gpu_memory_mb() if WORKER_MODE in {"local", "auto"} else (None, None)
-    remote_ok = remote_worker_reachable() if REMOTE_GPU_TASKS and WORKER_MODE != "ssh" else (worker_ok if WORKER_MODE == "ssh" else None)
+    if WORKER_MODE in {"local", "auto"}:
+        free_mb, total_mb = gpu_memory_mb()
+    remote_ok = remote_worker_status()[0] if REMOTE_GPU_TASKS and WORKER_MODE != "ssh" else (worker_ok if WORKER_MODE == "ssh" else None)
     with catalog_flag_lock:
         catalog_health = {"catalog_built_at": catalog_state["built"] or None,
                           "catalog_refreshing": catalog_state["refreshing"],
@@ -3305,14 +3454,17 @@ def health():
 REMOTE_CLEANUP_QUEUE = ".remote-cleanup-pending.json"
 
 
-def retry_remote_cleanup(additions=()):
+def queued_remote_cleanup():
+    try: pending = json.loads((BASE / REMOTE_CLEANUP_QUEUE).read_text())
+    except (OSError, ValueError): pending = []
+    return [p for p in pending if isinstance(p, str)]
+
+
+def retry_remote_cleanup():
     """Remove worker copies of expired jobs; keep failures queued for the next hourly pass."""
     queue = BASE / REMOTE_CLEANUP_QUEUE
-    try: pending = json.loads(queue.read_text())
-    except (OSError, ValueError): pending = []
-    pending = list(dict.fromkeys([p for p in pending if isinstance(p, str)] + list(additions)))
     remaining = []
-    for remote in pending:
+    for remote in queued_remote_cleanup():
         try: subprocess.run(remote_command("rm", "-rf", "--", remote), check=True, timeout=REMOTE_CLEANUP_TIMEOUT_SECONDS)
         except (subprocess.SubprocessError, OSError):
             logger.warning("Worker copy %s of an expired job is still present; retrying next hour", remote)
@@ -3325,18 +3477,35 @@ def retry_remote_cleanup(additions=()):
 # never races those paths; a stuck active job is first recovered or failed by the watchdog.
 ACTIVE_JOB_STATUSES = {'staging', 'queued', 'transferring', 'processing', 'retrieving'}
 EXPIRED_DIR = '.expired'
+# Names from new_job_id and the two upload routes. Such a folder may lack its JSON file after an interruption.
+RETENTION_NAME = re.compile(r'((upload|session)-)?\d{8}-\d{6}-[0-9a-f-]+')
+
+
+def remove_expired(job, data):
+    """Queue the worker copy before deleting, so that an interruption cannot leave it behind."""
+    if data.get("remote_cleanup_pending") or data.get("remote_results_retained"):
+        queue = BASE / REMOTE_CLEANUP_QUEUE
+        incoming = queue.with_name(queue.name + ".incoming")
+        incoming.write_text(json.dumps(list(dict.fromkeys([*queued_remote_cleanup(), f"{REMOTE_BASE}/{job.name}"]))))
+        incoming.replace(queue)
+    shutil.rmtree(job, ignore_errors=True)
 
 
 def cleanup_once():
     cutoff=time.time()-RETENTION_HOURS*3600
-    expired_remote = []
     expired = BASE / EXPIRED_DIR
     if expired.is_dir():  # leftovers from an interrupted earlier pass
-        for leftover in expired.iterdir(): shutil.rmtree(leftover, ignore_errors=True)
+        for leftover in expired.iterdir():
+            try: data = metadata(leftover)
+            except HTTPException: data = {}
+            try: remove_expired(leftover, data)
+            except Exception: pass
     for job in BASE.iterdir():
         fd = None
         try:
             if not job.is_dir() or job.is_symlink() or job.name.startswith("."): continue
+            # PORTAL_DATA can also hold settings, quotations or scratch. Only jobs and uploads expire.
+            if not RETENTION_NAME.fullmatch(job.name) and not (job / "job.json").is_file(): continue
             is_session = job.name.startswith("session-")
             if is_session:
                 fd = os.open(job, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -3356,22 +3525,29 @@ def cleanup_once():
                         if data.get("status") in ACTIVE_JOB_STATUSES: continue
                         expired.mkdir(exist_ok=True)
                         target = expired / job.name
-                        job.rename(target)
+                        with targets.lock:
+                            targets.cancel(job)
+                            job.rename(target)
                     job = target
-                if data.get("remote_cleanup_pending") or data.get("remote_results_retained"):
-                    expired_remote.append(f"{REMOTE_BASE}/{job.name}")
-                shutil.rmtree(job)
+                remove_expired(job, data)
         except Exception: pass
         finally:
             if fd is not None: os.close(fd)
-    if expired_remote or (BASE / REMOTE_CLEANUP_QUEUE).exists():
-        retry_remote_cleanup(expired_remote)
+    if (BASE / REMOTE_CLEANUP_QUEUE).exists():
+        retry_remote_cleanup()
 
 
 def cleanup_loop():
     while True:
-        cleanup_once()
+        try: cleanup_once()
+        except Exception: logger.exception("Retention cleanup failed; trying again in an hour")
         time.sleep(3600)
+
+def recoverable_job(job):
+    """Recovery builds worker paths from the folder name, so it accepts only names a job can have."""
+    return (job.is_dir() and not job.name.startswith("upload-")
+            and re.fullmatch(r"[A-Za-z0-9-]+", job.name) is not None)
+
 
 def recover_interrupted_jobs(candidates=None, *, orphaned=False):
     """Requeue interrupted jobs when their retained input permits a safe rerun."""
@@ -3380,7 +3556,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
     with submission_lock, queue_guard:
         interrupted = []
         for job in (BASE.iterdir() if candidates is None else candidates):
-            if not job.is_dir() or job.name.startswith(("upload-", ".")):
+            if not recoverable_job(job):
                 continue
             try:
                 data = metadata(job)
@@ -3437,8 +3613,8 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 remote = f"{REMOTE_BASE}/{job.name}"
                 if WORKER_MODE == "colab":
                     session = f"rtseg-{job.name[-12:]}"
-                    subprocess.run(["ssh", WORKER, str(Path.home() / ".local/bin/colab"),
-                                    "--auth=oauth2", "stop", "-s", session], timeout=60)
+                    subprocess.run(remote_command(str(Path.home() / ".local/bin/colab"),
+                                                  "--auth=oauth2", "stop", "-s", session), timeout=60)
                 if WORKER_MODE == "ssh" and REPORT_TASK in data.get("models", []):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
@@ -3447,7 +3623,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:
-                    subprocess.run(["ssh", WORKER, "rm", "-rf", remote], timeout=30)
+                    subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=30)
             elif not active_remote and not is_tool and WORKER_MODE in {"auto", "colab"} and COLAB_ORCHESTRATOR == "nfs":
                 session = f"rtseg-{job.name[-12:]}"
                 subprocess.run(colab_command("stop", "-s", session), timeout=60,
@@ -3461,10 +3637,15 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 continue
             if has_input and recovery_count <= 3:
                 completed = data.get("completed_models", [])
-                if not completed or (REPORT_TASK in data.get("models", []) and REPORT_TASK not in completed):
-                    reset_job_output(job, data)
-                elif data.get("current_task") in data.get("models", []) and data["current_task"] not in completed:
-                    reset_task_output(job, data["current_task"])
+                try:
+                    if not completed or (REPORT_TASK in data.get("models", []) and REPORT_TASK not in completed):
+                        reset_job_output(job, data)
+                    elif data.get("current_task") in data.get("models", []) and data["current_task"] not in completed:
+                        reset_task_output(job, data["current_task"])
+                except ValueError as exc:
+                    save_metadata(job, status="failed", detail="Processing failed", error=str(exc),
+                                  recovery_count=recovery_count, interrupted_status=previous_status)
+                    continue
                 reason = "worker stopped unexpectedly" if orphaned else "service interruption"
                 save_metadata(job,status="queued",detail=f"Restarting after {reason} ({recovery_count}/3)",
                               error=None,progress=0,model_index=0,recovery_count=recovery_count,
@@ -3504,7 +3685,7 @@ def watchdog_once(now=None):
     with submission_lock, queue_guard:
         orphaned = []
         for job in BASE.iterdir():
-            if not job.is_dir() or job.name.startswith(('upload-', '.')): continue
+            if not recoverable_job(job): continue
             try:
                 data = metadata(job)
                 if data.get('status') not in {'staging', 'queued', 'transferring', 'processing', 'retrieving'}: continue
@@ -3536,6 +3717,7 @@ def watchdog_loop():
 
 @app.on_event("startup")
 def startup():
+    targets.recover(BASE)
     refresh_catalog_in_background()  # Warm the catalog; log and expose any initial failure.
     recover_interrupted_jobs()
     threading.Thread(target=cleanup_loop,daemon=True).start()
@@ -3546,3 +3728,4 @@ def startup():
 @app.on_event("shutdown")
 def stop_watchdog():
     watchdog_stop.set()
+    targets.shutdown()

@@ -108,10 +108,13 @@ const DicomUI = (() => {
     }
     return result;
   }
+  function roiLabel(roi) {
+    return [roi.name, roi.dicom_type, roi.partial && 'partial'].filter(Boolean).join(' · ');
+  }
   class Viewer {
-    constructor(host, {overlays = false, onMetadata = null} = {}) {
+    constructor(host, {overlays = false, onMetadata = null, modelTitle = name => name} = {}) {
       this.host = host; this.overlays = overlays; this.view = {zoom:1, x:0, y:0};
-      this.onMetadata = onMetadata;
+      this.onMetadata = onMetadata; this.modelTitle = modelTitle;
       this.standard = true;
       this.visible = new Set(); this.image = null; this.paths = []; this.token = 0;
       // Decoded RGBA estimate plus compressed transfer bytes; nothing is persisted.
@@ -197,7 +200,9 @@ const DicomUI = (() => {
       for (const task of this.active.values()) task.controller.abort();
       this.active.clear(); this.retryAt.clear(); this.prefetched.clear(); this.images.clear(); this.contours.clear(); this.settled = false;
     }
-    async load(base, retry = false) {
+    async load(base, retry = false, buildId = null) {
+      this.pendingBuild = buildId;
+      if (buildId) this.el('search').value = '';
       this.clearRequests(); const token = ++this.token;
       this.controller = new AbortController(); this.base = base; this.info = null; this.image = null; this.paths = [];
       this.displayed = null; this.shownContourKey = null; this.contourState = 'ready'; this.rois = []; this.visible.clear(); this.direction = 1; this.metadataRetry = 0;
@@ -415,8 +420,57 @@ const DicomUI = (() => {
       this.el('overlays').hidden = !this.overlays;
       this.el('empty').textContent = this.info.contours_state === 'failed' ? `Contours unavailable: ${this.info.contours_error || 'index failed'}. Use Retry viewer to try again.` :
         this.contoursBuilding() ? 'Contours loading…' : this.rois.length ? '' : 'No RTSTRUCT structures are available for this job.';
-      this.el('groups').innerHTML = this.info.structure_sets.map(s => `<details open><summary>${escape(s.model)} <span class="muted">· ${escape(s.label)} · ${s.rois.length} ROI${s.rois.length === 1 ? '' : 's'}</span></summary>${s.rois.map(r => `<div class="roi-row" data-search="${escape((s.model+' '+r.name).toLowerCase())}"><label><input type="checkbox" data-roi="${escape(r.key)}" checked><span class="swatch" style="background:${color(r.color)}" aria-hidden="true"></span><span>${escape(r.name)}</span></label><button type="button" data-jump="${escape(r.key)}" aria-label="Jump to middle slice of ${escape(r.name)}" ${middleSlice(r) === null ? 'disabled title="No matching source slices"' : ''}>Jump to</button></div>`).join('')}</details>`).join('');
+      this.el('groups').replaceChildren(...this.info.structure_sets.map(set => {
+        const group = document.createElement('details');
+        group.open = true;
+        group.dataset.build = set.build_id || '';
+        const summary = document.createElement('summary');
+        const title = set.build_id ? set.label : [this.modelTitle(set.model), set.label].filter(Boolean).join(' · ');
+        if (!set.build_id) summary.title = set.model;
+        if (set.overlay_status === 'failed') {
+          summary.textContent = title + ' · Overlay failed';
+          summary.dataset.search = [title, set.model].join(' ').toLowerCase();
+          summary.className = 'target-warning';
+        } else {
+          summary.textContent = title + ' · ' + set.rois.length + (set.rois.length === 1 ? ' ROI' : ' ROIs');
+        }
+        group.append(summary);
+        for (const roi of set.rois) {
+          const row = document.createElement('div');
+          row.className = 'roi-row';
+          row.dataset.search = [title, set.model, roi.name].join(' ').toLowerCase();
+          const label = document.createElement('label');
+          const check = document.createElement('input');
+          check.type = 'checkbox';
+          check.dataset.roi = roi.key;
+          const swatch = document.createElement('span');
+          swatch.className = 'swatch';
+          swatch.style.background = color(roi.color);
+          swatch.setAttribute('aria-hidden','true');
+          const name = document.createElement('span');
+          name.textContent = roiLabel(roi);
+          if (roi.partial) name.className = 'target-warning';
+          label.append(check, swatch, name);
+          const jump = document.createElement('button');
+          jump.type = 'button';
+          jump.dataset.jump = roi.key;
+          jump.textContent = 'Jump to';
+          jump.setAttribute('aria-label', 'Jump to middle slice of ' + roiLabel(roi));
+          jump.disabled = middleSlice(roi) === null;
+          if (jump.disabled) jump.title = 'No matching source slices';
+          row.append(label, jump);
+          group.append(row);
+        }
+        return group;
+      }));
       this.syncROIs(); this.filterROIs();
+      if (this.pendingBuild) {
+        const group = [...this.el('groups').children].find(item => item.dataset.build === this.pendingBuild);
+        if (group) {
+          this.pendingBuild = null;
+          group.querySelector('summary').focus();
+        }
+      }
     }
     syncROIs() {
       this.el('groups').querySelectorAll('[data-roi]').forEach(el => { el.checked = this.visible.has(el.dataset.roi); });
@@ -431,6 +485,6 @@ const DicomUI = (() => {
     }
     destroy() { ++this.token; this.clearRequests(); this.info = null; this.image = null; this.displayed = null; this.paths = []; this.rois = []; this.resize.disconnect(); this.host.replaceChildren(); }
   }
-  return {Viewer, LRU, prefetchIndices, displayOrientation, directionLabel, orientationMarkers, imageTransform, pixelToScreen, screenToPixel, zoomAt, visibility, setVisible, middleSlice};
+  return {Viewer, roiLabel, LRU, prefetchIndices, displayOrientation, directionLabel, orientationMarkers, imageTransform, pixelToScreen, screenToPixel, zoomAt, visibility, setVisible, middleSlice};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DicomUI;

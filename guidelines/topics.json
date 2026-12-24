@@ -1,0 +1,801 @@
+[
+  {
+    "id": "prostate-intact",
+    "site": "Prostate",
+    "setting": "Intact",
+    "description": "Prostate and seminal vesicle targets in primary treatment.",
+    "search_strategies": [
+      {
+        "name": "Intact",
+        "query": "((prostat*[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND (contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti])) NOT (bed[ti] OR postoperativ*[ti] OR postprostatectomy[ti] OR prostatectomy[ti] OR nodal[ti] OR lymph[ti] OR organs at risk[ti]) OR (prostat*[ti] AND (guideline*[ti] OR recommendation*[ti] OR consensus[ti]) AND ((radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) OR brachytherapy[ti]) AND (delineat*[tiab] OR contour*[tiab] OR target volume*[tiab])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(prostat*[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "(prostat*[ti] AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]))))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml",
+      "https://www.sabr.org.uk/"
+    ],
+    "current_sources": [
+      "pmid-42946126",
+      "pmid-16797094",
+      "pmid-29628205",
+      "pmid-35341986",
+      "pmid-29496279",
+      "pmid-40154847",
+      "pmid-42526651",
+      "pmid-41314142",
+      "pmid-43112873",
+      "pmid-42486233",
+      "pmid-42399065",
+      "pmid-34926247",
+      "pmid-31668515",
+      "pmid-31276989",
+      "pmid-21199428",
+      "web-318010d24abf4711",
+      "web-83b07e56d7eb1f3b",
+      "web-d2e33ea8203f2e90",
+      "web-7686e95872ef4e36",
+      "pmid-22141598",
+      "pmid-32995575",
+      "web-0edd49153d65ceb4",
+      "web-36929ab2f0da9c8d",
+      "pmid-43051708"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml",
+      "https://www.sabr.org.uk/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Intact",
+        "digest": "93efe7f1c1dfc7bbf7b03278f58c5547bd3239e323feddc5772e49c2f4354d2c"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "4c544f54ea5f63891de6afaf361465490ae9208cddd45545e01f8f29d9c863c6"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "58f003a3c70b4424e9d9f9ba491ce20ce51c087f0ead42e2636e5441e37e6739"
+      }
+    ],
+    "strategies_digest": "9266a2bfb78f60edffaa33558483788d30fb147b39e2c4baf899c06dc6410c0d",
+    "index_pages_digest": "4bbcc614284e71e1b99620f748187942a03eb306ff300dfbf3fcc2ff2d8dabb2"
+  },
+  {
+    "id": "prostate-bed",
+    "site": "Prostate",
+    "setting": "Postoperative",
+    "description": "Prostate bed after prostatectomy.",
+    "search_strategies": [
+      {
+        "name": "Postoperative",
+        "query": "((prostat*[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND (bed[ti] OR fossa[ti] OR postoperativ*[ti] OR postprostatectomy[ti] OR prostatectomy[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (bed[ti] OR fossa[ti]))) OR (prostat*[ti] AND (post-prostatectomy[ti] OR postprostatectomy[ti] OR postoperative[ti]) AND (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) AND consensus[ti]))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(prostat*[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (prostatectom*[tiab] OR postprostatectom*[tiab] OR bed[tiab] OR postoperativ*[tiab] OR salvage[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "(prostat*[ti] AND (bed[ti] OR prostatectom*[ti] OR postprostatectom*[ti] OR postoperative[ti] OR salvage[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR (prostat*[tiab] AND (prostatectom*[tiab] OR bed[tiab]) AND (target volume*[ti] OR anatomic boundaries[ti]) AND (consensus[tiab] OR \"Consensus\"[mh] OR guideline*[tiab]))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml"
+    ],
+    "current_sources": [
+      "pmid-37251620",
+      "pmid-33186618",
+      "pmid-37633499",
+      "pmid-37729971",
+      "pmid-19394158",
+      "pmid-17706307",
+      "pmid-41314142",
+      "frogg-prostate-bed-2025",
+      "web-078ba3a8c20fbcc5",
+      "pmid-42276876"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Postoperative",
+        "digest": "451c74301b1ac415417eafe96c00452a20cfb017f55fa530c2f859ac6e010972"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "63f25103dc727fa23eafeaf5988781fb73ee09554642632814f5cf8fed5d7d23"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "f40786b4093809df3d9ce71cd7c6b7f76e47336c0ba507bc36cdb55f7aa81c0e"
+      }
+    ],
+    "strategies_digest": "6386d6d6291655d45d645cfbcb56609e1f20a159c16ea033b979a932076ed846",
+    "index_pages_digest": "34e7dcc66c4c5805ab4f0b611be24334ba7c135968f0101b49002441510b1b6d"
+  },
+  {
+    "id": "prostate-recurrence",
+    "site": "Prostate",
+    "setting": "Local recurrence",
+    "description": "Macroscopic local recurrence after prostatectomy or radiotherapy.",
+    "search_strategies": [
+      {
+        "name": "Local recurrence",
+        "query": "(prostat*[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND (recurren*[ti] OR salvage[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (macroscopic[ti] OR local[ti])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(prostat*[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (recurren*[tiab] OR relapse*[tiab] OR salvage[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "(prostat*[ti] AND (recurren*[ti] OR relapse*[ti] OR salvage[ti] OR reirradiation[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]))))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml",
+      "https://www.sabr.org.uk/"
+    ],
+    "current_sources": [
+      "pmid-37808453",
+      "pmid-41289930",
+      "pmid-40822090",
+      "pmid-34560186",
+      "frogg-prostate-bed-2025",
+      "pmid-33965893",
+      "pmid-42276876"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml",
+      "https://www.sabr.org.uk/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Local recurrence",
+        "digest": "9b14a8db3095fc90a63b86e46525296a9d1ec3b463ee7037e7cd56618ca08878"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "6ebd962fc4d1f6235163c58edc33e1ec4a356628d4ad75e8f6fadfda5a1925f8"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "1ffb92de2e578c2e9ce7947c8891035ea3b6181bb3b7c641baf9798cd65fbc62"
+      }
+    ],
+    "strategies_digest": "344daa721835300a8dec1a40b544b01103aa5099a29188e047623aaa3a1244ef",
+    "index_pages_digest": "4bbcc614284e71e1b99620f748187942a03eb306ff300dfbf3fcc2ff2d8dabb2"
+  },
+  {
+    "id": "prostate-nodes",
+    "site": "Prostate",
+    "setting": "Nodes",
+    "description": "Pelvic nodes before or after prostatectomy and para-aortic extension.",
+    "search_strategies": [
+      {
+        "name": "Nodes",
+        "query": "(prostat*[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND (nodal[ti] OR node*[ti] OR para-aortic[ti] OR pelvic[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) OR (atlas[ti] OR volumes[ti])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(prostat*[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (node*[tiab] OR nodal[tiab] OR lymph*[tiab] OR para-aortic[tiab] OR paraaortic[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "(prostat*[ti] AND (oligometasta*[ti] OR nodal[ti] OR lymph node*[ti] OR node-positive[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR (prostat*[ti] AND (oligometasta*[ti] OR nodal[ti] OR lymph node*[ti] OR node-positive[ti]) AND (radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND definition[ti])"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml"
+    ],
+    "current_sources": [
+      "pmid-32861817",
+      "pmid-37506982",
+      "pmid-37201758",
+      "pmid-26104940",
+      "pmid-31177044",
+      "pmid-41314142",
+      "frogg-prostate-bed-2025",
+      "pmid-36228761",
+      "pmid-31668515",
+      "web-318010d24abf4711",
+      "web-83b07e56d7eb1f3b",
+      "web-078ba3a8c20fbcc5",
+      "pmid-32995575",
+      "pmid-42276876",
+      "web-36929ab2f0da9c8d",
+      "web-35bbbfc49c0223f5"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/prostate-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.eortc.org/guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://richtlijnendatabase.nl/richtlijn/prostaatcarcinoom/algemeen.html",
+      "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Nodes",
+        "digest": "b4c8d4d402ab79c83d3322e8ca827d58e4ae9995128b7ec97cf7224ac3a4bfa7"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "4e27537f8825c737bcee657625ea3e42951e2b05dab8db4cba7b6b2c3122fbc6"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "689cf9470477c35f7fcf83e76e4e7b2b182ee136b319aefe858040859996807e"
+      }
+    ],
+    "strategies_digest": "fde78e12a5cde814c3a63c47d8b8be8330a4a84910fef64e1d4bdaaba98155bf",
+    "index_pages_digest": "34e7dcc66c4c5805ab4f0b611be24334ba7c135968f0101b49002441510b1b6d"
+  },
+  {
+    "id": "bladder-directed",
+    "site": "Bladder",
+    "setting": "Bladder directed",
+    "description": "Whole bladder, focal tumour and postoperative bed.",
+    "search_strategies": [
+      {
+        "name": "Bladder directed",
+        "query": "((bladder[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti])) AND ((cancer[ti] OR carcinoma[ti] OR tumor*[ti] OR tumour*[ti] OR cystectomy[ti] OR adaptive[ti]))) OR (bladder[ti] AND (contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) AND (guideline[pt] OR consensus[tiab] OR recommendations[tiab])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(bladder[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((bladder[ti] OR MIBC[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR ((MIBC[tiab] OR \"Urinary Bladder Neoplasms\"[mh]) AND (radiotherap*[tiab] OR radiation therap*[tiab] OR trimodal*[tiab] OR bladder preservation[ti]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/muscle-invasive-and-metastatic-bladder-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    ],
+    "current_sources": [
+      "pmid-42744092",
+      "pmid-34118357",
+      "pmid-35691550",
+      "pmid-40839895",
+      "pmid-33384390",
+      "pmid-32461298",
+      "pmid-36517192",
+      "pmid-37286452",
+      "pmid-33118330",
+      "web-ad335803f93adf82",
+      "web-7a5e2950a4a693e0"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/muscle-invasive-and-metastatic-bladder-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Bladder directed",
+        "digest": "2691aae7ff19b25c5f59b9d262eafa29b31a553ba8c98ac05d03f25783fec792"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "d8cab9342599d37297e34d9a2b442c7d7ab6e1438d5525b9fbc24e2db77ebe1d"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "98e96666d5ee37459be66b3fe92a277cc723ce2a2a2821ea67c9af1c86d685a0"
+      }
+    ],
+    "strategies_digest": "9d34a56cb960db41ccadc017848bb116a3be17f468a71e1eeed7fd6c0a681719",
+    "index_pages_digest": "7641f14ae156de74c0865def3b5a4c2e26969d2c0350b61477eb341866676d42"
+  },
+  {
+    "id": "bladder-nodes",
+    "site": "Bladder",
+    "setting": "Nodes",
+    "description": "Elective pelvic nodes with bladder preservation or after cystectomy.",
+    "search_strategies": [
+      {
+        "name": "Nodes",
+        "query": "(((bladder[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti])) AND (nodal[ti] OR node*[ti] OR pelvic[ti] OR cystectomy[ti] OR adjuvant[ti] OR postoperativ*[ti] OR ASTRO[ti] OR planning[ti] OR delivery[ti])) OR (bladder[ti] AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) AND target volume*[tiab])) OR (bladder[ti] AND cystectomy[ti] AND (contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(bladder[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (node*[tiab] OR nodal[tiab] OR lymph*[tiab] OR pelvi*[tiab] OR cystectom*[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((bladder[ti] OR MIBC[ti]) AND (nodal[tiab] OR lymph node*[tiab] OR pelvic[tiab] OR cystectomy[tiab]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR (MIBC[ti] AND (radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti]))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/muscle-invasive-and-metastatic-bladder-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    ],
+    "current_sources": [
+      "pmid-42744092",
+      "pmid-34118357",
+      "pmid-35691550",
+      "pmid-40839895",
+      "pmid-36517192",
+      "pmid-33118330",
+      "web-ad335803f93adf82",
+      "web-35bbbfc49c0223f5",
+      "web-7a5e2950a4a693e0"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "strategies_digest": "cf88623105c0214f4d1c333a03fbd73ee61cd08c217363868709bc80bb83d43e",
+    "index_pages_digest": "7641f14ae156de74c0865def3b5a4c2e26969d2c0350b61477eb341866676d42",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://uroweb.org/guidelines",
+      "https://uroweb.org/guidelines/muscle-invasive-and-metastatic-bladder-cancer",
+      "https://www.ranzcr.com/membership-community/special-interest-groups/frogg/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/"
+    ],
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_strategies": [
+      {
+        "name": "Nodes",
+        "digest": "4a2b4f6afe2dec41fa84626ea3f68057d1a590c529fbfc69cec5b5eb0505ce55"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "bac4eb46f8bb86b1c6d47eaa4718a75b1821703b8aa8ffa676443fa70be82723"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "170968e602461865ae064aa95b057b8b4e313e573be638bf200548fc6d928662"
+      }
+    ]
+  },
+  {
+    "id": "rectum-ctv",
+    "site": "Rectum",
+    "setting": "Primary and postoperative",
+    "description": "Preoperative and postoperative clinical target volumes, including nodal subsites.",
+    "search_strategies": [
+      {
+        "name": "Primary and postoperative",
+        "query": "((((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (compartments[ti] OR planning[ti] OR volumes[ti]))) OR ((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (clinical target volume[ti] OR clinical target volumes[ti]) AND definition[ti]) OR ((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) AND (guideline*[ti] OR recommendation*[ti]) AND (postoperative[ti] OR preoperative[ti] OR adjuvant[ti] OR neoadjuvant[ti] OR ASTRO[ti]))) OR ((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (guideline*[ti] OR recommendation*[ti] OR consensus[ti]) AND ((radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) OR brachytherapy[ti]) AND (delineat*[tiab] OR contour*[tiab] OR target volume*[tiab])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(rectal[tiab] OR rectum[tiab] OR anorectal[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((rectal[ti] OR rectum[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR ((rectal[ti] OR rectum[ti]) AND mesorectal[ti] AND target volume*[ti])"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/"
+    ],
+    "current_sources": [
+      "pmid-41662929",
+      "pmid-27528121",
+      "pmid-19117696",
+      "pmid-40151044",
+      "pmid-39603501",
+      "pmid-39971233",
+      "pmid-40934606",
+      "pmid-38757077",
+      "pmid-41895479",
+      "pmid-32099912",
+      "pmid-16514383",
+      "web-cf953f9f15466874",
+      "web-4ec8346f8e3c37da",
+      "web-5a4292c0b24c8610",
+      "web-32950e439db79373",
+      "pmid-39694751",
+      "pmid-25888548",
+      "pmid-38797496",
+      "web-d844705e82848bc1",
+      "web-8940cd07eb456cf7",
+      "web-610a6cc23b8d5cab"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Primary and postoperative",
+        "digest": "3c4c86b13bdc4279933aa93bc7e170cad857047ff2a4c34a37475cc1f25684bb"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "a0ac343b19307082bf72de7fab845981467b191012960581c4a3f600175e555d"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "d7a1d00d1098de5a81dae01f7ac9f1b4f6fc34c8b2ca4662c732261a64f50aed"
+      }
+    ],
+    "strategies_digest": "d084ff1f12706423c1ed912b933a506fcd7b285c1fc092f0974cda631a151a2b",
+    "index_pages_digest": "b9e006286d2974266861bd82e5a6ecdd853e4d8e42095e193bb17a11e0978563"
+  },
+  {
+    "id": "rectum-gtv",
+    "site": "Rectum",
+    "setting": "Gross tumour",
+    "description": "Gross tumour volume and boost targets.",
+    "search_strategies": [
+      {
+        "name": "Gross tumour",
+        "query": "((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((GTV[ti] OR gross target[ti] OR gross tumor[ti] OR gross tumour[ti] OR boost[ti] OR dose escalation[ti]) OR ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) AND (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]))))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(rectal[tiab] OR rectum[tiab] OR anorectal[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (GTV[tiab] OR gross tumo*[tiab] OR boost*[tiab] OR dose escalat*[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((rectal[ti] OR rectum[ti]) AND (boost*[tiab] OR escalat*[tiab] OR gross tum*[tiab] OR GTV[tiab] OR organ preservation[tiab]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]))))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/"
+    ],
+    "current_sources": [
+      "pmid-41783373",
+      "web-4ec8346f8e3c37da",
+      "web-5a4292c0b24c8610",
+      "web-32950e439db79373",
+      "pmid-25888548",
+      "pmid-38797496",
+      "web-d844705e82848bc1",
+      "web-8940cd07eb456cf7",
+      "web-610a6cc23b8d5cab"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "strategies_digest": "83c4ffb8a77fa72c7c887886b56edac9de97ea46af733bf58573da006e748f32",
+    "index_pages_digest": "b9e006286d2974266861bd82e5a6ecdd853e4d8e42095e193bb17a11e0978563",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/"
+    ],
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_strategies": [
+      {
+        "name": "Gross tumour",
+        "digest": "1e9aa141884a59c59615ff2aa9ecfc3e09ca7082fd639055774445fc0ff89961"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "ada6b0f1a1769cf6096e7de778d153aa5aa52bc78eb7ad3d7f56a2ad4ef46ff8"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "0085c5b6ef84d89f4f5ee35b8e95d25eeb0638cc786fa074f648af3fb6bef0df"
+      }
+    ]
+  },
+  {
+    "id": "rectum-recurrence",
+    "site": "Rectum",
+    "setting": "Local recurrence",
+    "description": "Recurrent pelvic disease and reirradiation targets.",
+    "search_strategies": [
+      {
+        "name": "Local recurrence",
+        "query": "((rectal[ti] OR rectum[ti] OR anorectal[ti]) AND (recurren*[ti] OR reirradiation[ti]) AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) OR (contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(rectal[tiab] OR rectum[tiab] OR anorectal[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (recurren*[tiab] OR relapse*[tiab] OR salvage[tiab] OR reirradiat*[tiab] OR re-irradiat*[tiab]) AND (target volume*[tiab] OR delineat*[tiab] OR contour*[tiab] OR CTV[tiab] OR GTV[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((rectal[ti] OR rectum[ti]) AND (recurren*[ti] OR relapse*[ti] OR salvage[ti] OR reirradiation[ti]) AND (((radiotherap*[ti] OR radiation therap*[ti] OR SBRT[ti] OR SABR[ti] OR irradiation[ti] OR reirradiation[ti] OR hypofractionat*[ti] OR focal boost[ti] OR IMRT[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti])) OR (\"Radiotherapy\"[mh] AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt])))) OR (pelvic[ti] AND (reirradiation[ti] OR re-irradiation[ti]) AND ((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti]))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.sabr.org.uk/"
+    ],
+    "current_sources": [
+      "pmid-40071235",
+      "pmid-42364818",
+      "pmid-41289930",
+      "pmid-40822090",
+      "pmid-34560186"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://richtlijnendatabase.nl/richtlijn/colorectaal_carcinoom_crc/startpagina_-_colorectaal_carcinoom.html",
+      "https://ptcog.online/consensus-guidelines/",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nccn.org/guidelines/category_1",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/rcr-consensus-statements/",
+      "https://dccg.dk/retningslinjer/",
+      "https://kunskapsbanken.cancercentrum.se/vardprogram/",
+      "https://www.sabr.org.uk/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Local recurrence",
+        "digest": "702d29cc93b2b8e2358cac8410266ca1a7b0f9c812fb2b84e33f595df4a7a937"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "0d6d6e86b4d04ce164fe029e97d8fbf5abfd5c54dc2243ffb00de7b2c729f26d"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "1b65ed041a2bbc7274257d61dbbbc9c91f6a38c84db7137aacf17903e6634d3f"
+      }
+    ],
+    "strategies_digest": "f2aff2a42a3983660d43e509d22f9e4d3a01c0f7afd0a25f579e97dcd76666c6",
+    "index_pages_digest": "3c493205b52386d436d58e84579175435a87b77edbed49634a720a38b0d69ce5"
+  },
+  {
+    "id": "pelvic-oar",
+    "site": "Pelvis",
+    "setting": "Organs at risk",
+    "description": "Pelvic normal tissues, including urinary structures.",
+    "search_strategies": [
+      {
+        "name": "Organs at risk",
+        "query": "(((pelvi*[ti] OR urinary[ti] OR prostat*[ti] OR urethra*[ti] OR bladder[ti] OR rectum[ti] OR rectal[ti]) AND (organs at risk[ti] OR organ at risk[ti] OR normal tissue*[ti] OR urethra*[ti] OR penile bulb[ti]) AND (consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR delivery guidance[ti] OR planning guidance[ti]) AND ((contour*[ti] OR delineat*[ti] OR target volume*[ti] OR CTV[ti] OR GTV[ti]) OR (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]))) OR ((prostate[ti] OR rectal[ti] OR bladder[ti]) AND (guideline*[ti] OR recommendation*[ti] OR consensus[ti]) AND (radiotherap*[ti] OR radiation[ti] OR irradiation[ti] OR IMRT[ti] OR SBRT[ti] OR reirradiation[ti]) AND (OAR delineation[tiab] OR organs at risk[tiab]) AND (delineat*[tiab] OR contour*[tiab] OR target volume*[tiab])))"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "query": "(pelvi*[tiab] OR urinary[tiab] OR bladder[tiab] OR prostat*[tiab] OR rectal[tiab] OR rectum[tiab]) AND (\"Radiotherapy\"[mh] OR radiotherap*[tiab] OR radiation therap*[tiab] OR irradiation[tiab] OR SBRT[tiab] OR IMRT[tiab]) AND (organ* at risk[tiab] OR OAR[tiab] OR OARs[tiab] OR normal tissue*[tiab] OR urinary structure*[tiab] OR urethra*[tiab] OR bladder wall[tiab]) AND (\"Practice Guideline\"[pt] OR Guideline[pt] OR Consensus Development Conference*[pt] OR \"Consensus Statement\"[pt] OR (guideline*[ti] OR consensus[ti] OR recommendation*[ti] OR atlas[ti] OR atlases[ti] OR guidance[ti]))"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "query": "((organ at risk[ti] OR organs at risk[ti]) AND (((\"Practice Guideline\"[pt] OR Guideline[pt] OR \"Consensus Statement\"[pt] OR Consensus Development Conference*[pt]) OR consensus[ti] OR guideline*[ti] OR recommendation*[ti] OR guidance[ti] OR Delphi[ti] OR \"American Radium Society\"[ti] OR \"appropriate use criteria\"[ti] OR \"NCCN Clinical Practice Guidelines\"[ti]) OR (delineat*[ti] AND radiotherap*[ti]))) OR ((lumbosacral plexus[ti] OR sacral plexus[ti] OR pudendal[ti] OR neurovascular[ti] OR bone marrow[ti] OR pelvic floor[ti] OR anal sphincter[ti] OR genitalia[ti] OR urethra*[ti] OR bladder[ti] OR rectum[ti]) AND (contour*[ti] OR delineat*[ti] OR atlas[ti]) AND (standardized[ti] OR consensus[tiab] OR guideline*[tiab] OR atlas[ti]) AND (radiotherap*[tiab] OR radiation therap*[tiab] OR \"Radiotherapy\"[mh] OR MRI[ti]))"
+      }
+    ],
+    "index_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/",
+      "https://www.sabr.org.uk/"
+    ],
+    "current_sources": [
+      "pmid-29628205",
+      "pmid-41662929",
+      "pmid-22483697",
+      "pmid-38986900",
+      "pmid-40914494",
+      "pmid-41429726",
+      "pmid-36517192",
+      "pmid-41289930",
+      "pmid-25955229",
+      "pmid-22401917",
+      "pmid-40822090",
+      "pmid-36092988",
+      "pmid-34560186",
+      "pmid-42399065",
+      "pmid-31276989",
+      "pmid-41205455",
+      "pmid-32504762",
+      "web-cf953f9f15466874",
+      "web-5a4292c0b24c8610",
+      "web-ad335803f93adf82",
+      "web-318010d24abf4711",
+      "web-83b07e56d7eb1f3b",
+      "web-d2e33ea8203f2e90",
+      "web-7686e95872ef4e36",
+      "web-32950e439db79373",
+      "pmid-22141598",
+      "pmid-32995575",
+      "pmid-42276876",
+      "pmid-25888548",
+      "pmid-40874396",
+      "pmid-37854671",
+      "pmid-38797496",
+      "pmid-35907764",
+      "web-d844705e82848bc1",
+      "web-0edd49153d65ceb4",
+      "web-36929ab2f0da9c8d",
+      "web-35bbbfc49c0223f5",
+      "web-610a6cc23b8d5cab",
+      "web-7a5e2950a4a693e0"
+    ],
+    "last_checked": "2026-12-16",
+    "last_screened_through": "2026-12-16",
+    "ingested_report": "c03bbc93126699a8ef0ad9575b2a3c4a38f905b762d56ab445e69e197261f687",
+    "ingested_at": "2026-12-16T05:47:58.781654+00:00",
+    "checked_pages": [
+      "https://www.nrgoncology.org/ciro-genitourinary",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/",
+      "https://www.nrgoncology.org/ciro-gastrointestinal",
+      "https://www.rcr.ac.uk/our-services/all-our-publications/clinical-oncology-publications/national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance/",
+      "https://www.sabr.org.uk/"
+    ],
+    "checked_strategies": [
+      {
+        "name": "Organs at risk",
+        "digest": "b2637532e564695734f2349e6069d8e12681201b5f050e2e70c585ca3acc1f33"
+      },
+      {
+        "name": "Site and volumes in title or abstract",
+        "digest": "0c8b0c23be8897ba7038e620a948f0113d5f779050adc06c6eae1aa67cdecc59"
+      },
+      {
+        "name": "Guidelines and consensus by site or organ",
+        "digest": "9d2bb98a897200711097e6db12b6c09290214acae08fc7e6d0c653fc1c00af08"
+      }
+    ],
+    "strategies_digest": "fe1dd73ccc2700f71f17745d4a4009038d6143c292140a9f22a45e682f80862e",
+    "index_pages_digest": "43444cd1986087b29f7e917010adf8678d7374f3eb1c533bab988287dcb4daa5"
+  }
+]

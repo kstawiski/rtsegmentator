@@ -4,6 +4,8 @@
 - Review every bundled label/config file for its upstream license and attribution requirements.
 - Keep `data/`, DICOM, RTSTRUCT, prompts, logs, credentials, license keys, model weights, and checkpoints out of source control and container layers.
 - Scan Git history as well as the working tree for secrets and medical data before creating a remote repository.
+- Never publish guideline quotations. The passages belong to their publishers. Run `python plan_targets.py split` and `tests/test_quotations.py`, so that `guidelines/protocols/` holds only fingerprints.
+- Keep the `GUIDELINE_QUOTES_DIR` folder out of the repository, images, offline bundles and release files. Search the Git history for quotations too: a commit made before the split still holds them.
 - Generate an SBOM and vulnerability scan for each published image.
 - Publish image and offline-bundle checksums and sign release artifacts.
 - Document supported GPUs, minimum VRAM, tested driver versions, and model-specific resource requirements.

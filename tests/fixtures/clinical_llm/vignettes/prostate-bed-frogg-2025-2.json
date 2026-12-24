@@ -1,0 +1,17 @@
+{
+  "protocol_id": "prostate-bed-frogg-2025",
+  "text": "Case review. After prostatectomy, MRI shows a 9 mm nodule at the vesico-urethral anastomosis consistent with local recurrence. Salvage radiotherapy is under consideration. All lymph nodes removed at prostatectomy were free of tumor.",
+  "expected": {
+    "macroscopic_disease": true,
+    "salvage_positive": false
+  },
+  "evidence": {
+    "macroscopic_disease": [
+      "After prostatectomy, MRI shows a 9 mm nodule at the vesico-urethral anastomosis consistent with local recurrence."
+    ],
+    "salvage_positive": [
+      "Salvage radiotherapy is under consideration.",
+      "All lymph nodes removed at prostatectomy were free of tumor."
+    ]
+  }
+}

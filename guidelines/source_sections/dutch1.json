@@ -1,0 +1,98 @@
+{
+  "file": "dutch1.txt",
+  "source_id": "pmid-39971233",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Appendix 1"
+    },
+    {
+      "line": 6,
+      "label": "Appendix 1, General information"
+    },
+    {
+      "line": 10,
+      "label": "Appendix 1, Target areas"
+    },
+    {
+      "line": 11,
+      "label": "Appendix 1, Primary tumour"
+    },
+    {
+      "line": 13,
+      "label": "Appendix 1, Mesorectum"
+    },
+    {
+      "line": 21,
+      "label": "Appendix 1, Pre-sacral lymph nodes"
+    },
+    {
+      "line": 30,
+      "label": "Appendix 1, Posterior lateral lymph nodes"
+    },
+    {
+      "line": 39,
+      "label": "Appendix 1, Anterior lateral lymph nodes"
+    },
+    {
+      "line": 48,
+      "label": "Appendix 1, Sphincter complex"
+    },
+    {
+      "line": 54,
+      "label": "Appendix 1, Ischiorectal fossa"
+    },
+    {
+      "line": 57,
+      "label": "Appendix 1, Abdominal pre-sacral lymph nodes"
+    },
+    {
+      "line": 61,
+      "label": "Appendix 1, Inguinal lymph nodes"
+    },
+    {
+      "line": 70,
+      "label": "Appendix 1, indication table"
+    },
+    {
+      "line": 77,
+      "label": "Appendix 1, Figure 1"
+    },
+    {
+      "line": 78,
+      "label": "Appendix 1, Figure 2"
+    },
+    {
+      "line": 79,
+      "label": "Appendix 1, Figure 3"
+    },
+    {
+      "line": 80,
+      "label": "Appendix 2"
+    },
+    {
+      "line": 82,
+      "label": "Appendix 2, Figure 1"
+    },
+    {
+      "line": 83,
+      "label": "Appendix 2, Figure 2"
+    },
+    {
+      "line": 85,
+      "label": "Appendix 2, Figure 3"
+    },
+    {
+      "line": 87,
+      "label": "Appendix 2, Figure 4"
+    },
+    {
+      "line": 89,
+      "label": "Appendix 3"
+    }
+  ],
+  "notes": [
+    "The file holds the three appendices of the supplement. The supplement prints Appendix 1, the paper Appendix E1.",
+    "The table of indications has no caption. The label describes its content."
+  ]
+}

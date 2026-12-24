@@ -1,0 +1,15 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "rectum-ctv-international-2016",
+  "protocol_sha256": "9fc8e3359f9bc8cef058b2911f5493a338572800649e878a8862a7ccf7cdcbc2",
+  "qualified_distances": [],
+  "review_sheet": [],
+  "rules_sha256": "408c854d4d64c12c63de6bf9fc6ba578735226e6da7cf0c21b46424299a79e46",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

@@ -1,0 +1,18 @@
+<eSearchResult>
+<Count>11</Count><RetMax>11</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>41414787</Id>
+	<Id>40934606</Id>
+	<Id>40209514</Id>
+	<Id>40071235</Id>
+	<Id>38701503</Id>
+	<Id>37787973</Id>
+	<Id>34953708</Id>
+	<Id>34534612</Id>
+	<Id>34349247</Id>
+	<Id>31015111</Id>
+	<Id>31047469</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>("rectal"[Title] OR "rectum"[Title]) AND ("boost*"[Title/Abstract] OR "escalat*"[Title/Abstract] OR "gross tum*"[Title/Abstract] OR "GTV"[Title/Abstract] OR "organ preservation"[Title/Abstract]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))</QueryTranslation>
+
+</eSearchResult>

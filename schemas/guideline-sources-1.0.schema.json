@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guideline sources",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "title": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "first_author": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "issuing_body": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "journal": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "year": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 9999
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "doi": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^10\\.\\d{4,9}/\\S+$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "pmid": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "pmcid": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^PMC[0-9]+$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "document_type": {
+        "enum": [
+          "guideline",
+          "recommendation",
+          "consensus atlas",
+          "trial protocol",
+          "clinical protocol",
+          null
+        ]
+      },
+      "topics": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "status": {
+        "enum": [
+          "current",
+          "superseded",
+          "withdrawn",
+          "candidate",
+          "screened_out"
+        ]
+      },
+      "status_reason": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "supersedes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "superseded_by": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "corrections": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "pmid": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "citation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reviewed": {
+              "type": "boolean"
+            },
+            "reviewed_on": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "review_note": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pmid",
+            "citation",
+            "reviewed",
+            "reviewed_on",
+            "review_note"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "reviewed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reviewed_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "review_note": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reviewed_on": {
+                "type": "null"
+              },
+              "review_note": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        "minItems": 0,
+        "uniqueItems": true
+      },
+      "added_on": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "checked_on": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "found_by": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://[^\\s/]+(?:/\\S*)?$"
+      },
+      "version": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "watch": {
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          },
+          "version_pattern": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "revision_digest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "version",
+                  "revision_digest"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "accept_note": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "confirmation_note": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "revision_pattern": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "mode": {
+              "const": "auto"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "state"
+              ]
+            },
+            {
+              "required": [
+                "pending"
+              ],
+              "properties": {
+                "pending": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "publication_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "publication_date": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "pmid": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "citation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pmid",
+            "citation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "shared_doi": {
+        "type": "string",
+        "pattern": "^10\\.\\d{4,9}/\\S+$"
+      },
+      "topic_history": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "changed_on": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "topics",
+            "reason",
+            "changed_on"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "crossref": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "not_registered_here"
+          },
+          "agency": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "status",
+          "agency"
+        ],
+        "additionalProperties": false
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "enum": [
+                "reassess",
+                "annotate",
+                "reword",
+                "review-correction"
+              ]
+            },
+            "changed_on": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "previous": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "current",
+                    "superseded",
+                    "withdrawn",
+                    "candidate",
+                    "screened_out"
+                  ]
+                },
+                "status_reason": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "document_type": {
+                  "enum": [
+                    "guideline",
+                    "recommendation",
+                    "consensus atlas",
+                    "trial protocol",
+                    "clinical protocol",
+                    null
+                  ]
+                },
+                "issuing_body": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "year": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1000,
+                      "maximum": 9999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "supersedes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                "correction": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "pmid": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "citation": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reviewed": {
+                      "type": "boolean"
+                    },
+                    "reviewed_on": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "review_note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "pmid",
+                    "citation",
+                    "reviewed",
+                    "reviewed_on",
+                    "review_note"
+                  ],
+                  "additionalProperties": false,
+                  "if": {
+                    "properties": {
+                      "reviewed": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "reviewed_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "review_note": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "reviewed_on": {
+                        "type": "null"
+                      },
+                      "review_note": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "action",
+            "changed_on",
+            "reason",
+            "previous"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "first_author",
+      "issuing_body",
+      "journal",
+      "year",
+      "doi",
+      "pmid",
+      "pmcid",
+      "document_type",
+      "topics",
+      "status",
+      "status_reason",
+      "supersedes",
+      "superseded_by",
+      "corrections",
+      "added_on",
+      "checked_on"
+    ],
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "properties": {
+          "pmid": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "properties": {
+          "doi": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "required": [
+          "url",
+          "watch",
+          "version"
+        ]
+      }
+    ],
+    "if": {
+      "properties": {
+        "status": {
+          "const": "current"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "document_type": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "minItems": 0,
+  "uniqueItems": true
+}

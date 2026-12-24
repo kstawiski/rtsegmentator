@@ -58,8 +58,15 @@ PUBLIC_SUITE_URL = re.compile(
 )
 
 
+# In the guideline data a first sacral vertebra written as part of a vertebral level (L5-S 1, S 1-S3, without the space)
+# is anatomy, not a deployment host. Only that exact form is exempt, and only under guidelines/.
+VERTEBRAL_LEVEL = re.compile(r"(?<![\w])(?:[LS][1-5][-–/]S[1]|S[1][-–/]S[2-5])(?![\w])")
+
+
 def site_matches(name, line):
     line = PUBLIC_SUITE_URL.sub("", line)
+    if name.startswith("guidelines/"):
+        line = VERTEBRAL_LEVEL.sub("", line)
     if name == "catalog/structures.json" and line.strip().rstrip(",") == CATALOG_SACRAL_NAME:
         return []
     if name in {"labels/nv_segment_ct_auto.json", "labels/nv_segment_ctmr_ct_body.json"} and line.strip() == NV_SACRAL_LABEL:

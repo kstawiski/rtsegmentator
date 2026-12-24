@@ -1,0 +1,22 @@
+[
+  {
+    "id": "synthetic-topic",
+    "site": "Synthetic",
+    "setting": "Synthetic",
+    "description": "Test shapes",
+    "search_strategies": [
+      {
+        "name": "test",
+        "query": "test"
+      }
+    ],
+    "index_pages": [
+      "https://example.invalid/"
+    ],
+    "current_sources": [
+      "synthetic-new"
+    ],
+    "last_checked": "2005-01-01",
+    "last_screened_through": null
+  }
+]

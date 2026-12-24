@@ -1,0 +1,2852 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "bladder-astro-2026",
+  "title": "Radiation therapy for bladder cancer (ASTRO, 2026)",
+  "source_id": "pmid-42744092",
+  "topic": "bladder-directed",
+  "site": "Bladder",
+  "setting": "Intact bladder, postcystectomy and noncurative treatment",
+  "encoded_on": "2026-12-16",
+  "encoder_notes": "Draw all indicated targets manually. ASTRO gives no expansion margins. Table 4 addresses curative treatment of the intact bladder. Recommendations 1 to 3 concern chemoradiation. Table 7 addresses postoperative RT for nonmetastatic disease. Table 8 addresses metastatic or symptomatic disease.",
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ],
+  "facts": {
+    "course": {
+      "scope": "protocol",
+      "question": "Which disease setting and treatment apply?",
+      "type": "enum",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-002",
+          "quote": "sha256:a697fa9504dc3281f2a4d5220098dbe233c00a740bd2a5e258be3a35bfa349cf",
+          "locator": "astro.txt, text L79"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-001",
+          "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+          "locator": "KQ2, intact bladder, text L123"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-002",
+          "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+          "locator": "astro.txt, text L124"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-005",
+          "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+          "locator": "astro.txt, text L130"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-004",
+          "quote": "sha256:7f45d7a816e594086fe3a0b6418fa1d728f051482fa85d20df2707af37edefbd",
+          "locator": "astro.txt, text L81"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+          "locator": "astro.txt, text L186"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-035",
+          "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+          "locator": "astro.txt, text L216"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-036",
+          "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+          "locator": "astro.txt, text L217"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-037",
+          "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+          "locator": "astro.txt, text L218"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-038",
+          "quote": "sha256:ae3cb6bc0d1e2ed964a6872935a11d71a8191924528bfc9c3a12be3b96f76a4c",
+          "locator": "astro.txt, text L219"
+        }
+      ],
+      "values": [
+        "n0",
+        "npos",
+        "nodal",
+        "post",
+        "local",
+        "low",
+        "high",
+        "outside"
+      ],
+      "labels": {
+        "n0": "Intact cT2-4N0M0, curative chemoradiation",
+        "npos": "Intact cT2-4N1-3M0, curative chemoradiation",
+        "nodal": "Intact cT2-4N1-3M0, curative RT without chemotherapy",
+        "post": "Nonmetastatic disease, adjuvant RT after cystectomy",
+        "local": "Localized or locoregional disease, noncurative RT",
+        "low": "Low metastatic burden (≤5 sites)",
+        "high": "High metastatic burden (>5 sites)",
+        "outside": "None of these settings"
+      }
+    },
+    "partial_boost": {
+      "scope": "protocol",
+      "question": "Is a partial bladder tumor boost planned?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-001",
+          "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+          "locator": "KQ2, intact bladder, text L123"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-015",
+          "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+          "locator": "astro.txt, text L136"
+        }
+      ],
+      "note": "Table 4 recommends whole bladder RT or a lower dose to the uninvolved bladder with a partial tumor boost."
+    },
+    "elective": {
+      "scope": "protocol",
+      "question": "Has the clinician chosen elective pelvic nodal RT?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-002",
+          "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+          "locator": "astro.txt, text L124"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-002",
+          "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+          "locator": "astro.txt, text L124"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-011",
+          "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+          "locator": "KQ2, intact bladder, text L138"
+        }
+      ],
+      "note": "For cT2-4N0M0 disease, weigh nodal risk and regional control against bowel toxicity."
+    },
+    "extension": {
+      "scope": "protocol",
+      "question": "Which tumor findings are present?",
+      "type": "enum",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-003",
+          "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+          "locator": "astro.txt, text L125"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-010",
+          "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+          "locator": "astro.txt, text L137"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-015",
+          "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+          "locator": "astro.txt, text L137"
+        }
+      ],
+      "values": [
+        "table",
+        "trigone",
+        "neither"
+      ],
+      "labels": {
+        "table": "T4 disease, base or neck tumor, or prostatic urethral involvement",
+        "trigone": "Low-lying trigone tumor without those findings",
+        "neither": "None of these findings"
+      },
+      "note": "Table 4 names the base or neck. The KQ2 discussion also names low-lying tumors at the trigone."
+    },
+    "male": {
+      "scope": "protocol",
+      "question": "Is the patient male?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-003",
+          "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+          "locator": "astro.txt, text L125"
+        }
+      ]
+    },
+    "pathology": {
+      "scope": "protocol",
+      "question": "Is there (y)pT3-4 or (y)pN+ disease after cystectomy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+          "locator": "astro.txt, text L183"
+        }
+      ]
+    },
+    "positive_margin": {
+      "scope": "protocol",
+      "question": "Are the surgical margins positive after cystectomy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-007",
+          "quote": "sha256:08219cbb18df1afa02762ce617bb209ee5327bc47a130df481710e234406380f",
+          "locator": "astro.txt, text L185"
+        }
+      ],
+      "note": "Answer no for negative margins. Leave unanswered if unknown."
+    },
+    "residual": {
+      "scope": "protocol",
+      "question": "Is there gross residual disease after cystectomy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+          "locator": "astro.txt, text L186"
+        }
+      ]
+    },
+    "prior_prostate": {
+      "scope": "protocol",
+      "question": "Did the patient previously receive RT to the prostate alone?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-017",
+          "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+          "locator": "astro.txt, text L197"
+        }
+      ]
+    },
+    "neobladder": {
+      "scope": "protocol",
+      "question": "Does the patient have a neobladder diversion?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-012",
+          "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+          "locator": "KQ3, text L201"
+        }
+      ]
+    },
+    "bowel_risk": {
+      "scope": "protocol",
+      "question": "Is there concern about a higher risk of bowel complications?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-012",
+          "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+          "locator": "KQ3, text L201"
+        }
+      ]
+    },
+    "nodes_only": {
+      "scope": "protocol",
+      "question": "Has the clinician chosen pelvic nodal RT alone after cystectomy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-012",
+          "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+          "locator": "KQ3, text L201"
+        }
+      ],
+      "note": "With negative margins, this is acceptable for a neobladder or higher bowel risk."
+    },
+    "local_symptoms": {
+      "scope": "protocol",
+      "question": "Is the bladder cancer locally symptomatic?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-035",
+          "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+          "locator": "astro.txt, text L216"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-037",
+          "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+          "locator": "astro.txt, text L218"
+        }
+      ]
+    },
+    "response": {
+      "scope": "protocol",
+      "question": "Were there ≤5 metastatic sites at diagnosis followed by a response to systemic therapy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-036",
+          "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+          "locator": "astro.txt, text L217"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-045",
+          "quote": "sha256:a53a44831b6ebe9346fd9db17b5e99eb0e51e7ac05be16a1258ca46df594918d",
+          "locator": "astro.txt, text L210"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-047",
+          "quote": "sha256:a10cceb35c5bfb5e6c3cbeeffcaa0657ee17d1955ec7d5fd32104a93f497b8eb",
+          "locator": "astro.txt, text L212"
+        }
+      ]
+    },
+    "palliation": {
+      "scope": "protocol",
+      "question": "Is treatment noncurative with symptomatic or imminently symptomatic metastases?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-039",
+          "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+          "locator": "astro.txt, text L220"
+        }
+      ]
+    }
+  },
+  "anatomy": {},
+  "organs_at_risk": {},
+  "parameters": {},
+  "volumes": [
+    {
+      "name": "WholeBladder",
+      "role": "Intact bladder",
+      "dicom_type": "CTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "n0"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-002",
+                "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                "locator": "astro.txt, text L124"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "course",
+              "value": "npos"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-005",
+                "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                "locator": "astro.txt, text L130"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-001",
+            "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+            "locator": "KQ2, intact bladder, text L123"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-001",
+          "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+          "locator": "KQ2, intact bladder, text L123"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-015",
+          "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+          "locator": "astro.txt, text L136"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-001",
+          "quote": "sha256:7c4613261a1652e522d188ab98c6916ff93670f4632d7d73ee8e53ae79874059",
+          "locator": "astro.txt, text L41"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Table 4 recommends whole bladder RT to full dose, or a reduced dose to the uninvolved bladder plus a partial tumor boost. Draw the whole bladder in either plan.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-001",
+              "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+              "locator": "KQ2, intact bladder, text L123"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-015",
+              "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+              "locator": "astro.txt, text L136"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-001",
+              "quote": "sha256:7c4613261a1652e522d188ab98c6916ff93670f4632d7d73ee8e53ae79874059",
+              "locator": "astro.txt, text L41"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "In Tables 5 and 6, nearby organs at risk take priority over planning target volume coverage.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:88583c8a7ae62819f732db1dd3d745e6d10f857ebbb1c39312edad003db52f59",
+              "locator": "astro.txt, text L157"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:8d3fde8fcca94558d118a1751a610da795eac9b2112f0dd3515675143f7a497e",
+              "locator": "astro.txt, text L150"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:8d3fde8fcca94558d118a1751a610da795eac9b2112f0dd3515675143f7a497e",
+              "locator": "astro.txt, text L163"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:88583c8a7ae62819f732db1dd3d745e6d10f857ebbb1c39312edad003db52f59",
+              "locator": "astro.txt, text L170"
+            }
+          ]
+        },
+        {
+          "text": "Compromise coverage to meet bowel bag goals, especially for small bowel.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:88583c8a7ae62819f732db1dd3d745e6d10f857ebbb1c39312edad003db52f59",
+              "locator": "astro.txt, text L157"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:8d3fde8fcca94558d118a1751a610da795eac9b2112f0dd3515675143f7a497e",
+              "locator": "astro.txt, text L150"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:8d3fde8fcca94558d118a1751a610da795eac9b2112f0dd3515675143f7a497e",
+              "locator": "astro.txt, text L163"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-019",
+              "quote": "sha256:88583c8a7ae62819f732db1dd3d745e6d10f857ebbb1c39312edad003db52f59",
+              "locator": "astro.txt, text L170"
+            }
+          ]
+        },
+        {
+          "text": "For cT2-4N0M0 disease, bladder-directed RT with or without elective pelvic nodes is conditionally recommended.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-001",
+              "quote": "sha256:7c4613261a1652e522d188ab98c6916ff93670f4632d7d73ee8e53ae79874059",
+              "locator": "astro.txt, text L41"
+            }
+          ]
+        },
+        {
+          "text": "Comparative evidence does not clearly support routine nodal RT.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-001",
+              "quote": "sha256:7c4613261a1652e522d188ab98c6916ff93670f4632d7d73ee8e53ae79874059",
+              "locator": "astro.txt, text L41"
+            }
+          ]
+        },
+        {
+          "text": "Weigh potential regional control against bowel toxicity for higher-risk disease.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-001",
+              "quote": "sha256:7c4613261a1652e522d188ab98c6916ff93670f4632d7d73ee8e53ae79874059",
+              "locator": "astro.txt, text L41"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BladderBoost",
+      "role": "Partial bladder boost",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "n0"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-002",
+                    "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                    "locator": "astro.txt, text L124"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "npos"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-005",
+                    "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                    "locator": "astro.txt, text L130"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "partial_boost",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-001",
+            "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+            "locator": "KQ2, intact bladder, text L123"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-001",
+          "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+          "locator": "KQ2, intact bladder, text L123"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-015",
+          "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+          "locator": "astro.txt, text L136"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-009",
+          "quote": "sha256:b8648298f3d1420c0e513238f3dd08d4cc925c14059744435e304d993f4458c9",
+          "locator": "KQ2, intact bladder, text L136"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "For the partial boost option recommended in Table 4, draw the bladder tumor or tumor bed.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-001",
+              "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+              "locator": "KQ2, intact bladder, text L123"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-015",
+              "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+              "locator": "astro.txt, text L136"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-009",
+              "quote": "sha256:b8648298f3d1420c0e513238f3dd08d4cc925c14059744435e304d993f4458c9",
+              "locator": "KQ2, intact bladder, text L136"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Fiducials can help delineate the bladder tumor bed.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-009",
+              "quote": "sha256:b8648298f3d1420c0e513238f3dd08d4cc925c14059744435e304d993f4458c9",
+              "locator": "KQ2, intact bladder, text L136"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-015",
+              "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+              "locator": "astro.txt, text L136"
+            }
+          ]
+        },
+        {
+          "text": "A partial boost may help spare bowel when anatomy is unfavorable.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-009",
+              "quote": "sha256:b8648298f3d1420c0e513238f3dd08d4cc925c14059744435e304d993f4458c9",
+              "locator": "KQ2, intact bladder, text L136"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-015",
+              "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+              "locator": "astro.txt, text L136"
+            }
+          ]
+        },
+        {
+          "text": "Neither randomized trial showed a significant reduction in adverse events.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-009",
+              "quote": "sha256:b8648298f3d1420c0e513238f3dd08d4cc925c14059744435e304d993f4458c9",
+              "locator": "KQ2, intact bladder, text L136"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-015",
+              "quote": "sha256:64912a45bcdac6d0ab796ca3869d0b76e31e6f41766ee80709e68de3b148e0b9",
+              "locator": "astro.txt, text L136"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prostate",
+      "role": "Intact bladder target component",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "n0"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-002",
+                    "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                    "locator": "astro.txt, text L124"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "npos"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-005",
+                    "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                    "locator": "astro.txt, text L130"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "extension",
+                  "value": "table"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-003",
+                    "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+                    "locator": "astro.txt, text L125"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "extension",
+                  "value": "trigone"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-010",
+                    "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+                    "locator": "astro.txt, text L137"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-015",
+                    "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+                    "locator": "astro.txt, text L137"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-003",
+                "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+                "locator": "astro.txt, text L125"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-010",
+                "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+                "locator": "astro.txt, text L137"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "male",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-003",
+                "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+                "locator": "astro.txt, text L125"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-003",
+            "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+            "locator": "astro.txt, text L125"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-010",
+            "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+            "locator": "astro.txt, text L137"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-003",
+          "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+          "locator": "astro.txt, text L125"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-010",
+          "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+          "locator": "astro.txt, text L137"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 4, it is conditionally recommended to include the prostate in male patients with a tumor at the base or neck, T4 disease or prostatic urethral involvement. KQ2 also names low-lying tumors at the trigone.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-003",
+              "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+              "locator": "astro.txt, text L125"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-010",
+              "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+              "locator": "astro.txt, text L137"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ProxUrethra",
+      "role": "Intact bladder target component",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "n0"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-002",
+                    "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                    "locator": "astro.txt, text L124"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "npos"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-001",
+                    "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                    "locator": "KQ2, intact bladder, text L123"
+                  },
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-005",
+                    "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                    "locator": "astro.txt, text L130"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-001",
+                "quote": "sha256:ce1b0728d09a8aa643b63060ed2d77e543ce8009912fc6708c8dd9735557d5aa",
+                "locator": "KQ2, intact bladder, text L123"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "extension",
+                  "value": "table"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-003",
+                    "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+                    "locator": "astro.txt, text L125"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "equals": {
+                      "fact": "extension",
+                      "value": "trigone"
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-42744092",
+                        "rule_id": "astro-010",
+                        "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+                        "locator": "astro.txt, text L137"
+                      },
+                      {
+                        "source_id": "pmid-42744092",
+                        "rule_id": "astro-015",
+                        "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+                        "locator": "astro.txt, text L137"
+                      }
+                    ]
+                  },
+                  {
+                    "equals": {
+                      "fact": "male",
+                      "value": false
+                    },
+                    "rule_refs": [
+                      {
+                        "source_id": "pmid-42744092",
+                        "rule_id": "astro-015",
+                        "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+                        "locator": "astro.txt, text L137"
+                      }
+                    ]
+                  }
+                ],
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-015",
+                    "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+                    "locator": "astro.txt, text L137"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-014",
+                "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+                "locator": "astro.txt, text L125"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-015",
+                "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+                "locator": "astro.txt, text L137"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-014",
+            "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+            "locator": "astro.txt, text L125"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-015",
+            "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+            "locator": "astro.txt, text L137"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-014",
+          "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+          "locator": "astro.txt, text L125"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-015",
+          "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+          "locator": "astro.txt, text L137"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-010",
+          "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+          "locator": "astro.txt, text L137"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 4, it is conditionally recommended to include the proximal urethra in male and female patients with a tumor at the base or neck, T4 disease or prostatic urethral involvement. KQ2 also describes inclusion as reasonable in women with low-lying tumors at the neck or trigone.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-014",
+              "quote": "sha256:8b17ff610f2d17d58069b0440d3309ef9c1a4bf73ab8cc0a545fa9c3bf4dfac4",
+              "locator": "astro.txt, text L125"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-015",
+              "quote": "sha256:f50c2fc263310ea2ace76d45b334434fcbaa5a50ca7704d0d1cda6a384222eab",
+              "locator": "astro.txt, text L137"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-010",
+              "quote": "sha256:8c9b2025a0954f2ce5e6b3786f04ce55dd4cb9d4488a075c33ac4f96c1972bc5",
+              "locator": "astro.txt, text L137"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ElectiveNodes",
+      "role": "Elective pelvic lymph nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "n0"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-002",
+                "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                "locator": "astro.txt, text L124"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "elective",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-002",
+                "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+                "locator": "astro.txt, text L124"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-002",
+            "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+            "locator": "astro.txt, text L124"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-002",
+          "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+          "locator": "astro.txt, text L124"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-011",
+          "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+          "locator": "KQ2, intact bladder, text L138"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-004",
+          "quote": "sha256:8dc138fbf238c233741cee01cd5e2bb3ae16ddd270ad34a712f18790abb4c185",
+          "locator": "astro.txt, text L129"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 4, bladder-directed RT with or without elective pelvic lymph nodes is conditionally recommended. Draw the elective pelvic nodes if chosen. KQ2 gives no standard field borders.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-004",
+              "quote": "sha256:8dc138fbf238c233741cee01cd5e2bb3ae16ddd270ad34a712f18790abb4c185",
+              "locator": "astro.txt, text L129"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Hydronephrosis, lymphovascular invasion, incomplete TURBT, cT3-4 disease, extensive tumors and aggressive histologic subtypes may count as higher risk features.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            }
+          ]
+        },
+        {
+          "text": "Borderline or suspicious nodes without pathological enlargement may also increase concern.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            }
+          ]
+        },
+        {
+          "text": "Individualize fields by nodal risk, comorbidity, bowel dose and systemic therapy plan.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            }
+          ]
+        },
+        {
+          "text": "Elective pelvic nodal RT may be reasonable for higher-risk disease after weighing nodal risk and regional control against bowel toxicity.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:dbbf5f1d259a51dd35eee177598d004e4c9479981bb1a9d9b4be024e5ec2221d",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-002",
+              "quote": "sha256:92a38e017991ed7c5f99b6b05e740a1b959191143cc4a8a8002662117881c421",
+              "locator": "astro.txt, text L124"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-011",
+              "quote": "sha256:c0a501b693bdd963437ab3ad71b80018ac15a9424d89f3d9e055a8b8f72707c5",
+              "locator": "KQ2, intact bladder, text L138"
+            }
+          ]
+        },
+        {
+          "text": "Earlier RTOG studies used a mini-pelvis field from the S2-3 junction to the lower pole of the obturator foramen.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-016",
+              "quote": "sha256:e7b6c403f2d144e18ad8d191e1f1c92b3b783711df96806e727b09a3261b4b29",
+              "locator": "astro.txt, text L138"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NodalBoost",
+      "role": "Gross nodal disease",
+      "dicom_type": "GTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "npos"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-005",
+                "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                "locator": "astro.txt, text L130"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "course",
+              "value": "nodal"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-005",
+                "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+                "locator": "astro.txt, text L130"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-005",
+            "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+            "locator": "astro.txt, text L130"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-005",
+          "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+          "locator": "astro.txt, text L130"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 4, a focal boost to gross nodal disease is conditionally recommended. Draw the grossly involved nodes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-005",
+              "quote": "sha256:702e6625b49b7bc71f280aec3c286fec07b238b196e73c301587a6bfa27da84f",
+              "locator": "astro.txt, text L130"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The implementation remark also discusses elective nodes without defining their borders.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-005",
+              "quote": "sha256:a685a9a163a84f42c339e22e458e2d91e04846e59e74f600e02fdad618f14620",
+              "locator": "astro.txt, text L130"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CystectomyBed",
+      "role": "Postcystectomy bed",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "post"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "pathology",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-006",
+                    "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                    "locator": "astro.txt, text L183"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "positive_margin",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-006",
+                    "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                    "locator": "astro.txt, text L183"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "residual",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-008",
+                    "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                    "locator": "astro.txt, text L186"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "equals": {
+                    "fact": "course",
+                    "value": "post"
+                  },
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-006",
+                      "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                      "locator": "astro.txt, text L183"
+                    },
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-008",
+                      "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                      "locator": "astro.txt, text L186"
+                    }
+                  ]
+                },
+                {
+                  "any": [
+                    {
+                      "equals": {
+                        "fact": "pathology",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "equals": {
+                        "fact": "positive_margin",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "equals": {
+                        "fact": "residual",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-008",
+                          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                          "locator": "astro.txt, text L186"
+                        }
+                      ]
+                    }
+                  ],
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-006",
+                      "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                      "locator": "astro.txt, text L183"
+                    },
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-008",
+                      "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                      "locator": "astro.txt, text L186"
+                    }
+                  ]
+                },
+                {
+                  "equals": {
+                    "fact": "prior_prostate",
+                    "value": true
+                  },
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-017",
+                      "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+                      "locator": "astro.txt, text L197"
+                    }
+                  ]
+                }
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-006",
+                  "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                  "locator": "astro.txt, text L183"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-008",
+                  "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                  "locator": "astro.txt, text L186"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-017",
+                  "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+                  "locator": "astro.txt, text L197"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-006",
+                  "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                  "locator": "astro.txt, text L183"
+                }
+              ]
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-017",
+                "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+                "locator": "astro.txt, text L197"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "equals": {
+                    "fact": "course",
+                    "value": "post"
+                  },
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-006",
+                      "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                      "locator": "astro.txt, text L183"
+                    },
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-008",
+                      "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                      "locator": "astro.txt, text L186"
+                    }
+                  ]
+                },
+                {
+                  "any": [
+                    {
+                      "equals": {
+                        "fact": "pathology",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "equals": {
+                        "fact": "positive_margin",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "equals": {
+                        "fact": "residual",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-008",
+                          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                          "locator": "astro.txt, text L186"
+                        }
+                      ]
+                    }
+                  ],
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-006",
+                      "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                      "locator": "astro.txt, text L183"
+                    },
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-008",
+                      "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                      "locator": "astro.txt, text L186"
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "equals": {
+                        "fact": "positive_margin",
+                        "value": false
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "any": [
+                        {
+                          "equals": {
+                            "fact": "neobladder",
+                            "value": true
+                          },
+                          "rule_refs": [
+                            {
+                              "source_id": "pmid-42744092",
+                              "rule_id": "astro-006",
+                              "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                              "locator": "astro.txt, text L183"
+                            }
+                          ]
+                        },
+                        {
+                          "equals": {
+                            "fact": "bowel_risk",
+                            "value": true
+                          },
+                          "rule_refs": [
+                            {
+                              "source_id": "pmid-42744092",
+                              "rule_id": "astro-006",
+                              "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                              "locator": "astro.txt, text L183"
+                            }
+                          ]
+                        }
+                      ],
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    },
+                    {
+                      "equals": {
+                        "fact": "nodes_only",
+                        "value": true
+                      },
+                      "rule_refs": [
+                        {
+                          "source_id": "pmid-42744092",
+                          "rule_id": "astro-006",
+                          "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                          "locator": "astro.txt, text L183"
+                        }
+                      ]
+                    }
+                  ],
+                  "rule_refs": [
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-006",
+                      "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                      "locator": "astro.txt, text L183"
+                    },
+                    {
+                      "source_id": "pmid-42744092",
+                      "rule_id": "astro-012",
+                      "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+                      "locator": "KQ3, text L201"
+                    }
+                  ]
+                }
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-006",
+                  "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                  "locator": "astro.txt, text L183"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-008",
+                  "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                  "locator": "astro.txt, text L186"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-017",
+                  "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+                  "locator": "astro.txt, text L197"
+                },
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astro-006",
+                  "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                  "locator": "astro.txt, text L183"
+                }
+              ]
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-012",
+                "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+                "locator": "KQ3, text L201"
+              }
+            ],
+            "restriction": true
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-006",
+            "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+            "locator": "astro.txt, text L183"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-008",
+            "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+            "locator": "astro.txt, text L186"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-017",
+            "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+            "locator": "astro.txt, text L197"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-006",
+            "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+            "locator": "astro.txt, text L183"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-012",
+          "quote": "sha256:7ef2183587fe31f46f789071fe5cca015a512e3a2417ae3aa2d15f3b2b4d1c3c",
+          "locator": "KQ3, text L201"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-013",
+          "quote": "sha256:05074970882b93d248bb352a9a26156e5a380c9f1d4c704abf30efd6d87b77a5",
+          "locator": "astro.txt, text L185"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+          "locator": "astro.txt, text L186"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 7, routine inclusion of the cystectomy bed with the pelvic lymph nodes is recommended. Draw the bed manually.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-006",
+              "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+              "locator": "astro.txt, text L183"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-012",
+              "quote": "sha256:7ef2183587fe31f46f789071fe5cca015a512e3a2417ae3aa2d15f3b2b4d1c3c",
+              "locator": "KQ3, text L201"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-013",
+              "quote": "sha256:05074970882b93d248bb352a9a26156e5a380c9f1d4c704abf30efd6d87b77a5",
+              "locator": "astro.txt, text L185"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-008",
+              "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+              "locator": "astro.txt, text L186"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "With negative margins, omission is acceptable for a neobladder or higher bowel risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-006",
+              "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+              "locator": "astro.txt, text L183"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-012",
+              "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+              "locator": "KQ3, text L201"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-017",
+              "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+              "locator": "astro.txt, text L197"
+            }
+          ]
+        },
+        {
+          "text": "After prior prostate-only RT, omit the bed.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-006",
+              "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+              "locator": "astro.txt, text L183"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-012",
+              "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+              "locator": "KQ3, text L201"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-017",
+              "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+              "locator": "astro.txt, text L197"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PelvicNodes",
+      "role": "Postcystectomy pelvic lymph nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "post"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "pathology",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-006",
+                    "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                    "locator": "astro.txt, text L183"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "positive_margin",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-006",
+                    "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                    "locator": "astro.txt, text L183"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "residual",
+                  "value": true
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astro-008",
+                    "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                    "locator": "astro.txt, text L186"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-006",
+            "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+            "locator": "astro.txt, text L183"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-008",
+            "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+            "locator": "astro.txt, text L186"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-006",
+          "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+          "locator": "astro.txt, text L183"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-012",
+          "quote": "sha256:7ef2183587fe31f46f789071fe5cca015a512e3a2417ae3aa2d15f3b2b4d1c3c",
+          "locator": "KQ3, text L201"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-013",
+          "quote": "sha256:05074970882b93d248bb352a9a26156e5a380c9f1d4c704abf30efd6d87b77a5",
+          "locator": "astro.txt, text L185"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+          "locator": "astro.txt, text L186"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 7, routine inclusion of pelvic lymph nodes is recommended. Draw the common iliac, internal and external iliac and obturator nodes up to the aortic bifurcation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-006",
+              "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+              "locator": "astro.txt, text L183"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-012",
+              "quote": "sha256:7ef2183587fe31f46f789071fe5cca015a512e3a2417ae3aa2d15f3b2b4d1c3c",
+              "locator": "KQ3, text L201"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-013",
+              "quote": "sha256:05074970882b93d248bb352a9a26156e5a380c9f1d4c704abf30efd6d87b77a5",
+              "locator": "astro.txt, text L185"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-008",
+              "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+              "locator": "astro.txt, text L186"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Adjuvant RT may be inappropriate with active inflammatory bowel disease, prior pelvic RT and ongoing grade ≥2 gastrointestinal symptoms unresponsive to medical management.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-031",
+              "quote": "sha256:82664df798dde11a2f9016bd934722512ae40d69885d909e870dcc670a5ca74d",
+              "locator": "astro.txt, text L197"
+            }
+          ]
+        },
+        {
+          "text": "After prior prostate-only RT, minimize overlap with prior RT and omit the cystectomy bed.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-017",
+              "quote": "sha256:d92d9d3027ec91551c01307934bd343ed6a3ee8cd3ac44ca99effa802209318b",
+              "locator": "astro.txt, text L197"
+            }
+          ]
+        },
+        {
+          "text": "With negative margins, treating only the pelvic nodes is acceptable for a neobladder or higher bowel risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-006",
+              "quote": "sha256:34125d06bf3473a76a26cc9d0a67e8fe20c7a283c82bc5377d0fe5018dd63f4d",
+              "locator": "astro.txt, text L183"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-012",
+              "quote": "sha256:1648203ee7a32dcc5151dd5073199739d338799f77284fd6a5214dd6904f142d",
+              "locator": "KQ3, text L201"
+            }
+          ]
+        },
+        {
+          "text": "A neobladder is not a contraindication to adjuvant RT.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-050",
+              "quote": "sha256:338ac98d0f8179094ca6d68f18329da946509e2542ae9451de768e6d1d780e56",
+              "locator": "astro.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-053",
+              "quote": "sha256:9646248f1edea134acb3b5bd66ddd50f6edaf68c09f0d3c715224904e94916f6",
+              "locator": "astro.txt, text L196"
+            }
+          ]
+        },
+        {
+          "text": "After partial cystectomy, data are lacking.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-016",
+              "quote": "sha256:0a5c0aa2ba9a3de45993210ce12e75717694b9aaf287efae774a00661d6056bf",
+              "locator": "astro.txt, text L195"
+            }
+          ]
+        },
+        {
+          "text": "Adjuvant RT may be reasonable in selected cases meeting the radical cystectomy criteria.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-016",
+              "quote": "sha256:0a5c0aa2ba9a3de45993210ce12e75717694b9aaf287efae774a00661d6056bf",
+              "locator": "astro.txt, text L195"
+            }
+          ]
+        },
+        {
+          "text": "For positive margins, a simultaneous integrated boost to the positive-margin region may be reasonable if anatomically feasible and bowel and other organ constraints can be met.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-007",
+              "quote": "sha256:08219cbb18df1afa02762ce617bb209ee5327bc47a130df481710e234406380f",
+              "locator": "astro.txt, text L185"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-008",
+              "quote": "sha256:6b33afb0e40e2b7798681860005e93382d61d7403ea7db257e9879ee99bd7cc8",
+              "locator": "astro.txt, text L202"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ResidualDisease",
+      "role": "Postcystectomy boost",
+      "dicom_type": "GTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "post"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-006",
+                "quote": "sha256:615224eda99edb1fbb724015fd53f8ce777d307e7df7245d7a4f01711d145ebe",
+                "locator": "astro.txt, text L183"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "residual",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astro-008",
+                "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+                "locator": "astro.txt, text L186"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astro-008",
+            "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+            "locator": "astro.txt, text L186"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+          "locator": "astro.txt, text L186"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-008",
+          "quote": "sha256:6b33afb0e40e2b7798681860005e93382d61d7403ea7db257e9879ee99bd7cc8",
+          "locator": "astro.txt, text L202"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "In Table 7, a simultaneous integrated boost to gross residual disease is recommended. Draw the gross local or nodal disease.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-008",
+              "quote": "sha256:b552cef1ba8c9c31c705c4a3642bc6cd1b6897d8ee17af53be85a6739bf06d65",
+              "locator": "astro.txt, text L186"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-008",
+              "quote": "sha256:6b33afb0e40e2b7798681860005e93382d61d7403ea7db257e9879ee99bd7cc8",
+              "locator": "astro.txt, text L202"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GrossDisease",
+      "role": "Noncurative bladder-directed field",
+      "dicom_type": "GTV",
+      "include_when": {
+        "equals": {
+          "fact": "course",
+          "value": "local"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-035",
+            "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+            "locator": "astro.txt, text L216"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-035",
+          "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+          "locator": "astro.txt, text L216"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-018",
+          "quote": "sha256:a9f22feb9cfa6ab6c3d12fd48702ef24ab87e444eff71ef118bc3dedd3e7dab1",
+          "locator": "astro.txt, text L216"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astro-018",
+          "quote": "sha256:f121cef8fc8f9dd93d055bb1d35553c27519a3fe812e489a85efbda8bb4cb4ec",
+          "locator": "astro.txt, text L222"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Bladder-directed RT is recommended for local control or palliation in Table 8. Encompass all gross disease for locoregional disease. KQ4 advises covering all gross disease for localized or locoregional disease when curative treatment is unsuitable.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-035",
+              "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+              "locator": "astro.txt, text L216"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-018",
+              "quote": "sha256:a9f22feb9cfa6ab6c3d12fd48702ef24ab87e444eff71ef118bc3dedd3e7dab1",
+              "locator": "astro.txt, text L216"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astro-018",
+              "quote": "sha256:f121cef8fc8f9dd93d055bb1d35553c27519a3fe812e489a85efbda8bb4cb4ec",
+              "locator": "astro.txt, text L222"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BladderLocal",
+      "role": "Local control or palliation",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "course",
+              "value": "high"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-035",
+                "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+                "locator": "astro.txt, text L216"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "local_symptoms",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-035",
+                "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+                "locator": "astro.txt, text L216"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-035",
+            "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+            "locator": "astro.txt, text L216"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-035",
+          "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+          "locator": "astro.txt, text L216"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-042",
+          "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+          "locator": "astro.txt, text L225"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "For locally symptomatic high-burden metastatic disease, bladder-directed RT is recommended for local control or palliation in Table 8. Define the bladder target manually.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-035",
+              "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+              "locator": "astro.txt, text L216"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-042",
+              "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+              "locator": "astro.txt, text L225"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BladderConsol",
+      "role": "Consolidation",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "low"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astrom-036",
+                    "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+                    "locator": "astro.txt, text L217"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "high"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astrom-037",
+                    "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+                    "locator": "astro.txt, text L218"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-036",
+                "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+                "locator": "astro.txt, text L217"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-037",
+                "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+                "locator": "astro.txt, text L218"
+              }
+            ]
+          },
+          {
+            "not": {
+              "equals": {
+                "fact": "course",
+                "value": "high"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "pmid-42744092",
+                  "rule_id": "astrom-037",
+                  "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+                  "locator": "astro.txt, text L218"
+                }
+              ]
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-037",
+                "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+                "locator": "astro.txt, text L218"
+              },
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-042",
+                "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+                "locator": "astro.txt, text L225"
+              }
+            ],
+            "restriction": true
+          },
+          {
+            "equals": {
+              "fact": "response",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-036",
+                "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+                "locator": "astro.txt, text L217"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-036",
+            "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+            "locator": "astro.txt, text L217"
+          },
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-037",
+            "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+            "locator": "astro.txt, text L218"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-036",
+          "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+          "locator": "astro.txt, text L217"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-041",
+          "quote": "sha256:e6cc1e62d49206b1cf3ca2cf6d1abe2199c81a66ce858d7bd42d9758d92b6e96",
+          "locator": "astro.txt, text L224"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "For low metastatic burden at diagnosis after response to systemic therapy, bladder-directed consolidative RT is conditionally recommended. Table 8 gives no contour boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-036",
+              "quote": "sha256:469c6bde0063e6bec9cabed90b763883bcc44791993af48cee760683c1edd125",
+              "locator": "astro.txt, text L217"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-041",
+              "quote": "sha256:e6cc1e62d49206b1cf3ca2cf6d1abe2199c81a66ce858d7bd42d9758d92b6e96",
+              "locator": "astro.txt, text L224"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Bladder-directed consolidation is not recommended for asymptomatic patients with high metastatic burden.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-037",
+              "quote": "sha256:14129c90c85df00216385b807a4b77dd8ce5fd34426b314f40ebbc709eb5621a",
+              "locator": "astro.txt, text L218"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-042",
+              "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+              "locator": "astro.txt, text L225"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MetastaticSites",
+      "role": "Ablative treatment",
+      "dicom_type": "GTV",
+      "include_when": {
+        "equals": {
+          "fact": "course",
+          "value": "low"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-038",
+            "quote": "sha256:ae3cb6bc0d1e2ed964a6872935a11d71a8191924528bfc9c3a12be3b96f76a4c",
+            "locator": "astro.txt, text L219"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-038",
+          "quote": "sha256:ae3cb6bc0d1e2ed964a6872935a11d71a8191924528bfc9c3a12be3b96f76a4c",
+          "locator": "astro.txt, text L219"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-040",
+          "quote": "sha256:5eabf1e5aaec6d8622b4ba9693fc1c71486eaa303d7cb219066eda5c9a83c46d",
+          "locator": "astro.txt, text L223"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Table 8 conditionally recommends ablative RT to metastatic sites, with or without systemic therapy, in low-burden oligometastatic or oligoprogressive disease. Define the sites manually.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-038",
+              "quote": "sha256:ae3cb6bc0d1e2ed964a6872935a11d71a8191924528bfc9c3a12be3b96f76a4c",
+              "locator": "astro.txt, text L219"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-040",
+              "quote": "sha256:5eabf1e5aaec6d8622b4ba9693fc1c71486eaa303d7cb219066eda5c9a83c46d",
+              "locator": "astro.txt, text L223"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SymptomaticMets",
+      "role": "Palliative treatment",
+      "dicom_type": "GTV",
+      "include_when": {
+        "all": [
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "low"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astrom-038",
+                    "quote": "sha256:ae3cb6bc0d1e2ed964a6872935a11d71a8191924528bfc9c3a12be3b96f76a4c",
+                    "locator": "astro.txt, text L219"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "course",
+                  "value": "high"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-42744092",
+                    "rule_id": "astrom-035",
+                    "quote": "sha256:d3b112366a3d38961c3ec41cf307b9178cdcabcded709cd746c3f3de88efe4b2",
+                    "locator": "astro.txt, text L216"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-039",
+                "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+                "locator": "astro.txt, text L220"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "palliation",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-42744092",
+                "rule_id": "astrom-039",
+                "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+                "locator": "astro.txt, text L220"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-42744092",
+            "rule_id": "astrom-039",
+            "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+            "locator": "astro.txt, text L220"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-039",
+          "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+          "locator": "astro.txt, text L220"
+        },
+        {
+          "source_id": "pmid-42744092",
+          "rule_id": "astrom-042",
+          "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+          "locator": "astro.txt, text L225"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "After multidisciplinary discussion with the patient, palliative RT is recommended for symptomatic or imminently symptomatic metastases in Table 8. Draw the affected sites.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-039",
+              "quote": "sha256:99df1794677fc7bb461544ae505f9006dc428a3983c3ba03670d0ad766cf1797",
+              "locator": "astro.txt, text L220"
+            },
+            {
+              "source_id": "pmid-42744092",
+              "rule_id": "astrom-042",
+              "quote": "sha256:56fdd3aedcbc4e73930e2f370ec31f329e4d39ff4d65660a0de7a391e6dcb8f3",
+              "locator": "astro.txt, text L225"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

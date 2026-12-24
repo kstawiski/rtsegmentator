@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: >-
-  If you use RTsegmentator 1.0.0, cite this software by version and by the DOI
+  If you use RTsegmentator 1.1.0, cite this software by version and by the DOI
   archived for its release. Contours come from third-party models: also cite each
   model's own publication and respect its licence, as listed in EXTERNAL_MODELS.md
   and in the rtsegmentator_manifest.json of every result package.
 title: "RTsegmentator: a DICOM RT segmentation portal and API"
 type: software
-version: 1.0.0
-date-released: 2026-10-25
+version: 1.1.0
+date-released: 2026-12-24
 license: Apache-2.0
 authors:
   - name: RTsegmentator contributors
@@ -20,15 +20,20 @@ abstract: >-
   image grid and checked by a contour-to-mask round trip against the referenced
   images. Every segmentation result package carries a manifest that lists each
   model with its catalog licence and limitation text where recorded, the exact ROI
-  names written, the source series and a SHA-256 checksum for each file. A standard-library Python client submits
-  series in batch and verifies downloaded packages; RTpipeline imports the
-  verified packages as a segmentation source for dose-volume and radiomics
-  analysis.
+  names written, the source series and a SHA-256 checksum for each file. From the
+  contours of a completed job and a clinician's answers, the portal can also build
+  draft target volumes and organs at risk by published pelvic contouring
+  guidelines, and it lists the volumes that must be drawn by hand. A
+  standard-library Python client submits series in batch and verifies downloaded
+  packages; RTpipeline imports the verified packages as a segmentation source for
+  dose-volume and radiomics analysis.
 keywords:
   - radiotherapy
   - DICOM RT
   - RTSTRUCT
   - auto-segmentation
+  - target volume delineation
+  - contouring guidelines
   - medical image segmentation
   - deep learning
   - research software

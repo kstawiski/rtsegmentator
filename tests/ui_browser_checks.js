@@ -115,7 +115,7 @@ async function runUiBrowserChecks(frame) {
   assert($('batchSiblings').textContent.includes('Synthetic MR')&&$('batchSiblings').textContent.includes('Queued'),'Sibling links show series and status');
   await waitFor(()=>$('jobDetailProgress').textContent.includes('43/117 structures'));
   assert(Math.abs($('jobDetailBar').value-100*43/117)<.01,'Running batch detail has a determinate progress bar');
-  assert($('jobDetailModels').textContent.includes('total · running')&&$('jobDetailModels').textContent.includes('nv_segment_ctmr_ct_body · waiting'),'Running batch detail shows model checklist with sibling links');
+  assert($('jobDetailModels').textContent.includes('Whole-body organs · TotalSegmentator · running')&&$('jobDetailModels').textContent.includes('Body organs · NV-Segment-CTMR (CT) · waiting'),'Running batch detail shows model checklist with sibling links');
   $('jobDetailLiveLog').open=true;await waitFor(()=>$('jobDetailLog').textContent.includes('Synthetic task log'));
   assert($('jobDetailLog').textContent.includes('43'),'Running batch live log is available');
   win.location.hash='jobs/qa-batch-1';await waitFor(()=>$('jobDetailProgress').textContent.includes('Queued behind 1 earlier job'));
@@ -128,21 +128,246 @@ async function runUiBrowserChecks(frame) {
   win.location.hash='jobs/qa-active';await waitFor(()=>$('jobDetailProgress').textContent.includes('43/117 structures'));
   assert($('jobDetailProgress').textContent.includes('last activity'),'Status panel shows activity age');
   assert(Math.abs($('jobDetailBar').value-100*43/117)<.01,'Stage progress bar is determinate');
-  assert($('jobDetailModels').textContent.includes('✓ total · done · 2m 0s'),'Completed model shows duration');
-  assert($('jobDetailModels').textContent.includes('nv_segment_ct_auto · running'),'Checklist identifies running model');
-  assert($('jobDetailModels').textContent.includes('nv_reason_ct_report · waiting'),'Checklist identifies waiting model');
+  assert($('jobDetailModels').textContent.includes('✓ Whole-body organs · TotalSegmentator · done · 2m 0s'),'Completed model shows duration');
+  assert($('jobDetailModels').textContent.includes('Whole-body organs · NV-Segment-CT · running'),'Checklist identifies running model');
+  assert($('jobDetailModels').textContent.includes('CT draft report · NV-Reason-CT · waiting'),'Checklist identifies waiting model');
   $('jobDetailLiveLog').open=true;await waitFor(()=>$('jobDetailLog').textContent.includes('Synthetic task log'));
   assert($('jobDetailLog').textContent.includes('<no markup>')&&!$('jobDetailLog').children.length,'Live log is shown as plain text');
   win.location.hash='jobs/qa-earlier';await waitFor(()=>$('jobDetailReportStatus').textContent.includes('not run'));
   assert($('jobDetailReportStatus').textContent===earlier.textContent,'Job detail and list use the same not-run wording');
+  const fixtureFetch = win.fetch;
+  let legacyArchive = false;
+  const responsibility = 'The clinical decision on every structure remains with the clinician.';
+  const note = (text, locator) => ({text,rule_refs:[{locator}]});
+  const capture = async (id, element) => {
+    if (!window.captureTarget) return;
+    element.setAttribute('data-capture',id);
+    await window.captureTarget(id);
+    element.removeAttribute('data-capture');
+  };
+  win.fetch = async (url, options) => {
+    const response = await fixtureFetch(url,options);
+    if (legacyArchive && String(url).endsWith('/targets/synthetic-build') && options?.method !== 'DELETE') {
+      const saved = await response.json();
+      delete saved.verification_status;
+      saved.plan.warnings = [{code:'evidence_verification_invalid'}];
+      saved.plan.evidence_verification = {status:'absent',warning:'Invalid verification record'};
+      return new win.Response(JSON.stringify(saved));
+    }
+    if (!String(url).includes('/targets/plan') && !String(url).endsWith('/protocols')) return response;
+    const data = await response.json();
+    if (Array.isArray(data)) {
+      data[0].facts.push({key:'private_colour',kind:'clinical',question:'Which colour?',type:'enum',
+        values:['test_red','no_label'],labels:{test_red:'Red sample'}},
+        {key:'private_set',kind:'clinical',question:'Which markings?',type:'enum_set',
+          values:['test_line'],labels:{test_line:'Solid line'}});
+      data.push({...data[0],id:'organs',title:'Synthetic organs',facts:[],parameters:[],supplied_sources:[]});
+    } else if (win.targetPreview.protocol_id==='organs') {
+      Object.assign(data.plan,{title:'Synthetic organs',volumes:[],organs_at_risk:{
+        region:{name:'Test organ',status:'included',state:'to be drawn manually',
+          rules_not_executed:[{reason:'Draw the outline.'}]},
+        copy:{name:'Sample',status:'included',state:'included',executed_steps:['Copy test_input to Sample.']}
+      },anatomy:{test_input:{source:{roi:'test_input'}}},visual_references:[],unanswered_not_needed:{},
+        clinical_decision:responsibility,evidence_verification:{status:'invalid'},
+        warnings:[{code:'evidence_verification_invalid'}]});
+    } else {
+      Object.assign(data.plan,{clinical_decision:responsibility,organ_protocols:[{id:'organs'}],
+        anatomy:{bladder:{source:{roi:'urinary_bladder'}}},
+        unknown_facts:{private_set:{question:'Which markings?'}},
+        answered_questions:[{question:'Is the switch on?',label:'Yes',answer:true},
+          {question:'Which colour?',label:'Red sample',answer:'test_red'}],
+        enumeration:{limit_reached:['Pending']}});
+      Object.assign(data.plan.volumes[0],{dicom_type:'CTV',state:'unresolved',unknown_facts:['private_set'],
+        advice:[note('Check the outline.','Shared passage')]});
+      data.plan.volumes.push(
+        {name:'Outer ring',status:'excluded',state:'excluded by rule',restriction_refs:[{locator:'Restriction passage'}]},
+        {name:'Inner ring',status:'excluded',state:'not indicated by the answers given'},
+        {name:'Other',status:'no_applicable_rule',state:'no rule of the protocol applies'},
+        {name:'Outline',dicom_type:'CTV',status:'included',state:'included',effective_constructibility:'full',
+          outputs:[{name:'Outline',executed_steps:['Expand urinary_bladder, margin 5 mm (minimum).',
+            'Contract the result of step 1, margin 2 mm (maximum).',
+            'Expand the result of step 2, margin 1 mm (approximate).',
+            'Contract the result of step 3, margin 1 mm (optional).']}],
+          advice:[note('Review the border.','Advice passage')]});
+    }
+    return new win.Response(JSON.stringify(data));
+  };
   win.location.hash='jobs/qa-complete';await waitFor(()=>$('reportContent').querySelector('.report-section-heading'));
   const headings=[...$('reportContent').querySelectorAll('.report-section-heading')].map(el=>el.textContent);
   assert(headings.join(',')==='CHEST,ABDOMEN','Report renders anatomical labels as section headings');
   assert(!$('reportContent').querySelector('.report-section-heading .badge'),'Section headings have no finding badges');
   assert($('reportContent').textContent.includes('not checked against segmentation'),'Unmapped finding badge uses plain wording');
   assert($('reportContent').textContent.includes('12.5 mm [1]'),'Numeric result and citation survive rendering');
+  const key = (el,key) => el.dispatchEvent(new win.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+  const choose = (el,value) => {
+    el.focus();
+    el.value=value;
+    el.dispatchEvent(new win.Event('change',{bubbles:true}));
+  };
+  const targetButton = text => [...$('targetsPanel').querySelectorAll('button')].find(b=>b.textContent===text);
+  key($('reportTab'),'End');
+  assert(doc.activeElement===$('targetsTab')&&!$('targetsPanel').hidden,'End selects Targets on a complete job');
+  key($('targetsTab'),'ArrowRight');
+  assert(doc.activeElement===$('reportTab'),'Right wraps to Report');
+  key($('reportTab'),'ArrowLeft');
+  assert(doc.activeElement===$('targetsTab')&&!$('targetsPanel').hidden,'ArrowLeft wraps to visible Targets');
+  await waitFor(()=>$('targetsPanel').querySelector('select'));
+  const picker=$('targetsPanel').querySelector('select');
+  const panel=$('targetsPanel'),card=panel.querySelector('.target-card');
+  assert(!picker.value && card.innerText.includes('Quotations not yet checked against the source text.'),'Guideline shows absent verification');
+  assert(['Topic last checked for new guidelines on 2005-01-01.', 'This check is older than the review interval. Newer guidelines may exist.',
+    '2 newly found documents on this topic have not been read yet.', '1 newer document on this topic',
+    'Screening does not cover the last check.'].every(s=>card.innerText.includes(s)),'Guideline shows currency lines');
+  assert(['Source superseded by New synthetic guideline','Correction reviewed','Correction not reviewed'].every(s=>card.innerText.includes(s)),
+    'Guideline shows replacement and correction reviews');
+  assert(win.getComputedStyle(panel.querySelector('.target-notice')).position==='static','Notice stays in flow');
+  const [,foreign,stale,invalid]=panel.querySelectorAll('.target-card');
+  assert(foreign.innerText.includes('The quotation check belongs to another file.')&&foreign.innerText.includes('Record belongs to Sample')&&
+    stale.innerText.includes('The protocol or its sources changed after the quotations were checked.')&&
+    stale.innerText.includes('Changed tool version')&&invalid.innerText.includes('The quotation check is invalid.'),
+    'Cards distinguish foreign, stale and invalid checks');
+  assert(foreign.innerText.includes('Topic never checked.')&&!/overdue|older than/.test(foreign.innerText),
+    'Never checked is distinct from an overdue check');
+  choose(picker,'synthetic-switch');
+  const [answer,reading,colour,distance]=panel.querySelectorAll('fieldset select');
+  assert(reading.options[1].text==='Round'&&reading.options[2].text==='Square'&&
+    panel.innerText.includes('Two passages of the guideline differ here. Choose the one your department follows.')&&
+    panel.textContent.includes('First test passage')&&panel.textContent.includes('Second test passage'),
+    'Conflict readings have labels and citations before preview');
+  assert(!answer.value&&!distance.value&&targetButton('Start build').disabled,'Questions and distances start unanswered');
+  assert(reading.closest('fieldset').innerText.includes('First test passage')&&
+    reading.closest('fieldset').innerText.includes('Second test passage'),'Both conflict citations are visible');
+  await capture('conflict',reading.closest('fieldset'));
+  assert(colour.options[1].text==='Red sample'&&colour.options[2].text==='no label'&&
+    panel.innerText.includes('Solid line'),'Enumeration and set labels precede planning with fallback');
+  choose(colour,'test_red');
+  choose(answer,'yes');
+  choose(distance,'1');
+  const [minimum,maximum]=panel.querySelectorAll('input[type=number]');
+  choose(minimum,'1');choose(maximum,'6');
+  assert(!minimum.checkValidity()&&!maximum.checkValidity(),'Qualifiers retain their required bounds');
+  choose(minimum,'6');choose(maximum,'1');
+  assert(!minimum.max&&!maximum.min&&minimum.checkValidity()&&maximum.checkValidity(),'Qualifiers allow values beyond printed range');
+  targetButton('Review plan').click();
+  await waitFor(()=>!targetButton('Start build').disabled);
+  assert(win.targetPreview.facts.enabled===true&&win.targetPreview.parameter_selections.size===1,'Preview carries the selected answers');
+  assert(['margin at least 6 mm (chosen; the guideline gives 2 mm; above the printed range, permitted by the minimum)','Part of Pair · incomplete','seed · approximation',
+    'Contract Shape for Trimmed','Mark the centre.','These questions cannot change the plan','Is the test dot blue?',
+    'Figures and landmarks to consult','test landmark','Will be built in part. Manual work remains.',
+    'Plan ready. The uploaded file is checked when the build starts.'].every(s=>panel.innerText.includes(s))&&
+    !panel.innerText.includes('private_trim'),'Plan shows value with notice, warnings, instructions and references');
+  const list=panel.querySelector('.target-states'),preview=list.parentElement;
+  const structure = title => [...preview.querySelectorAll('article')].find(c=>c.querySelector('h4').innerText.startsWith(title+' ·'));
+  const pending=structure('Pending'),outline=structure('Outline');
+  assert(preview.innerText.split(responsibility).length===2&&list.previousElementSibling.innerText===responsibility,
+    'Responsibility once before the structures');
+  assert(list.innerText.includes('Outer ring')&&list.innerText.includes('Excluded by a rule of the guideline.')&&
+    list.innerText.includes('Restriction passage')&&list.innerText.includes('Not indicated by the answers given.'),
+    'List distinguishes restriction and indication');
+  assert(structure('Outer ring').querySelector('.target-warning').innerText==='Excluded by a rule of the guideline.'&&
+    structure('Outer ring').innerText.includes('Restriction passage')&&
+    structure('Inner ring').innerText.includes('Not indicated by the answers given.')&&
+    !structure('Inner ring').querySelector('.target-warning'),'Detail distinguishes restriction and indication');
+  assert(structure('Other').innerText.includes('No rule of the guideline applies to these answers.'),'Gap has its own state');
+  assert(outline.innerText.includes('Will be built by rule.')&&!outline.innerText.includes('Manual work')&&
+    /Advice from the guideline.*Review the border.*Advice passage/s.test(outline.textContent),'Advice keeps full construction');
+  assert(['Expand Urinary bladder, margin at least 5 mm.', 'at most 2 mm','about 1 mm','optional 1 mm']
+    .every(text=>outline.innerText.includes(text)),'Executed steps use input names and all qualifiers');
+  assert(/Not decided yet.*Waits for · Which markings.*Holds under every answer.*Manual work.*Mark the centre.*Advice from the guideline.*Check the outline.*Shared passage/s.test(pending.textContent),
+    'Undecided detail names question before shared work and advice');
+  assert(pending.innerText.includes('Too many open questions to check every combination. Answer more questions to decide this structure.')&&
+    !outline.innerText.includes('Too many open questions'),'Limit notice belongs to the affected structure');
+  assert(/Your answers.*Which colour. · Red sample.*Unanswered questions.*Which markings.*These questions cannot change the plan.*Is the test dot blue/s.test(preview.innerText)&&
+    win.targetPreview.facts.private_colour==='test_red','Answered, open and immaterial questions are separate');
+  assert(!/private_|test_red|urinary_bladder|unresolved|no_applicable_rule/.test(preview.innerText),'Plan hides internal names');
+  const stage=$('jobViewer').querySelector('[data-v=stage]'),side=doc.querySelector('.results-side');
+  for(const width of [1024,1280,1440]){
+    frame.style.width=width+'px';await settle();
+    pending.scrollIntoView();await settle();
+    const image=stage.getBoundingClientRect(),shown=pending.getBoundingClientRect();
+    assert(side.scrollHeight<=side.clientHeight&&image.top>=0&&image.bottom<=win.innerHeight&&shown.top>=0&&shown.top<win.innerHeight,
+      `Images stay in view while the whole plan scrolls with the page at ${width}px`);
+  }
+  frame.style.width='1280px';await settle();
+  await capture('states',list);
+  await capture('undecided',pending);
+  outline.querySelector('details').open=true;
+  await capture('advice',outline);
+  const upload=$('targetsPanel').querySelector('input[type=file]');
+  // A fresh list: clearing the first upload control emptied the list shared with `transfer`.
+  const contourFile=new win.DataTransfer();contourFile.items.add(new win.File(['synthetic'], 'contours.dcm'));
+  upload.files=contourFile.files;
+  upload.dispatchEvent(new win.Event('change',{bubbles:true}));
+  assert(targetButton('Start build').disabled&&$('targetsPanel').textContent.includes('The answers changed. Review the plan again.'),'File change invalidates preview');
+  targetButton('Review plan').click();
+  await waitFor(()=>!targetButton('Start build').disabled);
+  targetButton('Start build').click();
+  await waitFor(()=>$('targetsPanel').textContent.includes('Queue position'));
+  assert(win.targetSubmission.get('rtstruct').size>0&&JSON.parse(win.targetSubmission.get('facts')).facts.enabled,'Multipart build carries file and answers');
+  await waitFor(()=>targetButton('Show in viewer'));
+  assert($('targetsPanel').querySelector('a[download]').href.endsWith('/synthetic-build/download'),'Download is build specific');
+  await waitFor(()=>panel.querySelectorAll('.target-history button').length===2);
+  const detail=panel.querySelector('.target-detail'),history=panel.querySelector('.target-history');
+  const summary='0 built in full · 1 partial · 0 not built · 1 manual only';
+  assert(detail.innerText.includes(summary)&&history.innerText.includes(summary)&&!history.innerText.includes('complete'),
+    'Result and history each show the actual counts');
+  const flags=['Protocol not verified (absent)','Source superseded'];
+  assert(flags.every(s=>detail.innerText.includes(s)&&history.innerText.includes(s)),'Both build views show source warnings');
+  assert(['Dot · CTV','Draw the dot by hand.','Cut at the image boundary · Shape'].every(s=>detail.innerText.includes(s)),
+    'Detail shows manual volume and boundary cut');
+  assert(!/undefined|null|NaN/.test(doc.body.innerText),'No missing values in rendered text');
+  targetButton('Show in viewer').click();
+  await waitFor(()=>$('jobViewer').textContent.includes('Trimmed · CTV · partial'));
+  assert([...$('structuresContent').querySelectorAll('tr')].some(row=>row.cells[1]?.textContent==='Trimmed · CTV · partial'&&
+    flags.every(s=>row.cells[0].textContent.includes(s))),'Structures row shows type, partial and source warnings');
+  assert(flags.every(s=>$('jobViewer').innerText.includes(s)),'Viewer shows source warnings');
+  const modelRow=[...$('structuresContent').querySelectorAll('tr')].find(row=>row.cells[1]?.textContent==='liver');
+  assert(modelRow.cells[0].textContent==='Whole-body organs · TotalSegmentator'&&modelRow.cells[0].title==='total','Structures row shows the model title and keeps its task name');
+  const search=$('jobViewer').querySelector('[data-v=search]');
+  for(const query of ['whole-body','total','liver']){
+    search.value=query;search.dispatchEvent(new win.Event('input',{bubbles:true}));
+    const groups=[...$('jobViewer').querySelectorAll('.roi-groups details')].filter(group=>!group.hidden);
+    assert(groups.length===1&&groups[0].querySelector('summary').textContent==='Whole-body organs · TotalSegmentator · RTstruct · 1 ROI','Structure found by '+query);
+  }
+  search.value='';search.dispatchEvent(new win.Event('input',{bubbles:true}));
+  assert($('jobViewer').innerText.includes('Other build · Overlay failed') &&
+    $('structuresContent').textContent.includes('Overlay failed'),'Failed overlay is visible beside a readable build');
+  $('targetsTab').click();
+  legacyArchive=true;
+  history.querySelectorAll('button')[1].click();
+  await waitFor(()=>detail.innerText.includes('Protocol not verified (invalid)'));
+  assert(detail.innerText.includes('Draw the dot by hand.'),'Legacy invalid verification preserves the manual checklist');
+  legacyArchive=false;
+  const originalConfirm=win.confirm;
+  try {
+    win.confirm=()=>false;
+    targetButton('Delete build').click();
+    await settle();
+    assert(!win.targetDeleteSent&&!!targetButton('Delete build'),'Cancelling deletion sends no DELETE');
+    win.confirm=()=>true;
+    targetButton('Delete build').click();
+    await waitFor(()=>$('targetsPanel').textContent.includes('No builds yet.'));
+    assert(!targetButton('Delete build'),'Confirmed deletion removes the build');
+  } finally { win.confirm=originalConfirm; }
+  const linked=targetButton('Organs at risk for this region: Synthetic organs');
+  assert(linked&&!preview.innerText.includes('Draw the outline.'),'Regional protocol is linked without merging');
+  linked.click();
+  assert(picker.value==='organs'&&targetButton('Start build').disabled&&!preview.childElementCount,'Opening organs clears the earlier plan');
+  targetButton('Review plan').click();
+  await waitFor(()=>!targetButton('Start build').disabled);
+  assert(!panel.innerText.includes('uploaded file is checked'),'A plan without a contour upload does not mention one');
+  assert(win.targetPreview.protocol_id==='organs'&&win.location.hash.includes('qa-complete')&&
+    !Object.keys(win.targetPreview.facts).length,'Separate organ plan for the same job');
+  assert(!preview.innerText.includes('Target structures')&&preview.innerText.includes('Organs at risk')&&
+    structure('Test organ').innerText.includes('To be drawn manually. Instructions below.')&&
+    structure('Test organ').innerText.includes('Draw the outline.'),'Manual organ without target section');
+  assert(structure('Sample').innerText.includes("Copied from the model's test input."),'Organ copy uses display name');
+  assert(preview.innerText.includes('The quotation check is invalid. Protocol not verified.'),'Plan preserves invalid quotation check');
+  await capture('organs',preview);
+  win.fetch=fixtureFetch;
   win.location.hash='jobs/qa-archived-0';await waitFor(()=>$('batchSiblings').textContent.includes('Archived Synthetic MR'));
   assert($('batchSiblings').querySelectorAll('a').length===2,'Direct link to an older job retrieves siblings outside the recent-jobs list');
+  assert($('targetsTab').hidden&&!$('targetsContent').childElementCount,'Leaving the job clears the form and hides Targets');
   assert(win.uiFixtureErrors.length===0,'No browser script errors or unexpected API requests');
   return {passed:results.length,results,errors:win.uiFixtureErrors};
 }

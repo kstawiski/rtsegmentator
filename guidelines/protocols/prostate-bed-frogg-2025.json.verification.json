@@ -1,0 +1,318 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "inferior_mm",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "parameter": "upper_remaining",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "field": "left_mm",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "parameter": "upper_remaining",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "field": "right_mm",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "parameter": "upper_remaining",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "field": "superior_mm",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "parameter": "upper_remaining",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "prostate-bed-frogg-2025",
+  "protocol_sha256": "c1aa4f8d84c1c536b3d98c2db4381336934f304a4262406dab2835803e0ba2ce",
+  "qualified_distances": [],
+  "review_sheet": [
+    {
+      "clause": "sha256:8f745226a36ba7b89e1005da6d920ee340b3591d366240aa45bf905ba64ad621",
+      "conditional": true,
+      "encoded": {
+        "range": {
+          "max": 7,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "Table 7, text L118",
+      "mode": "automatic",
+      "operation": "expand lower_bed",
+      "parameter": "lower_margin",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:30c63463d03d9c7c04658a802442c48da80286fd5c7441a0a130a1db6534b61f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_lower_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:3333472137083022f3e63dd7ae497ba6611574709021c8fa06400aad89b9688d",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "anterior_mm",
+      "locator": "Table 7, text L118",
+      "mode": "automatic",
+      "operation": "expand upper_bed",
+      "parameter": "upper_ap",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:a2a109944e9ab4bf9b4ecbc05fa8d97c612ad16415fdef2c0b6f9341ace96be7",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "inferior_mm",
+      "locator": "Table 7, text L118",
+      "mode": "manual",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "operation": "expand upper_bed",
+      "parameter": "upper_remaining",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:a2a109944e9ab4bf9b4ecbc05fa8d97c612ad16415fdef2c0b6f9341ace96be7",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "left_mm",
+      "locator": "Table 7, text L118",
+      "mode": "manual",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "operation": "expand upper_bed",
+      "parameter": "upper_remaining",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:3333472137083022f3e63dd7ae497ba6611574709021c8fa06400aad89b9688d",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "posterior_mm",
+      "locator": "Table 7, text L118",
+      "mode": "automatic",
+      "operation": "expand upper_bed",
+      "parameter": "upper_ap",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:a2a109944e9ab4bf9b4ecbc05fa8d97c612ad16415fdef2c0b6f9341ace96be7",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "right_mm",
+      "locator": "Table 7, text L118",
+      "mode": "manual",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "operation": "expand upper_bed",
+      "parameter": "upper_remaining",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:a2a109944e9ab4bf9b4ecbc05fa8d97c612ad16415fdef2c0b6f9341ace96be7",
+      "conditional": true,
+      "encoded": {
+        "direction": "superior",
+        "range": {
+          "max": 10,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "superior_mm",
+      "locator": "Table 7, text L118",
+      "mode": "manual",
+      "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection.",
+      "operation": "expand upper_bed",
+      "parameter": "upper_remaining",
+      "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+      "reason_code": "other",
+      "rule_id": "frogg25-014",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L118",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "rule_id": "frogg25-014",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:98b302c04a89174c5b7ea149b91f1829583990eed70aab3a451d9445ec4b700f",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_upper_bed",
+      "variant": "guided",
+      "volume": "PTV_Bed"
+    },
+    {
+      "clause": "sha256:8f745226a36ba7b89e1005da6d920ee340b3591d366240aa45bf905ba64ad621",
+      "conditional": false,
+      "encoded": {
+        "range": {
+          "max": 7,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "Table 7, text L119",
+      "mode": "automatic",
+      "operation": "expand pelvic_nodes",
+      "parameter": "nodal_margin",
+      "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+      "rule_id": "frogg25-015",
+      "rule_refs": [
+        {
+          "locator": "Table 7, text L119",
+          "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+          "rule_id": "frogg25-015",
+          "source_id": "frogg-prostate-bed-2025"
+        }
+      ],
+      "sentence": "sha256:177fa85716df10aef9178c0e43f26edba8b8a74f3114e51125e7e528c83014e4",
+      "source_id": "frogg-prostate-bed-2025",
+      "step": "expand_pelvic_nodes",
+      "volume": "PTV_Nodes"
+    }
+  ],
+  "rules_sha256": "bb81aa77ffb08acbf47919023ecce023550fb5a598a319283f22a5878ed7f577",
+  "tool_version": "2.4",
+  "zero_distances": []
+}
