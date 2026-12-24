@@ -6,6 +6,8 @@ import numpy as np
 import pydicom
 import SimpleITK as sitk
 
+from rtstruct_geometry import image_problem
+
 
 def ordered_dicom_files(source):
     directory = Path(source).resolve()
@@ -50,17 +52,12 @@ def check_stack(files):
     """
     positions = []
     for path in files:
-        ds = pydicom.dcmread(path, stop_before_pixels=True, specific_tags=[
-            "ImagePositionPatient", "ImageOrientationPatient", "NumberOfFrames"])
-        if int(ds.get("NumberOfFrames") or 1) > 1:
-            raise ValueError("The series is stored as multi-frame DICOM, which is not supported. "
-                             "Export it with one image per file and upload it again.")
-        orientation, position = ds.get("ImageOrientationPatient"), ds.get("ImagePositionPatient")
-        if not orientation or not position:
-            return  # The export reports missing geometry.
+        ds = pydicom.dcmread(path, stop_before_pixels=True)
+        if problem := image_problem(ds, alone=len(files) == 1):
+            raise ValueError(problem + ".")
         if not positions:
-            normal = np.cross(orientation[:3], orientation[3:])
-        positions.append(float(normal @ np.asarray(position, dtype=float)))
+            normal = np.cross(ds.ImageOrientationPatient[:3], ds.ImageOrientationPatient[3:])
+        positions.append(float(normal @ np.asarray(ds.ImagePositionPatient, dtype=float)))
     if (np.diff(positions) > 1e-3).all():
         return
     planes = 1 + int(np.count_nonzero(np.diff(np.sort(positions)) > 1e-3))

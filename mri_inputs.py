@@ -144,7 +144,8 @@ def volume_problem(instances):
 def image_geometry(ds):
     """What decides whether an image belongs to the same volume as another one."""
     return (numbers(attribute(ds, "ImagePositionPatient", [])), numbers(attribute(ds, "ImageOrientationPatient", [])),
-            (int(ds.Rows), int(ds.Columns)), str(attribute(ds, "FrameOfReferenceUID", "")),
+            (int(ds.Rows), int(ds.Columns)),
+            (str(attribute(ds, "FrameOfReferenceUID", "")), str(attribute(ds, "StudyInstanceUID", ""))),
             int(attribute(ds, "NumberOfFrames", 1) or 1))
 
 
@@ -152,13 +153,13 @@ def primary_volume_problem(images, repeated_uids=False):
     """Why a model cannot segment this series, or an empty string. `images` holds image_geometry of every file.
 
     The models would run on a distorted volume, or run to the end before the RTSTRUCT is refused."""
-    positions, orientations, sizes, frames_of_reference, frames = zip(*images)
+    positions, orientations, sizes, references, frames = zip(*images)
     if max(frames) > 1:
         return "Enhanced multi-frame images are not supported. Export the series as single-frame images"
     if repeated_uids:
         return "Different images share one SOP Instance UID. Export the series again from the original source"
-    if len(set(sizes)) > 1 or len(set(frames_of_reference)) > 1:
-        return "The series mixes images of different size or frame of reference. Upload one volume as its own series"
+    if len(set(sizes)) > 1 or len(set(references)) > 1:
+        return "The series mixes images of different size, frame of reference or study. Upload one volume as its own series"
     if len(images) < 2 or not all(len(p) == 3 for p in positions) or not all(len(o) == 6 for o in orientations):
         return ""
     if any(abs(a - b) > 1e-2 for o in orientations for a, b in zip(o, orientations[0])):

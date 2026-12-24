@@ -220,8 +220,12 @@ for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
 
 A model needs one image for each slice position. A series with several phases, echoes
-or b-values, with mixed orientations or image sizes, or with enhanced multi-frame images
+or b-values, with mixed orientations, image sizes or studies, or with enhanced multi-frame images
 gets a `volume_problem` that names the cause, and no job can use it as its main series.
+The same applies to a series without the values that contours need: image position,
+image orientation, pixel spacing, SOP Class UID, Study Instance UID, Frame of Reference UID,
+and the slice thickness if the series has only one image.
+Study date, study time, study ID and patient data may be missing. They stay empty in the RTSTRUCT.
 A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
 it can still supply the high-b-value images for another series. An image that was
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are

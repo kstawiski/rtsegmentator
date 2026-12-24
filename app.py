@@ -1722,7 +1722,8 @@ def safe_extract(archive: Path, destination: Path, budget: int):
     return expanded
 
 def inspect_upload(input_dir: Path) -> dict:
-    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set()
+    from rtstruct_geometry import image_problem
+    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set(); export_problems = {}
 
     def image_evidence(ds):
         if any(tag in ds for tag in ("PixelData", "FloatPixelData", "DoubleFloatPixelData")):
@@ -1786,6 +1787,7 @@ def inspect_upload(input_dir: Path) -> dict:
                 ignored += 1; continue
             if sop_uid in known: repeated_uids.add(g["key"])
             known[sop_uid] = geometry
+            export_problems[g["key"]] = export_problems.get(g["key"]) or image_problem(ds)
             g.update(rows=rows, columns=columns)
             g["image_type"] = list(dict.fromkeys(g["image_type"] + image_types(ds)))
             check = detect_cbct(ds)
@@ -1834,7 +1836,10 @@ def inspect_upload(input_dir: Path) -> dict:
         if g["modality"] == "MR":
             finish_mr_series(g)
         if images.get(g["key"]) and not g.get("unavailable_reason"):
-            problem = primary_volume_problem(list(images[g["key"]].values()), g["key"] in repeated_uids)
+            problem = export_problems[g["key"]] or primary_volume_problem(list(images[g["key"]].values()),
+                                                                          g["key"] in repeated_uids)
+            if not problem and len(g["files"]) == 1:
+                problem = image_problem(pydicom.dcmread(input_dir / g["files"][0], stop_before_pixels=True), alone=True)
             if problem:
                 g["volume_problem"] = problem
                 # MR images that are not one volume can still hold the diffusion images of another series.

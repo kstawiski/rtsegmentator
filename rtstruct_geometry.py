@@ -46,6 +46,25 @@ NEEDED_ATTRIBUTES = {
     "PixelSpacing": "Pixel Spacing"}
 
 
+def image_problem(ds, alone=False):
+    """Why no contour can be saved for this image, or an empty string. A header is enough to know it before a model runs."""
+    if int(ds.get("NumberOfFrames") or 1) != 1 or "PerFrameFunctionalGroupsSequence" in ds:
+        return ("The series is stored as multi-frame DICOM, which is not supported. "
+                "Export it with one image per file and upload it again")
+    try:
+        problem = next((f"no {label}" for name, label in NEEDED_ATTRIBUTES.items() if not ds.get(name)), "")
+        if not problem:
+            slice_geometry(ds)
+    except (TypeError, ValueError):
+        problem = "an invalid position, orientation or pixel spacing"
+    if problem:
+        return (f"An image of the series has {problem}, so contours cannot be saved for it. "
+                "Export the original images of the scanner again, not screenshots or converted copies")
+    if alone and single_plane_step(ds) is None:
+        return "The only image of the series has no slice thickness. Upload the whole series, or export the image with it"
+    return ""
+
+
 def dicom_grid(source, reference):
     """Return the original GDCM grid and acquired planes without reading pixels."""
     from dicom_series import ordered_dicom_files
@@ -55,7 +74,10 @@ def dicom_grid(source, reference):
 
 
 def single_plane_step(ds):
-    step = abs(float(getattr(ds, "SpacingBetweenSlices", None) or getattr(ds, "SliceThickness", 0) or 0))
+    try:
+        step = abs(float(getattr(ds, "SpacingBetweenSlices", None) or getattr(ds, "SliceThickness", 0) or 0))
+    except ValueError:
+        return None
     return step if np.isfinite(step) and step > 0 else None
 
 

@@ -1,22 +1,29 @@
 """Headers with missing, empty or unreadable attributes, on synthetic images.
 
-What an RTSTRUCT may leave empty must not stop the export.
+What an RTSTRUCT may leave empty must not stop the export. What it needs must be asked for before a model runs.
 """
+import subprocess
+import sys
+
 import nibabel as nib
 import numpy as np
 import pydicom
 from pydicom.datadict import dictionary_VR, tag_for_keyword
 from pydicom.dataelem import RawDataElement
 from pydicom.tag import Tag
+from pydicom.uid import generate_uid
 import pytest
 
 from rtstruct_geometry import create_rtstruct
-from test_rtstruct_geometry import convert, inputs
+from test_rtstruct_geometry import ROOT, convert, inputs
 from test_target_export import synthetic_run, synthetic_targets
 from test_viewer import make_series
 
 OPTIONAL = ("StudyDate", "StudyTime", "StudyID", "AccessionNumber", "ReferringPhysicianName", "PatientName", "PatientID",
             "PatientBirthDate", "PatientSex", "PatientWeight", "SpecificCharacterSet", "SeriesNumber", "InstanceNumber")
+NEEDED = {"ImagePositionPatient": "Image Position (Patient)", "ImageOrientationPatient": "Image Orientation (Patient)",
+          "PixelSpacing": "Pixel Spacing", "FrameOfReferenceUID": "Frame of Reference UID",
+          "StudyInstanceUID": "Study Instance UID", "SOPClassUID": "SOP Class UID", "SOPInstanceUID": "SOP Instance UID"}
 
 
 def without(paths, names, how):
@@ -73,3 +80,51 @@ def test_the_export_does_not_need_to_decode_the_pixels(synthetic_ct, monkeypatch
     monkeypatch.setattr(pydicom.Dataset, "pixel_array", property(undecodable))
     structures = create_rtstruct(synthetic_ct, nib.Nifti1Image(np.zeros((32, 32, 12)), np.diag([-1., -1., 2., 1.])))
     assert len(structures.series_data) == 12
+
+
+@pytest.mark.parametrize("how", ["removed", "empty"])
+@pytest.mark.parametrize("name", NEEDED)
+def test_a_needed_attribute_is_asked_for_before_a_model_runs(portal, synthetic_ct, name, how):
+    without(sorted(synthetic_ct.iterdir())[3:4], [name], how)
+    problems = []
+    for series in portal.inspect_upload(synthetic_ct)["series"]:
+        problems.append(series.get("unavailable_reason") or "")
+        with pytest.raises(ValueError):
+            portal.validate_job_series(["total"], series)
+    if name != "SOPInstanceUID":  # An image without it is already set aside when the upload is read.
+        assert any(f"has no {NEEDED[name]}, so contours cannot be saved" in text for text in problems), problems
+
+
+@pytest.mark.parametrize("name", NEEDED)
+def test_the_first_step_of_a_run_refuses_a_series_that_cannot_be_exported(synthetic_ct, tmp_path, name):
+    without(sorted(synthetic_ct.iterdir()), [name], "removed")
+    result = subprocess.run([sys.executable, str(ROOT / "dicom_series_to_nifti.py"), str(synthetic_ct),
+                             str(tmp_path / "input.nii.gz")], capture_output=True, text=True)
+    assert result.returncode != 0 and not (tmp_path / "input.nii.gz").exists()
+    assert f"has no {NEEDED[name]}" in result.stderr and "Export the original images" in result.stderr
+
+
+@pytest.mark.parametrize("name,value", [("PixelSpacing", b"0,9\\0,9 "), ("PixelSpacing", b"0\\0 "),
+                                        ("ImageOrientationPatient", b"0.92\\0.39\\0\\-0.39\\0.92\\0 ")])
+def test_unusable_geometry_is_refused_before_a_model_runs(portal, synthetic_ct, name, value):
+    for path in synthetic_ct.iterdir():
+        raw(path, name, value)
+    series, = portal.inspect_upload(synthetic_ct)["series"]
+    assert "invalid position, orientation or pixel spacing" in series["unavailable_reason"]
+
+
+def test_images_of_two_studies_are_refused_before_a_model_runs(portal, synthetic_ct):
+    other = generate_uid()
+    for path in sorted(synthetic_ct.iterdir())[6:]:
+        ds = pydicom.dcmread(path)
+        ds.StudyInstanceUID = other
+        ds.save_as(path)
+    for series in portal.inspect_upload(synthetic_ct)["series"]:
+        assert "frame of reference or study" in series["unavailable_reason"]
+
+
+def test_a_single_image_without_thickness_is_refused_before_a_model_runs(portal, synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    without(make_series(synthetic_ct, source, count=1), ["SliceThickness", "SpacingBetweenSlices"], "removed")
+    series, = portal.inspect_upload(source)["series"]
+    assert "no slice thickness" in series["unavailable_reason"]
