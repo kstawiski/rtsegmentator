@@ -143,11 +143,11 @@ class DesktopFiles:
                           f"{f' ({Path(exc.filename).name})' if exc.filename else ''}. Check the folder and try again.") from exc
         return {**created, "files": copies, "folder": folder.name}
 
-    def fetch(self, path):
+    def fetch(self, path, timeout=600):
         request = urllib.request.Request(self.guard.origin + path, headers={
             "Cookie": f"{self.guard.cookie}={self.guard.session}"})
         try:
-            return local.open(request, timeout=600)
+            return local.open(request, timeout=timeout)
         except urllib.error.HTTPError as exc:
             try:
                 detail = json.loads(exc.read())["detail"]

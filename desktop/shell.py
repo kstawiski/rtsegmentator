@@ -1,11 +1,13 @@
 """The running app: portal, local server and native window."""
+import json
 import logging
+import re
 import shutil
 import sys
 import threading
 
 from desktop import notice, processes, settings
-from desktop.files import DesktopFiles
+from desktop.files import DesktopFiles, Problem
 from desktop.guard import Guard, desktop_page
 from desktop.server import Server
 
@@ -14,7 +16,6 @@ READY_SECONDS = 90
 STARTING = """<!doctype html><meta charset="utf-8"><title>RTsegmentator</title>
 <body style="font:18px system-ui;display:grid;place-items:center;height:95vh;margin:0;color:#00525c;background:#f7faf9">
 <p role="status">Starting RTsegmentator…</p>"""
-RUNNING = ("{work} If you quit now, it stops and starts again when you next open RTsegmentator. Quit anyway?")
 IN_BROWSER = ("RTsegmentator is open in your web browser, because this computer has no web view for its own window. "
               "Keep this message open while you work.")
 
@@ -45,10 +46,19 @@ class Shell:
         if portal is None:
             return None
         if any(job["status"] in portal.ACTIVE_JOB_STATUSES for job in portal.list_jobs()["jobs"]):
-            return "A job is still running."
+            return "A job is still running. If you quit now, it stops and starts again when you next open RTsegmentator."
         if portal.targets.pending or portal.targets.running:
-            return "A target build is still running."
+            return "Targets are still being built. If you quit now, this stops. You can build them again later."
+        if self.installing():
+            return "The model software is still being installed. If you quit now, this stops. You can start it again later."
         return None
+
+    def installing(self):
+        try:
+            with self.files.fetch("/api/v1/compute", timeout=5) as response:
+                return json.load(response)["runtime"]["state"] == "installing"
+        except (AttributeError, Problem, OSError, ValueError, KeyError, TypeError):
+            return False  # Without this answer nothing is known to run.
 
     def finish(self):
         """Stop the server and every process of the app. Interrupted jobs stay marked as running, so
@@ -74,9 +84,9 @@ class Shell:
             self.start_portal(native=False)
             return self.run_browser()
         shutil.rmtree(self.root / "webview", ignore_errors=True)  # Left by a crash.
-        width, height = window_size(webview)
-        self.window = webview.create_window(settings.NAME, html=STARTING, width=width, height=height,
-                                            min_size=(800, 560), text_select=True, zoomable=True)
+        self.screen = screen_size(webview)
+        self.window = webview.create_window(settings.NAME, html=STARTING, min_size=(800, 560), text_select=True,
+                                            zoomable=True, **self.place(1440, 960))
         self.window.events.closing += self.closing
         self.window.events.closed += self.close_others
         self.window.events.minimized += lambda: setattr(self, "minimized", True)
@@ -91,6 +101,12 @@ class Shell:
         if self.failure:
             raise self.failure
         return 0
+
+    def place(self, width, height):
+        """Size and position in the middle of the main screen, clear of its bars."""
+        across, down = self.screen
+        width, height = min(width, int(across * 0.92)), min(height, int(down * 0.86))
+        return {"width": width, "height": height, "x": (across - width) // 2, "y": (down - height) // 3}
 
     def open_page(self, after):
         try:
@@ -127,7 +143,7 @@ class Shell:
 
     def ask(self, reason):
         try:
-            if self.window.create_confirmation_dialog("Quit RTsegmentator?", RUNNING.format(work=reason)):
+            if self.window.create_confirmation_dialog("Quit RTsegmentator?", reason + " Quit anyway?"):
                 self.close()
         finally:
             self.asking = False
@@ -164,14 +180,16 @@ class Shell:
     def choose_destination(self, name):
         import webview
         downloads = settings.Path.home() / "Downloads"
+        # Windows can hide the extension of the suggested name, and adds it again only for a file type.
+        kind = re.search(r"\.(\w+)$", name)
         return first(self.window.create_file_dialog(
             webview.FileDialog.SAVE, directory=str(downloads if downloads.is_dir() else downloads.parent),
-            save_filename=name))
+            save_filename=name, file_types=(f"{kind[1].upper()} (*.{kind[1]})", "All files (*.*)") if kind else ()))
 
     def open_window(self, path):
         import webview
-        return webview.create_window(settings.NAME, self.guard.link(path), width=1000, height=800,
-                                     min_size=(600, 400), text_select=True, zoomable=True)
+        return webview.create_window(settings.NAME, self.guard.link(path), min_size=(600, 400), text_select=True,
+                                     zoomable=True, **self.place(1000, 800))
 
     def open_browser(self, url):
         processes.open_browser(url)
@@ -187,7 +205,7 @@ class Shell:
                 self.show()
                 continue
             reason = self.busy()
-            if not reason or notice.confirm(RUNNING.format(work=reason)):
+            if not reason or notice.confirm(reason + " Quit anyway?"):
                 return 0
 
 
@@ -208,13 +226,12 @@ def has_web_view():
         return False
 
 
-def window_size(webview):
+def screen_size(webview):
     try:
-        screen = webview.screens[0]
-        return min(1440, int(screen.width * 0.92)), min(960, int(screen.height * 0.86))
+        return webview.screens[0].width, webview.screens[0].height
     except Exception:
         logger.exception("The screen size is unknown")
-        return 1200, 800
+        return 1300, 930
 
 
 def print_active():

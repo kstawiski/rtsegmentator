@@ -323,12 +323,59 @@ class Checks:
         return self.facts["web_view"]["agent"]
 
     def dialog(self):
-        """Open a real dialog for a screenshot. Nobody answers it, so the caller ends the process."""
-        action = {"folder": self.shell.choose_folder, "save": lambda: self.shell.choose_destination("result.zip"),
-                  "quit": lambda: self.shell.ask("A job is still running.")}[self.choice.dialog_test]
-        threading.Thread(target=action, daemon=True).start()
+        """Open a real dialog from the page, answer it with the keyboard and check the effect."""
+        kind = self.choice.dialog_test
+        self.shown("document.querySelector('#version').textContent")
+        if kind == "folder":
+            answer, enter = str(self.folder / "study"), 2 if sys.platform == "darwin" else 1
+            self.js("document.getElementById('chooseFolder').click()")
+        elif kind == "save":
+            saved = settings.Path.home() / "Downloads/rtsegmentator-dialog-test.zip"
+            saved.unlink(missing_ok=True)
+            answer, enter = "", 1
+            self.js("{const a = document.createElement('a'); a.href = 'data:application/zip,ok';"
+                    f"a.download = '{saved.name}'; a.click();}}")
+        else:
+            answer, enter = "", 1
+            self.shell.busy = lambda: "A job is still running."
+            self.close_by_hand()
         time.sleep(5)
-        self.screenshot("dialog-" + self.choice.dialog_test)
+        self.screenshot("dialog-" + kind)
+        type_keys(answer, enter)
+        if kind == "folder":
+            self.shown("!document.getElementById('seriesStep').hidden")
+            return self.js("document.getElementById('assessment').textContent")
+        if kind == "save":
+            wait(saved.is_file, 30, f"the saved file in {saved.parent}: {[path.name for path in saved.parent.iterdir()]}")
+            assert saved.read_text() == "ok"
+            saved.unlink()
+        else:
+            wait(lambda: self.shell.leaving, 30, "the answer")
+
+    def close_by_hand(self):
+        native = self.shell.window.native
+        if sys.platform == "darwin":
+            from PyObjCTools import AppHelper
+            AppHelper.callAfter(native.performClose_, None)
+        else:
+            self.shell.window.destroy()
+
+
+def type_keys(text, enter):
+    """Type into the dialog in front, as a person would."""
+    if sys.platform == "win32":
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import SendKeys
+        SendKeys.SendWait(re.sub(r"([+^%~(){}\[\]])", r"{\1}", text) + "{ENTER}" * enter)
+        return
+    lines = ['tell application "System Events"']
+    if text:
+        lines += ['keystroke "/"', "delay 2", f"keystroke {json.dumps(text[1:])}", "delay 2"]
+    lines += ["keystroke return", "delay 2"] * enter + ["end tell"]
+    run = subprocess.run(["/usr/bin/osascript", *[part for line in lines for part in ("-e", line)]], capture_output=True,
+                         text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
 
 
 def run(shell, choice):
@@ -348,10 +395,11 @@ def run(shell, choice):
 
         def after(_):
             if choice.dialog_test:
-                checks.step("dialog", checks.dialog)
-                checks.finish()
-                shell.finish()
-                os._exit(0)
+                if not checks.step("dialog", checks.dialog):  # A dialog that is still open would keep the app alive.
+                    checks.finish()
+                    shell.finish()
+                    os._exit(1)
+                return shell.close()
             for name in ("window_import", "window_crop", "window_links", "second_window", "second_start", "web_view"):
                 checks.step(name, getattr(checks, name))
             shell.close()

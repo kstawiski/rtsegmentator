@@ -283,7 +283,21 @@ def test_closing_during_a_job_asks_first(shell):
 
 def test_a_target_build_counts_as_work(shell):
     shell.portal.targets.running.add("job")
-    assert "target build" in shell.busy()
+    assert "Targets are still being built" in shell.busy()
+
+
+def test_an_installation_of_the_model_software_counts_as_work(shell):
+    import io
+    state = {"runtime": {"state": "installing"}}
+    shell.files = types.SimpleNamespace(fetch=lambda path, timeout: io.StringIO(json.dumps(state)))
+    assert "still being installed" in shell.busy()
+    state["runtime"]["state"] = "ready"
+    assert shell.busy() is None
+
+    def absent(path, timeout):
+        raise Problem("Not Found")
+    shell.files.fetch = absent
+    assert shell.busy() is None
 
 
 @pytest.fixture
