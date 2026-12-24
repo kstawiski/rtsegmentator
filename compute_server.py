@@ -50,7 +50,7 @@ class Refused(Exception):
 
 def access_key(data):
     """The key of the administrator, or a random one that the first start stores."""
-    key = os.environ.get("RTSEG_COMPUTE_KEY", "")
+    key = os.environ.pop("RTSEG_COMPUTE_KEY", "")  # The programs that the server starts do not get it.
     if key:
         if not re.fullmatch(r"[!-~]{%d,}" % KEY_LENGTH, key):
             sys.exit(f"RTSEG_COMPUTE_KEY needs at least {KEY_LENGTH} characters: letters, digits and signs without spaces.")
@@ -110,6 +110,7 @@ class Job:
     def __init__(self, root, manifest):
         self.root, self.manifest = root, manifest
         self.parts = {part["name"]: part for part in manifest["parts"]}
+        self.size = sum(part["size"] for part in manifest["parts"])
         self.contact, self.started, self.process = time.monotonic(), False, None
 
     def __str__(self):
@@ -117,9 +118,8 @@ class Job:
 
     def launch(self):
         with open(self.root / "worker.log", "ab") as log:
-            environment = {name: value for name, value in os.environ.items() if name != "RTSEG_COMPUTE_KEY"}
             self.process = subprocess.Popen([sys.executable, "-u", str(APP_ROOT / "compute_job.py"), str(self.root)],
-                                            env={**environment, "RTSEG_COMPUTE_JOB": str(self.root)},
+                                            env={**os.environ, "RTSEG_COMPUTE_JOB": str(self.root)},
                                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                             start_new_session=True)
         logger.info("%s started: %s", self, ", ".join(self.manifest["tasks"]))
@@ -229,13 +229,15 @@ class Server:
                 if self.job(name).manifest != manifest:
                     raise Refused(409, "conflict", "The compute server already has another job with this number.")
                 return False
-            # The parts, the archive made of them and the unpacked images are on the disk at the same time.
-            if shutil.disk_usage(self.folder).free < 4 * sum(part["size"] for part in manifest["parts"]) + RESERVE_BYTES:
+            job = Job(self.folder / name, manifest)
+            # The parts, the archive made of them and the unpacked images are on the disk at the same time. The jobs that
+            # still wait or arrive need their space too.
+            size = job.size + sum(other.size for other in self.jobs.values() if other.process is None)
+            if shutil.disk_usage(self.folder).free < 4 * size + RESERVE_BYTES:
                 raise Refused(507, "disk_full", DISK_FULL)
-            root = self.folder / name
-            root.mkdir(exist_ok=True)  # An attempt that found the disk full leaves it.
-            write_json(root / "manifest.json", manifest)
-            self.jobs[name] = Job(root, manifest)
+            job.root.mkdir(exist_ok=True)  # An attempt that found the disk full leaves it.
+            write_json(job.root / "manifest.json", manifest)
+            self.jobs[name] = job
             return True
 
     def part(self, name, part):

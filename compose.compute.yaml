@@ -12,6 +12,8 @@ services:
     container_name: rtseg-compute
     command: ["compute"]
     init: true
+    # At a stop the server ends its jobs and deletes their images.
+    stop_grace_period: 1m
     ports:
       # Only this computer reaches the server until you set COMPUTE_BIND to its address in your private network.
       # The connection is not encrypted. Never open this port to the internet. The guide describes HTTPS.

@@ -61,6 +61,8 @@ then refers to your original images, as it does after a run on your own computer
   and secondary captures are the usual cases.
 - **Overlays inside the pixel data.** Some older images keep an overlay, which can contain text, in the unused bits of the
   pixel data. It is sent too, because the pixel data is sent unchanged. The app does not show it.
+- **Comments in compressed images.** The compressed formats have a field for a comment, which some programs fill in. It is
+  sent with the pixel data.
 - **The face.** A head scan shows the surface of the face, and a face can be reconstructed from it. Treat a head scan as
   identifiable.
 - **Unusual anatomy.** A rare finding, an implant or an amputation can identify a person to someone who knows them.

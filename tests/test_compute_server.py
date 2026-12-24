@@ -153,7 +153,7 @@ def program(tmp_path, monkeypatch):
 def client(tmp_path, program):
     data = tmp_path / "data"
     data.mkdir()
-    app = compute_server.create_app(data, KEY)
+    app = compute_server.create_app(data, compute_server.access_key(data))
     server = uvicorn.Server(uvicorn.Config(app, port=0, access_log=False, log_level="warning", ws="none"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -349,6 +349,10 @@ def test_invalid_descriptions_of_a_job(client, monkeypatch):
         assert client.refused("PUT", job, json=manifest) == (507, "disk_full")
     assert not list(client.app.state.server.folder.iterdir())
     assert client.ask("PUT", job, json=manifest).status_code == 201
+    with monkeypatch.context() as limits:  # Enough for this job alone, but not for two.
+        size = sum(part["size"] for part in manifest["parts"])
+        limits.setattr(compute_server.shutil, "disk_usage", lambda path: shutil._ntuple_diskusage(8 * size, 0, 7 * size))
+        assert client.refused("PUT", "/jobs/" + "f" * 32, json=manifest) == (507, "disk_full")
     for content in (b"", b"{}", b'{"offsets": []}', b'{"offsets": {"body": -1}}', b'{"offsets": {"body": "0"}}'):
         assert client.refused("POST", f"{job}/status", data=content) == (400, "input")
     for name in ("manifest.json", "..%2fmanifest.json", "%2e%2e%2fmanifest.json", "body-0-00000%00", "worker.log"):

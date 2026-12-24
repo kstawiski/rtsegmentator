@@ -38,7 +38,7 @@ First find the address of the server in your private network, for example with `
 ### With one command
 
 ```bash
-docker run -d --name rtseg-compute --restart unless-stopped --init \
+docker run -d --name rtseg-compute --restart unless-stopped --init --stop-timeout 60 \
   --gpus all --shm-size 8g \
   -p 192.168.1.20:8090:8090 -v rtseg-compute:/data \
   ghcr.io/kstawiski/rtsegmentator:1.2 compute
