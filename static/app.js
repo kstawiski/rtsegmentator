@@ -1714,7 +1714,15 @@ if (typeof document !== 'undefined') {
   const plan=()=>seriesPlan(selectedSeries(),state.selected,state.catalog,state.upload?.series||[],reportTask(),state.roles);
   const cropAvailable=()=>selectedSeries().some(s=>cropSupported(s,state.selected,state.catalog,state.config,state.health));
   function applyDefaults(){state.selected=defaultSelection(state.catalog,selectedSeries(),state.selected,state.modelsEdited);}
-  function showError(el,message){el.textContent=message;el.hidden=!message;}
+  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
+  function updateLinks(el,html){
+    const next=document.createElement('template');next.innerHTML=html;
+    if(next.innerHTML===el.innerHTML)return;
+    const focused=el.contains(document.activeElement)&&document.activeElement.getAttribute('href');
+    el.replaceChildren(next.content);
+    if(focused)[...el.querySelectorAll('a')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+  }
+  function showError(el,message){updateText(el,message);el.hidden=!message;}
   function setArea(area, focus=false){
     const match = /^jobs\/([A-Za-z0-9-]+)$/.exec(area);
     const id = match?.[1] || null;
@@ -2160,7 +2168,6 @@ if (typeof document !== 'undefined') {
   let remembered=[];try{const saved=JSON.parse(localStorage.getItem('dicomJobs')||'[]');if(Array.isArray(saved))remembered=saved.filter(x=>typeof x==='string'&&/^[A-Za-z0-9-]+$/.test(x));}catch(_){}
   function rememberJob(id){remembered=[id,...remembered.filter(x=>x!==id)].slice(0,100);try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){} }
   const jobRows=new Map(),jobData=new Map(),newJobs=new Set();let polling=false;
-  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
   function updateJob(j){
     let row=jobRows.get(j.id);if(!row){row=$('jobTemplate').content.firstElementChild.cloneNode(true);row.dataset.job=j.id;jobRows.set(j.id,row);row.querySelector('[data-field=retry]').onclick=()=>retryJob(j.id,row);}
     const field=name=>row.querySelector(`[data-field="${name}"]`),busy=!TERMINAL.has(j.status),models=j.models||[],total=j.model_total||models.length,pct=jobProgress(j).percent;
@@ -2241,8 +2248,8 @@ if (typeof document !== 'undefined') {
       if(token!==detailToken||serial!==detailRequest)return;
       jobData.set(id,job);showError($('jobDetailError'),'');
       const models=job.models||[];
-      $('jobDetailTitle').textContent=jobTitle(job,reportTask(),true);
-      $('jobDetailMeta').textContent=`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`;
+      updateText($('jobDetailTitle'),jobTitle(job,reportTask(),true));
+      updateText($('jobDetailMeta'),`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`);
       let siblings=job.batch_size>1?groupBatchJobs([...jobData.values()].filter(j=>j.batch_id===job.batch_id)):[];
       if(job.batch_size>1&&siblings.length<job.batch_size){
         try{
@@ -2252,20 +2259,20 @@ if (typeof document !== 'undefined') {
         if(token!==detailToken||serial!==detailRequest)return;
       }
       $('batchSiblings').hidden=!siblings.length;
-      $('batchSiblings').innerHTML=siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join('');
-      $('jobDetailStatus').textContent=humanize(job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
+      updateLinks($('batchSiblings'),siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join(''));
+      updateText($('jobDetailStatus'),humanize(job.status));$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
       const progress=jobProgress(job,undefined,modelTitle);
       $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,transferText(job)].filter(Boolean).join(' · ');
       if(progress.percent!==null)$('jobDetailBar').value=progress.percent;else $('jobDetailBar').removeAttribute('value');
       $('jobDetailBar').hidden=TERMINAL.has(job.status);
-      $('jobDetailStall').hidden=!progress.warning;$('jobDetailStall').textContent=progress.warning;
+      $('jobDetailStall').hidden=!progress.warning;updateText($('jobDetailStall'),progress.warning||'');
       $('jobDetailModels').replaceChildren(...modelChecklist(job,undefined,modelTitle).map(item=>{
         const li=document.createElement('li');li.textContent=item.text;li.title=item.name;li.dataset.status=item.status;return li;
       }));
       $('jobDetailLiveLog').hidden=!job.current_task;
       if($('jobDetailLiveLog').open)refreshLiveLog(job,token);
-      $('jobDetailReportStatus').textContent=reportStatusText(job,reportTask());
-      $('jobDetailErrors').hidden=!job.error;$('jobDetailFailure').textContent=job.error||'';
+      updateText($('jobDetailReportStatus'),reportStatusText(job,reportTask()));
+      $('jobDetailErrors').hidden=!job.error;updateText($('jobDetailFailure'),job.error||'');
       $('retryDetail').hidden=job.status!=='failed';$('deleteJob').disabled=deleting||!canDeleteJob(job);
       $('deleteJob').title=canDeleteJob(job)?'Delete job and its files':'Deletion is available after the job stops running';
       if($('deleteDialog').open)$('confirmDelete').disabled=deleting||!canDeleteJob(job);
@@ -2385,7 +2392,7 @@ if (typeof document !== 'undefined') {
   };
   async function refreshHealth(){
     try{const h=await request('/api/v1/health'),worker=workerStatus(h);state.health=h;
-      $('health').textContent=worker.text;$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
+      updateText($('health'),worker.text);$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
       if(state.step===3){const crop=cropAvailable();$('postprocessPanel').hidden=!crop;if(!crop)$('prostatePostprocess').checked=false;}
     }catch(error){$('health').textContent='Worker status unavailable';$('health').className='health pill bad';}
   }

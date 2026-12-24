@@ -365,6 +365,18 @@ async function runUiBrowserChecks(frame) {
   assert(preview.innerText.includes('The quotation check is invalid. Protocol not verified.'),'Plan preserves invalid quotation check');
   await capture('organs',preview);
   win.fetch=fixtureFetch;
+  win.location.hash='jobs/qa-batch-0';await waitFor(()=>$('batchSiblings').querySelectorAll('a').length===2&&$('jobDetailProgress').textContent);
+  const refresh=async()=>{let asked=0;const before=win.fetch;win.fetch=async(...args)=>{const reply=await before(...args);if(String(args[0]).endsWith('/jobs/'+win.location.hash.split('/')[1]))asked++;return reply;};
+    $('refreshDetail').click();await waitFor(()=>asked);await settle();win.fetch=before;};
+  $('batchSiblings').querySelectorAll('a')[1].focus();await refresh();
+  assert(doc.activeElement===$('batchSiblings').querySelectorAll('a')[1],'A refresh keeps keyboard focus on a sibling link');
+  const spoken=[];const heard=new win.MutationObserver(list=>spoken.push(...list));
+  heard.observe($('jobDetailPage'),{subtree:true,childList:true,characterData:true});
+  await refresh();await refresh();heard.disconnect();
+  assert(!spoken.some(m=>(m.target.closest?m.target:m.target.parentElement).closest('[role=status],[role=alert]')),'An unchanged job is not announced again at every refresh');
+  win.location.hash='jobs/qa-earlier';await waitFor(()=>$('jobDetailFailure').textContent==='Synthetic test failure');
+  $('jobDetailErrors').open=true;win.getSelection().selectAllChildren($('jobDetailFailure'));await refresh();
+  assert(win.getSelection().toString()==='Synthetic test failure','A refresh keeps the selected text of an error');
   win.location.hash='jobs/qa-archived-0';await waitFor(()=>$('batchSiblings').textContent.includes('Archived Synthetic MR'));
   assert($('batchSiblings').querySelectorAll('a').length===2,'Direct link to an older job retrieves siblings outside the recent-jobs list');
   assert($('targetsTab').hidden&&!$('targetsContent').childElementCount,'Leaving the job clears the form and hides Targets');
