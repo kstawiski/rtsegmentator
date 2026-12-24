@@ -1580,6 +1580,43 @@ targetTest('guidelines do not wait for the language model, whose note box follow
   clear();
 });
 
+targetTest('a failed contour check keeps the chosen guideline and its answers', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = status => ({id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},supplied_sources:[],parameters:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],
+    model_sources:[{roi:'bladder',task:'total',required:true,...(status ? {status} : {})}]});
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  let answer;
+  const reply = (data, ok = true) => ({ok,status:ok ? 200 : 409,text:async () => JSON.stringify(data)});
+  global.fetch = url => url === '/api/v1/jobs/example/targets/protocols' ? new Promise(resolve => { answer = resolve; }) :
+    Promise.resolve(reply(url === '/api/v1/guidelines/protocols' ? [protocol()] : url === '/api/v1/llm/status' ? {configured:false} : []));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  const answered = host.find('select')[1];
+  answered.value = 'yes';
+  answer(reply({detail:'The contours of this job are still being read. Try again in a minute.'}, false));
+  await settle();
+  assert.match(host.textContent,/still being read/);
+  assert.doesNotMatch(host.textContent,/Checking the contours of this job/);
+  assert.equal(host.find('select')[0].value,'example');
+  assert.equal(host.find('select')[1],answered);
+  assert.equal(host.find('button').find(b => b.label === 'Review plan').disabled,false);
+  host.find('button').find(b => b.label === 'Check the contours again').onclick();
+  assert.match(host.textContent,/Checking the contours of this job/);
+  answer(reply([protocol('available')]));
+  await settle();
+  assert.match(host.textContent,/Available from total/);
+  assert.doesNotMatch(host.textContent,/still being read/);
+  assert.equal(host.find('select')[1].value,'yes');
+  clear();
+});
+
 test('admin · sign in, save without echoing the key, test and sign out', async t => {
   global.document = {createElement:tag => new TargetElement(tag)};
   const previous = global.fetch;

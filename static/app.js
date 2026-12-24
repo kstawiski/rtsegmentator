@@ -834,7 +834,8 @@ const GuidelineTargets = (() => {
     const role = s => (s.alternative ? 'alternative for ' : '') + (s.required ? 'required input' : 'optional input');
     for (const s of p.model_sources) {
       const available = s.status === 'available';
-      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (!s.status ? 'Checking the contours of this job…' :
+      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (s.status === null ? 'Contours not checked. Model to run · ' + modelTitle(s.task) :
+        !s.status ? 'Checking the contours of this job…' :
         available ? 'Available from ' + modelTitle(s.task) :
         humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
     }
@@ -1459,12 +1460,29 @@ const GuidelineTargets = (() => {
         catalog.replaceChildren();
         if (!items.length) return line(catalog, 'No guidelines available.');
         picker = select(catalog, 'Guideline', items.map(p => [p.id, p.title]), 'Choose a guideline');
-        const cards = node('div');
+        const cards = node('div'), contours = node('div');
         const showCards = () => {
           cards.replaceChildren();
           for (const p of protocol ? [protocol] : items) catalogEntry(cards, p);
         };
-        catalog.append(cards);
+        // The guideline and its answers stay when the contours cannot be checked.
+        const check = async pending => {
+          contours.replaceChildren();
+          try {
+            const complete = await pending;
+            for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
+          } catch (error) {
+            if (signal.aborted) return;
+            for (const p of items) for (const s of p.model_sources) s.status ??= null;
+            contours.append(node('p', error.message, 'target-warning'), button('Check the contours again', () => {
+              for (const p of items) for (const s of p.model_sources) s.status ??= undefined;
+              check(api('/protocols'));
+              showCards();
+            }));
+          }
+          showCards();
+        };
+        catalog.append(contours, cards);
         showCards();
         picker.onchange = () => {
           protocol = items.find(p => p.id === picker.value);
@@ -1498,9 +1516,7 @@ const GuidelineTargets = (() => {
           };
           offerNote();
         };
-        const complete = await checked;
-        for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
-        showCards();
+        await check(checked);
       } catch (error) {
         catalog.replaceChildren(node('p', error.message, 'target-warning'), button('Retry guidelines', load));
       }
