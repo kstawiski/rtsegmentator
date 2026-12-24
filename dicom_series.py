@@ -22,12 +22,13 @@ def series_reader(files):
 
     ITK takes the voxel type from the first image. After a first image with slope 1, as an empty
     PET slice can have, the fractional values of the others were cut and large ones wrapped around.
+    The same happens when the images store their pixels differently.
     """
     reader = sitk.ImageSeriesReader()
     reader.SetFileNames(files)
-    headers = (pydicom.dcmread(path, stop_before_pixels=True, specific_tags=["RescaleSlope", "RescaleIntercept"])
-               for path in files)
-    if len({(ds.get("RescaleSlope"), ds.get("RescaleIntercept")) for ds in headers}) > 1:
+    names = ["RescaleSlope", "RescaleIntercept", "BitsAllocated", "BitsStored", "PixelRepresentation"]
+    headers = (pydicom.dcmread(path, stop_before_pixels=True, specific_tags=names) for path in files)
+    if len({tuple(ds.get(name) for name in names) for ds in headers}) > 1:
         reader.SetOutputPixelType(sitk.sitkFloat64)
     return reader
 
@@ -50,13 +51,19 @@ def check_stack(files):
     GDCM falls back to the instance numbers when two images share a position. The NIfTI
     affine would then describe other planes, often a mirrored patient with left and right swapped.
     """
-    positions = []
+    positions, first = [], None
     for path in files:
         ds = pydicom.dcmread(path, stop_before_pixels=True)
         if problem := image_problem(ds, alone=len(files) == 1):
             raise ValueError(problem + ".")
-        if not positions:
-            normal = np.cross(ds.ImageOrientationPatient[:3], ds.ImageOrientationPatient[3:])
+        plane = (np.asarray(ds.ImageOrientationPatient, dtype=float), np.asarray(ds.PixelSpacing, dtype=float),
+                 (ds.Rows, ds.Columns, ds.FrameOfReferenceUID))
+        first = first or plane
+        if (plane[2] != first[2] or not np.allclose(plane[0], first[0], rtol=0, atol=1e-2)
+                or not np.allclose(plane[1], first[1], rtol=1e-3, atol=0)):
+            raise ValueError("The series mixes images of different size, pixel spacing, orientation or frame of "
+                             "reference. Upload one volume as its own series.")
+        normal = np.cross(first[0][:3], first[0][3:])
         positions.append(float(normal @ np.asarray(ds.ImagePositionPatient, dtype=float)))
     if (np.diff(positions) > 1e-3).all():
         return

@@ -27,7 +27,9 @@ The page with the code mentions `gcloud`. You do not need that program.
 
 The app asks for two permissions, your e-mail address and Colab. It does not ask for Google Drive or Google Cloud. The
 sign-in is stored in the app's private data folder in a file that only your user account can read. Signing out deletes
-the file and withdraws the permission at Google.
+the file and withdraws the permission at Google. If the app cannot reach Google at that moment, it deletes only the file.
+Then remove the access of "Google Auth Library" on the [connections page](https://myaccount.google.com/connections) of
+your Google account.
 
 ## What leaves your computer
 

@@ -144,7 +144,7 @@ def volume_problem(instances):
 def image_geometry(ds):
     """What decides whether an image belongs to the same volume as another one."""
     return (numbers(attribute(ds, "ImagePositionPatient", [])), numbers(attribute(ds, "ImageOrientationPatient", [])),
-            (int(ds.Rows), int(ds.Columns)),
+            (int(ds.Rows), int(ds.Columns)), numbers(attribute(ds, "PixelSpacing", [])),
             (str(attribute(ds, "FrameOfReferenceUID", "")), str(attribute(ds, "StudyInstanceUID", ""))),
             int(attribute(ds, "NumberOfFrames", 1) or 1))
 
@@ -153,7 +153,7 @@ def primary_volume_problem(images, repeated_uids=False):
     """Why a model cannot segment this series, or an empty string. `images` holds image_geometry of every file.
 
     The models would run on a distorted volume, or run to the end before the RTSTRUCT is refused."""
-    positions, orientations, sizes, references, frames = zip(*images)
+    positions, orientations, sizes, spacings, references, frames = zip(*images)
     if max(frames) > 1:
         return "Enhanced multi-frame images are not supported. Export the series as single-frame images"
     if repeated_uids:
@@ -165,6 +165,8 @@ def primary_volume_problem(images, repeated_uids=False):
     if any(abs(a - b) > 1e-2 for o in orientations for a, b in zip(o, orientations[0])):
         return ("The series mixes image orientations, for example a localizer and axial slices. "
                 "Upload the slices without the other images")
+    if any(abs(a - b) > 1e-3 * abs(b) for s in spacings for a, b in zip(s, spacings[0])):
+        return "The series mixes images of different pixel spacing. Upload one volume as its own series"
     (a, b, c), (d, e, f) = orientations[0][:3], orientations[0][3:]
     normal = (b * f - c * e, c * d - a * f, a * e - b * d)
     along = sorted(sum(x * n for x, n in zip(p, normal)) for p in positions)

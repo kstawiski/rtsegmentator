@@ -61,6 +61,8 @@ With the automatic choice, the app uses this computer if it can and Google Colab
 
 The app offers the TotalSegmentator tasks that need no licence key. The other models of the [catalog](models.md) need a [server installation](DEPLOYMENT.md).
 
+The **Targets** tab can use only the contours that a job has. TotalSegmentator does not draw most of the structures that the [guidelines](guideline-targets.md) ask for. Draw the missing ones in your planning system and supply them there as an RTSTRUCT.
+
 ## Where your data is
 
 Uploads, results, settings and logs are in one folder. The portable version uses the same folder.

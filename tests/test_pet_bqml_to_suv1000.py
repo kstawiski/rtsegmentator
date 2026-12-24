@@ -14,6 +14,7 @@ from test_viewer import make_series
 ROOT = Path(__file__).resolve().parents[1]
 HOUR, HALF_LIFE = 3600, 6586.2
 DOSE, WEIGHT = 300e6, 75.0
+NO_ACQUISITION = {'AcquisitionDate': None, 'AcquisitionTime': None}
 
 
 def suv(template, tmp_path, radio, **tags):
@@ -55,6 +56,13 @@ def expected(seconds):
     (HOUR, {'RadiopharmaceuticalStartDateTime': '20260105120000+0200'}, {'TimezoneOffsetFromUTC': '+0100'}),
     (HOUR, {'RadiopharmaceuticalStartDateTime': '20260105110000.00+0100'}, {'TimezoneOffsetFromUTC': '+0100'}),
     (HOUR, {'RadiopharmaceuticalStartDateTime': '202601051100+0100'}, {'TimezoneOffsetFromUTC': '+0100'}),
+    # Only the injection names its zone, but the time of day beside it uses the clock of the scan times.
+    (HOUR, {'RadiopharmaceuticalStartDateTime': '20260105110000+0100'}, {}),
+    # The acquisition times in the other forms that DICOM allows.
+    (HOUR, {}, {**NO_ACQUISITION, 'AcquisitionTime': '122000'}),
+    (HOUR, {'RadiopharmaceuticalStartTime': '225000'},
+     {**NO_ACQUISITION, 'SeriesTime': '235000', 'AcquisitionTime': '001000'}),
+    (HOUR, {}, {**NO_ACQUISITION, 'AcquisitionDateTime': '20260105130000+0200', 'TimezoneOffsetFromUTC': '+0100'}),
     # A reconstruction made three hours after the scan; the frame times still give the scan start.
     (HOUR, {}, {'SeriesTime': '150000', 'FrameReferenceTime': 59937, 'ActualFrameDuration': 120000}),
 ])
@@ -66,6 +74,10 @@ def test_suv_matches_the_dose_that_is_left_at_the_reference_time(synthetic_ct, t
     ('injection time', {'RadiopharmaceuticalStartTime': '120500'}, {}),
     ('injection time', {'RadiopharmaceuticalStartDateTime': '20260105130000'}, {}),
     ('later than its acquisition', {}, {'SeriesTime': '150000'}),
+    ('later than its acquisition', {}, {**NO_ACQUISITION, 'SeriesTime': '150000', 'AcquisitionTime': '120000'}),
+    ('later than its acquisition', {}, {**NO_ACQUISITION, 'SeriesTime': '150000', 'AcquisitionDateTime': '20260105120000'}),
+    ('time zone', {'RadiopharmaceuticalStartDateTime': '20260105100000+0000'}, {}),
+    ('time zone', {'RadiopharmaceuticalStartDateTime': '20260105110000+0100', 'RadiopharmaceuticalStartTime': None}, {}),
     ('DecayCorrection=NONE', {}, {'DecayCorrection': 'NONE'}),
     # START and ADMIN images of the same patient differ by the decay during the uptake, 1.46 times after an hour.
     ('DecayCorrection is missing', {}, {'DecayCorrection': None}),

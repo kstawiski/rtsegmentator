@@ -20,7 +20,7 @@ belong to one of these groups.
   level down. The C5 rootlets were called C6.
 - **ISRT models with PET.** The SUV was wrong if the PET was corrected for decay to the
   injection time, if the series time was that of a later reconstruction, or if the
-  injection time was given in another time zone. An FDG PET corrected to the injection
+  injection time was given in another time zone than the scan. An FDG PET corrected to the injection
   time gave an SUV 1.46 times too high one hour after the injection.
 - **ISRT CT models.** If one of the three folds gave no result, the previous fold was
   counted twice.
@@ -29,7 +29,8 @@ belong to one of these groups.
   did not notice this.
 - **Images with their own rescale values.** If the first image of a series had a rescale
   slope of 1, the values of the other images could be rounded or wrong. This concerns
-  mainly PET.
+  mainly PET. The same could happen if the images of one series stored their pixels in
+  different formats.
 - **Structures with thin walls or single-pixel spurs.** The RTSTRUCT could enclose too
   little area on such a slice, in our tests up to 61% less. A planning system then
   calculates too small a volume.
@@ -79,7 +80,10 @@ belong to one of these groups.
   used to fail after the model had run.
 - Missing patient data, dates or descriptions and stray files such as an RTSTRUCT, a dose
   or a localizer no longer stop a job.
-- The ISRT models with PET refuse a series that does not say how its decay was corrected.
+- The portal also refuses a series whose images differ in pixel spacing or whose spacing
+  between slices is given as 0.
+- The ISRT models with PET refuse a series that does not say how its decay was corrected,
+  or that names the time zone of the injection but not the one of the scan.
 - A tilted CT no longer fails a job with the prostate crop. The segmentation stays, and a
   note says why there is no crop.
 - A folder copied from a Mac, a file name of any length and an image that was uploaded

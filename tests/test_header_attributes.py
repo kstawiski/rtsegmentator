@@ -113,6 +113,16 @@ def test_unusable_geometry_is_refused_before_a_model_runs(portal, synthetic_ct, 
     assert "invalid position, orientation or pixel spacing" in series["unavailable_reason"]
 
 
+def test_a_spacing_of_zero_between_slices_is_refused_before_a_model_runs(portal, synthetic_ct):
+    # ITK refuses to read such an image, which stopped the job after its start.
+    for path in synthetic_ct.iterdir():
+        ds = pydicom.dcmread(path)
+        ds.SpacingBetweenSlices = 0
+        ds.save_as(path)
+    series, = portal.inspect_upload(synthetic_ct)["series"]
+    assert "spacing between slices of 0" in series["unavailable_reason"]
+
+
 def test_images_of_two_studies_are_refused_before_a_model_runs(portal, synthetic_ct):
     other = generate_uid()
     for path in sorted(synthetic_ct.iterdir())[6:]:

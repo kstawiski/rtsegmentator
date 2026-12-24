@@ -55,6 +55,8 @@ def image_problem(ds, alone=False):
         problem = next((f"no {label}" for name, label in NEEDED_ATTRIBUTES.items() if not ds.get(name)), "")
         if not problem:
             slice_geometry(ds)
+            if ds.get("SpacingBetweenSlices") is not None and float(ds.SpacingBetweenSlices) == 0:  # ITK refuses it.
+                problem = "a spacing between slices of 0"
     except (TypeError, ValueError):
         problem = "an invalid position, orientation or pixel spacing"
     if problem:
