@@ -436,8 +436,6 @@ class LocalRuntime:
                      "PYTHONNOUSERSITE": "1", "PYTHONUTF8": "1"}
         if python:
             variables["PATH"] = os.pathsep.join([str(python.parent), *filter(None, [os.environ.get("PATH")])])
-        if device == "mps":
-            variables["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
         if device == "gpu" and found["uuid"] and not os.environ.get("CUDA_VISIBLE_DEVICES"):
             variables["CUDA_VISIBLE_DEVICES"] = found["uuid"]
         # An empty value is the only way to undo an inherited variable by adding to the environment.
@@ -669,7 +667,6 @@ class LocalRuntime:
 
     def _check(self, python: Path, device: str, pins: Pins) -> dict:
         environment = {**clean_environment(), **self._variables(device, python)}
-        environment.pop("PYTORCH_ENABLE_MPS_FALLBACK", None)
         code, output = self._run([str(python), "-P", "-c", CHECK, device, pins.totalsegmentator], environment, timeout=1800)
         try:
             result = json.loads(output.strip().splitlines()[-1])
