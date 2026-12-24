@@ -185,7 +185,19 @@ function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_repor
   if (task.requires_ct && series && !pairedCT(series, allSeries)) reasons.push('Requires a CT series in the same Study and Frame of Reference');
   return reasons.join(' · ');
 }
-const DEFAULT_MODELS = {CT:['total','nv_segment_ctmr_ct_body'], MR:['total_mr','nv_segment_ctmr_mri_body']};
+const DEFAULT_MODELS = {CT:['total_v3','nv_segment_ctmr_ct_body'], MR:['total_mr','nv_segment_ctmr_mri_body']};
+const offered = (catalog, name) => catalog.some(t => t.name === name && t.enabled !== false);
+// A server without the newer whole-body CT model starts with the earlier one.
+function defaultModels(catalog, modality) {
+  return (DEFAULT_MODELS[modality] || []).map(name => name === 'total_v3' && !offered(catalog, name) ? 'total' : name);
+}
+// What to add when Targets names a model to run.
+function modelToRunNote(catalog, name) {
+  const task = catalog.find(t => t.name === name);
+  if (task?.status === 'server_installation_required') return task.status_note;
+  return name === 'total_v3' && !offered(catalog, name) && offered(catalog, 'total') ?
+    'This server offers only the earlier version, which works too.' : '';
+}
 function preselectSeries(series) {
   series=series.filter(s=>!seriesProblem(s));
   if(series.length===1)return [series[0].key];
@@ -194,7 +206,7 @@ function preselectSeries(series) {
 }
 function defaultSelection(catalog, series, selected = new Set(), edited = false) {
   if(edited)return new Set(selected);
-  const names=new Set(series.flatMap(s=>DEFAULT_MODELS[s.modality]||[]));
+  const names=new Set(series.flatMap(s=>defaultModels(catalog,s.modality)));
   return new Set(catalog.filter(t=>names.has(t.name)&&t.enabled!==false&&series.some(s=>supports(t,s))).map(t=>t.name));
 }
 function batchBlockedReason(task, series, allSeries, reportName = 'nv_reason_ct_report') {
@@ -328,8 +340,10 @@ function executesRemotely(task, config, health) {
 function cropSupported(series, selected, catalog, config, health) {
   const mode = config?.worker_mode || health?.worker_mode;
   const remote = [...(config?.remote_gpu_tasks || []), ...(health?.remote_gpu_tasks || [])];
-  return series?.modality === 'CT' && selected.has('total') && ['local', 'desktop'].includes(mode) &&
-    catalog.find(t => t.name === 'total')?.execution_backend !== 'ssh' && !remote.includes('total');
+  // As on the server, the crop uses the newer whole-body CT model when both are selected.
+  const model = ['total_v3', 'total'].find(name => selected.has(name));
+  return series?.modality === 'CT' && model !== undefined && ['local', 'desktop'].includes(mode) &&
+    catalog.find(t => t.name === model)?.execution_backend !== 'ssh' && !remote.includes(model);
 }
 function validatePrompt(value, tasks, series) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'Prompt JSON must be an object.';
@@ -1921,7 +1935,7 @@ if (typeof document !== 'undefined') {
   function badges(t){
     const result=licenceBadges(t).map(text=>[text,'license']);if(t.prompt)result.push(['Interactive prompt needed','prompt']);if(t.output==='report')result.push(['Research AI draft','ai']);if(isRemote(t))result.push(['Runs on remote GPU','remote']);
     if(t.requires_ct)result.push(['Paired CT required','']);
-    if(Object.values(DEFAULT_MODELS).flat().includes(t.name))result.push(['Default','default']);
+    if(Object.keys(DEFAULT_MODELS).some(mod=>defaultModels(state.catalog,mod).includes(t.name)))result.push(['Default','default']);
     return result.map(([text,cls])=>`<span class="badge ${cls}">${text}</span>`).join('');
   }
   function availabilityNote(t, blocked){
@@ -1986,9 +2000,9 @@ if (typeof document !== 'undefined') {
     const segmentReason=segments.length||defaults.length?'':state.catalogReady?'Choose an available segmentation model from the catalogue.':'Loading model catalog…';
     $('segmentAction').checked=segments.length>0;$('segmentAction').disabled=!!segmentReason;
     $('segmentCard').classList.toggle('selected',segments.length>0);
-    const defaultLabels={total:'total',total_mr:'total_mr',nv_segment_ctmr_ct_body:'NV-Segment-CTMR CT body',nv_segment_ctmr_mri_body:'NV-Segment-CTMR MRI body'};
+    const defaultLabels={total_v3:'total_v3',total:'total',total_mr:'total_mr',nv_segment_ctmr_ct_body:'NV-Segment-CTMR CT body',nv_segment_ctmr_mri_body:'NV-Segment-CTMR MRI body'};
     $('segmentDefault').textContent=[...new Set(selectedSeries().map(s=>s.modality))].map(mod=>{
-      const names=(DEFAULT_MODELS[mod]||[]).filter(name=>defaults.includes(name));
+      const names=defaultModels(state.catalog,mod).filter(name=>defaults.includes(name));
       return names.length?`${modalityName(mod)}: ${names.map(name=>defaultLabels[name]).join(' + ')}`:
         mod==='PT'?'PET: choose models below':`${modalityName(mod)}: no default models available`;
     }).join(' · ');
@@ -2274,10 +2288,7 @@ if (typeof document !== 'undefined') {
           if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
         });
         if (buildId) selectResultTab('structures', true);
-      }, name => meta({name}).title, name => {
-        const task = state.catalog.find(t => t.name === name);
-        return task?.status === 'server_installation_required' ? task.status_note : '';
-      });
+      }, name => meta({name}).title, name => modelToRunNote(state.catalog, name));
     }
     document.querySelectorAll('[data-result-tab]').forEach(button=>{
       const selected=button.dataset.resultTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
@@ -2475,4 +2486,4 @@ if (typeof document !== 'undefined') {
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};

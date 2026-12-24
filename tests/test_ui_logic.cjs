@@ -57,6 +57,12 @@ test('SBRT post-processing is only exposed for local CT total inference',()=>{
   assert(!ui.cropSupported(ct,selected,[task('total',{execution_backend:'ssh'})],{worker_mode:'local'},null));
   assert(!ui.cropSupported(ct,selected,catalog,{worker_mode:'local',remote_gpu_tasks:['total']},null));
   assert(!ui.cropSupported(ct,selected,catalog,null,null));
+  const newer=task('total_v3'),both=new Set(['total','total_v3']);
+  assert(ui.cropSupported(ct,new Set(['total_v3']),[newer],{worker_mode:'local'},null));
+  assert(ui.cropSupported(ct,new Set(['total_v3']),[newer],{worker_mode:'desktop'},null));
+  assert(ui.cropSupported(ct,both,[...catalog,newer],{worker_mode:'local',remote_gpu_tasks:['total']},null));
+  // The crop would use total_v3, which does not run on this server.
+  assert(!ui.cropSupported(ct,both,[...catalog,newer],{worker_mode:'local',remote_gpu_tasks:['total_v3']},null));
 });
 
 test('point, box and text validation follows each model input contract',()=>{
@@ -453,6 +459,36 @@ test('defaults follow CT/MR mix, availability, and user edits until restored',()
   assert.deepEqual(ui.defaultSelection(defaultsCatalog,[ct,mr],edited,true),edited);
   assert.equal(ui.defaultSelection(defaultsCatalog,[ct,mr],edited,false).size,4);
   assert.equal(ui.defaultSelection(defaultsCatalog,[mr],new Set(),true).size,0);
+});
+
+test('CT starts with the newer whole-body model and falls back to the earlier one',()=>{
+  const newer=[...defaultsCatalog,task('total_v3')];
+  assert.deepEqual([...ui.defaultSelection(newer,[ct])].sort(),['nv_segment_ctmr_ct_body','total_v3']);
+  assert.deepEqual(ui.defaultModels(newer,'CT'),['total_v3','nv_segment_ctmr_ct_body']);
+  const disabled=[...defaultsCatalog,task('total_v3',{enabled:false,status:'not_enabled_on_this_server'})];
+  for(const catalog of [defaultsCatalog,disabled]){
+    assert.deepEqual([...ui.defaultSelection(catalog,[ct])],['total','nv_segment_ctmr_ct_body']);
+    assert.deepEqual(ui.defaultModels(catalog,'CT'),['total','nv_segment_ctmr_ct_body']);
+  }
+  assert.deepEqual(ui.defaultModels(newer,'MR'),['total_mr','nv_segment_ctmr_mri_body']);
+  assert.deepEqual(ui.defaultModels(newer,'PT'),[]);
+  // Someone who chose the earlier version keeps it.
+  assert.deepEqual([...ui.defaultSelection(newer,[ct],new Set(['total']),true)],['total']);
+});
+
+test('Targets says when a server has only the earlier whole-body model',()=>{
+  assert.match(ui.modelToRunNote(defaultsCatalog,'total_v3'),/only the earlier version, which works too/);
+  assert.equal(ui.modelToRunNote([...defaultsCatalog,task('total_v3')],'total_v3'),'');
+  assert.equal(ui.modelToRunNote([],'total_v3'),'');
+  assert.equal(ui.modelToRunNote(defaultsCatalog,'body'),'');
+  const install=task('total_v3',{enabled:false,status:'server_installation_required',status_note:'Install it on a server.'});
+  assert.equal(ui.modelToRunNote([install],'total_v3'),'Install it on a server.');
+});
+
+test('the model list says which whole-body CT model is newer',()=>{
+  const purpose=name=>ui.presentation(task(name),metadata).purpose;
+  assert.match(purpose('total'),/^Earlier version/);
+  assert.match(purpose('total_v3'),/^Default CT starting model.*Newer/);
 });
 
 test('segmentation action restores modality defaults and removes all segmentation models',()=>{
