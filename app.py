@@ -3611,10 +3611,11 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     continue
             if not is_tool and (WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker")):
                 remote = f"{REMOTE_BASE}/{job.name}"
+                # Cleanup is best effort: an unreachable worker must not keep the portal from starting.
                 if WORKER_MODE == "colab":
                     session = f"rtseg-{job.name[-12:]}"
-                    subprocess.run(remote_command(str(Path.home() / ".local/bin/colab"),
-                                                  "--auth=oauth2", "stop", "-s", session), timeout=60)
+                    answers(remote_command(str(Path.home() / ".local/bin/colab"),
+                                           "--auth=oauth2", "stop", "-s", session), 60)
                 if WORKER_MODE == "ssh" and REPORT_TASK in data.get("models", []):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
@@ -3623,11 +3624,10 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:
-                    subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=30)
+                    answers(remote_command("rm", "-rf", "--", remote), 30)
             elif not active_remote and not is_tool and WORKER_MODE in {"auto", "colab"} and COLAB_ORCHESTRATOR == "nfs":
                 session = f"rtseg-{job.name[-12:]}"
-                subprocess.run(colab_command("stop", "-s", session), timeout=60,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                answers(colab_command("stop", "-s", session), 60)
                 shutil.rmtree(job / "colab-stage", ignore_errors=True)
             data = metadata(job); recovery_count = int(data.get("recovery_count",0)) + 1
             has_input = input_manifest_complete(job, data)

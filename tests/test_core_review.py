@@ -1,0 +1,68 @@
+"""Regression tests for defects found in the 1.2.0 review of the portal core. Synthetic data only."""
+import asyncio
+import json
+import shutil
+import subprocess
+import threading
+import time
+import zipfile
+
+import pydicom
+import pytest
+from fastapi.testclient import TestClient
+from pydicom.uid import generate_uid
+
+
+def make_job(portal, name, created=1, status='queued', **extra):
+    job = portal.BASE / name
+    (job / 'input').mkdir(parents=True)
+    (job / 'input/synthetic.txt').write_text('synthetic input')
+    (job / 'output').mkdir()
+    (job / 'job.json').write_text(json.dumps(dict(
+        id=name, models=['total'], status=status, created=created, updated=created,
+        input_manifest=portal.job_input_manifest(job), **extra)))
+    return job
+
+
+def upload(client, files):
+    """Send {name: bytes} through a session, assess it and return the final session state."""
+    sid = client.post('/api/v1/upload-sessions').json()['session_id']
+    for index, (name, payload) in enumerate(files.items()):
+        reply = client.put(f'/api/v1/upload-sessions/{sid}/files/{index}',
+                           params={'name': name, 'offset': 0, 'size': len(payload)}, content=payload)
+        assert reply.status_code == 200, reply.text
+    assert client.post(f'/api/v1/upload-sessions/{sid}/assess').status_code == 202
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        state = client.get(f'/api/v1/upload-sessions/{sid}').json()
+        if state['status'] != 'assessing':
+            return state
+        time.sleep(.02)
+    pytest.fail('Assessment did not finish')
+
+
+@pytest.mark.parametrize('failure', [subprocess.TimeoutExpired('ssh', 30), FileNotFoundError('ssh')])
+def test_recovery_survives_an_unreachable_worker(portal, monkeypatch, failure):
+    # Startup runs recovery. An exception here kept the whole portal from starting.
+    jobs = [make_job(portal, f'interrupted-{i}', i + 1, 'processing') for i in range(2)]
+    queued = []
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda jobs, **kw: queued.extend(jobs))
+    def run(*args, **kwargs): raise failure
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    portal.recover_interrupted_jobs()
+    assert queued == jobs
+    assert [portal.metadata(job)['status'] for job in jobs] == ['queued', 'queued']
+
+
+@pytest.mark.parametrize('mode,orchestrator', [('auto', 'nfs'), ('colab', 'nfs'), ('colab', 'worker')])
+def test_recovery_survives_a_missing_colab_cli(portal, monkeypatch, mode, orchestrator):
+    job = make_job(portal, 'interrupted-colab', 1, 'processing')
+    queued = []
+    monkeypatch.setattr(portal, 'WORKER_MODE', mode)
+    monkeypatch.setattr(portal, 'COLAB_ORCHESTRATOR', orchestrator)
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda jobs, **kw: queued.extend(jobs))
+    def run(*args, **kwargs): raise FileNotFoundError('colab')
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    portal.recover_interrupted_jobs()
+    assert queued == [job]
