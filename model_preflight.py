@@ -514,6 +514,20 @@ for _task in CT_PADDING_TASKS & REQUIREMENTS.keys():  # TotalSegmentator tasks h
 
 
 def audit(tasks=None) -> dict[str, dict]:
+    try:
+        return audit_tasks(tasks)
+    except Exception:
+        report = {}
+    for task in REQUIREMENTS if tasks is None else tasks:  # Only the model that cannot be checked is unavailable.
+        try:
+            report.update(audit_tasks([task]))
+        except Exception as exc:
+            report[task] = {"ready": False, "missing": [f"The check of this model failed: {type(exc).__name__}: {exc}"],
+                            "orientation_ready": False, "acceptance_ready": False}
+    return report
+
+
+def audit_tasks(tasks=None) -> dict[str, dict]:
     report = {}
     cads_gpu = None
     cads_gpu_error = None

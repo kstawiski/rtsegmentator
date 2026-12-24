@@ -399,3 +399,16 @@ def test_staging_a_series_keeps_images_with_the_same_name_in_different_folders(s
         assert done.stdout.strip() == '12'
         staged = [pydicom.dcmread(p, stop_before_pixels=True) for p in (tmp_path / 'staged').iterdir()]
         assert len({ds.SOPInstanceUID for ds in staged}) == len(staged) == 12
+
+
+def test_one_model_that_cannot_be_checked_does_not_disable_the_others(monkeypatch):
+    import model_preflight
+    before = model_preflight.audit()
+    def unreadable(task, *args, **kwargs): raise PermissionError(13, 'Permission denied', f'weights/{task}')
+    monkeypatch.setattr(model_preflight, 'gtrc_verify_weights', unreadable)
+    after = model_preflight.audit()
+    broken = set(model_preflight.GTRC_TASKS)
+    assert after.keys() == before.keys()
+    assert {name: after[name] for name in after.keys() - broken} == {name: before[name] for name in before.keys() - broken}
+    for name in broken:
+        assert not after[name]['ready'] and 'Permission denied' in after[name]['missing'][0]
