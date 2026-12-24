@@ -191,6 +191,16 @@ class Checks:
         assert 20 < len(names) < SLICES, names
         return f"{saved['name']} saved with {len(names)} files"
 
+    def compute_server(self):
+        """An address without a server gets an answer, so both kinds of connection are in the build."""
+        for scheme in ("http", "https"):
+            body = json.dumps({"url": f"{scheme}://127.0.0.1:9", "key": "self-test"}).encode()
+            status, content = self.request("/api/v1/compute/server", body, "PUT", Content_Type="application/json")
+            assert status == 502 and b"does not answer" in content, (status, content[:500])
+        assert not self.ask("/api/v1/compute")["server"]["connected"]
+        if sys.platform != "linux":
+            self.python("-c", "import truststore")  # Without it, the certificates of an IT department do not count.
+
     def scripts(self):
         """The converter and the target builder run as files in the bundled interpreter."""
         root, work = settings.APP_ROOT, self.folder
@@ -433,7 +443,7 @@ def run(shell, choice):
         for path in (folder / "study").glob("IM*.dcm"):
             (folder / "ct" / path.name).write_bytes(path.read_bytes())
         if choice.self_test:
-            for name in ("refusals", "page", "catalog", "viewer", "crop", "scripts", "bundle"):
+            for name in ("refusals", "page", "catalog", "viewer", "crop", "compute_server", "scripts", "bundle"):
                 checks.step(name, getattr(checks, name))
             return checks.finish()
 
