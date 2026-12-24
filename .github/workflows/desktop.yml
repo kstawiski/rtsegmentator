@@ -167,7 +167,8 @@ jobs:
       matrix:
         include:
           - { name: windows-x64, os: windows-2022 }
-          - { name: windows-x64, os: windows-11-arm }
+          # Here Windows shows its own setup screens over the app, and typed answers would go to them.
+          - { name: windows-x64, os: windows-11-arm, options: --no-keyboard }
           - { name: macos-arm64, os: macos-26 }
     steps:
       - uses: actions/checkout@v4
@@ -184,7 +185,7 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive (Get-ChildItem files/*-portable.zip).FullName app
-          python packaging/check_artifact.py app\RTsegmentator\RTsegmentator.exe checks
+          python packaging/check_artifact.py app\RTsegmentator\RTsegmentator.exe checks ${{ matrix.options }}
       - if: runner.os == 'macOS'
         run: |
           hdiutil attach files/*.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume"

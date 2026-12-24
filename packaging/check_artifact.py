@@ -43,6 +43,7 @@ def main():
     parser.add_argument("program", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--quick", action="store_true", help="only the window test")
+    parser.add_argument("--no-keyboard", action="store_true", help="leave out the dialogs that are answered with the keyboard")
     options = parser.parse_args()
     program, output = options.program.absolute(), options.output.absolute()
     output.mkdir(parents=True, exist_ok=True)
@@ -77,7 +78,8 @@ def main():
             test("self-test", "--self-test")
         test("window-test", "--window-test")
         if not options.quick:
-            for dialog in ("folder", "files", "save", "print", "quit", "browser", "stalled"):
+            typed = () if options.no_keyboard else ("folder", "files", "save", "print", "quit")
+            for dialog in (*typed, "browser", "stalled"):
                 test(f"dialog-{dialog}", "--dialog-test", dialog)
             crash(program, Path(temporary) / "crash", fail)
             unusable(program, Path(temporary) / "unusable", output / "screenshots/start-failure.png", fail)
@@ -98,11 +100,12 @@ def unusable(program, data, picture, fail):
             ImageGrab.grab().save(picture)
         except ImportError:  # Only the build systems have this package.
             pass
-        keys = ["powershell", "-NoProfile", "-Command", "(New-Object -ComObject WScript.Shell).SendKeys('{ENTER}')"]
+        # Another program can be in front, so the answer goes to the message itself.
+        import ctypes
+        ctypes.windll.user32.PostMessageW(ctypes.windll.user32.FindWindowW(None, "RTsegmentator"), 0x10, 0, 0)  # WM_CLOSE
     else:
         subprocess.run(["/usr/sbin/screencapture", "-x", str(picture)], check=True)
-        keys = ["/usr/bin/osascript", "-e", 'tell application "System Events" to keystroke return']
-    subprocess.run(keys, check=True)
+        subprocess.run(["/usr/bin/osascript", "-e", 'tell application "System Events" to keystroke return'], check=True)
     try:
         code = app.wait(30)
     except subprocess.TimeoutExpired:
