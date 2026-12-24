@@ -294,7 +294,7 @@ class Pins:
     @property
     def hosts(self) -> str:
         return ", ".join(sorted({urllib.parse.urlsplit(item["url"]).hostname for item in self.files}
-                                | {"github.com", "releases.astral.sh"}))
+                                | {"github.com", "release-assets.githubusercontent.com", "releases.astral.sh"}))
 
 
 def gigabytes(count: float) -> str:
