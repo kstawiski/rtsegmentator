@@ -247,7 +247,7 @@ def test_a_series_that_is_not_one_volume_is_refused_before_a_job_starts(portal, 
 
 
 @pytest.mark.parametrize('change', [
-    {'ImageOrientationPatient': [1, 0, 0, 0, -1, 0]}, {'PixelSpacing': [2, 2]}, {'FrameOfReferenceUID': '1.2.3'}])
+    {'ImageOrientationPatient': [1, 0, 0, 0, -1, 0]}, {'PixelSpacing': [2, 2]}])
 def test_conversion_refuses_images_that_are_not_one_volume(synthetic_ct, change):
     # The first image gave all others its orientation and pixel size.
     path = sorted(synthetic_ct.iterdir())[5]

@@ -57,12 +57,12 @@ def check_stack(files):
         if problem := image_problem(ds, alone=len(files) == 1):
             raise ValueError(problem + ".")
         plane = (np.asarray(ds.ImageOrientationPatient, dtype=float), np.asarray(ds.PixelSpacing, dtype=float),
-                 (ds.Rows, ds.Columns, ds.FrameOfReferenceUID))
+                 (ds.Rows, ds.Columns))
         first = first or plane
         if (plane[2] != first[2] or not np.allclose(plane[0], first[0], rtol=0, atol=1e-2)
                 or not np.allclose(plane[1], first[1], rtol=1e-3, atol=0)):
-            raise ValueError("The series mixes images of different size, pixel spacing, orientation or frame of "
-                             "reference. Upload one volume as its own series.")
+            raise ValueError("The series mixes images of different size, pixel spacing or orientation. "
+                             "Upload one volume as its own series.")
         normal = np.cross(first[0][:3], first[0][3:])
         positions.append(float(normal @ np.asarray(ds.ImagePositionPatient, dtype=float)))
     if (np.diff(positions) > 1e-3).all():
