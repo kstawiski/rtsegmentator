@@ -1,0 +1,229 @@
+{
+  "web-cf953f9f15466874": {
+    "title": "Rectal adjuvant EBRT chemoradiation post-operative",
+    "version": "1868 v.6, history through 11/12/2026",
+    "topics": [
+      "rectum-ctv",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2024,
+    "url": "https://www.eviq.org.au/radiation-oncology/colorectal/1868-rectal-adjuvant-ebrt-chemoradiation-post-oper"
+  },
+  "web-4ec8346f8e3c37da": {
+    "title": "Rectal neoadjuvant EBRT pre-operative short-course",
+    "version": "1874 v.8",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2026,
+    "url": "https://www.eviq.org.au/radiation-oncology/colorectal/1874-rectal-neoadjuvant-ebrt-pre-operative-short-c"
+  },
+  "web-5a4292c0b24c8610": {
+    "title": "Rectal neoadjuvant EBRT chemoradiation pre-operative long-course",
+    "version": "1863 v.9",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2026,
+    "url": "https://www.eviq.org.au/radiation-oncology/colorectal/1863-rectal-neoadjuvant-ebrt-chemoradiation-pre-op"
+  },
+  "web-ad335803f93adf82": {
+    "title": "Bladder carcinoma definitive EBRT with or without chemotherapy",
+    "version": "1025 v.6",
+    "topics": [
+      "bladder-directed",
+      "bladder-nodes",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/bladder/1025-bladder-carcinoma-definitive-ebrt-with-or-wit"
+  },
+  "web-318010d24abf4711": {
+    "title": "Prostate adenocarcinoma definitive EBRT prostate and pelvic lymph nodes",
+    "version": "3657 v.3",
+    "topics": [
+      "prostate-intact",
+      "prostate-nodes",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/prostate/3657-prostate-adenocarcinoma-definitive-ebrt-prost"
+  },
+  "web-83b07e56d7eb1f3b": {
+    "title": "Prostate adenocarcinoma definitive EBRT high-risk",
+    "version": "235 v.7",
+    "topics": [
+      "prostate-intact",
+      "prostate-nodes",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/prostate/235-prostate-adenocarcinoma-definitive-ebrt-high-r"
+  },
+  "web-d2e33ea8203f2e90": {
+    "title": "Prostate adenocarcinoma definitive EBRT intermediate-risk",
+    "version": "234 v.7",
+    "topics": [
+      "prostate-intact",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/prostate/234-prostate-adenocarcinoma-definitive-ebrt-interm"
+  },
+  "web-7686e95872ef4e36": {
+    "title": "Prostate adenocarcinoma definitive ultra-hypofractionated stereotactic EBRT",
+    "version": "4140 v.2",
+    "topics": [
+      "prostate-intact",
+      "pelvic-oar"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/prostate/4140-prostate-adenocarcinoma-definitive-ultra-hypo"
+  },
+  "web-078ba3a8c20fbcc5": {
+    "title": "Prostate adenocarcinoma prostate bed salvage or adjuvant EBRT",
+    "version": "4487 v.1",
+    "topics": [
+      "prostate-bed",
+      "prostate-nodes"
+    ],
+    "issuing_body": "eviQ, Cancer Institute NSW",
+    "year": 2025,
+    "url": "https://www.eviq.org.au/radiation-oncology/urogenital/prostate/4487-prostate-adenocarcinoma-prostate-bed-salvage"
+  },
+  "web-eeb639d510492807": {
+    "title": "EAU Guidelines on Muscle-invasive and Metastatic Bladder Cancer",
+    "version": "2026, §6 Disease Management and full guideline",
+    "topics": [
+      "bladder-directed"
+    ],
+    "issuing_body": "European Association of Urology",
+    "year": 2026,
+    "url": "https://uroweb.org/guidelines/muscle-invasive-and-metastatic-bladder-cancer/chapter/disease-management"
+  },
+  "web-5687c896ed97fc2f": {
+    "title": "EAU - EANM - ESTRO - ESUR - ISUP - SIOG Guidelines on Prostate Cancer",
+    "version": "2026, §6 Treatment and full guideline",
+    "topics": [
+      "prostate-intact",
+      "prostate-bed",
+      "prostate-recurrence",
+      "prostate-nodes"
+    ],
+    "issuing_body": "EAU, EANM, ESTRO, ESUR, ISUP, SIOG",
+    "year": 2026,
+    "url": "https://uroweb.org/guidelines/prostate-cancer/chapter/treatment"
+  },
+  "web-32950e439db79373": {
+    "title": "National rectal cancer intensity-modulated radiotherapy (IMRT) guidance",
+    "version": "January 2021",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv",
+      "pelvic-oar"
+    ],
+    "issuing_body": "Royal College of Radiologists",
+    "year": 2021,
+    "url": "https://www.rcr.ac.uk/media/bl5bwedb/rcr-publications_national-rectal-cancer-intensity-modulated-radiotherapy-imrt-guidance_january-2021.pdf"
+  },
+  "web-d844705e82848bc1": {
+    "title": "Vejledning til strålebehandling af rectum cancer",
+    "url": "https://dccg.dk/wp-content/uploads/2026/08/DCCG-Vejledning-ved-stralebehandling-af-cancer-recti-2026.pdf",
+    "version": "Version 4.0 2026",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv",
+      "pelvic-oar"
+    ],
+    "issuing_body": "Danish Colorectal Cancer Group",
+    "document_type": "guideline",
+    "year": 2026
+  },
+  "web-8940cd07eb456cf7": {
+    "title": "Diagnostik og behandling af suspekte synkrone laterale lymfeknuder på bækkenvæggen ved rektumcancer",
+    "url": "https://dccg.dk/wp-content/uploads/2023/07/DCCG-vejledning-Diagnostik-og-behandling-af-suspekte-synkrone-laterale-lymfeknuder-paa-baekkenvaeggen-ved-rektumcancer.pdf",
+    "version": "Ver. 1.0",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv"
+    ],
+    "issuing_body": "Danish Colorectal Cancer Group",
+    "document_type": "guideline",
+    "year": 2023
+  },
+  "web-0edd49153d65ceb4": {
+    "title": "Stereotactic Ablative Body Radiation Therapy (SABR): A Resource. UK SABR Consortium, version 6.1",
+    "url": "https://www.sabr.org.uk/wp-content/uploads/2019/04/SABRconsortium-guidelines-2019-v6.1.0.pdf",
+    "version": "Version 6.1",
+    "topics": [
+      "prostate-intact",
+      "pelvic-oar"
+    ],
+    "issuing_body": "UK SABR Consortium",
+    "document_type": "recommendation",
+    "year": 2019
+  },
+  "web-36929ab2f0da9c8d": {
+    "title": "NRG Oncology protocol radiation therapy template: prostate (update 2.4.2025)",
+    "url": "https://www.nrgoncology.org/wp-content/uploads/2025/09/RT-section-Protocol-Prostate-Treatment-Template-update-v.2.4.2025-FINAL_updated.pdf",
+    "version": "Version 2:02-04-2025",
+    "topics": [
+      "prostate-intact",
+      "prostate-nodes",
+      "pelvic-oar"
+    ],
+    "issuing_body": "NRG Oncology",
+    "document_type": "trial protocol",
+    "year": 2025
+  },
+  "web-35bbbfc49c0223f5": {
+    "title": "NRG Oncology protocol development template for radiation therapy: Oligometastatic Genitourinary Cancer",
+    "url": "https://www.nrgoncology.org/wp-content/uploads/2025/09/NRG-Protocol-Radiation-Therapy-Template-oligo-GU-v2025.01.31-FINAL_updated.pdf",
+    "version": "Version 1: 02-18-2025",
+    "topics": [
+      "prostate-nodes",
+      "pelvic-oar",
+      "bladder-nodes"
+    ],
+    "issuing_body": "NRG Oncology",
+    "document_type": "trial protocol",
+    "year": 2025
+  },
+  "web-610a6cc23b8d5cab": {
+    "title": "NRG Oncology protocol radiation therapy template: lower gastrointestinal (update 2021.07.04)",
+    "url": "https://www.nrgoncology.org/wp-content/uploads/2025/09/NRG_Lower-GI-Template_Update20210704_Updated.pdf",
+    "version": "Version 1: 07-04-2021",
+    "topics": [
+      "rectum-ctv",
+      "rectum-gtv",
+      "pelvic-oar"
+    ],
+    "issuing_body": "NRG Oncology",
+    "document_type": "trial protocol",
+    "year": 2021
+  },
+  "web-7a5e2950a4a693e0": {
+    "title": "NRG Oncology protocol radiation therapy template: bladder (09.24.2020)",
+    "url": "https://www.nrgoncology.org/wp-content/uploads/2025/09/RT-section-Protocol-BladderTreatment-Template-FINAL-09_24_2020_updated.pdf",
+    "version": "Version 1: 09-24-2020",
+    "topics": [
+      "bladder-directed",
+      "bladder-nodes",
+      "pelvic-oar"
+    ],
+    "issuing_body": "NRG Oncology",
+    "document_type": "trial protocol",
+    "year": 2020
+  }
+}

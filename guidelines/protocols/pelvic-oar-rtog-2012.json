@@ -1,0 +1,1903 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "pelvic-oar-rtog-2012",
+  "title": "RTOG pelvic normal tissue consensus atlas (2012) with sigmoid erratum",
+  "site": "Pelvis",
+  "setting": "Pelvic radiotherapy planning on CT",
+  "encoded_on": "2026-12-16",
+  "source_id": "pmid-22483697",
+  "topic": "pelvic-oar",
+  "encoder_notes": "Copied contours come from segmentation models. Check the rectal and sigmoid junctions, ischial limits of Rectum and both femurs, BowelBag contents and extent, bowel loops and target-dependent limits, prostate capsule and apex, and seminal vesicles on slices shared with the prostate. For UteroCervix, check that the uterus contour includes the entire cervix and add any missing portion.",
+  "facts": {
+    "tumor_category": {
+      "scope": "protocol",
+      "type": "enum",
+      "values": [
+        "GU",
+        "GYN",
+        "GI"
+      ],
+      "question": "Which tumour category applies?",
+      "note": "GU indicates genitourinary, GYN gynecologic and GI gastrointestinal tumors. The panel did not agree on the best bowel strategy for a given clinical situation. Use standardized nomenclature even outside a protocol.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm-001",
+          "quote": "sha256:df1f98ed5eba8e2b6146c1b6973f4131dec1a51cff1823d19a06d27fae28dd2d",
+          "locator": "oar.txt, text L49"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-020",
+          "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+          "locator": "RTOG consensus definitions, text L114"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-027",
+          "quote": "sha256:ca6252208d3c4cfa3992588890fb8ccc9b6620b829e176eef608eebe7ffcf590",
+          "locator": "oar.txt, text L137"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm-003",
+          "quote": "sha256:88a83370b77ff3ccaceab64782b48b95ab8b19ceaec76e9881c425d55780dd9f",
+          "locator": "oar1.txt, text L300"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm-004",
+          "quote": "sha256:ed0a7b1b77635b3fbf1e830537a8b7cfd0e31ba3475fcb6c6090b50cf66301c1",
+          "locator": "oar1.txt, text L301"
+        }
+      ],
+      "labels": {
+        "GU": "Genitourinary",
+        "GYN": "Gynecologic",
+        "GI": "Gastrointestinal"
+      }
+    },
+    "uterine_applicator": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Does a brachytherapy applicator rest in the uterus?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-003",
+          "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-019",
+          "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+          "locator": "RTOG consensus definitions, text L112"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "erro-001",
+          "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+          "locator": "Erratum p. 7, text L12"
+        }
+      ]
+    },
+    "sex": {
+      "scope": "protocol",
+      "type": "enum",
+      "values": [
+        "male",
+        "female"
+      ],
+      "question": "What is the patient’s sex?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-001",
+          "locator": "oar.txt, text L37",
+          "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-002",
+          "locator": "oar1.txt, text L259-265",
+          "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-003",
+          "locator": "oar2.txt, text L250-256",
+          "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+        }
+      ],
+      "labels": {
+        "male": "Male",
+        "female": "Female"
+      }
+    }
+  },
+  "parameters": {},
+  "anatomy": {},
+  "organs_at_risk": {
+    "rectum": {
+      "name": "Rectum",
+      "include_when": {
+        "equals": {
+          "fact": "tumor_category",
+          "value": "GU"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-001",
+            "quote": "sha256:5ab45f08ab9d03a45f8040fe640afa46bd86d8de6b24165cf0622e741c3e7dab",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L75"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-001",
+          "quote": "sha256:5ab45f08ab9d03a45f8040fe640afa46bd86d8de6b24165cf0622e741c3e7dab",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L75"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start at the lowest level of the ischial tuberosities (right or left). Stop superiorly before the rectum loses its round axial shape and joins the sigmoid anteriorly. Use the Rectum together with the BowelBag. This definition may unintentionally include part of the anus, which is of no concern. Two mistakes are common. One is contouring below the lowest level of the ischial tuberosities. The other is continuing superiorly into the rectosigmoid, where the rectum is no longer round and becomes elongated.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-001",
+              "quote": "sha256:5ab45f08ab9d03a45f8040fe640afa46bd86d8de6b24165cf0622e741c3e7dab",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L75"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-017",
+              "quote": "sha256:e968ea29f81a9d28fadd8a374f9cf5e8dfb10c64bc15edf1ea813713e7f54919",
+              "locator": "RTOG consensus definitions, text L110"
+            }
+          ]
+        },
+        {
+          "reason": "The BowelBag should be used in GU and GYN tumor cases. Combine it with the Rectum in GU cases and with the AnoRectum in GYN cases.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "rectum"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Edit both ends. The mask does not enforce the lowest ischial level or the last round axial contour before the sigmoid."
+    },
+    "sigmoid": {
+      "name": "Sigmoid",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GYN"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-003",
+                "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "erro-001",
+                "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+                "locator": "Erratum p. 7, text L12"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "uterine_applicator",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-003",
+                "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-019",
+                "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+                "locator": "RTOG consensus definitions, text L112"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "erro-001",
+                "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+                "locator": "Erratum p. 7, text L12"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-003",
+            "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-019",
+            "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+            "locator": "RTOG consensus definitions, text L112"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "erro-001",
+            "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+            "locator": "Erratum p. 7, text L12"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-003",
+          "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "erro-001",
+          "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+          "locator": "Erratum p. 7, text L12"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Bowel continuing where the AnoRectum contour ended. Stop before connecting to the descending colon laterally. The erratum changed the word to “descending” in Table 1 and the inferior panel of Figure 2C.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-003",
+              "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "erro-001",
+              "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+              "locator": "Erratum p. 7, text L12"
+            }
+          ]
+        },
+        {
+          "reason": "Contour the Sigmoid when a brachytherapy applicator rests in the uterus. Any part of it adjacent to or above the uterus should be contoured. Table 1 adds “as well as the brachytherapy applicator”. The female atlas instead says “or a brachytherapy applicator”, which includes sigmoid adjacent to or above the applicator.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-003",
+              "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-019",
+              "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+              "locator": "RTOG consensus definitions, text L112"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-007",
+              "quote": "sha256:36ce03fc42878a4b4de35b45a43851792303d7a49e71976417be7f3f96c8a94a",
+              "locator": "oar2.txt, text L228"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-008",
+              "quote": "sha256:12a2c8939c5cc95b1b2bb109cc3451c1ffbd2ac91b682639a53a798657c2f851",
+              "locator": "oar2.txt, text L229"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-009",
+              "quote": "sha256:8d2313646470a3bb8e85c6b82fc940b96010e2c276fa50163e5b709ac4a0593d",
+              "locator": "oar2.txt, text L230"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-010",
+              "quote": "sha256:2ff8358db79aa5e201e65136d3c64f1bc6f5466b2dfb8eecad21fc0db062d50b",
+              "locator": "oar2.txt, text L231"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-011",
+              "quote": "sha256:10158b241ff051b948d553497962867ae2afd14228e5a8cfe507b1c4f8733818",
+              "locator": "oar2.txt, text L232"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "erro-001",
+              "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+              "locator": "Erratum p. 7, text L12"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "sigmoid"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Edit the junctions with AnoRectum and descending colon and check coverage near the uterus and applicator."
+    },
+    "bowelbag": {
+      "name": "BowelBag",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GU"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-004",
+                "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GYN"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-004",
+                "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-004",
+            "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-004",
+          "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start at the most inferior loop of small or large bowel, or above the Rectum (GU) or the AnoRectum (GYN), whichever is most inferior. If you follow the bowel loop rule and that axial slice shows the Rectum or AnoRectum, it should be included in the bag. Otherwise it should be excluded.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-004",
+              "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+            }
+          ]
+        },
+        {
+          "reason": "Contour the abdominal contents without muscle and bones. When the contour is not changing rapidly, draw every other slice, then interpolate and edit as necessary. At the end, subtract any overlapping normal structures that are not GI. If the TPS does not allow subtraction, leave the contour as it is.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-004",
+              "quote": "sha256:f52e7125fca9d97ed9b6d7ea2faa0d25f790698a0aabc45d113d4d76b47b56f3",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L78-79"
+            }
+          ]
+        },
+        {
+          "reason": "The male atlas excludes Bladder and SeminalVesc. The female atlas excludes UteroCervix, Bladder, Adnexa_R and Adnexa_L.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar1-018",
+              "quote": "sha256:0f9584993025709094b02a724170ffeba113b9f26a8fc7536edd3b297cc20ef6",
+              "locator": "Atlas, BowelBag, text L970-971"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar2-014",
+              "quote": "sha256:593b6a54d200a2d6e988ae9be8619334345569f491e4a6cd3295f7327ab1af61",
+              "locator": "Atlas, BowelBag, text L1345-1347"
+            }
+          ]
+        },
+        {
+          "reason": "The BowelBag should be used in GU and GYN tumor cases. Combine it with the Rectum in GU cases and with the AnoRectum in GYN cases. It may be a simpler and faster way to contour the bowel, especially without small bowel contrast. A correct BowelBag includes all the SmallBowel and Colon contours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            }
+          ]
+        },
+        {
+          "reason": "For most coplanar beam plans, the BowelBag, SmallBowel and Colon contours should stop 1 cm above the planning target volume (PTV). The choice will depend on the treatment technique. For non-coplanar beam plans they should stop much more than 1 cm above the PTV. The distance depends on the beam angle and path. TomoTherapy plans will require a stop 1 to 5 cm above the PTV. That distance depends on the field size selected, which is often 2.5 cm. The paper writes “stop these PTVs” and means where the bowel contours stop.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-016",
+              "quote": "sha256:1830e43bd0ab7bd67d5f418572e0c092e21e121012d85df90a2a799a246d5a4d",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-028",
+              "quote": "sha256:627ad03921781820cfd51a58cf66b930a143f8f73878b36ec16c36b293c9c80e",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-029",
+              "quote": "sha256:75b603106823142ec8a44691bf3caad52871e2a193ae57acc480e5465640cbda",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-002",
+              "quote": "sha256:3713092e446060af5f0ce373dd2b97970e144e72ad5f67f0441628c5934d49c3",
+              "locator": "oar.txt, text L115"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "bowel_bag"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Edit the inferior loop or rectal boundary, intrabag rectal slices, abdominal contents, exclusions and technique-dependent superior limit. The mask establishes none of these criteria."
+    },
+    "smallbowel": {
+      "name": "SmallBowel",
+      "include_when": {
+        "equals": {
+          "fact": "tumor_category",
+          "value": "GI"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-005",
+            "quote": "sha256:e3928514177a6c6c629cea5eaa9e9f72905037afd11c59771c719873f9893d4c",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L80"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-005",
+          "quote": "sha256:e3928514177a6c6c629cea5eaa9e9f72905037afd11c59771c719873f9893d4c",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L80"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Oral contrast is encouraged to distinguish small bowel from large bowel. One example is 3 oz of Gastrografin and 3 oz of water–barium mixture, given 30 minutes before scanning. The small bowel can then be outlined as the loops that contain contrast.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-005",
+              "quote": "sha256:e3928514177a6c6c629cea5eaa9e9f72905037afd11c59771c719873f9893d4c",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L80"
+            }
+          ]
+        },
+        {
+          "reason": "In GI tumor cases, SmallBowel and Colon should be used with the AnoRectumSig, which is a target structure. Contrast is necessary to distinguish the SmallBowel from the Colon optimally.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-007",
+              "quote": "sha256:3fdaf943251a5c30dbc9d1209889a220b2d1e1aa12da78d7fcae89df2de66f34",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L82"
+            }
+          ]
+        },
+        {
+          "reason": "For most coplanar beam plans, the BowelBag, SmallBowel and Colon contours should stop 1 cm above the planning target volume (PTV). The choice will depend on the treatment technique. For non-coplanar beam plans they should stop much more than 1 cm above the PTV. The distance depends on the beam angle and path. TomoTherapy plans will require a stop 1 to 5 cm above the PTV. That distance depends on the field size selected, which is often 2.5 cm. The paper writes “stop these PTVs” and means where the bowel contours stop.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-016",
+              "quote": "sha256:1830e43bd0ab7bd67d5f418572e0c092e21e121012d85df90a2a799a246d5a4d",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-028",
+              "quote": "sha256:627ad03921781820cfd51a58cf66b930a143f8f73878b36ec16c36b293c9c80e",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-029",
+              "quote": "sha256:75b603106823142ec8a44691bf3caad52871e2a193ae57acc480e5465640cbda",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-002",
+              "quote": "sha256:3713092e446060af5f0ce373dd2b97970e144e72ad5f67f0441628c5934d49c3",
+              "locator": "oar.txt, text L115"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "small_bowel"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Check individual loops against Colon and edit the superior limit for the PTV and technique."
+    },
+    "colon": {
+      "name": "Colon",
+      "include_when": {
+        "equals": {
+          "fact": "tumor_category",
+          "value": "GI"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-006",
+            "quote": "sha256:c3e616da9f83fdf8c058eae72da4fdf2a7cd2baa57165ebc01f50e563c145801",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L81"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-006",
+          "quote": "sha256:c3e616da9f83fdf8c058eae72da4fdf2a7cd2baa57165ebc01f50e563c145801",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L81"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "The Colon is the large bowel from where the AnoRectumSig contour ended. It includes all or part of the ascending, transverse, descending and sigmoid colon, depending on the volume treated. AnoRectumSig is a target structure. The paper prefers the name “Colon” to large bowel because it excludes the rectosigmoid and describes the contour better.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-006",
+              "quote": "sha256:c3e616da9f83fdf8c058eae72da4fdf2a7cd2baa57165ebc01f50e563c145801",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L81"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-007",
+              "quote": "sha256:3fdaf943251a5c30dbc9d1209889a220b2d1e1aa12da78d7fcae89df2de66f34",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L82"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            }
+          ]
+        },
+        {
+          "reason": "AnoRectumSig ends superiorly at the rectosigmoid flexure after the mesorectum disappears. The text describes this as the point where the mesorectal fascia stops. AnoRectumSig and Mesorectum are targets for anal and rectal cancer. This protocol draws neither target. Using the Rectum or AnoRectum definition for an anal and/or rectal tumor target will likely lead to underdosing of the superior part of the mesorectal compartment and compromise treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-007",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L82",
+              "quote": "sha256:3fdaf943251a5c30dbc9d1209889a220b2d1e1aa12da78d7fcae89df2de66f34"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-008",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L83-84",
+              "quote": "sha256:b5a397fbd010971e2fcdefdf32ed59b382a5fd2e33c92516ffe3f8ac451633fc"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-019",
+              "locator": "RTOG consensus definitions, text L112",
+              "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8"
+            }
+          ]
+        },
+        {
+          "reason": "In GI tumor cases, SmallBowel and Colon should be used with the AnoRectumSig, which is a target structure. Contrast is necessary to distinguish the SmallBowel from the Colon optimally.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-007",
+              "quote": "sha256:3fdaf943251a5c30dbc9d1209889a220b2d1e1aa12da78d7fcae89df2de66f34",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L82"
+            }
+          ]
+        },
+        {
+          "reason": "For most coplanar beam plans, the BowelBag, SmallBowel and Colon contours should stop 1 cm above the planning target volume (PTV). The choice will depend on the treatment technique. For non-coplanar beam plans they should stop much more than 1 cm above the PTV. The distance depends on the beam angle and path. TomoTherapy plans will require a stop 1 to 5 cm above the PTV. That distance depends on the field size selected, which is often 2.5 cm. The paper writes “stop these PTVs” and means where the bowel contours stop.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-016",
+              "quote": "sha256:1830e43bd0ab7bd67d5f418572e0c092e21e121012d85df90a2a799a246d5a4d",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-028",
+              "quote": "sha256:627ad03921781820cfd51a58cf66b930a143f8f73878b36ec16c36b293c9c80e",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-029",
+              "quote": "sha256:75b603106823142ec8a44691bf3caad52871e2a193ae57acc480e5465640cbda",
+              "locator": "oar.txt, text L98"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-002",
+              "quote": "sha256:3713092e446060af5f0ce373dd2b97970e144e72ad5f67f0441628c5934d49c3",
+              "locator": "oar.txt, text L115"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "colon"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Check the lower end against the rectosigmoid flexure after the mesorectum disappears. Exclude the rectosigmoid. Remove rectum and anus if present. Set the extent for the treated volume and technique."
+    },
+    "bladder": {
+      "name": "Bladder",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-009",
+            "quote": "sha256:8977ff5995035e906a38938be95ad7354db87bd2d2a07209331f37e3e5b5a4c0",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L85"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-009",
+          "quote": "sha256:8977ff5995035e906a38938be95ad7354db87bd2d2a07209331f37e3e5b5a4c0",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L85"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour from the base inferiorly to the dome superiorly. CT with contrast in the bladder, or MRI, may help to identify the most inferior and most superior extent. If both the bladder and the small bowel contain contrast, the dome may be difficult to distinguish from bowel in some cases. The coronal and sagittal views may then need careful analysis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-009",
+              "quote": "sha256:8977ff5995035e906a38938be95ad7354db87bd2d2a07209331f37e3e5b5a4c0",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L85"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-021",
+              "quote": "sha256:41c634f81bd986ef35410f8e129d8ba0991ecb017568c9880953aea1bebdeb63",
+              "locator": "RTOG consensus definitions, text L117"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "definition_match": "equivalent",
+      "definition_note": "The whole urinary bladder spans the base to the dome."
+    },
+    "uterocervix": {
+      "name": "UteroCervix",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GYN"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-010",
+                "quote": "sha256:a8b9a61a8de68673f41dbf788f7ca3ae712ecd6cfc6fe2bee834fb3fdee4467a",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L86-87"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sex",
+                  "value": "female"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-001",
+                    "locator": "oar.txt, text L37",
+                    "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+                  },
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-003",
+                "locator": "oar2.txt, text L250-256",
+                "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-010",
+            "quote": "sha256:a8b9a61a8de68673f41dbf788f7ca3ae712ecd6cfc6fe2bee834fb3fdee4467a",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L86-87"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-003",
+            "locator": "oar2.txt, text L250-256",
+            "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-010",
+          "quote": "sha256:a8b9a61a8de68673f41dbf788f7ca3ae712ecd6cfc6fe2bee834fb3fdee4467a",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L86-87"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-022",
+          "quote": "sha256:4ce673221534315c8216dc479901a1efef83bd590d208f46f6c3c9bc4be5a01d",
+          "locator": "RTOG consensus definitions, text L119"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-003",
+          "locator": "oar2.txt, text L250-256",
+          "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "The uterus and cervix as one structure. Fuse with MRI to help identify it. Check that the contour includes the entire cervix and add any missing portion.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-010",
+              "quote": "sha256:a8b9a61a8de68673f41dbf788f7ca3ae712ecd6cfc6fe2bee834fb3fdee4467a",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L86-87"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-022",
+              "quote": "sha256:4ce673221534315c8216dc479901a1efef83bd590d208f46f6c3c9bc4be5a01d",
+              "locator": "RTOG consensus definitions, text L119"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists UteroCervix for GYN tumours. The female atlas lists it for both GYN and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-010",
+              "quote": "sha256:a8b9a61a8de68673f41dbf788f7ca3ae712ecd6cfc6fe2bee834fb3fdee4467a",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L86-87"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-003",
+              "locator": "oar2.txt, text L250-256",
+              "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "multitalent_v1_resenc_ct",
+        "roi": "Pelvis_Uterus"
+      },
+      "alternatives": [
+        {
+          "kind": "model",
+          "task": "multitalent_v1_unet_ct",
+          "roi": "Pelvis_Uterus"
+        }
+      ],
+      "definition_match": "approximation",
+      "definition_note": "Pelvis_Uterus is a uterus label. The RTOG atlas defines the uterus and cervix as one structure. Check that the contour includes the entire cervix and add any missing portion."
+    },
+    "adnexa_r": {
+      "name": "Adnexa_R",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GYN"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-011",
+                "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sex",
+                  "value": "female"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-001",
+                    "locator": "oar.txt, text L37",
+                    "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+                  },
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-003",
+                "locator": "oar2.txt, text L250-256",
+                "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-011",
+            "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-003",
+            "locator": "oar2.txt, text L250-256",
+            "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-011",
+          "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-003",
+          "locator": "oar2.txt, text L250-256",
+          "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the right ovary and fallopian tube together as Adnexa_R.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-022",
+              "quote": "sha256:4ce673221534315c8216dc479901a1efef83bd590d208f46f6c3c9bc4be5a01d",
+              "locator": "RTOG consensus definitions, text L119"
+            }
+          ]
+        },
+        {
+          "reason": "Fuse with MRI to help identify the ovary and fallopian tube. See the article by Olson et al. In Figure 3, the final adnexa correspond to the contours marked B. The contours marked A were excluded.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-026",
+              "quote": "sha256:856f1b4adc1939192b435cba0aa77c0b4187aa776a72fe26d99e7d431f004b78",
+              "locator": "oar.txt, text L121"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists Adnexa_R for GYN tumours. The female atlas lists it for both GYN and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-003",
+              "locator": "oar2.txt, text L250-256",
+              "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+            }
+          ]
+        }
+      ],
+      "definition_match": "unavailable",
+      "definition_note": "No mask combines the right ovary and fallopian tube."
+    },
+    "adnexa_l": {
+      "name": "Adnexa_L",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "tumor_category",
+              "value": "GYN"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-011",
+                "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "equals": {
+                  "fact": "sex",
+                  "value": "female"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-001",
+                    "locator": "oar.txt, text L37",
+                    "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+                  },
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-003",
+                    "locator": "oar2.txt, text L250-256",
+                    "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-003",
+                "locator": "oar2.txt, text L250-256",
+                "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-011",
+            "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-003",
+            "locator": "oar2.txt, text L250-256",
+            "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-011",
+          "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-003",
+          "locator": "oar2.txt, text L250-256",
+          "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the left ovary and fallopian tube together as Adnexa_L.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-022",
+              "quote": "sha256:4ce673221534315c8216dc479901a1efef83bd590d208f46f6c3c9bc4be5a01d",
+              "locator": "RTOG consensus definitions, text L119"
+            }
+          ]
+        },
+        {
+          "reason": "Fuse with MRI to help identify the ovary and fallopian tube. See the article by Olson et al. In Figure 3, the final adnexa correspond to the contours marked B. The contours marked A were excluded.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-026",
+              "quote": "sha256:856f1b4adc1939192b435cba0aa77c0b4187aa776a72fe26d99e7d431f004b78",
+              "locator": "oar.txt, text L121"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists Adnexa_L for GYN tumours. The female atlas lists it for both GYN and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-011",
+              "quote": "sha256:8602ff6921a6aad0126f4615795945f175135d3e246944bf703c400340c88128",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L88-89"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-003",
+              "locator": "oar2.txt, text L250-256",
+              "quote": "sha256:db391f9a71f979a01b9c9cf5f2e9064ca35a32fa4e3d8c221d3c478cf0b6b3c9"
+            }
+          ]
+        }
+      ],
+      "definition_match": "unavailable",
+      "definition_note": "No mask combines the left ovary and fallopian tube."
+    },
+    "prostate": {
+      "name": "Prostate",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "sex",
+              "value": "male"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-001",
+                "locator": "oar.txt, text L37",
+                "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GU"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oar-012",
+                    "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+                    "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-002",
+                    "locator": "oar1.txt, text L259-265",
+                    "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-012",
+                "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-012",
+            "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-002",
+            "locator": "oar1.txt, text L259-265",
+            "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-012",
+          "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-002",
+          "locator": "oar1.txt, text L259-265",
+          "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "The Prostate and SeminalVesc are most often targets. They may be considered avoidance structures if uninvolved with cancer.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-023",
+              "quote": "sha256:ed5a91da9bca79f410c7f073ee24dcfddcd5306156b0466143f426120e2343bd",
+              "locator": "RTOG consensus definitions, text L123"
+            }
+          ]
+        },
+        {
+          "reason": "Contour from the apex inferiorly to the base superiorly. If the capsule is visible, leave out the muscles and soft tissues that abut it. The apex lies above the hourglass or slit shape that forms where the levator ani bows inward just below. See the article by McLaughlin et al. (reference 4).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-012",
+              "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+            }
+          ]
+        },
+        {
+          "reason": "MRI can help identify the prostate apex. Prostate excludes surrounding pelvic muscles.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-005",
+              "quote": "sha256:f1cdfed7d180fe533547cb07df76b4d39e5dd507ff8da203b7fcc68492719b75",
+              "locator": "oar1.txt, text L541"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm-006",
+              "quote": "sha256:873830ebf271c45ae2a70dc6490a685f6f3ccb6391a73183fc1d16e7ae71dcbd",
+              "locator": "oar1.txt, text L542"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar1-017",
+              "quote": "sha256:a6f6b21d06159eeb81e6edd117ab809ed51ad02e59be1d1fca80ea0ae88c1c6c",
+              "locator": "Atlas, prostate, text L604-605"
+            }
+          ]
+        },
+        {
+          "reason": "A clear understanding of prostate anatomy is required. The contouring article by McLaughlin et al. (reference 4) should be studied carefully.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-023",
+              "quote": "sha256:ed5a91da9bca79f410c7f073ee24dcfddcd5306156b0466143f426120e2343bd",
+              "locator": "RTOG consensus definitions, text L123"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists Prostate for GU tumours. The male atlas lists it for both GU and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-012",
+              "quote": "sha256:71de23f65e154091f532d791401965780121d716f4f9a6481c99a5b4b905ad0a",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L90-91"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-002",
+              "locator": "oar1.txt, text L259-265",
+              "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+            }
+          ]
+        }
+      ],
+      "required": false,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "prostate"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Check the apex and base and remove adjacent muscle and soft tissue at the visible capsule."
+    },
+    "seminalvesc": {
+      "name": "SeminalVesc",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "sex",
+              "value": "male"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-001",
+                "locator": "oar.txt, text L37",
+                "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GU"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oar-013",
+                    "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+                    "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-002",
+                    "locator": "oar1.txt, text L259-265",
+                    "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-013",
+                "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-013",
+            "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-002",
+            "locator": "oar1.txt, text L259-265",
+            "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-013",
+          "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-002",
+          "locator": "oar1.txt, text L259-265",
+          "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "The Prostate and SeminalVesc are most often targets. They may be considered avoidance structures if uninvolved with cancer.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-023",
+              "quote": "sha256:ed5a91da9bca79f410c7f073ee24dcfddcd5306156b0466143f426120e2343bd",
+              "locator": "RTOG consensus definitions, text L123"
+            }
+          ]
+        },
+        {
+          "reason": "Entire seminal vesicles including those slices that also have prostate identified.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-013",
+              "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists SeminalVesc for GU tumours. The male atlas lists it for both GU and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-013",
+              "quote": "sha256:ce1492c664c6d9476e96771326447a0588cfa97c066d0f806c65f509711fd0fa",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L92"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-002",
+              "locator": "oar1.txt, text L259-265",
+              "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+            }
+          ]
+        }
+      ],
+      "required": false,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "seminal_vesicle"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Check complete coverage of both vesicles and restore any missing portions on slices shared with the prostate."
+    },
+    "penilebulb": {
+      "name": "PenileBulb",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "sex",
+              "value": "male"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-001",
+                "locator": "oar.txt, text L37",
+                "quote": "sha256:6e57186b89c6b70929e831a1cc3b24b51c7c681da8d3a43bbfbcae2a1ce83039"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GU"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oar-014",
+                    "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+                    "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+                  }
+                ]
+              },
+              {
+                "equals": {
+                  "fact": "tumor_category",
+                  "value": "GI"
+                },
+                "rule_refs": [
+                  {
+                    "source_id": "pmid-22483697",
+                    "rule_id": "oarm2-002",
+                    "locator": "oar1.txt, text L259-265",
+                    "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+                  }
+                ]
+              }
+            ],
+            "rule_refs": [
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oar-014",
+                "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+                "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+              },
+              {
+                "source_id": "pmid-22483697",
+                "rule_id": "oarm2-002",
+                "locator": "oar1.txt, text L259-265",
+                "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-014",
+            "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+          },
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oarm2-002",
+            "locator": "oar1.txt, text L259-265",
+            "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-014",
+          "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+        },
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oarm2-002",
+          "locator": "oar1.txt, text L259-265",
+          "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the part of the bulbous spongiosum of the penis that lies immediately inferior to the GU diaphragm. Do not extend it anteriorly into the shaft or the pendulous part.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-014",
+              "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+            }
+          ]
+        },
+        {
+          "reason": "The penile bulb is best identified on MRI (bright on T2), or on CT when the urethra contains contrast. On CT the bulb is round and lies posterior to the urethra. See the article by Wallner et al.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-014",
+              "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+            }
+          ]
+        },
+        {
+          "reason": "MRI, or CT with contrast in the urethra, is required to identify the penile bulb optimally. Without these, contours usually vary greatly. Some common errors concern the position. The bulb is drawn anterior to the urethra or symphysis pubis, too anteriorly, or too superiorly and close to the prostate apex. Others concern the shape. The diameter is too small (about the size of the urethra), or the bulb is a large triangle, trapezoid or rectangle and not a round structure.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-024",
+              "quote": "sha256:bae477ae128317b6c05eace8e20fd50c90314a4cb11f7449a0d3c4ddaa624a82",
+              "locator": "RTOG consensus definitions, text L124"
+            }
+          ]
+        },
+        {
+          "reason": "The table lists PenileBulb for GU tumours. The male atlas lists it for both GU and GI tumours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-014",
+              "quote": "sha256:483d9fe3fe3346281f7f188820825171b951f64ff1d3538b7c4230d8b09491a2",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L93-94"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oarm2-002",
+              "locator": "oar1.txt, text L259-265",
+              "quote": "sha256:b86831e12f7618cc2551083b8b38f849341dc178be9e1e21617f2b8731282216"
+            }
+          ]
+        }
+      ],
+      "definition_match": "unavailable",
+      "definition_note": "The catalog supplies penile bulb masks on MRI. Draw the bulb on the planning CT."
+    },
+    "femur_r": {
+      "name": "Femur_R",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-015",
+            "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-015",
+          "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the proximal femur from the lowest level of the ischial tuberosities (right or left) to the top of the ball of the femur. Include the trochanters. Auto-contouring with a bone threshold can help, but any artifacts must be edited.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-015",
+              "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+            }
+          ]
+        },
+        {
+          "reason": "Name the proximal femurs Femur_R and Femur_L. Common errors include contouring only the ball of the femoral head, ending above the lowest level of the ischial tuberosities (right or left) and going below them unnecessarily. Others are leaving out the trochanters, missing the round shape of the femoral ball, drawing it too large or too small, and not editing the errors of auto-threshold tools in the TPS.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-025",
+              "quote": "sha256:2870943755e6dc3e3d844df5877aa4622155e992bb623a3ee6e9c0c28deea860",
+              "locator": "RTOG consensus definitions, text L126"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_right"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Trim the right femur at the lowest ischial tuberosity level. Check the trochanters and the round contour through the top of the femoral head."
+    },
+    "femur_l": {
+      "name": "Femur_L",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-015",
+            "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-015",
+          "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Contour the proximal femur from the lowest level of the ischial tuberosities (right or left) to the top of the ball of the femur. Include the trochanters. Auto-contouring with a bone threshold can help, but any artifacts must be edited.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-015",
+              "quote": "sha256:84d33ccc57aa66c2e11a06f597398b52bb436847f2b24d139549cd8e870a262c",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L95-96"
+            }
+          ]
+        },
+        {
+          "reason": "Name the proximal femurs Femur_R and Femur_L. Common errors include contouring only the ball of the femoral head, ending above the lowest level of the ischial tuberosities (right or left) and going below them unnecessarily. Others are leaving out the trochanters, missing the round shape of the femoral ball, drawing it too large or too small, and not editing the errors of auto-threshold tools in the TPS.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-025",
+              "quote": "sha256:2870943755e6dc3e3d844df5877aa4622155e992bb623a3ee6e9c0c28deea860",
+              "locator": "RTOG consensus definitions, text L126"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_left"
+      },
+      "definition_match": "approximation",
+      "definition_note": "Trim the left femur at the lowest ischial tuberosity level. Check the trochanters and the round contour through the top of the femoral head."
+    },
+    "anorectum": {
+      "name": "AnoRectum",
+      "include_when": {
+        "equals": {
+          "fact": "tumor_category",
+          "value": "GYN"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-22483697",
+            "rule_id": "oar-002",
+            "quote": "sha256:9f401aeac16f4953eb5119e4dec118cca880f0bc01044baacbfdbf44fb1fb0f3",
+            "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L76"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-22483697",
+          "rule_id": "oar-002",
+          "quote": "sha256:9f401aeac16f4953eb5119e4dec118cca880f0bc01044baacbfdbf44fb1fb0f3",
+          "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L76"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start at the anal verge, marked with a radiopaque marker at simulation. Stop superiorly before the rectum loses its round axial shape and joins the sigmoid anteriorly. Use the AnoRectum with the BowelBag. Add the Sigmoid when a brachytherapy applicator rests in the uterus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-002",
+              "quote": "sha256:9f401aeac16f4953eb5119e4dec118cca880f0bc01044baacbfdbf44fb1fb0f3",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L76"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-003",
+              "quote": "sha256:c1aa15f31f8f4f9fb7ca8d84784f5e8b19e53b54b75fb1f56f9e0f246ec7f1ff",
+              "locator": "Table, RTOG male and female pelvis normal tissue consensus definitions, text L77"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-019",
+              "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+              "locator": "RTOG consensus definitions, text L112"
+            },
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "erro-001",
+              "quote": "sha256:af126ab534b7c7669744a1bbed6ca9b52406bde7ba51be01e6b665721ddd782f",
+              "locator": "Erratum p. 7, text L12"
+            }
+          ]
+        },
+        {
+          "reason": "The AnoRectum is the Rectum plus the anus inferiorly to the anal verge. Including the anus matters most when the distal vagina or vulva is treated.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-018",
+              "quote": "sha256:50d93e26fba2eb66f8c8e7b8fd2a2a83be419dc1c9bf10963efe52171804cc2e",
+              "locator": "RTOG consensus definitions, text L111"
+            }
+          ]
+        },
+        {
+          "reason": "The BowelBag should be used in GU and GYN tumor cases. Combine it with the Rectum in GU cases and with the AnoRectum in GYN cases.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-020",
+              "quote": "sha256:16d84a40f6e18682fab91489c9869e736406dc909bac7cd9491801954f1e1b58",
+              "locator": "RTOG consensus definitions, text L114"
+            }
+          ]
+        },
+        {
+          "reason": "Contour the Sigmoid as a separate structure when a brachytherapy applicator rests in the uterus, because the sigmoid and uterus lie close together.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-22483697",
+              "rule_id": "oar-019",
+              "quote": "sha256:86cf204e34bf51a44a557fc5757b362ab07add0f54d049a30c5515429caa0fd8",
+              "locator": "RTOG consensus definitions, text L112"
+            }
+          ]
+        }
+      ],
+      "definition_match": "unavailable",
+      "definition_note": "No combined mask extends to the marked anal verge."
+    }
+  },
+  "volumes": []
+}

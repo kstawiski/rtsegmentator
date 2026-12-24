@@ -1,0 +1,2097 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "pelvic-oar-sfro-2025",
+  "title": "SFRO RecoRad 2025 | Pelvic organs at risk",
+  "site": "Pelvis",
+  "setting": "Pelvic radiotherapy planning",
+  "encoded_on": "2026-12-24",
+  "source_id": "pmid-41205455",
+  "topic": "pelvic-oar",
+  "encoder_notes": "This list holds the pelvic organs of Table 5 and the pelvic bone marrow of Table 9. Organs of other regions are not included, even where a pelvic field reaches them. The article does not say which organs a given treatment needs, and it does not grade its limits. Some organs overlap, for example Rectum and Anorectum or Uterus and Uterocervix. The article does not say which one to use. Table 9 prints its bone marrow limits under directions that do not fit the landmarks. The article has no figure of the pelvis. General advice on imaging and automatic contours stands under Bladder. The RTOG pelvic atlas and the ESTRO rectal cancer guideline have their own lists.",
+  "facts": {
+    "sex": {
+      "scope": "protocol",
+      "type": "enum",
+      "question": "What is the patient's sex?",
+      "values": [
+        "male",
+        "female"
+      ],
+      "labels": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-004",
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-006",
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-007",
+          "locator": "p41205455.txt, text L167",
+          "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-009",
+          "locator": "p41205455.txt, text L169",
+          "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a"
+        }
+      ]
+    }
+  },
+  "anatomy": {},
+  "parameters": {},
+  "volumes": [],
+  "organs_at_risk": {
+    "external_genital_organs": {
+      "name": "ExtGenitalOrgans",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the external genital organs.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-003",
+          "locator": "p41205455.txt, text L163",
+          "quote": "sha256:9fd2320a642cf8d59a4aab54f003824ec9fbc6263815e8baf63094bfb9c13a16"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-003",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the external reproductive organs. Table 5 names the vulva, the clitoris and the scrotum as examples. It does not mention the penis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-003",
+              "locator": "p41205455.txt, text L163",
+              "quote": "sha256:9fd2320a642cf8d59a4aab54f003824ec9fbc6263815e8baf63094bfb9c13a16"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: pubic symphysis. Caudal limit: perineum. Anterior limit: pubic bone. Posterior limit: perineal body. Lateral limit: ischial tuberosities. Medial limit: midline.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-003",
+              "locator": "p41205455.txt, text L163",
+              "quote": "sha256:9fd2320a642cf8d59a4aab54f003824ec9fbc6263815e8baf63094bfb9c13a16"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-003",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "uterus": {
+      "name": "Uterus",
+      "source": {
+        "kind": "model",
+        "task": "multitalent_v1_resenc_ct",
+        "roi": "Pelvis_Uterus"
+      },
+      "alternatives": [
+        {
+          "kind": "model",
+          "task": "multitalent_v1_unet_ct",
+          "roi": "Pelvis_Uterus"
+        }
+      ],
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Check the caudal end of the model contour. Table 5 ends the uterus at the cervix.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-004",
+          "locator": "p41205455.txt, text L164",
+          "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-004",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-004",
+            "locator": "p41205455.txt, text L164",
+            "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Cranial limit: uterine fundus. Caudal limit: cervix. Anterior limit: bladder. Posterior limit: rectum. Lateral limit: broad ligament. Medial limit: uterine cavity.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-004",
+              "locator": "p41205455.txt, text L164",
+              "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-004",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the uterine cavity.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-004",
+              "locator": "p41205455.txt, text L164",
+              "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+            }
+          ]
+        }
+      ]
+    },
+    "ovaries_adnexa": {
+      "name": "Ovaries_Adnexa",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the ovaries or the adnexa.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-005",
+          "locator": "p41205455.txt, text L165",
+          "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-005",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-005",
+            "locator": "p41205455.txt, text L165",
+            "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-004",
+            "locator": "p41205455.txt, text L164",
+            "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline both ovaries with their associated ligaments.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L165",
+              "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: iliac crest. Caudal limit: pelvic floor. Anterior limit: broad ligament. Posterior limit: ureter. Lateral limit: pelvic sidewall. Medial limit: uterus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L165",
+              "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Table 5 also lists the right and the left adnexa as separate organs, each with an ovary and a fallopian tube.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-020",
+              "locator": "p41205455.txt, text L180",
+              "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-021",
+              "locator": "p41205455.txt, text L181",
+              "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637"
+            }
+          ]
+        }
+      ]
+    },
+    "prostate": {
+      "name": "Prostate",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "prostate"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Check the cranial and caudal ends of the model contour against both rows of Table 5.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-006",
+          "locator": "p41205455.txt, text L166",
+          "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-022",
+          "locator": "p41205455.txt, text L182",
+          "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-006",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-006",
+            "locator": "p41205455.txt, text L166",
+            "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-022",
+            "locator": "p41205455.txt, text L182",
+            "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the gland below the bladder.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L166",
+              "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-022",
+              "locator": "p41205455.txt, text L182",
+              "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 lists the prostate twice. One row gives the bladder neck as cranial limit and the urogenital diaphragm as caudal limit. The other row gives the bladder base and the prostatic apex.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L166",
+              "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-022",
+              "locator": "p41205455.txt, text L182",
+              "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Both rows agree on the other limits. Anterior limit: pubic symphysis. Posterior limit: rectum. Lateral limit: levator ani. Medial limit: prostatic urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L166",
+              "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-022",
+              "locator": "p41205455.txt, text L182",
+              "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the prostatic urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-006",
+              "locator": "p41205455.txt, text L166",
+              "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-022",
+              "locator": "p41205455.txt, text L182",
+              "quote": "sha256:500f5a438f759e3cdae37a80d2a5e81e83f88407ab788aad79ca67dccb4fe356"
+            }
+          ]
+        }
+      ]
+    },
+    "seminal_vesicles": {
+      "name": "SeminalVesicles",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "seminal_vesicle"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour covers both seminal vesicles.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-007",
+          "locator": "p41205455.txt, text L167",
+          "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-023",
+          "locator": "p41205455.txt, text L183",
+          "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-007",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-007",
+            "locator": "p41205455.txt, text L167",
+            "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-023",
+            "locator": "p41205455.txt, text L183",
+            "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-006",
+            "locator": "p41205455.txt, text L166",
+            "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the paired glands above the prostate.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L167",
+              "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-023",
+              "locator": "p41205455.txt, text L183",
+              "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 lists the seminal vesicles twice. One row gives the bladder as cranial limit. The other row gives the bladder base.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L167",
+              "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-023",
+              "locator": "p41205455.txt, text L183",
+              "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Both rows give the prostate as caudal limit and the rectum as posterior limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L167",
+              "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-023",
+              "locator": "p41205455.txt, text L183",
+              "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "One row adds the bladder as anterior limit and the prostate gland as lateral limit. The other row gives neither. No row gives a medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L167",
+              "quote": "sha256:1660fb392414b4578a68e51aa487732682cdc1fb0f8ca8174f52dac967c09062"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-023",
+              "locator": "p41205455.txt, text L183",
+              "quote": "sha256:f115218347198b2e8135db9708d4d18813532ce229c318bb0e2ee9dc89fab343"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-007",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "penile_bulb": {
+      "name": "PenileBulb",
+      "definition_match": "unavailable",
+      "definition_note": "Penile bulb labels exist for MRI models only. None states that it includes the crura.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-008",
+          "locator": "p41205455.txt, text L168",
+          "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-008",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-008",
+            "locator": "p41205455.txt, text L168",
+            "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-006",
+            "locator": "p41205455.txt, text L166",
+            "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the round structure behind the urethra. Include both crura and the corpus spongiosum.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-008",
+              "locator": "p41205455.txt, text L168",
+              "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: proximal edge of the corpus spongiosum. Caudal limit: inferior border of the ischial tuberosities. Anterior limit: corpus spongiosum. Posterior limit: levator ani muscles. Lateral limit: paired crura. Medial limit: urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-008",
+              "locator": "p41205455.txt, text L168",
+              "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-008",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 names the crura and the corpus spongiosum both as parts of the structure and as its limits. It does not say where the contour ends within them.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-008",
+              "locator": "p41205455.txt, text L168",
+              "quote": "sha256:4c64fbe011cd70b3d37bca5e5889b8a9fe323622b8d50b7c83cf6a227d5b9d7b"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-008",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "testes": {
+      "name": "Testes",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the testes.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-009",
+          "locator": "p41205455.txt, text L169",
+          "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-009",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-009",
+            "locator": "p41205455.txt, text L169",
+            "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-006",
+            "locator": "p41205455.txt, text L166",
+            "quote": "sha256:5cd060f11669ba98379dd23e4d5075e2dcaa5a255e5423358335c14c8868befd"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline both testes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-009",
+              "locator": "p41205455.txt, text L169",
+              "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: head of the epididymis. Caudal limit: base of the testis. Anterior limit: scrotal skin. Posterior limit: epididymis. Lateral limit: spermatic cord. Table 5 gives no medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-009",
+              "locator": "p41205455.txt, text L169",
+              "quote": "sha256:888bf5bae8b2c9ea3baa95cd5744b18fc5445291dc42a00c419717126f4be63a"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-009",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "bladder": {
+      "name": "Bladder",
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "The label covers the whole urinary bladder, from the dome to the neck.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-010",
+          "locator": "p41205455.txt, text L170",
+          "quote": "sha256:7052892c6a6fb7699b9af57ff0f72fdb82f5b9cf2768c7007eb54ec1290ef367"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-010",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "advice": [
+        {
+          "text": "Check the contour against the limits of Table 5: bladder dome (cranial), bladder neck (caudal), pubic symphysis (anterior), rectum (posterior) and obturator muscles (lateral).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-010",
+              "locator": "p41205455.txt, text L170",
+              "quote": "sha256:7052892c6a6fb7699b9af57ff0f72fdb82f5b9cf2768c7007eb54ec1290ef367"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-010",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "text": "Table 5 gives no medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-010",
+              "locator": "p41205455.txt, text L170",
+              "quote": "sha256:7052892c6a6fb7699b9af57ff0f72fdb82f5b9cf2768c7007eb54ec1290ef367"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-010",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "text": "For all organs: the article counts every irradiated organ as an organ at risk, because even low doses can have clinical consequences.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-072",
+              "locator": "p41205455.txt, text L72",
+              "quote": "sha256:fac0e6b07c7c6a3cac03ce45d86750fe7a33de151b2e187e0ac9489af6301fc5"
+            }
+          ]
+        },
+        {
+          "text": "For all organs: the article calls CT, MRI, PET-CT and functional imaging essential for more accurate contours.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-073a",
+              "locator": "p41205455.txt, text L73",
+              "quote": "sha256:8fbcad0f956dc7ebd7e05e2e61c801e833a601503f3db910ca9fe0cb35d56265"
+            }
+          ]
+        },
+        {
+          "text": "For all organs: the article calls precise contours critical for reirradiation, including palliative treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-073b",
+              "locator": "p41205455.txt, text L73",
+              "quote": "sha256:0e3715c7331564c52e252bfa3a9cf240521cdfc10f974a3c0e3f2426f0fea8ce"
+            }
+          ]
+        },
+        {
+          "text": "For all organs: the article calls it essential to identify organs consistently on every CT scan, so that cumulative dose can be calculated.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-074c",
+              "locator": "p41205455.txt, text L74",
+              "quote": "sha256:ee1fa462db7a4c6d84d1957c363982b8fb723e1fcb86fb07ded82cf268ba33a7"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: the article calls clinician oversight crucial.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-074b",
+              "locator": "p41205455.txt, text L74",
+              "quote": "sha256:13bb8011325c81d3c1eab35215647d71813bf15d96422022e0bcc193f0991a46"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-321",
+              "locator": "p41205455.txt, text L321",
+              "quote": "sha256:84d9bedb336200beb3d807dce6f8a2eff6c105c66047fe9c37598e2d33f853ab"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: corrections may be needed, particularly where a tumour or earlier treatment has distorted the anatomy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-303c",
+              "locator": "p41205455.txt, text L303",
+              "quote": "sha256:9a346a780fa2d9fce74f500b6f24cc5c3c20767cba42b93b0fc4798d7b939394"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: prone, lateral or feet-first positioning can make them less reliable.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-303b",
+              "locator": "p41205455.txt, text L303",
+              "quote": "sha256:6c6d360ab554c670458014dee17d6ea1cbce75f0c91e0733d58b401594c54034"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: tumour heterogeneity and image quality can also affect accuracy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-074a",
+              "locator": "p41205455.txt, text L74",
+              "quote": "sha256:a14f0b80580b1db18abded655a04a04f916cd40ffefce4f506a8dc33c3364ad6"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: the article calls quality assurance and safety validation crucial before clinical use.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-074a",
+              "locator": "p41205455.txt, text L74",
+              "quote": "sha256:a14f0b80580b1db18abded655a04a04f916cd40ffefce4f506a8dc33c3364ad6"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: a new software version may contour differently, so the article calls quality checks over time essential.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-323",
+              "locator": "p41205455.txt, text L323",
+              "quote": "sha256:80623ac288d7e2f0de5529c720db8bc31535a5fa712f3fbeab36efeddb270633"
+            }
+          ]
+        },
+        {
+          "text": "For automatic contours: accuracy can differ between institutions because protocols, scanners and patients differ.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-325",
+              "locator": "p41205455.txt, text L325",
+              "quote": "sha256:4a43146f3022890354cbda3c31f3db3e31f476ac34aa8f3fe6d69969031344a6"
+            }
+          ]
+        }
+      ]
+    },
+    "lumbosacral_plexus": {
+      "name": "LumbosacralPlex",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the lumbosacral plexus.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-011",
+          "locator": "p41205455.txt, text L171",
+          "quote": "sha256:58e9c5cc9a16e9f70c6cc04c5f30cc846dffa18343c7d566fd449dda50e645f2"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-011",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the nerves that emerge from L4 to S3.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-011",
+              "locator": "p41205455.txt, text L171",
+              "quote": "sha256:58e9c5cc9a16e9f70c6cc04c5f30cc846dffa18343c7d566fd449dda50e645f2"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: level of the L4 vertebral body. Caudal limit: superior portion of the femoral neck. Anterior limit: iliac vessels. Posterior limit: sacral ala. Lateral limit: iliacus muscle. Medial limit: medial portion of the neural foramina.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-011",
+              "locator": "p41205455.txt, text L171",
+              "quote": "sha256:58e9c5cc9a16e9f70c6cc04c5f30cc846dffa18343c7d566fd449dda50e645f2"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-011",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "cauda_equina": {
+      "name": "CaudaEquina",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the cauda equina.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-012",
+          "locator": "p41205455.txt, text L172",
+          "quote": "sha256:2e22c2523b7a2bbd32984337597b336c35d03cacc7435864cc3fb9f263743922"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-012",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the bundle of spinal nerves below the spinal cord.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-012",
+              "locator": "p41205455.txt, text L172",
+              "quote": "sha256:2e22c2523b7a2bbd32984337597b336c35d03cacc7435864cc3fb9f263743922"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: conus medullaris. Caudal limit: coccyx. Anterior limit: vertebral bodies. Posterior limit: dura mater. Lateral limit: neural foramen. Medial limit: spinal canal.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-012",
+              "locator": "p41205455.txt, text L172",
+              "quote": "sha256:2e22c2523b7a2bbd32984337597b336c35d03cacc7435864cc3fb9f263743922"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-012",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "pelvic_bones": {
+      "name": "PelvicBones",
+      "definition_match": "unavailable",
+      "definition_note": "Models label the hip bones and the sacrum separately. No single label covers the pelvic bones.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-013",
+          "locator": "p41205455.txt, text L173",
+          "quote": "sha256:0483837caad4d0127e54a31fb60713c36317e4733aaf5e6a9c4f0b8653cc3a1e"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-013",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the bones that form the pelvis.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-013",
+              "locator": "p41205455.txt, text L173",
+              "quote": "sha256:0483837caad4d0127e54a31fb60713c36317e4733aaf5e6a9c4f0b8653cc3a1e"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: iliac crest. Caudal limit: ischial tuberosity. Anterior limit: pubic symphysis. Posterior limit: sacrum. Lateral limit: acetabulum. Table 5 gives no medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-013",
+              "locator": "p41205455.txt, text L173",
+              "quote": "sha256:0483837caad4d0127e54a31fb60713c36317e4733aaf5e6a9c4f0b8653cc3a1e"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-013",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the sacrum.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-013",
+              "locator": "p41205455.txt, text L173",
+              "quote": "sha256:0483837caad4d0127e54a31fb60713c36317e4733aaf5e6a9c4f0b8653cc3a1e"
+            }
+          ]
+        }
+      ]
+    },
+    "rectum": {
+      "name": "Rectum",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "rectum"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Check both ends. The model contour is not tied to the ischial tuberosities or the rectosigmoid junction.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-014",
+          "locator": "p41205455.txt, text L174",
+          "quote": "sha256:17dc990466d7bc5fe0074e1a62e94573c78bf5276b5e036b5a1ff8cf799b0c3c"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-014",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start at the lowest level of the ischial tuberosities. End where the rectum joins the sigmoid colon.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-014",
+              "locator": "p41205455.txt, text L174",
+              "quote": "sha256:17dc990466d7bc5fe0074e1a62e94573c78bf5276b5e036b5a1ff8cf799b0c3c"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: rectosigmoid junction. Caudal limit: ischial tuberosities. Posterior limit: presacral space. Medial limit: rectal lumen. Table 5 gives no anterior or lateral limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-014",
+              "locator": "p41205455.txt, text L174",
+              "quote": "sha256:17dc990466d7bc5fe0074e1a62e94573c78bf5276b5e036b5a1ff8cf799b0c3c"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-014",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the rectal lumen.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-014",
+              "locator": "p41205455.txt, text L174",
+              "quote": "sha256:17dc990466d7bc5fe0074e1a62e94573c78bf5276b5e036b5a1ff8cf799b0c3c"
+            }
+          ]
+        }
+      ]
+    },
+    "anorectum": {
+      "name": "Anorectum",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the rectum and the anus down to the anal verge.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-015",
+          "locator": "p41205455.txt, text L175",
+          "quote": "sha256:0fb9d97f12ff4b34344d91a54d1f6d070ba2f976a3ffb221a5f64d19b3af7cb4"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-015",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the rectum and the anus together, down to the anal verge.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-015",
+              "locator": "p41205455.txt, text L175",
+              "quote": "sha256:0fb9d97f12ff4b34344d91a54d1f6d070ba2f976a3ffb221a5f64d19b3af7cb4"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: rectosigmoid junction. Caudal limit: anal verge. Medial limit: rectal lumen. Table 5 gives no anterior, posterior or lateral limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-015",
+              "locator": "p41205455.txt, text L175",
+              "quote": "sha256:0fb9d97f12ff4b34344d91a54d1f6d070ba2f976a3ffb221a5f64d19b3af7cb4"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-015",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the rectal lumen.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-015",
+              "locator": "p41205455.txt, text L175",
+              "quote": "sha256:0fb9d97f12ff4b34344d91a54d1f6d070ba2f976a3ffb221a5f64d19b3af7cb4"
+            }
+          ]
+        }
+      ]
+    },
+    "sigmoid": {
+      "name": "Sigmoid",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "sigmoid"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Check both ends of the model contour against the rectum and the descending colon.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-016",
+          "locator": "p41205455.txt, text L176",
+          "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-016",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Start where the rectum ends. Stop before the sigmoid connects to the colon.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-016",
+              "locator": "p41205455.txt, text L176",
+              "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: descending colon. Caudal limit: rectosigmoid junction. Table 5 gives no other limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-016",
+              "locator": "p41205455.txt, text L176",
+              "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-016",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article reports that automatic contouring is less accurate for bowel loops.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-303a",
+              "locator": "p41205455.txt, text L303",
+              "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-319",
+              "locator": "p41205455.txt, text L319",
+              "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf"
+            }
+          ]
+        }
+      ]
+    },
+    "bowel_bag": {
+      "name": "BowelBag",
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "bowel_bag"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour encloses every small and large bowel loop.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-017",
+          "locator": "p41205455.txt, text L177",
+          "quote": "sha256:31dca8cad7ce8f2bf89220b4de98aa55e1e646c1fc98d2bd6a0f83d8d278e748"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-017",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Enclose all small and large bowel loops. Cranial limit: most superior bowel loop. Caudal limit: most inferior bowel loop. Table 5 gives no other limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-017",
+              "locator": "p41205455.txt, text L177",
+              "quote": "sha256:31dca8cad7ce8f2bf89220b4de98aa55e1e646c1fc98d2bd6a0f83d8d278e748"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-017",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article reports that automatic contouring is less accurate for bowel loops.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-303a",
+              "locator": "p41205455.txt, text L303",
+              "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-319",
+              "locator": "p41205455.txt, text L319",
+              "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf"
+            }
+          ]
+        },
+        {
+          "text": "Table 4 of the article gives separate limits for the small bowel and the large bowel, which this list does not include.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-001",
+              "locator": "p41205455.txt, text L148",
+              "quote": "sha256:bb86f7e389c4c82cf7fdc0beb6e45221d4bf2fc34d0a5956e2a8337ca95b237a"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-002",
+              "locator": "p41205455.txt, text L149",
+              "quote": "sha256:7bacd299ac8b14d72100aa25b29b98e32ed062e809661a52ce6d768ad86c42f5"
+            }
+          ]
+        }
+      ]
+    },
+    "colon": {
+      "name": "Colon",
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "colon"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Check that the model contour leaves out the rectum.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-018",
+          "locator": "p41205455.txt, text L178",
+          "quote": "sha256:2a01098a54e6c83e53d0d97f4a9ff1d08e57eb908fa206945a5d13e87de6a4b9"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-018",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the large bowel without the rectum.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-018",
+              "locator": "p41205455.txt, text L178",
+              "quote": "sha256:2a01098a54e6c83e53d0d97f4a9ff1d08e57eb908fa206945a5d13e87de6a4b9"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: hepatic flexure. Caudal limit: sigmoid colon. Table 5 gives no other limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-018",
+              "locator": "p41205455.txt, text L178",
+              "quote": "sha256:2a01098a54e6c83e53d0d97f4a9ff1d08e57eb908fa206945a5d13e87de6a4b9"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-018",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say how to treat large bowel before the hepatic flexure. It does not say whether the colon contour includes the sigmoid, which has its own row.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-018",
+              "locator": "p41205455.txt, text L178",
+              "quote": "sha256:2a01098a54e6c83e53d0d97f4a9ff1d08e57eb908fa206945a5d13e87de6a4b9"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-016",
+              "locator": "p41205455.txt, text L176",
+              "quote": "sha256:2b5ae5c0a7c60eddfccf2c4a45f486a165aeb82a4e8996d3847cb5159143f3f7"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article reports that automatic contouring is less accurate for bowel loops.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-303a",
+              "locator": "p41205455.txt, text L303",
+              "quote": "sha256:69a5532a197d42e49203ab3948ff75859d0055b652e82c22c1a57c594a7f99b2"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-319",
+              "locator": "p41205455.txt, text L319",
+              "quote": "sha256:c493530530ae7dc5173af18680f66bd39b79c368b8cad4c64a714c033671ecbf"
+            }
+          ]
+        }
+      ]
+    },
+    "uterocervix": {
+      "name": "Uterocervix",
+      "definition_match": "unavailable",
+      "definition_note": "No model label joins the uterus and the cervix.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-019",
+          "locator": "p41205455.txt, text L179",
+          "quote": "sha256:199b739eaa6d98a85fe762511a0c63361e16ac0cc0071899aafb7cf7c6e30a63"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-019",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-019",
+            "locator": "p41205455.txt, text L179",
+            "quote": "sha256:199b739eaa6d98a85fe762511a0c63361e16ac0cc0071899aafb7cf7c6e30a63"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-004",
+            "locator": "p41205455.txt, text L164",
+            "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the uterus and the cervix as one structure.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-019",
+              "locator": "p41205455.txt, text L179",
+              "quote": "sha256:199b739eaa6d98a85fe762511a0c63361e16ac0cc0071899aafb7cf7c6e30a63"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: uterine fundus. Caudal limit: cervical os. Anterior limit: bladder. Posterior limit: rectum. Table 5 gives no lateral or medial limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-019",
+              "locator": "p41205455.txt, text L179",
+              "quote": "sha256:199b739eaa6d98a85fe762511a0c63361e16ac0cc0071899aafb7cf7c6e30a63"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-019",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "adnexa_right": {
+      "name": "Adnexa_R",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the right adnexa.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-020",
+          "locator": "p41205455.txt, text L180",
+          "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-020",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-020",
+            "locator": "p41205455.txt, text L180",
+            "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-004",
+            "locator": "p41205455.txt, text L164",
+            "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the right ovary and fallopian tube.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-020",
+              "locator": "p41205455.txt, text L180",
+              "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: superior iliac crest. Caudal limit: pelvic floor. Lateral limit: right pelvic wall. Table 5 gives no anterior, posterior or medial limit in this row.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-020",
+              "locator": "p41205455.txt, text L180",
+              "quote": "sha256:29988b8f399e9fbe329c33b0bf87f86394c14e5ed5c5ec8a1830655057d78c97"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-020",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The row for both ovaries and adnexa adds three limits: broad ligament (anterior), ureter (posterior) and uterus (medial).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L165",
+              "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "adnexa_left": {
+      "name": "Adnexa_L",
+      "definition_match": "unavailable",
+      "definition_note": "No model label covers the left adnexa.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-021",
+          "locator": "p41205455.txt, text L181",
+          "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-021",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-021",
+            "locator": "p41205455.txt, text L181",
+            "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637"
+          },
+          {
+            "source_id": "pmid-41205455",
+            "rule_id": "p41205455-004",
+            "locator": "p41205455.txt, text L164",
+            "quote": "sha256:c2f8bfdef1d88a4c87e6de953fef6a8b9e4a2c3fc3c4bfd08bdfdae66d334cfb"
+          }
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Outline the left ovary and fallopian tube.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-021",
+              "locator": "p41205455.txt, text L181",
+              "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637"
+            }
+          ]
+        },
+        {
+          "reason": "Cranial limit: superior iliac crest. Caudal limit: pelvic floor. Lateral limit: left pelvic wall. Table 5 gives no anterior, posterior or medial limit in this row.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-021",
+              "locator": "p41205455.txt, text L181",
+              "quote": "sha256:98494aa9a6914532085401ebc383eb7d03f460b19bed9c3fddcc8ee9a6de0637"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-021",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The row for both ovaries and adnexa adds three limits: broad ligament (anterior), ureter (posterior) and uterus (medial).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L165",
+              "quote": "sha256:159fb1d8133b21a557da63fd681df80708b0d5882329a25ed890ec2905355bd3"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-005",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        }
+      ]
+    },
+    "femur_right": {
+      "name": "Femur_R",
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_right"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The model label covers the whole femur in the scan. Remove the part below the lesser trochanter.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-024",
+          "locator": "p41205455.txt, text L184",
+          "quote": "sha256:d70d8f6a95a36ff3fcbf78dfdc4d60acd652cabe928b533b38ccc587ba5f14b9"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-024",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the right proximal femur. Cranial limit: femoral head. Caudal limit: lesser trochanter. Table 5 gives no other limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-024",
+              "locator": "p41205455.txt, text L184",
+              "quote": "sha256:d70d8f6a95a36ff3fcbf78dfdc4d60acd652cabe928b533b38ccc587ba5f14b9"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-024",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-024",
+              "locator": "p41205455.txt, text L184",
+              "quote": "sha256:d70d8f6a95a36ff3fcbf78dfdc4d60acd652cabe928b533b38ccc587ba5f14b9"
+            }
+          ]
+        }
+      ]
+    },
+    "femur_left": {
+      "name": "Femur_L",
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "femur_left"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "The model label covers the whole femur in the scan. Remove the part below the lesser trochanter.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-025",
+          "locator": "p41205455.txt, text L185",
+          "quote": "sha256:81a161b1b46eaba89ce09c1bd99babe7df58c4c690be0cf1bbef625125040a8d"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-025",
+          "locator": "p41205455.txt, text L160-162",
+          "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the left proximal femur. Cranial limit: femoral head. Caudal limit: lesser trochanter. Table 5 gives no other limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-025",
+              "locator": "p41205455.txt, text L185",
+              "quote": "sha256:81a161b1b46eaba89ce09c1bd99babe7df58c4c690be0cf1bbef625125040a8d"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-025",
+              "locator": "p41205455.txt, text L160-162",
+              "quote": "sha256:206f0ab6e9b99df93333a36af3c9b7120d5b18b5c963288389e6f179f12e9368"
+            }
+          ]
+        },
+        {
+          "reason": "Table 5 does not say whether the contour includes the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-025",
+              "locator": "p41205455.txt, text L185",
+              "quote": "sha256:81a161b1b46eaba89ce09c1bd99babe7df58c4c690be0cf1bbef625125040a8d"
+            }
+          ]
+        }
+      ]
+    },
+    "marrow_os_coxae": {
+      "name": "BM_OsCoxae",
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-026",
+          "locator": "p41205455.txt, text L255",
+          "quote": "sha256:45b2efffad2ceb66d92a6e9d1ee763311553666e9b043db4779461213be915fc"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-026",
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the bone marrow of the pelvic bones. The article names the ilium, the pubis and the ischium.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-026",
+              "locator": "p41205455.txt, text L255",
+              "quote": "sha256:45b2efffad2ceb66d92a6e9d1ee763311553666e9b043db4779461213be915fc"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        },
+        {
+          "reason": "Limits as printed in Table 9. Cranial: anterior iliac crest. Caudal: posterior iliac spine. Anterior: iliac crest. Posterior: ischial tuberosity. Lateral: sacrum. Medial: lateral edge of the iliac wing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-026",
+              "locator": "p41205455.txt, text L255",
+              "quote": "sha256:45b2efffad2ceb66d92a6e9d1ee763311553666e9b043db4779461213be915fc"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-026",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        },
+        {
+          "reason": "The directions printed in Table 9 do not fit these landmarks. This may be a printing error. The landmarks fit the anatomy in the order anterior, posterior, cranial, caudal, medial, lateral. The article does not comment on this. Check the direction of each limit before drawing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-026",
+              "locator": "p41205455.txt, text L255",
+              "quote": "sha256:45b2efffad2ceb66d92a6e9d1ee763311553666e9b043db4779461213be915fc"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-026",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article lists bone marrow among the new organs at risk that need consideration in planning.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-192",
+              "locator": "p41205455.txt, text L192",
+              "quote": "sha256:bdc2bb568201548f5e7f4016e7aeb16a971e84273655ff363d98d684d6abebb3"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-249",
+              "locator": "p41205455.txt, text L249",
+              "quote": "sha256:92a5f1b60a9c84457f548dd7a5e8a2f2681ce73d57669e46ee809393f64d7f4b"
+            }
+          ]
+        },
+        {
+          "text": "Irradiating bone marrow can cause haematologic toxicity, including a low lymphocyte count.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-249",
+              "locator": "p41205455.txt, text L249",
+              "quote": "sha256:92a5f1b60a9c84457f548dd7a5e8a2f2681ce73d57669e46ee809393f64d7f4b"
+            }
+          ]
+        },
+        {
+          "text": "The article calls accurate contours of these organs essential to limit toxicity.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455m-249",
+              "locator": "p41205455.txt, text L249",
+              "quote": "sha256:92a5f1b60a9c84457f548dd7a5e8a2f2681ce73d57669e46ee809393f64d7f4b"
+            }
+          ]
+        },
+        {
+          "text": "The article reports that studies recommend contouring each bone marrow subsite separately, to allow targeted sparing with intensity-modulated radiotherapy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        },
+        {
+          "text": "The article cites a study by Bao and colleagues, who stress including the pelvic bone and the lumbosacral spine as specific organs at risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        }
+      ]
+    },
+    "marrow_lumbosacral_spine": {
+      "name": "BM_LumbosacSpine",
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-027",
+          "locator": "p41205455.txt, text L256",
+          "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-027",
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the bone marrow in the vertebral bodies of the lower spine.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L256",
+              "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c"
+            }
+          ]
+        },
+        {
+          "reason": "Limits as printed in Table 9. Cranial: anterior surface of the vertebral bodies. Caudal: spinous processes. Anterior: first lumbar vertebra. Posterior: first sacral vertebra. Lateral: vertebral canal. Medial: transverse processes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L256",
+              "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        },
+        {
+          "reason": "The directions printed in Table 9 do not fit these landmarks. This may be a printing error. The landmarks fit the anatomy in the order anterior, posterior, cranial, caudal, medial, lateral. The article does not comment on this. Check the direction of each limit before drawing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L256",
+              "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        },
+        {
+          "reason": "The description names the vertebral bodies alone. The limits reach the spinous and transverse processes. Table 9 does not say which parts of the vertebra to include.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L256",
+              "quote": "sha256:14e0609de5b94d9ad3b316ae9753cdbaadc468af101f1c442315277d0ce4133c"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-027",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article reports that studies recommend contouring each bone marrow subsite separately, to allow targeted sparing with intensity-modulated radiotherapy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        },
+        {
+          "text": "The article cites a study by Bao and colleagues, who stress including the pelvic bone and the lumbosacral spine as specific organs at risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        }
+      ]
+    },
+    "marrow_femoral_heads": {
+      "name": "BM_FemoralHeads",
+      "definition_match": "unavailable",
+      "definition_note": "No model labels bone marrow. Table 9 prints limits under directions that do not fit them.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-028",
+          "locator": "p41205455.txt, text L257",
+          "quote": "sha256:603fe6d4ee132cf16845d456fbe3fb5b5b38503100a7d7e0c01007ce441b5405"
+        },
+        {
+          "source_id": "pmid-41205455",
+          "rule_id": "p41205455-028",
+          "locator": "p41205455.txt, text L252-254",
+          "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Outline the bone marrow of the proximal femurs.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-028",
+              "locator": "p41205455.txt, text L257",
+              "quote": "sha256:603fe6d4ee132cf16845d456fbe3fb5b5b38503100a7d7e0c01007ce441b5405"
+            }
+          ]
+        },
+        {
+          "reason": "Limits as printed in Table 9. Cranial: anterior aspect of the femoral neck. Caudal: posterior aspect of the femoral neck. Anterior: femoral head. Posterior: lesser trochanter. Lateral: medial femoral neck. Medial: lateral femoral neck.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-028",
+              "locator": "p41205455.txt, text L257",
+              "quote": "sha256:603fe6d4ee132cf16845d456fbe3fb5b5b38503100a7d7e0c01007ce441b5405"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-028",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        },
+        {
+          "reason": "The directions printed in Table 9 do not fit these landmarks. This may be a printing error. The landmarks fit the anatomy in the order anterior, posterior, cranial, caudal, medial, lateral. The article does not comment on this. Check the direction of each limit before drawing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-028",
+              "locator": "p41205455.txt, text L257",
+              "quote": "sha256:603fe6d4ee132cf16845d456fbe3fb5b5b38503100a7d7e0c01007ce441b5405"
+            },
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-028",
+              "locator": "p41205455.txt, text L252-254",
+              "quote": "sha256:26a71ec839d1bf3b64990ec2d1a1cc1dda2d87a3f68c776de38299b4209936f8"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The article reports that studies recommend contouring each bone marrow subsite separately, to allow targeted sparing with intensity-modulated radiotherapy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41205455",
+              "rule_id": "p41205455-029",
+              "locator": "p41205455.txt, text L261",
+              "quote": "sha256:f53bb01711375ae6cb6f5ac220f13e31cc4f71885e18fa6d52c1a2e8f96ebcc0"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rtsegmentator.report-findings"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "examination": {
+      "type": "object",
+      "properties": {
+        "modality": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "body_region": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "technique": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "modality",
+        "body_region",
+        "technique"
+      ],
+      "additionalProperties": false
+    },
+    "clinical_question": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "laterality": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "structure": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "examination",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rtsegmentator.report-findings",
+  "$defs": {}
+}

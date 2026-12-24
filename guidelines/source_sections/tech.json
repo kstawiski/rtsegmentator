@@ -1,0 +1,213 @@
+{
+  "file": "tech.txt",
+  "source_id": "pmid-41662929",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 3,
+      "label": "Highlights"
+    },
+    {
+      "line": 8,
+      "label": "Abstract"
+    },
+    {
+      "line": 9,
+      "label": "Abstract, Introduction"
+    },
+    {
+      "line": 11,
+      "label": "Abstract, Materials and methods"
+    },
+    {
+      "line": 13,
+      "label": "Abstract, Results"
+    },
+    {
+      "line": 15,
+      "label": "Abstract, Conclusion"
+    },
+    {
+      "line": 17,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 20,
+      "label": "Introduction"
+    },
+    {
+      "line": 24,
+      "label": "Materials and methods"
+    },
+    {
+      "line": 30,
+      "label": "Results"
+    },
+    {
+      "line": 31,
+      "label": "Table 1"
+    },
+    {
+      "line": 47,
+      "label": "Results"
+    },
+    {
+      "line": 51,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 52,
+      "label": "Results, KQ 1"
+    },
+    {
+      "line": 57,
+      "label": "Results, KQ 2"
+    },
+    {
+      "line": 61,
+      "label": "Results, KQ 3"
+    },
+    {
+      "line": 67,
+      "label": "Table 2"
+    },
+    {
+      "line": 90,
+      "label": "Results, KQ 3"
+    },
+    {
+      "line": 92,
+      "label": "Results, KQ 4"
+    },
+    {
+      "line": 96,
+      "label": "Results, KQ 5"
+    },
+    {
+      "line": 101,
+      "label": "Results, KQ 6"
+    },
+    {
+      "line": 108,
+      "label": "Results, KQ 7"
+    },
+    {
+      "line": 109,
+      "label": "Table 3"
+    },
+    {
+      "line": 121,
+      "label": "Results, KQ 7"
+    },
+    {
+      "line": 124,
+      "label": "Results, KQ 8"
+    },
+    {
+      "line": 127,
+      "label": "Results, KQ 9"
+    },
+    {
+      "line": 128,
+      "label": "Table 4"
+    },
+    {
+      "line": 134,
+      "label": "Results, KQ 9"
+    },
+    {
+      "line": 139,
+      "label": "Results, KQ 10"
+    },
+    {
+      "line": 143,
+      "label": "Results, KQ 11"
+    },
+    {
+      "line": 147,
+      "label": "Results, KQ 12"
+    },
+    {
+      "line": 152,
+      "label": "Results, KQ 13"
+    },
+    {
+      "line": 158,
+      "label": "Results, KQ 14"
+    },
+    {
+      "line": 162,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 163,
+      "label": "Discussion"
+    },
+    {
+      "line": 170,
+      "label": "Conclusion"
+    },
+    {
+      "line": 172,
+      "label": "Disclaimer"
+    },
+    {
+      "line": 174,
+      "label": "Funding Statement"
+    },
+    {
+      "line": 176,
+      "label": "CRediT authorship contribution statement"
+    },
+    {
+      "line": 178,
+      "label": "Declaration of competing interest"
+    },
+    {
+      "line": 180,
+      "label": "Acknowledgments"
+    },
+    {
+      "line": 182,
+      "label": "Appendix A. Supplementary material"
+    },
+    {
+      "line": 186,
+      "label": "References"
+    },
+    {
+      "line": 383,
+      "label": "Results"
+    },
+    {
+      "line": 384,
+      "label": "Results, KQ 3"
+    },
+    {
+      "line": 385,
+      "label": "Results, KQ 7"
+    },
+    {
+      "line": 386,
+      "label": "Results, KQ 9"
+    },
+    {
+      "line": 387,
+      "label": "Results, KQ 14"
+    },
+    {
+      "line": 388,
+      "label": "Acknowledgments"
+    }
+  ],
+  "notes": [
+    "Lines 17-19 are publisher page navigation (previous/next article) and Keywords; folded into Title and abstract, as the contract directs for navigation text.",
+    "Line 51 and line 162 carry only the 'Fig. 1' and 'Fig. 2' labels; the saved text has no legend text, so both are labelled as figure legends. Doubt: the printed legends may name the figures differently, but that text is absent.",
+    "Table footnote and abbreviation lines (47, 90, 121, 134) are anchored back to the enclosing section.",
+    "Lines 383-387 repeat five paragraphs beginning 'Results' after the reference list (publisher page section summaries). Each is anchored to the Results section its sentence occupies in the paper: the Results introduction, KQ 3, KQ 7, KQ 9 and KQ 14. The KQ 3 paragraph on the additional voting round for specific clinical scenarios, cited at line 384, appears only in this repeat, not in the Results body of the saved text.",
+    "Manager: key-question headings shortened to their number, as in \"Results, KQ 3\"."
+  ]
+}

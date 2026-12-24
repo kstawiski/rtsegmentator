@@ -1,0 +1,31 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. High rectal tumour that extends above the level of the mesorectum. Biopsy proved a metastasis in an abdominal presacral node. Neither anal sphincter is infiltrated.",
+  "expected": {
+    "mrf_threatened": null,
+    "above_mesorectum": true,
+    "below_reflection": null,
+    "ct4": null,
+    "n2": null,
+    "sphincter_infiltration": "none",
+    "fossa_infiltration": null,
+    "anus_extension": null,
+    "presacral_nodes": null,
+    "posterior_nodes": null,
+    "anterior_nodes": null,
+    "abdominal_nodes": true,
+    "inguinal_nodes": null,
+    "other_nodes": null
+  },
+  "evidence": {
+    "above_mesorectum": [
+      "High rectal tumour that extends above the level of the mesorectum."
+    ],
+    "sphincter_infiltration": [
+      "Neither anal sphincter is infiltrated."
+    ],
+    "abdominal_nodes": [
+      "Biopsy proved a metastasis in an abdominal presacral node."
+    ]
+  }
+}

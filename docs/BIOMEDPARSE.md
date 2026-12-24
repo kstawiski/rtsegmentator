@@ -10,7 +10,7 @@ All 41 single-target sentences in the pinned CT/MR NPZ examples validate (AMOS 1
 
 The RTSTRUCT contains one target-named ROI (ASCII letters, digits and underscores, at most 64 characters). Several disconnected regions may share that ROI. Dispatch validates the source grid and FrameOfReferenceUID consistency before inference, including for empty predictions. The converter restores source DICOM geometry and runs its strict physical contour round-trip validation. An empty prediction produces no RTSTRUCT; `.dcm.biomedparse.json` records either `object not detected` or `empty segmentation despite positive slice existence`, with scores per slice and voxel count. The sidecar is included in the result artifact allowlist.
 
-The manager must create these paths relative to `RTSEG_MODEL_ROOT`:
+Create these paths relative to `RTSEG_MODEL_ROOT`:
 
 - `sources/BiomedParse/`: unchanged v2 source at `e02096c03af0d79c6994ffc2d60a49eeb0361e1f`, including public examples.
 - `weights/biomedparse/hf-main-20261025/biomedparse_v2.ckpt`: SHA-256 `6ea0bee43b983a7490e0b48689add96440c4405ca4b50b9f2fe21d5d03fd9440`.
@@ -24,7 +24,7 @@ On the H100, after installation, use the worker's conversion Python environment 
 "$RTSEG_WORKER_PYTHON" "$RTSEG_APP_ROOT/acceptance_biomedparse.py" --bundle-root "$RTSEG_MODEL_ROOT" --work "$RTSEG_ACCEPTANCE_WORK/biomedparse-sm90" --worker-python "$RTSEG_WORKER_PYTHON" --device sm90
 ```
 
-On the P6000 host, the same command ends with `--work "$RTSEG_ACCEPTANCE_WORK/biomedparse-sm61" --worker-python "$RTSEG_WORKER_PYTHON" --device sm61`. Neither command has been run by the integration worker. No change to that host is authorized in this implementation task.
+On the P6000 host, the same command ends with `--work "$RTSEG_ACCEPTANCE_WORK/biomedparse-sm61" --worker-python "$RTSEG_WORKER_PYTHON" --device sm61`.
 
 Acceptance requires exact masks and exact existence scores with seed 20261025; the seed and deterministic kernels preserve stochastic Boltzmann sampling rather than disabling it. If deterministic execution is unsupported, the harness fails; it cannot relax tolerance. It calls the unchanged upstream `inference.main` once, correcting only stale config/checkpoint locations and using the local tokenizer. Two adapter runs must match that reference. Two dispatched DICOM jobs must also match the reference and pass the strict RTSTRUCT validation. The public AMOS NPZ is encoded as synthetic HU: stored integer `2*p+1`, RescaleSlope `200/255`, RescaleIntercept `-160`. W400/L40 yields `p+0.5` before clipping and truncation, recovering each uint8 pixel exactly with room for floating-point error. The harness verifies this through the real converter and raw normalizer. Because the original AMOS window is unconfirmed, this tests our raw transport and synthetic geometry; it does not reproduce the authors' original raw preprocessing or validate clinical accuracy. No unrelated `testdata` is used. Both requested-device markers are deleted before the first runtime probe; any unsuccessful attempt also removes temporary marker files. Counts are validated separately: reference 1, adapter 2, DICOM 2.
 

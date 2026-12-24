@@ -1,0 +1,13 @@
+{
+  "protocol_id": "prostate-bed-frogg-2025",
+  "text": "Case review. Adjuvant radiotherapy to the prostate bed is planned after prostatectomy for pT3b disease with a positive margin. There is no macroscopic disease on clinical examination or imaging.",
+  "expected": {
+    "macroscopic_disease": false,
+    "salvage_positive": null
+  },
+  "evidence": {
+    "macroscopic_disease": [
+      "There is no macroscopic disease on clinical examination or imaging."
+    ]
+  }
+}

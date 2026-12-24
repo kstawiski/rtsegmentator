@@ -1,0 +1,62 @@
+{
+  "url": "https://www.sundhed.dk/sitemap-kliniske-retningslinjer.xml",
+  "ignore_patterns": [
+    "^(?!.*?/selskaber/daproca-)"
+  ],
+  "links": [
+    {
+      "text": "2026-12-01T06:47:15",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/active-surveillance-og-watchful-waiting/"
+    },
+    {
+      "text": "2026-11-06T09:44:51",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/behandling-af-hormonsensitiv-prostatacancer/"
+    },
+    {
+      "text": "2026-11-25T12:42:47",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/behandling-af-kastraktionsresistent-prostatacancer-crpc/"
+    },
+    {
+      "text": "2026-11-19T10:07:08",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/behandling-af-prostata-specifikt-antigen-psa-recidiv-efter-primaer-kurativ-behandling-for-prostatacancer/"
+    },
+    {
+      "text": "2026-12-01T12:07:15",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/billeddiagnostik-ved-prostatacancer/"
+    },
+    {
+      "text": "2026-11-25T12:53:00",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/eksperimental-behandling-af-lokaliseret-prostatakraeft/"
+    },
+    {
+      "text": "2026-11-06T09:43:54",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/klassifikation-og-stadieinddeling-af-prostatacancer/"
+    },
+    {
+      "text": "2026-11-06T09:44:07",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/kurativ-straalebehandling-for-prostatakraeft/"
+    },
+    {
+      "text": "2026-12-09T06:21:29",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/opfoelgning-af-prostatacancer/"
+    },
+    {
+      "text": "2026-11-06T09:44:23",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/opsporing-og-diagnostisk-udredning-af-prostatacancer/"
+    },
+    {
+      "text": "2026-11-06T09:46:48",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/palliation-ved-fremskeden-prostatacancer/"
+    },
+    {
+      "text": "2026-11-09T09:44:27",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/patoanatomisk-diagnostik-af-prostatacancer/"
+    },
+    {
+      "text": "2026-12-01T12:36:43",
+      "target": "https://www.sundhed.dk/sundhedsfaglig/kvalitet/kliniske-retningslinjer/selskaber/daproca-dansk-prostatacancergruppe/radikal-prostatektomi-ved-prostatacancer/"
+    }
+  ],
+  "accepted_on": "2026-12-16",
+  "accept_note": "Active DAPROCA guideline pages and modification dates, including curative radiotherapy and treatment of PSA recurrence."
+}

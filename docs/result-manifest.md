@@ -16,7 +16,7 @@ requires version 2.
 | Field | Content |
 | --- | --- |
 | `schema`, `schema_version` | `rtsegmentator.result-manifest` and `1.0`. |
-| `generator` | `{"name": "RTsegmentator", "version": "1.0.0"}` |
+| `generator` | `{"name": "RTsegmentator", "version": "1.1.0"}` |
 | `created_utc` | When the package was written. |
 | `job` | Job ID, creation time, batch ID and position, requested models and post-processing. |
 | `source_series` | SeriesInstanceUID, modality, slice count, rows, columns and the CBCT flag of the segmented series. Descriptions and dates are omitted. |
@@ -43,10 +43,10 @@ Each `models` entry contains:
 {
   "schema": "rtsegmentator.result-manifest",
   "schema_version": "1.0",
-  "generator": {"name": "RTsegmentator", "version": "1.0.0"},
-  "created_utc": "2026-10-25T10:15:02Z",
-  "job": {"id": "20261025-101203-...-1a2b3c4d", "created_utc": "2026-10-25T10:12:03Z",
-          "batch_id": "batch-20261025-101203-...", "batch_index": 1, "batch_size": 1,
+  "generator": {"name": "RTsegmentator", "version": "1.1.0"},
+  "created_utc": "2026-12-24T10:15:02Z",
+  "job": {"id": "20261224-101203-...-1a2b3c4d", "created_utc": "2026-12-24T10:12:03Z",
+          "batch_id": "batch-20261224-101203-...", "batch_index": 1, "batch_size": 1,
           "models": ["total", "lung_nodules"], "postprocess": []},
   "source_series": {"series_instance_uid": "1.2.826.0.1....", "modality": "CT",
                     "slices": 142, "rows": 512, "columns": 512, "cbct": false},

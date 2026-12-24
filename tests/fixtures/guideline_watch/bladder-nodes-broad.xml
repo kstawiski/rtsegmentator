@@ -1,0 +1,43 @@
+<eSearchResult>
+<Count>36</Count><RetMax>36</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>43090737</Id>
+	<Id>40960003</Id>
+	<Id>39883749</Id>
+	<Id>39098106</Id>
+	<Id>38609834</Id>
+	<Id>38398166</Id>
+	<Id>37893453</Id>
+	<Id>37177830</Id>
+	<Id>36759200</Id>
+	<Id>35691550</Id>
+	<Id>35064746</Id>
+	<Id>34118357</Id>
+	<Id>33735848</Id>
+	<Id>33353272</Id>
+	<Id>33236827</Id>
+	<Id>32404123</Id>
+	<Id>31206236</Id>
+	<Id>30738524</Id>
+	<Id>30202803</Id>
+	<Id>29773331</Id>
+	<Id>28244409</Id>
+	<Id>27869092</Id>
+	<Id>27511849</Id>
+	<Id>27032573</Id>
+	<Id>26229651</Id>
+	<Id>23906929</Id>
+	<Id>22483697</Id>
+	<Id>22339742</Id>
+	<Id>22330995</Id>
+	<Id>21633296</Id>
+	<Id>20797823</Id>
+	<Id>18947938</Id>
+	<Id>28512829</Id>
+	<Id>18490068</Id>
+	<Id>15519788</Id>
+	<Id>7896194</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>"bladder"[Title/Abstract] AND ("Radiotherapy"[MeSH Terms] OR "radiotherap*"[Title/Abstract] OR "radiation therap*"[Title/Abstract] OR "irradiation"[Title/Abstract] OR "SBRT"[Title/Abstract] OR "IMRT"[Title/Abstract]) AND ("node*"[Title/Abstract] OR "nodal"[Title/Abstract] OR "lymph*"[Title/Abstract] OR "pelvi*"[Title/Abstract] OR "cystectom*"[Title/Abstract]) AND ("target volume*"[Title/Abstract] OR "delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "CTV"[Title/Abstract] OR "GTV"[Title/Abstract]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus Statement"[Publication Type] OR ("guideline*"[Title] OR "Consensus"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "guidance"[Title]))</QueryTranslation>
+
+</eSearchResult>

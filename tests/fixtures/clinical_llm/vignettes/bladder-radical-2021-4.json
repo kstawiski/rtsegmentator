@@ -1,0 +1,22 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. Daily soft tissue imaging was used previously. The current course uses adaptive planning with daily soft tissue imaging.",
+  "expected": {
+    "sex": null,
+    "prostate_findings": null,
+    "turbt": null,
+    "treat_pelvic_nodes": null,
+    "alignment": "adaptive_daily",
+    "index_plan": null,
+    "index_easy": null,
+    "index_focality": null,
+    "index_ratio": null,
+    "outside_dome": null,
+    "superior_anterior": null
+  },
+  "evidence": {
+    "alignment": [
+      "The current course uses adaptive planning with daily soft tissue imaging."
+    ]
+  }
+}

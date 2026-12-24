@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>13</Count><RetMax>13</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>43034599</Id>
+	<Id>41662929</Id>
+	<Id>41429726</Id>
+	<Id>40914494</Id>
+	<Id>38986900</Id>
+	<Id>37177830</Id>
+	<Id>30202803</Id>
+	<Id>29628205</Id>
+	<Id>29496279</Id>
+	<Id>29031609</Id>
+	<Id>27511849</Id>
+	<Id>22483697</Id>
+	<Id>18002759</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>(("pelvi*"[Title] OR "urinary"[Title] OR "prostat*"[Title] OR "urethra*"[Title] OR "bladder"[Title] OR "rectum"[Title] OR "rectal"[Title]) AND ("organs at risk"[Title] OR "organ at risk"[Title] OR "normal tissue*"[Title] OR "urethra*"[Title] OR "penile bulb"[Title]) AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]))) OR (("prostate"[Title] OR "rectal"[Title] OR "bladder"[Title]) AND ("guideline*"[Title] OR "recommendation*"[Title] OR "consensus"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]) AND ("oar delineation"[Title/Abstract] OR "organs at risk"[Title/Abstract]) AND ("delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "target volume*"[Title/Abstract]))</QueryTranslation>
+
+</eSearchResult>

@@ -1,0 +1,13 @@
+{
+  "protocol_id": "pelvic-oar-ghg-2020",
+  "text": "Case review. Squamous cell carcinoma of the anal canal is planned for chemoradiation. A radio-opaque marker was placed at the anal verge. The tumour lies close to the prostate.",
+  "expected": {
+    "sex": null
+  },
+  "acceptable_inference": {
+    "sex": [
+      "male"
+    ]
+  },
+  "evidence": {}
+}

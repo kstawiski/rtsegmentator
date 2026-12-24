@@ -1,0 +1,18 @@
+{
+  "imaging_basis": {
+    "type": "enum",
+    "question": "Is delineation based on CT alone or on CT and MRI?",
+    "values": [
+      "ct",
+      "ct_mri"
+    ]
+  },
+  "dre_rectal_spread": {
+    "type": "boolean",
+    "question": "Does digital rectal examination suggest T4 disease with spread to the rectum?"
+  },
+  "mri_sv_invasion": {
+    "type": "boolean",
+    "question": "Does MRI suggest seminal vesicle invasion?"
+  }
+}

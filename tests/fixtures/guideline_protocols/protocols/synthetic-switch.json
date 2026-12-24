@@ -1,0 +1,184 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "synthetic-switch",
+  "title": "Synthetic shapes",
+  "source_id": "synthetic-old",
+  "topic": "synthetic-topic",
+  "site": "Synthetic",
+  "setting": "Synthetic",
+  "encoded_on": "2005-01-01",
+  "encoder_notes": "",
+  "facts": {
+    "enabled": {
+      "type": "boolean",
+      "question": "Is the switch on?",
+      "rule_refs": [
+        {
+          "source_id": "synthetic-old",
+          "rule_id": "switch",
+          "locator": "Test switch",
+          "quote": "Use the shape if the switch is on."
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "size": {
+      "label": "margin size",
+      "unit": "mm",
+      "clauses": ["Expand by 1 mm or 2 mm."],
+      "options": [1, 2],
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "grow", "locator": "Test grow", "quote": "Expand by 1 mm or 2 mm."}]
+    }
+  },
+  "anatomy": {
+    "seed": {
+      "source": {"kind": "model", "task": "total", "roi": "liver"},
+      "alternatives": [{"kind": "supplied_rtstruct", "roi": "sample"}],
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Same test shape.",
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "seed", "locator": "Test seed", "quote": "Use the solid shape."}]
+    }
+  },
+  "volumes": [
+    {
+      "name": "Shape",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {"fact": "enabled", "value": true},
+        "rule_refs": [
+          {
+            "source_id": "synthetic-old",
+            "rule_id": "switch",
+            "locator": "Test switch",
+            "quote": "Use the shape if the switch is on."
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "grow",
+          "op": "expand",
+          "inputs": ["seed"],
+          "margin_mm": {"parameter": "size"},
+          "rule_refs": [
+            {
+              "source_id": "synthetic-old",
+              "rule_id": "grow",
+              "locator": "Test grow",
+              "quote": "Expand by 1 mm or 2 mm."
+            }
+          ]
+        }
+      ],
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "grow", "locator": "Test grow", "quote": "Expand by 1 mm or 2 mm."}],
+      "constructibility": "full",
+      "rules_not_executed": []
+    },
+    {
+      "name": "Trimmed",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {"fact": "enabled", "value": true},
+        "rule_refs": [
+          {
+            "source_id": "synthetic-old",
+            "rule_id": "switch",
+            "locator": "Test switch",
+            "quote": "Use the shape if the switch is on."
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "trim",
+          "op": "contract",
+          "inputs": ["Shape"],
+          "margin_mm": {
+            "value": 1,
+            "unit": "mm",
+            "clauses": ["Trim the shape by 1 mm."],
+            "rule_refs": [
+              {
+                "source_id": "synthetic-old",
+                "rule_id": "trim",
+                "locator": "Test trim",
+                "quote": "Trim the shape by 1 mm."
+              }
+            ]
+          },
+          "rule_refs": [
+            {
+              "source_id": "synthetic-old",
+              "rule_id": "trim",
+              "locator": "Test trim",
+              "quote": "Trim the shape by 1 mm."
+            }
+          ]
+        }
+      ],
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "trim", "locator": "Test trim", "quote": "Trim the shape by 1 mm."}],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "Manual dot",
+          "rule_refs": [
+            {
+              "source_id": "synthetic-old",
+              "rule_id": "manual",
+              "locator": "Test manual",
+              "quote": "Draw the dot manually."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dot",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {"fact": "enabled", "value": true},
+        "rule_refs": [
+          {
+            "source_id": "synthetic-old",
+            "rule_id": "switch",
+            "locator": "Test switch",
+            "quote": "Use the shape if the switch is on."
+          }
+        ]
+      },
+      "steps": [],
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "manual", "locator": "Test manual", "quote": "Draw the dot manually."}],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Manual dot",
+          "rule_refs": [
+            {
+              "source_id": "synthetic-old",
+              "rule_id": "manual",
+              "locator": "Test manual",
+              "quote": "Draw the dot manually."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "organs_at_risk": {
+    "sample": {
+      "source": {"kind": "model", "task": "total", "roi": "liver"},
+      "alternatives": [{"kind": "supplied_rtstruct", "roi": "sample"}],
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Same test shape.",
+      "rule_refs": [{"source_id": "synthetic-old", "rule_id": "copy", "locator": "Test copy", "quote": "Copy the sample shape."}],
+      "name": "Sample"
+    }
+  }
+}

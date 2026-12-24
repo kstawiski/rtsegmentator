@@ -1,0 +1,19 @@
+{
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "text": "Case review. ESTRO ACROP 2018 risk is high. Digital rectal examination suggests T4 spread to the rectum.",
+  "expected": {
+    "imaging_basis": null,
+    "acrop_2018_risk": "high",
+    "dre_rectal_spread": true,
+    "mri_ece": null,
+    "mri_sv_invasion": null
+  },
+  "evidence": {
+    "acrop_2018_risk": [
+      "ESTRO ACROP 2018 risk is high."
+    ],
+    "dre_rectal_spread": [
+      "Digital rectal examination suggests T4 spread to the rectum."
+    ]
+  }
+}

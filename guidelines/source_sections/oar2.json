@@ -1,0 +1,44 @@
+{
+  "file": "oar2.txt",
+  "source_id": "pmid-22483697",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Appendix E2 female pelvis atlas"
+    },
+    {
+      "line": 6,
+      "label": "Appendix E2 female pelvis atlas, GYN"
+    },
+    {
+      "line": 59,
+      "label": "Appendix E2 female pelvis atlas, GYN/GI"
+    },
+    {
+      "line": 114,
+      "label": "Appendix E2 female pelvis atlas, GI"
+    },
+    {
+      "line": 152,
+      "label": "Appendix E2 female pelvis atlas, GI - target"
+    },
+    {
+      "line": 200,
+      "label": "Appendix E2 female pelvis atlas, Sagittal"
+    },
+    {
+      "line": 227,
+      "label": "Appendix E2 female pelvis atlas, Coronal"
+    },
+    {
+      "line": 244,
+      "label": "Appendix E2 female pelvis atlas, Axial"
+    }
+  ],
+  "notes": [
+    "The file is the RTOG female pelvis normal tissue contouring atlas supplement; its pages carry slide numbers only, with no printed table or figure numbers. Labels use the supplement's own title block (FEMALE PELVIS Normal Tissue; RTOG Consensus Contouring Guidelines) and the headings printed on its pages. The main article names the female atlas Appendix E2.",
+    "Pages 1-5 hold the consensus definition tables headed GYN, GYN/GI, GI and GI - target; each is labelled with its printed heading. None of these pages is cited.",
+    "The view words Sagittal, Coronal and Axial are printed at the end of their pages after the structure lists, so each view anchor is placed at the start of the page it names: the note at line 228 is on the Coronal page and the structure list at lines 250-256 on the Axial page.",
+    "Manager: the file is Appendix E2 of the article (oar.txt line 101); labels name it so."
+  ]
+}

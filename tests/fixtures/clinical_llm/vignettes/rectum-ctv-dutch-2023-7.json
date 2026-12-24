@@ -1,0 +1,25 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. MRI of the pelvis is booked for next week. Infiltration of the anal sphincter is suspected but not confirmed. The patient's mother had cT4 rectal cancer with inguinal metastases. No node at a site other than the internal iliac, obturator, abdominal presacral, inguinal or pelvic presacral regions is pathological.",
+  "expected": {
+    "mrf_threatened": null,
+    "above_mesorectum": null,
+    "below_reflection": null,
+    "ct4": null,
+    "n2": null,
+    "sphincter_infiltration": null,
+    "fossa_infiltration": null,
+    "anus_extension": null,
+    "presacral_nodes": null,
+    "posterior_nodes": null,
+    "anterior_nodes": null,
+    "abdominal_nodes": null,
+    "inguinal_nodes": null,
+    "other_nodes": false
+  },
+  "evidence": {
+    "other_nodes": [
+      "No node at a site other than the internal iliac, obturator, abdominal presacral, inguinal or pelvic presacral regions is pathological."
+    ]
+  }
+}

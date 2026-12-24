@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
-from functools import wraps
+from functools import cached_property, wraps
 import hashlib
 import io
 import json
@@ -22,6 +22,8 @@ import numpy as np
 from PIL import Image
 import pydicom
 from pydicom.uid import RTStructureSetStorage
+
+from target_engine.contours import plane_pixels
 
 
 CT_WINDOWS = [
@@ -146,6 +148,14 @@ class Slice:
     row_direction: np.ndarray     # IOP second triplet: direction of increasing row.
     spacing: np.ndarray           # DICOM order: row, column.
     position: float
+
+    @cached_property
+    def basis(self):  # Accepted direction cosines may be slightly off unit length or a right angle.
+        return np.stack([self.column_direction * self.spacing[1], self.row_direction * self.spacing[0]])
+
+    @cached_property
+    def inverse(self):
+        return np.linalg.pinv(self.basis)
 
 
 @dataclass
@@ -379,7 +389,7 @@ def read_structure(path):
             if int(getattr(contour, "NumberOfContourPoints", 0)) != len(points):
                 raise HTTPException(422, "RTSTRUCT contour point count does not match coordinates")
             refs = tuple(str(im.ReferencedSOPInstanceUID) for im in getattr(contour, "ContourImageSequence", []))
-            paths.append((refs, points))
+            paths.append((refs, points, kind == "CLOSEDPLANAR_XOR"))
         rois.append(({"number": number, "name": name, "color": color}, frame, paths))
     return str(getattr(ds, "StructureSetLabel", "")), rois
 
@@ -395,8 +405,8 @@ def map_structure(raw, path, output, series):
     mapped = {}
     for info, frame, paths in rois:
         key = f"{prefix}:{info['number']}"
-        planes = {}
-        for refs, points in paths:
+        planes, switched = {}, set()
+        for refs, points, xor in paths:
             if frame and series.frame_uid and frame != series.frame_uid:
                 continue
             if refs:
@@ -422,12 +432,13 @@ def map_structure(raw, path, output, series):
                 continue
             if np.ptp(points @ series.normal) > 1e-3:
                 raise HTTPException(422, "RTSTRUCT contour is not planar on the source image grid")
-            xy = np.column_stack((delta @ item.column_direction / item.spacing[1],
-                                  delta @ item.row_direction / item.spacing[0]))
-            planes.setdefault(index, []).append(xy.tolist())
+            planes.setdefault(index, []).append(plane_pixels(delta, item.basis, item.inverse).tolist())
+            if xor:
+                switched.add(index)
         structure["rois"].append({"key": key, **info, "slices": sorted(planes)})
         for index, polygons in planes.items():
-            mapped.setdefault(index, []).append({"key": key, "paths": polygons})
+            mapped.setdefault(index, []).append(
+                {"key": key, "paths": polygons, **({"xor": True} if index in switched else {})})
     return structure, mapped
 
 
@@ -490,17 +501,36 @@ class ViewerService:
     def overlays(self, root, series_key, series):
         output = contained(root, root / "output")
         try:
-            files = sorted(contained(root, path) for path in output.rglob("*") if path.is_file())
+            # A killed writer can leave a hidden folder with an unchecked RTSTRUCT.
+            files = sorted(contained(root, path) for path in output.rglob("*") if path.is_file()
+                           and not any(part.startswith(".") for part in path.relative_to(output).parts))
+            targets = dict(self.portal["targets"].overlays(root))
+            files.extend(targets)
             versions = tuple(signature(path) for path in files)
             def build(cancelled):
                 structures, slices = [], {}
                 for path, version in zip(files, versions):
                     if cancelled():
                         return [], {}
-                    raw = self.rt_cache.get(version, lambda: read_structure(path))
-                    if raw is None:
-                        continue
-                    structure, mapped = map_structure(raw, path, output, series)
+                    if path not in targets:
+                        raw = self.rt_cache.get(version, lambda: read_structure(path))
+                        if raw is None:
+                            continue
+                        structure, mapped = map_structure(raw, path, output, series)
+                    else:
+                        bid, label, info = targets[path]
+                        try:
+                            raw = self.rt_cache.get(version, lambda: read_structure(path))
+                            if not raw or not raw[1]:
+                                raise ValueError("Missing target geometry")
+                            structure, mapped = map_structure(raw, path, root, series)
+                            if {roi["name"] for roi in structure["rois"]} != set(info):
+                                raise ValueError("Unexpected target ROIs")
+                            for roi in structure["rois"]:
+                                roi["dicom_type"], roi["partial"] = info[roi["name"]]
+                        except Exception:
+                            structure, mapped = dict(rois=[], overlay_status="failed"), {}
+                        structure.update(kind="guideline_targets", build_id=bid, label=label, model=bid)
                     structures.append(structure)
                     for index, rois in mapped.items():
                         slices.setdefault(index, []).extend(rois)
@@ -550,7 +580,9 @@ class ViewerService:
                 except (OSError, subprocess.SubprocessError) as exc:
                     raise HTTPException(502, "Remote deletion failed; local job retained so deletion can be retried") from exc
             try:
-                shutil.rmtree(root)
+                with portal["targets"].lock:
+                    portal["targets"].cancel(root)
+                    shutil.rmtree(root)
             except FileNotFoundError as exc:
                 raise HTTPException(404, "Job not found or expired") from exc
             # Cancel entries before clearing the raw caches. A finishing build

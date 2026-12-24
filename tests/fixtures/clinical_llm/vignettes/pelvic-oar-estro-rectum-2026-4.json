@@ -1,0 +1,15 @@
+{
+  "protocol_id": "pelvic-oar-estro-rectum-2026",
+  "text": "Case review. Rectal adenocarcinoma is referred for preoperative radiotherapy. The uterus lies directly anterior to the upper rectum.",
+  "expected": {
+    "sex": null,
+    "stoma": null,
+    "nodal_boost": null
+  },
+  "acceptable_inference": {
+    "sex": [
+      "female"
+    ]
+  },
+  "evidence": {}
+}

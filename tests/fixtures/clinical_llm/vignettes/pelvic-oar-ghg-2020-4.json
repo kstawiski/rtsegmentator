@@ -1,0 +1,8 @@
+{
+  "protocol_id": "pelvic-oar-ghg-2020",
+  "text": "Case review. Muscle-invasive bladder cancer is treated with definitive radiotherapy. The bladder was empty at the planning CT. No enlarged pelvic lymph nodes were seen.",
+  "expected": {
+    "sex": null
+  },
+  "evidence": {}
+}

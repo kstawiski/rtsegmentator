@@ -1,0 +1,1068 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "anterior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_sa",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "left_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "right_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "superior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_sa",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "Check “respectively” against the second bony group. The reduced 1.5 to 2 cm applies superiorly and anteriorly.",
+      "parameter": "daily_soft_sa",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "parameter": "daily_soft_other",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "left_mm",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "parameter": "daily_soft_other",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "parameter": "daily_soft_other",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "right_mm",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "parameter": "daily_soft_other",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "superior_mm",
+      "note": "Check “respectively” against the second bony group. The reduced 1.5 to 2 cm applies superiorly and anteriorly.",
+      "parameter": "daily_soft_sa",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_sa",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "inferior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "left_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "right_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_other",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "superior_mm",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "parameter": "bony_sa",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open.",
+      "parameter": "index_sa",
+      "reason_code": "other_length",
+      "rule_id": "urom-057",
+      "step": "expand_index",
+      "variant": "superior_anterior",
+      "volume": "PTV_Index"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open.",
+      "parameter": "index_other",
+      "reason_code": "other",
+      "rule_id": "urom-057",
+      "step": "expand_index",
+      "variant": "other",
+      "volume": "PTV_Index"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "unavailable",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "key": "anal_canal",
+      "label": "—",
+      "name": "AnalCanal",
+      "rule_refs": [
+        {
+          "locator": "Organs at risk, text L235",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "rule_id": "uro-019",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "task": "—"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "key": "bowel_bag",
+      "label": "bowel_bag",
+      "name": "BowelBag",
+      "rule_refs": [
+        {
+          "locator": "Organs at risk, text L235",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "rule_id": "uro-019",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "key": "femoral_head_left",
+      "label": "FemoralHead_L",
+      "name": "FemoralHead_L",
+      "rule_refs": [
+        {
+          "locator": "Organs at risk, text L235",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "rule_id": "uro-019",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "task": "universal_model_swinunetr_ct"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "key": "femoral_head_right",
+      "label": "FemoralHead_R",
+      "name": "FemoralHead_R",
+      "rule_refs": [
+        {
+          "locator": "Organs at risk, text L235",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "rule_id": "uro-019",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "task": "universal_model_swinunetr_ct"
+    },
+    {
+      "definition_match": "approximation",
+      "definition_note": "The group names this organ but refers its boundaries to standard practice.",
+      "key": "rectum",
+      "label": "rectum",
+      "name": "Rectum",
+      "rule_refs": [
+        {
+          "locator": "Organs at risk, text L235",
+          "quote": "sha256:8b95caa9d1e267db47b8ae75ff44590d81f4e9746ba488656cb8c650152a6f6f",
+          "rule_id": "uro-019",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "task": "cads_open_556_rt_oars"
+    }
+  ],
+  "protocol_id": "bladder-radical-2021",
+  "protocol_sha256": "c4e69e378eac310965476a4328b1b2137a7f761e39e75d298639743a37ca42bd",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "parameter": "index_sa",
+      "qualifier": "minimum",
+      "rule_id": "urom-057",
+      "step": "expand_index",
+      "unit": "cm",
+      "value": [
+        1.5,
+        2
+      ],
+      "value_mm": [
+        15,
+        20
+      ],
+      "variant": "superior_anterior",
+      "volume": "PTV_Index"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:00241fc3c028055e1484aaf8f4fc34dc323741b67c8ad174f9bd536d52bdd2d8",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "range": {
+          "max": 2.5,
+          "min": 2
+        },
+        "unit": "cm"
+      },
+      "field": "anterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "inferior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "left_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "posterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "right_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:00241fc3c028055e1484aaf8f4fc34dc323741b67c8ad174f9bd536d52bdd2d8",
+      "conditional": true,
+      "encoded": {
+        "direction": "superior",
+        "range": {
+          "max": 2.5,
+          "min": 2
+        },
+        "unit": "cm"
+      },
+      "field": "superior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "bony",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:a814296a489e5b54ef046d0d8ad0a4153f2249dd460d756d41eec3123dc82af4",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "anterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the second bony group. The reduced 1.5 to 2 cm applies superiorly and anteriorly.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:fe4eb4d6d90f117901cb203a49356ea1a276ae0032adf3694407889709d0070e",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "range": {
+          "max": 1.5,
+          "min": 1
+        },
+        "unit": "cm"
+      },
+      "field": "inferior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:fe4eb4d6d90f117901cb203a49356ea1a276ae0032adf3694407889709d0070e",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "range": {
+          "max": 1.5,
+          "min": 1
+        },
+        "unit": "cm"
+      },
+      "field": "left_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:fe4eb4d6d90f117901cb203a49356ea1a276ae0032adf3694407889709d0070e",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "range": {
+          "max": 1.5,
+          "min": 1
+        },
+        "unit": "cm"
+      },
+      "field": "posterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:fe4eb4d6d90f117901cb203a49356ea1a276ae0032adf3694407889709d0070e",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "range": {
+          "max": 1.5,
+          "min": 1
+        },
+        "unit": "cm"
+      },
+      "field": "right_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the first bony group. The reduced 1 to 1.5 cm applies left, right, posterior and inferior.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:a814296a489e5b54ef046d0d8ad0a4153f2249dd460d756d41eec3123dc82af4",
+      "conditional": true,
+      "encoded": {
+        "direction": "superior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "superior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check “respectively” against the second bony group. The reduced 1.5 to 2 cm applies superiorly and anteriorly.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "daily_soft_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "respectively",
+        "other_length",
+        "direction_implied"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:3e546d3f810eb3efe5475074d3a1e389b9288ddd73461050fb119ec27b543bb2",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "daily_soft",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:00241fc3c028055e1484aaf8f4fc34dc323741b67c8ad174f9bd536d52bdd2d8",
+      "conditional": true,
+      "encoded": {
+        "direction": "anterior",
+        "range": {
+          "max": 2.5,
+          "min": 2
+        },
+        "unit": "cm"
+      },
+      "field": "anterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "inferior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "inferior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "left",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "left_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "posterior",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "posterior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:2c32b2e12c54faf7aa88b36021a5dd3b30e43eebc3c275dd63ed5162c16310b4",
+      "conditional": true,
+      "encoded": {
+        "direction": "right",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "right_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_other",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": "other",
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:00241fc3c028055e1484aaf8f4fc34dc323741b67c8ad174f9bd536d52bdd2d8",
+      "conditional": true,
+      "encoded": {
+        "direction": "superior",
+        "range": {
+          "max": 2.5,
+          "min": 2
+        },
+        "unit": "cm"
+      },
+      "field": "superior_mm",
+      "locator": "uro.txt, text L144",
+      "mode": "manual",
+      "note": "Check the superior and anterior exception. For daily realignment without reduction check that “these” refers to these unreduced margins.",
+      "operation": "expand CTV_Bladder",
+      "parameter": "bony_sa",
+      "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+      "reason_code": [
+        "negation_not_applicable",
+        "other_length"
+      ],
+      "rule_id": "urom-055",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L144",
+          "quote": "sha256:6578fbce0a68e0d0335b6ddfba5a16c1c9ffa6d0d4c748644c98b75bc5b09d53",
+          "rule_id": "urom-055",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:305597648224f04d6d4b4aa965799f693f9a3c332fae5cff5cfa4a32c10815dd",
+      "source_id": "pmid-34118357",
+      "step": "expand_standard",
+      "variant": "unreduced",
+      "volume": "PTV_Bladder"
+    },
+    {
+      "clause": "sha256:c26f7a61a0fa3f2bfaef01a3733673fdebf26745c80388ee067f21446dadc3a6",
+      "conditional": true,
+      "encoded": {
+        "qualifier": "minimum",
+        "range": {
+          "max": 2,
+          "min": 1.5
+        },
+        "unit": "cm"
+      },
+      "field": "margin_mm",
+      "locator": "uro.txt, text L146",
+      "mode": "manual",
+      "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open.",
+      "operation": "expand index_contour",
+      "parameter": "index_sa",
+      "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+      "reason_code": "other_length",
+      "rule_id": "urom-057",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L146",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "rule_id": "urom-057",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:eb080c89135edb969bd31703ce46f5c25c8cf5a30d8f080b202d91b54862c335",
+      "source_id": "pmid-34118357",
+      "step": "expand_index",
+      "variant": "superior_anterior",
+      "volume": "PTV_Index"
+    },
+    {
+      "clause": "sha256:e147935a7568fb7c221f8cfdbee6f9be548c083682101ee3f740734a6f201796",
+      "conditional": true,
+      "encoded": {
+        "range": {
+          "max": 1.5,
+          "min": 1
+        },
+        "unit": "cm"
+      },
+      "field": "margin_mm",
+      "locator": "uro.txt, text L146",
+      "mode": "manual",
+      "note": "Check location and both ranges. The first has an explicit minimum. Whether this also governs the second is open.",
+      "operation": "expand index_contour",
+      "parameter": "index_other",
+      "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+      "reason_code": "other",
+      "rule_id": "urom-057",
+      "rule_refs": [
+        {
+          "locator": "uro.txt, text L146",
+          "quote": "sha256:81fc40a5dc0aae4abf4d83630ae3a1b3ca89f971445c73710047f109682d2899",
+          "rule_id": "urom-057",
+          "source_id": "pmid-34118357"
+        }
+      ],
+      "sentence": "sha256:eb080c89135edb969bd31703ce46f5c25c8cf5a30d8f080b202d91b54862c335",
+      "source_id": "pmid-34118357",
+      "step": "expand_index",
+      "variant": "other",
+      "volume": "PTV_Index"
+    }
+  ],
+  "rules_sha256": "c3173ea68240166eed4fbb4ee55e7c59b9f7664ddf0201548565913888f15321",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

@@ -30,7 +30,8 @@ def write_rtstruct(series_dir: Path, output: Path, names=("liver", "spleen")) ->
     rt = RTStructBuilder.create_new(dicom_series_path=str(series_dir))
     for index, name in enumerate(names):
         mask = np.zeros((32, 32, 12), dtype=bool)
-        mask[4 + 8 * index:10 + 8 * index, 6:20, 3:9] = True
+        row, column = 4 + 8 * (index % 3), 2 + 10 * (index // 3)  # at most nine structures
+        mask[row:row + 6, column:column + 8, 3:9] = True
         rt.add_roi(mask=mask, name=name)
     rt.save(str(output))
     return output
@@ -307,8 +308,10 @@ def test_job_ids_from_the_portal_are_validated(job_id, tmp_path):
 
 
 def test_upload_refuses_a_file_that_shrinks(tmp_path):
-    chunk = 1 << 16  # larger than the read buffer, so each chunk is read from the file
     path = tmp_path / "slice.dcm"
+    path.touch()
+    # Python may use the filesystem block size for its read buffer.
+    chunk = max(1 << 16, path.stat().st_blksize)
     path.write_bytes(b"x" * (4 * chunk))
     client = rtseg_client.RTsegClient("http://portal.test")
 
@@ -343,7 +346,7 @@ def test_manifest_keeps_requested_models_notes_and_unreadable_headers(portal, sy
     (job / "output/lnctvseg_nnunet_v1").mkdir(parents=True)
     write_rtstruct(synthetic_ct, job / "output/total_RTSTRUCT.dcm")
     (job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt").write_text("Omitted class 7 (12 voxels).\n")
-    # An auto-mode Colab fallback narrows job.json models to the subset it sends to Colab.
+    # Version 1.0 narrowed job.json models to the subset an auto-mode fallback sent to Colab.
     (job / "job.json").write_text(json.dumps({
         "id": jid, "status": "processing", "created": 1767225600.0, "models": ["lung_nodules"],
         "requested_models": ["total", "lung_nodules"]}))

@@ -1,0 +1,41 @@
+{
+  "protocol_id": "bladder-astro-2026",
+  "text": "Case review. Muscle-invasive urothelial bladder cancer, staged cT3N0M0, is planned for curative chemoradiation with the bladder intact. He is a 71-year-old man. The tumor lies at the bladder neck. Whole bladder treatment is planned without a partial tumor boost. The clinician has chosen elective pelvic nodal radiotherapy because of the nodal risk. He has never had radiotherapy to the prostate.",
+  "expected": {
+    "course": "n0",
+    "partial_boost": false,
+    "elective": true,
+    "extension": "table",
+    "male": true,
+    "pathology": null,
+    "positive_margin": null,
+    "residual": null,
+    "prior_prostate": false,
+    "neobladder": null,
+    "bowel_risk": null,
+    "nodes_only": null,
+    "local_symptoms": null,
+    "response": null,
+    "palliation": null
+  },
+  "evidence": {
+    "course": [
+      "Muscle-invasive urothelial bladder cancer, staged cT3N0M0, is planned for curative chemoradiation with the bladder intact."
+    ],
+    "partial_boost": [
+      "Whole bladder treatment is planned without a partial tumor boost."
+    ],
+    "elective": [
+      "The clinician has chosen elective pelvic nodal radiotherapy because of the nodal risk."
+    ],
+    "extension": [
+      "The tumor lies at the bladder neck."
+    ],
+    "male": [
+      "He is a 71-year-old man."
+    ],
+    "prior_prostate": [
+      "He has never had radiotherapy to the prostate."
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. The two-dose-level plan includes an index tumour CTV without PTV margins. Gold markers placed during TURBT match the pre-TURBT MRI and planning CT and clearly identify the index tumour. The index tumour CTV occupies less than 25% of the whole bladder. The tumour lies on the anterior wall.",
+  "expected": {
+    "sex": null,
+    "prostate_findings": null,
+    "turbt": null,
+    "treat_pelvic_nodes": null,
+    "alignment": null,
+    "index_plan": "ctv",
+    "index_easy": true,
+    "index_focality": null,
+    "index_ratio": true,
+    "outside_dome": null,
+    "superior_anterior": true
+  },
+  "evidence": {
+    "index_plan": [
+      "The two-dose-level plan includes an index tumour CTV without PTV margins."
+    ],
+    "index_easy": [
+      "Gold markers placed during TURBT match the pre-TURBT MRI and planning CT and clearly identify the index tumour."
+    ],
+    "index_ratio": [
+      "The index tumour CTV occupies less than 25% of the whole bladder."
+    ],
+    "superior_anterior": [
+      "The tumour lies on the anterior wall."
+    ]
+  }
+}

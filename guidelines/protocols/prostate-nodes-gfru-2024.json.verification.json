@@ -1,0 +1,738 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "anterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "left_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "right_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "left_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "right_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "anterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "left_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "posterior_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "right_mm",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "prostate-nodes-gfru-2024",
+  "protocol_sha256": "d45d185584387f8361264cfd3b9f974294ce02e032b0756b8865d1a99456a005",
+  "qualified_distances": [],
+  "review_sheet": [
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "anterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "left_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "posterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "right_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "zero": "not_stated"
+      },
+      "field": "inferior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "not_stated"
+      },
+      "field": "superior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "anterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "left_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "posterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "right_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "zero": "not_stated"
+      },
+      "field": "inferior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "not_stated"
+      },
+      "field": "superior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "anterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "anterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "left",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "left_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "posterior",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "posterior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:7bca04af4ca2f7933f8ef09aed094053822bf06f7a1a6cfb39ecad29e46fcdda",
+      "conditional": false,
+      "encoded": {
+        "direction": "right",
+        "unit": "mm",
+        "value": 7
+      },
+      "field": "right_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "manual",
+      "note": "The row of Table 2 is headed as the vascular expansion margin. Check that the GFRU column gives 7 mm anteriorly, posteriorly and to both sides.",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "reason_code": "table_header",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "inferior",
+        "zero": "not_stated"
+      },
+      "field": "inferior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:8cf4ef7b3bcf8972555f6c743680edc517e4e2e960ac0a5f61339127ef2b7c2d",
+      "conditional": false,
+      "encoded": {
+        "direction": "superior",
+        "zero": "not_stated"
+      },
+      "field": "superior_mm",
+      "locator": "Table 2, GFRU column, text L80",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "rule_id": "gfrun-015",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "sentence": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+      "source_id": "pmid-37506982",
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac"
+    }
+  ],
+  "rules_sha256": "12772c3daed36a15a873ad1f47e53e9046ffae0fda81d43d5345326961592010",
+  "tool_version": "2.4",
+  "zero_distances": [
+    {
+      "field": "inferior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    },
+    {
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "stop",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    },
+    {
+      "field": "inferior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    },
+    {
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "extend",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    },
+    {
+      "field": "inferior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    },
+    {
+      "field": "superior_mm",
+      "rule_refs": [
+        {
+          "locator": "Table 2, GFRU column, text L80",
+          "quote": "sha256:f12ed8c9c4fb75af1935ab6255fa0b8bddfd7c4f0c2e98a31f9ace85860bd424",
+          "rule_id": "gfrun-015",
+          "source_id": "pmid-37506982"
+        }
+      ],
+      "step": "margin",
+      "variant": "planning_volume",
+      "volume": "CTV_Iliac",
+      "zero": "not_stated"
+    }
+  ]
+}

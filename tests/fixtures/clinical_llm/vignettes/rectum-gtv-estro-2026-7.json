@@ -1,0 +1,13 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. A tumoral deposit is present. There is no lymph node disease.",
+  "expected": {
+    "nodal_or_deposit_disease": true,
+    "nodal_boost_planned": null
+  },
+  "evidence": {
+    "nodal_or_deposit_disease": [
+      "A tumoral deposit is present."
+    ]
+  }
+}

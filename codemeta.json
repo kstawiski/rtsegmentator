@@ -2,10 +2,10 @@
   "@context": "https://w3id.org/codemeta/3.0",
   "@type": "SoftwareSourceCode",
   "name": "RTsegmentator",
-  "description": "Web portal and versioned REST API that runs open segmentation models on DICOM CT, MR and PET series and returns geometry-checked DICOM RTSTRUCT contours with a checksummed provenance manifest.",
-  "version": "1.0.0",
-  "softwareVersion": "1.0.0",
-  "dateModified": "2026-10-25",
+  "description": "Web portal and versioned REST API that runs open segmentation models on DICOM CT, MR and PET series and returns geometry-checked DICOM RTSTRUCT contours with a checksummed provenance manifest. It can also build draft target volumes and organs at risk from published pelvic contouring guidelines, for review by a clinician.",
+  "version": "1.1.0",
+  "softwareVersion": "1.1.0",
+  "dateModified": "2026-12-24",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/kstawiski/rtsegmentator",
   "url": "https://kstawiski.github.io/rtsegmentator/",
@@ -31,6 +31,8 @@
     "DICOM RT",
     "RTSTRUCT",
     "auto-segmentation",
+    "target volume delineation",
+    "contouring guidelines",
     "medical image segmentation"
   ],
   "isPartOf": "https://github.com/kstawiski/rtpipeline"

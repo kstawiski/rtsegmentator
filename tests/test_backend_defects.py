@@ -215,10 +215,13 @@ def test_whole_job_ssh_forwards_remote_environment(portal, monkeypatch):
         def __init__(self, command, **kwargs): calls.append(command)
         def poll(self): return 0
     monkeypatch.setattr(portal.subprocess, 'Popen', Process)
+    resets = []
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs: resets.append(command))
     for name in ['prepare_worker_job', 'retrieve_worker_results', 'remove_worker_job', 'finalize_results']:
         monkeypatch.setattr(portal, name, lambda *args: None)
     portal.process(job)
     assert len(calls) == 1
+    assert any('rm -rf --' in command[-1] for command in resets)
     args = shlex.split(calls[0][-1])
     assert all(f'{key}={value}' in args for key, value in expected.items())
 
@@ -277,3 +280,24 @@ def test_allowlist_preserves_report_acceptance_blocker(portal, monkeypatch):
     item = catalog_with(portal, monkeypatch, {'enabled': True},
                         {'ready': True, 'orientation_ready': True, 'acceptance_ready': False})
     assert not item['enabled'] and item['status'] == 'report_acceptance_pending'
+
+
+def test_model_processes_do_not_get_the_language_model_key(portal, monkeypatch):
+    monkeypatch.setenv('RTSEG_LLM_API_KEY', 'synthetic-key')
+    monkeypatch.setenv('SYNTHETIC_SETTING', 'kept')
+    seen = []
+    def record(command, environment=None, **kwargs):
+        seen.append(kwargs.get('env', environment))
+        return SimpleNamespace(poll=lambda: 0, returncode=0, stdout='{}')
+    monkeypatch.setattr(portal.subprocess, 'run', record)
+    monkeypatch.setattr(portal.subprocess, 'Popen', record)
+    monkeypatch.setattr(portal, 'run_monitored_task', lambda job, task, index, total, command, **kw: record(command, **kw))
+    job = portal.BASE / 'synthetic'
+    job.mkdir()
+    (job / 'job.json').write_text('{}')
+    portal.build_catalog()
+    portal.run_local_task(job, 'total', 1, 1)
+    portal.run_colab_job_on_nfs_worker(job, finalize=False)
+    assert len(seen) == 4
+    for environment in seen:
+        assert environment['SYNTHETIC_SETTING'] == 'kept' and 'RTSEG_LLM_API_KEY' not in environment

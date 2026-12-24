@@ -1,0 +1,1283 @@
+{
+  "url": "https://www.nccn.org/guidelines/category_1",
+  "links": [
+    {
+      "text": "General Poster Session FAQ",
+      "target": "https://custom.cvent.com/A534AF7FE15948CAB67ABDABC062DF76/files/f9e84cdbbce7428a828a2907428a7703.docx"
+    },
+    {
+      "text": "NCCN Continuing Education Portal",
+      "target": "https://education.nccn.org"
+    },
+    {
+      "text": "2027 Breast Cancer Congress",
+      "target": "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary?utm_campaign=breast%25202027%2520cvent%2520page&utm_medium=website&utm_source=cvent"
+    },
+    {
+      "text": "",
+      "target": "https://www.facebook.com/NCCNorg"
+    },
+    {
+      "text": "",
+      "target": "https://www.instagram.com/NCCNorg"
+    },
+    {
+      "text": "",
+      "target": "https://www.linkedin.com/company/nccn"
+    },
+    {
+      "text": "Home",
+      "target": "https://www.nccn.org/"
+    },
+    {
+      "text": "Order Free Pocket Guidelines and Patient Guidelines",
+      "target": "https://www.nccn.org/SSO/Identity/SAML/SSOService.aspx"
+    },
+    {
+      "text": "Log Out",
+      "target": "https://www.nccn.org/Sitefinity/SignOut?redirect_uri=%2F"
+    },
+    {
+      "text": "Academy",
+      "target": "https://www.nccn.org/business-policy/business/academy"
+    },
+    {
+      "text": "Advertising Opportunities",
+      "target": "https://www.nccn.org/business-policy/business/advertising-opportunities"
+    },
+    {
+      "text": "Business",
+      "target": "https://www.nccn.org/business-policy/business/corporate-council"
+    },
+    {
+      "text": "Corporate Council",
+      "target": "https://www.nccn.org/business-policy/business/corporate-council"
+    },
+    {
+      "text": "Embargo Policy",
+      "target": "https://www.nccn.org/business-policy/business/embargo-policy"
+    },
+    {
+      "text": "Employer Resources",
+      "target": "https://www.nccn.org/business-policy/business/employer-resources"
+    },
+    {
+      "text": "Firewall Policy",
+      "target": "https://www.nccn.org/business-policy/business/firewall-policy"
+    },
+    {
+      "text": "Flash Updates",
+      "target": "https://www.nccn.org/business-policy/business/flash-updates"
+    },
+    {
+      "text": "Health Information Technology Licenses",
+      "target": "https://www.nccn.org/business-policy/business/health-information-technology-licenses"
+    },
+    {
+      "text": "Payer Relations",
+      "target": "https://www.nccn.org/business-policy/business/payer-relations"
+    },
+    {
+      "text": "Research Tools: REMS",
+      "target": "https://www.nccn.org/business-policy/business/research-tools-rems"
+    },
+    {
+      "text": "Trends U.S. Surveys",
+      "target": "https://www.nccn.org/business-policy/business/trends-u.s.-surveys"
+    },
+    {
+      "text": "Virtual Reimbursement Resource Room and App",
+      "target": "https://www.nccn.org/business-policy/business/virtual-reimbursement-resource-room-and-app"
+    },
+    {
+      "text": "Advancing Access to Cancer Care for All Forum",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/advancing-access-to-cancer-care-for-all-forum"
+    },
+    {
+      "text": "Advancing Cancer Equity",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/advancing-cancer-equity"
+    },
+    {
+      "text": "NCCN Advocacy Academy",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/nccn-advocacy-academy"
+    },
+    {
+      "text": "NCCN Findings on Cancer Drug Shortages",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/nccn-findings-on-cancer-drug-shortages"
+    },
+    {
+      "text": "Policy and Advocacy Program",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/nccn-policy-and-advocacy-program"
+    },
+    {
+      "text": "Oncology Policy Summits",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/oncology-policy-summits"
+    },
+    {
+      "text": "Policy Priorities",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/policy-priorities/about-policy-priorities"
+    },
+    {
+      "text": "State Oncology Society Forum",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/state-oncology-society-forum"
+    },
+    {
+      "text": "The Alliance for Cancer Care Equity (ACCE)",
+      "target": "https://www.nccn.org/business-policy/policy-and-advocacy-program/the-alliance-for-cancer-care-equity-(acce)"
+    },
+    {
+      "text": "Biomarkers Compendium",
+      "target": "https://www.nccn.org/compendia-templates/compendia/biomarkers-compendium"
+    },
+    {
+      "text": "Drugs and Biologics Compendium",
+      "target": "https://www.nccn.org/compendia-templates/compendia/drugs-and-biologics-compendia"
+    },
+    {
+      "text": "Imaging AUC Compendium",
+      "target": "https://www.nccn.org/compendia-templates/compendia/imaging-appropriate-use-criteria-nccn-imaging-auc"
+    },
+    {
+      "text": "Compendia",
+      "target": "https://www.nccn.org/compendia-templates/compendia/nccn-compendia"
+    },
+    {
+      "text": "NCCN Compendia",
+      "target": "https://www.nccn.org/compendia-templates/compendia/nccn-compendia"
+    },
+    {
+      "text": "Radiation Therapy Compendium",
+      "target": "https://www.nccn.org/compendia-templates/compendia/radiation-therapycompendium"
+    },
+    {
+      "text": "Browse by Cancer Type",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/browse-by-cancer-type"
+    },
+    {
+      "text": "Chemotherapy Order Templates",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/browse-by-cancer-type"
+    },
+    {
+      "text": "EHR Integration",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/ehr-integration"
+    },
+    {
+      "text": "Chemotherapy Order Templates Reviewer Acknowledgement",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/nccn-chemotherapy-order-reviewer-engagement"
+    },
+    {
+      "text": "Chemotherapy Order Templates Committee",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/nccn-chemotherapy-order-templates-committee"
+    },
+    {
+      "text": "Subscribe to NCCN Templates",
+      "target": "https://www.nccn.org/compendia-templates/nccn-templates-main/subscribe-to-templates"
+    },
+    {
+      "text": "2027 Annual Conference Exhibitor Prospectus",
+      "target": "https://www.nccn.org/docs/default-source/education-research/ac2027-exhibitor-prospectus.pdf"
+    },
+    {
+      "text": "Exhibit Hall Floor Plan",
+      "target": "https://www.nccn.org/docs/default-source/education-research/hem-floor-plan.pdf"
+    },
+    {
+      "text": "2026 Annual Congress: Hematologic Malignancies Exhibit Guide",
+      "target": "https://www.nccn.org/docs/default-source/education-research/hemexhibitguide.pdf"
+    },
+    {
+      "text": "View Chemotherapy Order Templates User Guide",
+      "target": "https://www.nccn.org/docs/default-source/nccn-documents/nccn-chemotherapy-templates-user-guide.pdf"
+    },
+    {
+      "text": "NCCN Continuing Education",
+      "target": "https://www.nccn.org/education-research/continuing-education-(ce)"
+    },
+    {
+      "text": "Continuing Education (CE)",
+      "target": "https://www.nccn.org/education-research/continuing-education-(ce)/continuing-education-(ce)"
+    },
+    {
+      "text": "NCCN Guidelines in Practice",
+      "target": "https://www.nccn.org/education-research/continuing-education-(ce)/nccn-guidelines-in-practice/about-the-nccn-guidelines-in-practice"
+    },
+    {
+      "text": "Annual Conference",
+      "target": "https://www.nccn.org/education-research/educational-events-and-programs/annual-conference"
+    },
+    {
+      "text": "Annual Congress: Hematologic Malignancies",
+      "target": "https://www.nccn.org/education-research/educational-events-and-programs/annual-congress-hematologic-malignancies"
+    },
+    {
+      "text": "Calendar of Events",
+      "target": "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
+    },
+    {
+      "text": "Events and Programs",
+      "target": "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
+    },
+    {
+      "text": "Share that You are Attending an NCCN Event",
+      "target": "https://www.nccn.org/education-research/educational-events-and-programs/share-that-you-are-attending-an-nccn-event"
+    },
+    {
+      "text": "About JNCCN",
+      "target": "https://www.nccn.org/education-research/jnccn/about-jnccn"
+    },
+    {
+      "text": "JNCCN",
+      "target": "https://www.nccn.org/education-research/jnccn/about-jnccn"
+    },
+    {
+      "text": "Subscribe to JNCCN",
+      "target": "https://www.nccn.org/education-research/jnccn/jnccn-subscribe"
+    },
+    {
+      "text": "Best Practices for Biorepositories",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/best-practices-for-biorepositories"
+    },
+    {
+      "text": "Disclosure Policy",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/disclosure-policy"
+    },
+    {
+      "text": "Informed Consent Language Database",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/informed-consent-language-database"
+    },
+    {
+      "text": "ORP Grant History",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/orp-grant-history"
+    },
+    {
+      "text": "Current Request for Proposals",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/orp-main-page"
+    },
+    {
+      "text": "Oncology Research Program",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/orp-main-page"
+    },
+    {
+      "text": "Oncology Research Program (ORP)",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/orp-main-page"
+    },
+    {
+      "text": "ORP Recent News",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/orp-recent-news"
+    },
+    {
+      "text": "Scientific Publications",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/scientific-publications"
+    },
+    {
+      "text": "Shared Resources",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/shared-resources"
+    },
+    {
+      "text": "Young Investigator Awards",
+      "target": "https://www.nccn.org/education-research/nccn-oncology-research-program/young-investigator-awards"
+    },
+    {
+      "text": "Publications",
+      "target": "https://www.nccn.org/education-research/publications"
+    },
+    {
+      "text": "Trends Surveys",
+      "target": "https://www.nccn.org/education-research/trends-surveys"
+    },
+    {
+      "text": "Accessibility",
+      "target": "https://www.nccn.org/footermenu/accessibility"
+    },
+    {
+      "text": "Contact",
+      "target": "https://www.nccn.org/footermenu/contact"
+    },
+    {
+      "text": "Developer API",
+      "target": "https://www.nccn.org/footermenu/developer-api"
+    },
+    {
+      "text": "End User License Agreement",
+      "target": "https://www.nccn.org/footermenu/end-user-license-agreement"
+    },
+    {
+      "text": "Legal Notices",
+      "target": "https://www.nccn.org/footermenu/legal-notices"
+    },
+    {
+      "text": "Privacy Policy",
+      "target": "https://www.nccn.org/footermenu/privacy-policy"
+    },
+    {
+      "text": "Support NCCN",
+      "target": "https://www.nccn.org/footermenu/support-nccn"
+    },
+    {
+      "text": "Contact NCCN Global",
+      "target": "https://www.nccn.org/global/contact-nccn-global"
+    },
+    {
+      "text": "Global Policy",
+      "target": "https://www.nccn.org/global/global-policy"
+    },
+    {
+      "text": "Global Program",
+      "target": "https://www.nccn.org/global/global-program"
+    },
+    {
+      "text": "Africa",
+      "target": "https://www.nccn.org/global/global-program/africa"
+    },
+    {
+      "text": "Asia",
+      "target": "https://www.nccn.org/global/global-program/asia"
+    },
+    {
+      "text": "Europe",
+      "target": "https://www.nccn.org/global/global-program/europe"
+    },
+    {
+      "text": "Latin America",
+      "target": "https://www.nccn.org/global/global-program/latin-america"
+    },
+    {
+      "text": "Middle East & North Africa",
+      "target": "https://www.nccn.org/global/global-program/middle-east-north-africa"
+    },
+    {
+      "text": "Worldwide",
+      "target": "https://www.nccn.org/global/global-program/worldwide"
+    },
+    {
+      "text": "Global Support Opportunities",
+      "target": "https://www.nccn.org/global/opportunities"
+    },
+    {
+      "text": "Global Academy",
+      "target": "https://www.nccn.org/global/opportunities/global-academy"
+    },
+    {
+      "text": "Trends Global Surveys",
+      "target": "https://www.nccn.org/global/opportunities/nccn-trends"
+    },
+    {
+      "text": "Global Corporate Council",
+      "target": "https://www.nccn.org/global/opportunities/supporters"
+    },
+    {
+      "text": "Global Clinical Resources",
+      "target": "https://www.nccn.org/global/what-we-do"
+    },
+    {
+      "text": "Clinical Guidelines Translations",
+      "target": "https://www.nccn.org/global/what-we-do/clinical-guidelines-translations"
+    },
+    {
+      "text": "Distress Thermometer Tool Translations",
+      "target": "https://www.nccn.org/global/what-we-do/distress-thermometer-tool-translations"
+    },
+    {
+      "text": "Guidelines for Patients Translations",
+      "target": "https://www.nccn.org/global/what-we-do/guidelines-for-patients-translations"
+    },
+    {
+      "text": "International Adaptations",
+      "target": "https://www.nccn.org/global/what-we-do/international-adaptations"
+    },
+    {
+      "text": "Framework for Resource Stratification Of NCCN Guidelines",
+      "target": "https://www.nccn.org/global/what-we-do/nccn-framework-for-resource-stratification-of-nccn-guidelines"
+    },
+    {
+      "text": "NCCN Framework For Resource Stratification",
+      "target": "https://www.nccn.org/global/what-we-do/nccn-framework-for-resource-stratification-of-nccn-guidelines"
+    },
+    {
+      "text": "Guidelines",
+      "target": "https://www.nccn.org/guidelines"
+    },
+    {
+      "text": "",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Account Settings",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Business & Policy",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Compendia & Templates",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Education & Research",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Global",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Guidelines",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "My Pages",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Navbar",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Treatment by Cancer Type",
+      "target": "https://www.nccn.org/guidelines/category_1"
+    },
+    {
+      "text": "Detection, Prevention, and Risk Reduction",
+      "target": "https://www.nccn.org/guidelines/category_2"
+    },
+    {
+      "text": "Supportive Care",
+      "target": "https://www.nccn.org/guidelines/category_3"
+    },
+    {
+      "text": "Specific Populations",
+      "target": "https://www.nccn.org/guidelines/category_4"
+    },
+    {
+      "text": "Clinical Guidelines Translations",
+      "target": "https://www.nccn.org/guidelines/clinical-guidelines-translations"
+    },
+    {
+      "text": "Firewall Policy",
+      "target": "https://www.nccn.org/guidelines/firewall"
+    },
+    {
+      "text": "Acute Lymphoblastic Leukemia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1410"
+    },
+    {
+      "text": "Acute Myeloid Leukemia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1411"
+    },
+    {
+      "text": "Anal Carcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1414"
+    },
+    {
+      "text": "Basal Cell Skin Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1416"
+    },
+    {
+      "text": "Bladder Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1417"
+    },
+    {
+      "text": "Bone Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1418"
+    },
+    {
+      "text": "Breast Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1419"
+    },
+    {
+      "text": "Central Nervous System Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1425"
+    },
+    {
+      "text": "Cervical Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1426"
+    },
+    {
+      "text": "Chronic Myeloid Leukemia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1427"
+    },
+    {
+      "text": "Colon Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1428"
+    },
+    {
+      "text": "Dermatofibrosarcoma Protuberans",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1430"
+    },
+    {
+      "text": "Esophageal and Esophagogastric Junction Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1433"
+    },
+    {
+      "text": "Gastric Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1434"
+    },
+    {
+      "text": "Head and Neck Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1437"
+    },
+    {
+      "text": "Hodgkin Lymphoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1439"
+    },
+    {
+      "text": "Kidney Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1440"
+    },
+    {
+      "text": "Merkel Cell Carcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1444"
+    },
+    {
+      "text": "Multiple Myeloma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1445"
+    },
+    {
+      "text": "Myelodysplastic Syndromes",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1446"
+    },
+    {
+      "text": "Neuroendocrine and Adrenal Tumors",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1448"
+    },
+    {
+      "text": "Non-Small Cell Lung Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1450"
+    },
+    {
+      "text": "Occult Primary",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1451"
+    },
+    {
+      "text": "Ovarian Cancer/Fallopian Tube Cancer/Primary Peritoneal Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1453"
+    },
+    {
+      "text": "Pancreatic Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1455"
+    },
+    {
+      "text": "Penile Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1456"
+    },
+    {
+      "text": "Prostate Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1459"
+    },
+    {
+      "text": "Rectal Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1461"
+    },
+    {
+      "text": "Small Cell Lung Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1462"
+    },
+    {
+      "text": "Soft Tissue Sarcoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1464"
+    },
+    {
+      "text": "Squamous Cell Skin Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1465"
+    },
+    {
+      "text": "Systemic Light Chain Amyloidosis",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1467"
+    },
+    {
+      "text": "Testicular Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1468"
+    },
+    {
+      "text": "Thymomas and Thymic Carcinomas",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1469"
+    },
+    {
+      "text": "Thyroid Carcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1470"
+    },
+    {
+      "text": "Uterine Neoplasms",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1473"
+    },
+    {
+      "text": "Waldenström Macroglobulinemia/Lymphoplasmacytic Lymphoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1475"
+    },
+    {
+      "text": "Vulvar Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1476"
+    },
+    {
+      "text": "Myeloproliferative Neoplasms",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1477"
+    },
+    {
+      "text": "Chronic Lymphocytic Leukemia/Small Lymphocytic Lymphoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1478"
+    },
+    {
+      "text": "B-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1480"
+    },
+    {
+      "text": "Hairy Cell Leukemia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1481"
+    },
+    {
+      "text": "T-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1483"
+    },
+    {
+      "text": "Kaposi Sarcoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1485"
+    },
+    {
+      "text": "Melanoma: Uveal",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1488"
+    },
+    {
+      "text": "Gestational Trophoblastic Neoplasia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1489"
+    },
+    {
+      "text": "Systemic Mastocytosis",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1490"
+    },
+    {
+      "text": "Melanoma: Cutaneous",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1492"
+    },
+    {
+      "text": "Small Bowel Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1495"
+    },
+    {
+      "text": "Pediatric Acute Lymphoblastic Leukemia",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1496"
+    },
+    {
+      "text": "Pediatric Hodgkin Lymphoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1498"
+    },
+    {
+      "text": "Wilms Tumor (Nephroblastoma)",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1500"
+    },
+    {
+      "text": "Histiocytic Neoplasms",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1502"
+    },
+    {
+      "text": "Pediatric Aggressive Mature B-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1504"
+    },
+    {
+      "text": "Myeloid/Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1505"
+    },
+    {
+      "text": "Gastrointestinal Stromal Tumors",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1507"
+    },
+    {
+      "text": "Pediatric Central Nervous System Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1509"
+    },
+    {
+      "text": "Ampullary Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1511"
+    },
+    {
+      "text": "Mesothelioma: Pleural",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1512"
+    },
+    {
+      "text": "Mesothelioma: Peritoneal",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1513"
+    },
+    {
+      "text": "Hepatocellular Carcinoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1514"
+    },
+    {
+      "text": "Biliary Tract Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1517"
+    },
+    {
+      "text": "Castleman Disease",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1518"
+    },
+    {
+      "text": "Pediatric Soft Tissue Sarcoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1519"
+    },
+    {
+      "text": "Neuroblastoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1520"
+    },
+    {
+      "text": "Vaginal Cancer",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1521"
+    },
+    {
+      "text": "Appendiceal Neoplasms and Cancers",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1546"
+    },
+    {
+      "text": "Cutaneous Lymphomas",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1549"
+    },
+    {
+      "text": "Pediatric Bone Sarcoma",
+      "target": "https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1551"
+    },
+    {
+      "text": "Guidelines Panels and Disclosure",
+      "target": "https://www.nccn.org/guidelines/guidelines-panels-and-disclosure"
+    },
+    {
+      "text": "Guidelines Panels",
+      "target": "https://www.nccn.org/guidelines/guidelines-panels-and-disclosure/disclosure-panels"
+    },
+    {
+      "text": "Disclosure Policies and Potential Conflicts of Interest",
+      "target": "https://www.nccn.org/guidelines/guidelines-panels-and-disclosure/disclosure-policies-and-potential-conflicts-of-interest"
+    },
+    {
+      "text": "Guidelines Panels and Disclosure",
+      "target": "https://www.nccn.org/guidelines/guidelines-panels-and-disclosure/disclosure-policies-and-potential-conflicts-of-interest"
+    },
+    {
+      "text": "Guideline Steering Committee",
+      "target": "https://www.nccn.org/guidelines/guidelines-panels-and-disclosure/guideline-steering-committee"
+    },
+    {
+      "text": "Guidelines Process",
+      "target": "https://www.nccn.org/guidelines/guidelines-process"
+    },
+    {
+      "text": "About Clinical Practice Guidelines",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/about-nccn-clinical-practice-guidelines"
+    },
+    {
+      "text": "Guidelines Process",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/about-nccn-clinical-practice-guidelines"
+    },
+    {
+      "text": "Development and Update of Guidelines",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/development-and-update-of-guidelines"
+    },
+    {
+      "text": "Firewall Policy",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/firewall-policy"
+    },
+    {
+      "text": "Guidelines Panels Meeting Schedule",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/guidelines-panels-schedule"
+    },
+    {
+      "text": "Transparency Process",
+      "target": "https://www.nccn.org/guidelines/guidelines-process/transparency-process-and-recommendations"
+    },
+    {
+      "text": "Guidelines With Evidence Blocks",
+      "target": "https://www.nccn.org/guidelines/guidelines-with-evidence-blocks"
+    },
+    {
+      "text": "International Adaptations",
+      "target": "https://www.nccn.org/guidelines/international-adaptations"
+    },
+    {
+      "text": "Global Clinical Resources",
+      "target": "https://www.nccn.org/guidelines/international-adaptations-and-translations"
+    },
+    {
+      "text": "NCCN Framework For Resource Stratification",
+      "target": "https://www.nccn.org/guidelines/nccn-framework-for-resource-stratification"
+    },
+    {
+      "text": "NCCN Guidelines Navigator",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines-navigator"
+    },
+    {
+      "text": "Acute Lymphoblastic Leukemia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1410"
+    },
+    {
+      "text": "Acute Myeloid Leukemia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1411"
+    },
+    {
+      "text": "Anal Carcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1414"
+    },
+    {
+      "text": "Basal Cell Skin Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1416"
+    },
+    {
+      "text": "Bladder Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1417"
+    },
+    {
+      "text": "Bone Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1418"
+    },
+    {
+      "text": "Breast Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1419"
+    },
+    {
+      "text": "Central Nervous System Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1425"
+    },
+    {
+      "text": "Cervical Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1426"
+    },
+    {
+      "text": "Chronic Myeloid Leukemia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1427"
+    },
+    {
+      "text": "Colon Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1428"
+    },
+    {
+      "text": "Dermatofibrosarcoma Protuberans",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1430"
+    },
+    {
+      "text": "Esophageal and Esophagogastric Junction Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1433"
+    },
+    {
+      "text": "Gastric Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1434"
+    },
+    {
+      "text": "Head and Neck Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1437"
+    },
+    {
+      "text": "Hodgkin Lymphoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1439"
+    },
+    {
+      "text": "Kidney Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1440"
+    },
+    {
+      "text": "Merkel Cell Carcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1444"
+    },
+    {
+      "text": "Multiple Myeloma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1445"
+    },
+    {
+      "text": "Myelodysplastic Syndromes",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1446"
+    },
+    {
+      "text": "Neuroendocrine and Adrenal Tumors",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1448"
+    },
+    {
+      "text": "Non-Small Cell Lung Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1450"
+    },
+    {
+      "text": "Occult Primary",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1451"
+    },
+    {
+      "text": "Ovarian Cancer/Fallopian Tube Cancer/Primary Peritoneal Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1453"
+    },
+    {
+      "text": "Pancreatic Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1455"
+    },
+    {
+      "text": "Penile Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1456"
+    },
+    {
+      "text": "Prostate Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1459"
+    },
+    {
+      "text": "Rectal Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1461"
+    },
+    {
+      "text": "Small Cell Lung Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1462"
+    },
+    {
+      "text": "Soft Tissue Sarcoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1464"
+    },
+    {
+      "text": "Squamous Cell Skin Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1465"
+    },
+    {
+      "text": "Systemic Light Chain Amyloidosis",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1467"
+    },
+    {
+      "text": "Testicular Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1468"
+    },
+    {
+      "text": "Thymomas and Thymic Carcinomas",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1469"
+    },
+    {
+      "text": "Thyroid Carcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1470"
+    },
+    {
+      "text": "Uterine Neoplasms",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1473"
+    },
+    {
+      "text": "Waldenström Macroglobulinemia/Lymphoplasmacytic Lymphoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1475"
+    },
+    {
+      "text": "Vulvar Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1476"
+    },
+    {
+      "text": "Myeloproliferative Neoplasms",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1477"
+    },
+    {
+      "text": "Chronic Lymphocytic Leukemia/Small Lymphocytic Lymphoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1478"
+    },
+    {
+      "text": "B-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1480"
+    },
+    {
+      "text": "Hairy Cell Leukemia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1481"
+    },
+    {
+      "text": "T-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1483"
+    },
+    {
+      "text": "Kaposi Sarcoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1485"
+    },
+    {
+      "text": "Melanoma: Uveal",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1488"
+    },
+    {
+      "text": "Gestational Trophoblastic Neoplasia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1489"
+    },
+    {
+      "text": "Systemic Mastocytosis",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1490"
+    },
+    {
+      "text": "Melanoma: Cutaneous",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1492"
+    },
+    {
+      "text": "Small Bowel Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1495"
+    },
+    {
+      "text": "Pediatric Acute Lymphoblastic Leukemia",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1496"
+    },
+    {
+      "text": "Pediatric Hodgkin Lymphoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1498"
+    },
+    {
+      "text": "Wilms Tumor (Nephroblastoma)",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1500"
+    },
+    {
+      "text": "Histiocytic Neoplasms",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1502"
+    },
+    {
+      "text": "Pediatric Aggressive Mature B-Cell Lymphomas",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1504"
+    },
+    {
+      "text": "Myeloid/Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1505"
+    },
+    {
+      "text": "Gastrointestinal Stromal Tumors",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1507"
+    },
+    {
+      "text": "Pediatric Central Nervous System Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1509"
+    },
+    {
+      "text": "Ampullary Adenocarcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1511"
+    },
+    {
+      "text": "Mesothelioma: Pleural",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1512"
+    },
+    {
+      "text": "Mesothelioma: Peritoneal",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1513"
+    },
+    {
+      "text": "Hepatocellular Carcinoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1514"
+    },
+    {
+      "text": "Biliary Tract Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1517"
+    },
+    {
+      "text": "Castleman Disease",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1518"
+    },
+    {
+      "text": "Pediatric Soft Tissue Sarcoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1519"
+    },
+    {
+      "text": "Neuroblastoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1520"
+    },
+    {
+      "text": "Vaginal Cancer",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1521"
+    },
+    {
+      "text": "Appendiceal Neoplasms and Cancers",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1546"
+    },
+    {
+      "text": "Cutaneous Lymphomas",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1549"
+    },
+    {
+      "text": "Pediatric Bone Sarcoma",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=1&id=1551"
+    },
+    {
+      "text": "Breast Cancer Risk Reduction",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1420"
+    },
+    {
+      "text": "Breast Cancer Screening and Diagnosis",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1421"
+    },
+    {
+      "text": "Colorectal Cancer Screening",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1429"
+    },
+    {
+      "text": "Lung Cancer Screening",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1441"
+    },
+    {
+      "text": "Prostate Cancer Early Detection",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1460"
+    },
+    {
+      "text": "Genetic/Familial High-Risk Assessment: Breast, Ovarian, Pancreatic, and Prostate",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1545"
+    },
+    {
+      "text": "Genetic/Familial High-Risk Assessment: Colorectal, Endometrial, Esophageal, and Gastric",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=2&id=1552"
+    },
+    {
+      "text": "Adult Cancer Pain",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1413"
+    },
+    {
+      "text": "Antiemesis",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1415"
+    },
+    {
+      "text": "Cancer-Associated Venous Thromboembolic Disease",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1423"
+    },
+    {
+      "text": "Cancer-Related Fatigue",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1424"
+    },
+    {
+      "text": "Distress Management",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1431"
+    },
+    {
+      "text": "Palliative Care",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1454"
+    },
+    {
+      "text": "Prevention and Treatment of Cancer-Related Infections",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1457"
+    },
+    {
+      "text": "Smoking Cessation",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1463"
+    },
+    {
+      "text": "Survivorship",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1466"
+    },
+    {
+      "text": "Hematopoietic Growth Factors",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1493"
+    },
+    {
+      "text": "Hematopoietic Cell Transplantation",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1501"
+    },
+    {
+      "text": "Management of CAR T-Cell and Lymphocyte Engager-Related Toxicities",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1547"
+    },
+    {
+      "text": "Management of Immune Checkpoint Inhibitor-Related Toxicities",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=3&id=1548"
+    },
+    {
+      "text": "Adolescent and Young Adult (AYA) Oncology",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=4&id=1412"
+    },
+    {
+      "text": "Older Adult Oncology",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=4&id=1452"
+    },
+    {
+      "text": "Cancer in People with HIV",
+      "target": "https://www.nccn.org/guidelines/nccn-guidelines/guidelines-detail?category=4&id=1487"
+    },
+    {
+      "text": "NCCN Mobile Apps",
+      "target": "https://www.nccn.org/guidelines/nccn-mobile-app"
+    },
+    {
+      "text": "NCCN Recent Updates",
+      "target": "https://www.nccn.org/guidelines/nccn-recent-updates"
+    },
+    {
+      "text": "Guidelines for Patients",
+      "target": "https://www.nccn.org/guidelines/patients"
+    },
+    {
+      "text": "Permission to Cite or Use NCCN Content",
+      "target": "https://www.nccn.org/guidelines/permission-to-cite-or-use-nccn-content"
+    },
+    {
+      "text": "Submission Request to the Guidelines Panels",
+      "target": "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels"
+    },
+    {
+      "text": "My Submission Request",
+      "target": "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request"
+    },
+    {
+      "text": "Submission Request Form",
+      "target": "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form"
+    },
+    {
+      "text": "Submission Request History",
+      "target": "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-history"
+    },
+    {
+      "text": "NCCN",
+      "target": "https://www.nccn.org/home"
+    },
+    {
+      "text": "About",
+      "target": "https://www.nccn.org/home/about"
+    },
+    {
+      "text": "Support Opportunities",
+      "target": "https://www.nccn.org/home/about/supporter-opportunities"
+    },
+    {
+      "text": "Donate",
+      "target": "https://www.nccn.org/home/donate"
+    },
+    {
+      "text": "JNCCN",
+      "target": "https://www.nccn.org/home/jnccn"
+    },
+    {
+      "text": "News",
+      "target": "https://www.nccn.org/home/news"
+    },
+    {
+      "text": "eBulletin Global Edition",
+      "target": "https://www.nccn.org/home/news/newsletters/nccn-ebulletin-newsletter"
+    },
+    {
+      "text": "Store",
+      "target": "https://www.nccn.org/home/store"
+    },
+    {
+      "text": "Subscribe to NCCN Compendium",
+      "target": "https://www.nccn.org/home/store"
+    },
+    {
+      "text": "Order History",
+      "target": "https://www.nccn.org/home/store/order-history"
+    },
+    {
+      "text": "Subscriptions",
+      "target": "https://www.nccn.org/home/store/subscriptions"
+    },
+    {
+      "text": "Legal Notices",
+      "target": "https://www.nccn.org/legal-notices"
+    },
+    {
+      "text": "Login",
+      "target": "https://www.nccn.org/nccn/login"
+    },
+    {
+      "text": "Patient Resources",
+      "target": "https://www.nccn.org/patientresources/patient-resources"
+    },
+    {
+      "text": "Guidelines for Patients",
+      "target": "https://www.nccn.org/patientresources/patient-resources/guidelines-for-patients"
+    },
+    {
+      "text": "Edit Account",
+      "target": "https://www.nccn.org/profile"
+    },
+    {
+      "text": "Learn More",
+      "target": "https://www.nccn.org/recent-NCCN-updates"
+    },
+    {
+      "text": "NCCN Recent Updates",
+      "target": "https://www.nccn.org/recent-NCCN-updates"
+    },
+    {
+      "text": "",
+      "target": "https://www.youtube.com/NCCNvideo"
+    }
+  ],
+  "accepted_on": "2026-12-16",
+  "accept_note": "NCCN disease guidelines for prostate, bladder and rectal cancer."
+}

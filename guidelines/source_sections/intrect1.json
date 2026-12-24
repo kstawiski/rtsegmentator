@@ -1,0 +1,10 @@
+{
+  "file": "intrect1.txt",
+  "source_id": "pmid-27528121",
+  "anchors": [
+    {"line": 1, "label": "Supplementary Material: table of subsites with anatomical boundaries and clinical recommendations"}
+  ],
+  "notes": [
+    "The file holds only the supplementary table. Its closing caption reads Supplementary Material: table of subsites with anatomical boundaries and clinical recommendations; the main text calls it the Supplementary material and gives the same subsite boundaries as Table 2."
+  ]
+}

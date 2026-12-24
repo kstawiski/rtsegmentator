@@ -1,0 +1,17 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. The patient is female. The tumour category is GI.",
+  "expected": {
+    "tumor_category": "GI",
+    "uterine_applicator": null,
+    "sex": "female"
+  },
+  "evidence": {
+    "tumor_category": [
+      "The tumour category is GI."
+    ],
+    "sex": [
+      "The patient is female."
+    ]
+  }
+}

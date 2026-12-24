@@ -1,0 +1,2474 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "prostate-nodes-nrg-2021",
+  "title": "NRG Oncology 2021 | Pelvic nodal CTV for prostate cancer",
+  "source_id": "pmid-32861817",
+  "topic": "prostate-nodes",
+  "site": "Prostate",
+  "setting": "Intact prostate or postoperative pelvic nodal irradiation",
+  "encoded_on": "2026-12-16",
+  "encoder_notes": "Supply the decision to treat pelvic nodes and the clinical nodal assessment. Complete CTV_Iliac manually, including the regions beyond the vessel margins. For clinically positive disease, supply SuspiciousNodes and integrate CTV_NodeMargin into the same prophylactic CTV. Select each approximate margin separately. For the primary boost in clinically positive disease, compare images before and after androgen deprivation therapy (ADT). The atlas leaves PTV definition open. Executed steps use contours from CT segmentation tasks and, for the node margin, the supplied contour. Table 1 lists Rectum, Bladder, Small bowel (bowel loops), Colon, Femur_L, Femur_R, Penile bulb and Pubic bone for dose constraints without defining their contours.",
+  "facts": {
+    "treat_pelvic_nodes": {
+      "type": "boolean",
+      "question": "Has the clinical team decided to irradiate the pelvic lymph nodes?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-010",
+          "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+          "locator": "nrg.txt, text L164"
+        },
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+          "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+        },
+        {
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L78",
+          "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+        }
+      ],
+      "scope": "protocol"
+    },
+    "clinical_pelvic_nodes": {
+      "type": "enum",
+      "question": "Is the pelvic nodal assessment clinically negative or clinically positive?",
+      "values": [
+        "negative",
+        "positive"
+      ],
+      "note": "The node-positive modifications apply to clinically suspicious nodes that are contoured. The postoperative considerations address pathologically involved nodes after surgery.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+          "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+        },
+        {
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L78",
+          "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+        },
+        {
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L79",
+          "quote": "sha256:11447f6a0e64685bf365352fc7eecd458f6c772801e1b1475d73aab9dca75802"
+        },
+        {
+          "rule_id": "nrg-012",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L80",
+          "quote": "sha256:8fc0c76469bd6a131f6f154395f8ecfea377da4f6e5df43c4a017bf238ee42ba"
+        },
+        {
+          "rule_id": "nrg-017",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L89",
+          "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-002",
+          "quote": "sha256:f4850f658535b1bbd217781e7fc77d195ba7637e963147bbd5c92fd77b9164f6",
+          "locator": "nrg.txt, text L55"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-003",
+          "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+          "locator": "nrg.txt, text L94"
+        },
+        {
+          "rule_id": "nrg-019",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L91",
+          "quote": "sha256:78e0ab86b15786d33ee5b5c800a02337e31a0fcfe54807217590dc782c96c69f"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrg-013",
+          "locator": "Modifications when treating clinically node positive cases, text L81",
+          "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrg-014",
+          "locator": "Modifications when treating clinically node positive cases, text L82",
+          "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+        }
+      ],
+      "scope": "protocol",
+      "labels": {
+        "negative": "Clinically negative nodes",
+        "positive": "Clinically positive nodes"
+      }
+    }
+  },
+  "anatomy": {
+    "iliac_artery_left": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_artery_left"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac artery mask on this side. Common, external and internal segments are not distinguished. Check for missing branches and excess length at both ends.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-003",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+          "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+        },
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        },
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        },
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "iliac_artery_right": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_artery_right"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac artery mask on this side. Common, external and internal segments are not distinguished. Check for missing branches and excess length at both ends.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-003",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+          "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+        },
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        },
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        },
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "iliac_vena_left": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_vena_left"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac vein mask on this side. Common, external and internal segments are not distinguished. Check for missing branches and excess length at both ends.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-003",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+          "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+        },
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        },
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        },
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "iliac_vena_right": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "iliac_vena_right"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "One iliac vein mask on this side. Common, external and internal segments are not distinguished. Check for missing branches and excess length at both ends.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-003",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+          "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+        },
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        },
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        },
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "bones": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_559_body_regions",
+        "roi": "bones"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Bone means the model’s bones region. Check individual bone margins for gaps.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        }
+      ]
+    },
+    "muscle": {
+      "source": {
+        "kind": "model",
+        "task": "cads_open_559_body_regions",
+        "roi": "muscle"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Muscle means the model’s muscle region. Check individual pelvic muscles and their margins for omissions.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        }
+      ]
+    },
+    "urinary_bladder": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Bladder means the urinary bladder mask. Check its boundary against the images because the atlas supplies no model definition.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        }
+      ]
+    },
+    "colon": {
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "colon"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "This mask covers the colon component of large bowel. Check remaining large bowel manually.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+        }
+      ]
+    },
+    "suspicious_nodes": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "SuspiciousNodes"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the clinician’s contour of clinically suspicious nodes for the prophylactic margin. The residual post-ADT boost has a separate definition.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-012",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L80",
+          "quote": "sha256:8fc0c76469bd6a131f6f154395f8ecfea377da4f6e5df43c4a017bf238ee42ba"
+        },
+        {
+          "rule_id": "nrg-013",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L81",
+          "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+        },
+        {
+          "rule_id": "nrg-014",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L82",
+          "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+        }
+      ]
+    },
+    "unmapped_bowel": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Check the full CTV for residual bone, muscle, bladder and small or large bowel outside the masks. Review each loop abutting vessels and any extensive pelvic small bowel. Prioritize normal tissue constraints. Only rarely restore bowel at the radiation oncologist’s discretion, for example beside an involved node or tumor extension.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+        }
+      ]
+    },
+    "unmapped_bone": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Check the full CTV for residual bone, muscle, bladder and small or large bowel outside the masks. Review each loop abutting vessels and any extensive pelvic small bowel. Prioritize normal tissue constraints. Only rarely restore bowel at the radiation oncologist’s discretion, for example beside an involved node or tumor extension.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+        }
+      ]
+    },
+    "unmapped_muscle": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Check the full CTV for residual bone, muscle, bladder and small or large bowel outside the masks. Review each loop abutting vessels and any extensive pelvic small bowel. Prioritize normal tissue constraints. Only rarely restore bowel at the radiation oncologist’s discretion, for example beside an involved node or tumor extension.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-016",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L88",
+          "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+        }
+      ]
+    },
+    "psoas_major_left": {
+      "source": {
+        "kind": "model",
+        "task": "abdominal_muscles",
+        "roi": "psoas_major_left"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Identify psoas major visually beside the vertebral body. No psoas contour is generated.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        }
+      ]
+    },
+    "psoas_major_right": {
+      "source": {
+        "kind": "model",
+        "task": "abdominal_muscles",
+        "roi": "psoas_major_right"
+      },
+      "required": false,
+      "definition_match": "approximation",
+      "definition_note": "Identify psoas major visually beside the vertebral body. No psoas contour is generated.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        }
+      ]
+    },
+    "aortic_bifurcation": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Start at the higher of the aortic bifurcation into common iliac arteries and the common iliac vein confluence with the inferior vena cava. L4-L5 is typical only.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        }
+      ]
+    },
+    "caval_confluence": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Start at the higher of the aortic bifurcation into common iliac arteries and the common iliac vein confluence with the inferior vena cava. L4-L5 is typical only.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+          "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+        }
+      ]
+    },
+    "vertebral_body": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Ensure posterior coverage between psoas major and the vertebral body.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        }
+      ]
+    },
+    "iliac_interspace": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Set the width of the interspace between external and internal iliac contours to approximately 1.5 to 3 cm according to anatomy.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-003",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+          "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+        }
+      ]
+    },
+    "prevertebral_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Include prevertebral, presacral and posterior mesorectal nodes to the bottom of S3. Use discretion with mesorectal coverage and prioritize normal tissue constraints.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-004",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L71",
+          "quote": "sha256:45b9619f42f7dce69ae12483dd846a31fadd180a6bf03935cbc13842749bd91c"
+        },
+        {
+          "rule_id": "nrg-021",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L93",
+          "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+        }
+      ]
+    },
+    "presacral_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Include prevertebral, presacral and posterior mesorectal nodes to the bottom of S3. Use discretion with mesorectal coverage and prioritize normal tissue constraints.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-004",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L71",
+          "quote": "sha256:45b9619f42f7dce69ae12483dd846a31fadd180a6bf03935cbc13842749bd91c"
+        },
+        {
+          "rule_id": "nrg-021",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L93",
+          "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+        }
+      ]
+    },
+    "posterior_mesorectal_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Include prevertebral, presacral and posterior mesorectal nodes to the bottom of S3. Use discretion with mesorectal coverage and prioritize normal tissue constraints.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-004",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L71",
+          "quote": "sha256:45b9619f42f7dce69ae12483dd846a31fadd180a6bf03935cbc13842749bd91c"
+        },
+        {
+          "rule_id": "nrg-021",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L93",
+          "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+        }
+      ]
+    },
+    "bottom_s3": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Include prevertebral, presacral and posterior mesorectal nodes to the bottom of S3. Use discretion with mesorectal coverage and prioritize normal tissue constraints.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-004",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L71",
+          "quote": "sha256:45b9619f42f7dce69ae12483dd846a31fadd180a6bf03935cbc13842749bd91c"
+        },
+        {
+          "rule_id": "nrg-021",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L93",
+          "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+        }
+      ]
+    },
+    "piriformis": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Extend the posterior CTV border from the internal iliac vessels to the anterior edge of piriformis after the course of the pudendal and inferior gluteal arteries.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        }
+      ]
+    },
+    "pudendal_artery": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Extend the posterior CTV border from the internal iliac vessels to the anterior edge of piriformis after the course of the pudendal and inferior gluteal arteries.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        }
+      ]
+    },
+    "inferior_gluteal_artery": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Extend the posterior CTV border from the internal iliac vessels to the anterior edge of piriformis after the course of the pudendal and inferior gluteal arteries.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-005",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+          "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+        }
+      ]
+    },
+    "inguinal_ligament": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Begin tapering external iliac nodes as the vessels cross beneath the inguinal ligament into the inguinal canal. Coronal images often show this transition best.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        }
+      ]
+    },
+    "inguinal_canal": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Begin tapering external iliac nodes as the vessels cross beneath the inguinal ligament into the inguinal canal. Coronal images often show this transition best.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-006",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+          "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+        }
+      ]
+    },
+    "acetabulum": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. The external iliac taper should typically finish where the vessels lie entirely lateral to the most medial aspect of the acetabulum. This level is near the mid-femoral head and fovea.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "mid_femoral_head": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. The external iliac taper should typically finish where the vessels lie entirely lateral to the most medial aspect of the acetabulum. This level is near the mid-femoral head and fovea.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "fovea": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. The external iliac taper should typically finish where the vessels lie entirely lateral to the most medial aspect of the acetabulum. This level is near the mid-femoral head and fovea.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-007",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+          "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+        }
+      ]
+    },
+    "obturator_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Extend obturator nodes to the posterior edge of obturator internus. The width can be between 1 and 2 cm.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-008",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L75",
+          "quote": "sha256:c026c63b999eb8b7033719d6b11a58267936155a38b956909fdc1316122da2d3"
+        }
+      ]
+    },
+    "obturator_internus": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Extend obturator nodes to the posterior edge of obturator internus. The width can be between 1 and 2 cm.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-008",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L75",
+          "quote": "sha256:c026c63b999eb8b7033719d6b11a58267936155a38b956909fdc1316122da2d3"
+        }
+      ]
+    },
+    "perirectal_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Reserve consideration of the larger perirectal contour for rare, highly selected advanced T4 lesions at the radiation oncologist’s discretion. Figure E2 illustrates some posterior perirectal nodes.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-021",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L93",
+          "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-007",
+          "quote": "sha256:aa5142ebee1203132cad10ff978a3e4d0751e7cb884d1d36a8580812e87069cb",
+          "locator": "nrg.txt, text L158"
+        },
+        {
+          "rule_id": "nrg-023",
+          "source_id": "pmid-32861817",
+          "locator": "Discussion, text L163",
+          "quote": "sha256:055a25804dc49ed8a261299d16f729206bb8af60a4e38ca0fe925f84199a729a"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-013",
+          "quote": "sha256:98cdf5fbd63cbb78910d7bf00d9d4e2d5c9055496b6f93dfbd502e7e49c30660",
+          "locator": "nrg2.txt, text L1"
+        }
+      ]
+    },
+    "seminal_vesicle_top": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Begin the obturator taper at the top of the seminal vesicles. Extend approximately 1 cm anterior to the anterior edge of obturator internus. MRI registration may help.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-009",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L76",
+          "quote": "sha256:2997e0aea8ac427fb9ea2e5ff8fbc25b60c2de2ff704fcac66ab7b67538d53a0"
+        }
+      ]
+    },
+    "prostate_sv_junction": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. End the obturator contours at the junction of the seminal vesicles with the prostate.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-010",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L77",
+          "quote": "sha256:b109396207a50b7bada4f40f54be4c06146fec1c3fc8e2cea03b87a75225043d"
+        }
+      ]
+    },
+    "bed_top": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Begin the obturator taper at the top of the postoperative bed. Extend approximately 1 cm anterior to the anterior edge of obturator internus. MRI registration may help.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-009",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L76",
+          "quote": "sha256:2997e0aea8ac427fb9ea2e5ff8fbc25b60c2de2ff704fcac66ab7b67538d53a0"
+        }
+      ]
+    },
+    "bed_midportion": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. End the obturator contours at approximately the midportion of the contoured postoperative CTV bed.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-010",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L77",
+          "quote": "sha256:b109396207a50b7bada4f40f54be4c06146fec1c3fc8e2cea03b87a75225043d"
+        }
+      ]
+    },
+    "surgical_clips": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Consider pathology and operative reports. Collaborate closely with urology and diagnostic radiology. Consider larger CTVs for pathologically involved nodes with extranodal extension. Identify clips and consider including them. Account for altered spread and consider wider coverage of uncertain postoperative changes. Register and use acquired PET or other advanced imaging.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-019",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L91",
+          "quote": "sha256:78e0ab86b15786d33ee5b5c800a02337e31a0fcfe54807217590dc782c96c69f"
+        }
+      ]
+    },
+    "postoperative_changes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Consider pathology and operative reports. Collaborate closely with urology and diagnostic radiology. Consider larger CTVs for pathologically involved nodes with extranodal extension. Identify clips and consider including them. Account for altered spread and consider wider coverage of uncertain postoperative changes. Register and use acquired PET or other advanced imaging.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-019",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L91",
+          "quote": "sha256:78e0ab86b15786d33ee5b5c800a02337e31a0fcfe54807217590dc782c96c69f"
+        }
+      ]
+    },
+    "extranodal_extension": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Consider pathology and operative reports. Collaborate closely with urology and diagnostic radiology. Consider larger CTVs for pathologically involved nodes with extranodal extension. Identify clips and consider including them. Account for altered spread and consider wider coverage of uncertain postoperative changes. Register and use acquired PET or other advanced imaging.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-019",
+          "source_id": "pmid-32861817",
+          "locator": "Overarching points, text L91",
+          "quote": "sha256:78e0ab86b15786d33ee5b5c800a02337e31a0fcfe54807217590dc782c96c69f"
+        }
+      ]
+    },
+    "residual_gross_nodes": {
+      "definition_match": "unavailable",
+      "definition_note": "Identify manually. Compare nodal volumes before and after androgen deprivation therapy (ADT). Use residual gross nodes after ADT for the primary boost. The atlas gives no substitute contour if post-ADT assessment is unavailable.",
+      "rule_refs": [
+        {
+          "rule_id": "nrg-014",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L82",
+          "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+        },
+        {
+          "rule_id": "nrg-014",
+          "source_id": "pmid-32861817",
+          "locator": "nrg.txt, text L85",
+          "quote": "sha256:97e10d2987c0ff5156698ec29f5bbdd6c0bf388898ef56a194864bac8a27b86e"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {
+    "bowel_loops": {
+      "name": "SmallBowelLoops",
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "small_bowel"
+      },
+      "required": true,
+      "definition_match": "approximation",
+      "definition_note": "Table 1 specifies small bowel loops. Verify the small bowel mask loop by loop.",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrgm-010",
+            "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+            "locator": "nrg.txt, text L164"
+          },
+          {
+            "rule_id": "nrg-001",
+            "source_id": "pmid-32861817",
+            "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+            "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+          },
+          {
+            "rule_id": "nrg-011",
+            "source_id": "pmid-32861817",
+            "locator": "Modifications when treating clinically node positive cases, text L78",
+            "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-004",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "locator": "nrg.txt, text L109"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-005",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "locator": "nrg.txt, text L126"
+        },
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrgm-006",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "locator": "nrg.txt, text L145"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "vessel_margin": {
+      "label": "margin around the iliac vessels",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 7
+      },
+      "qualifier": "approximate",
+      "clauses": [
+        "sha256:03c7eb33ccac4596406f9cc2f99b3dd48436960a8611fea6478d53c635e9e445"
+      ],
+      "rule_refs": [
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        }
+      ]
+    },
+    "node_margin": {
+      "label": "margin around suspicious nodes",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 7
+      },
+      "qualifier": "approximate",
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": [
+          "other_quantity",
+          "option_context"
+        ],
+        "note": "Check the approximate margin around suspicious nodes. Steps 1 to 10 refer to the volume that may change."
+      },
+      "clauses": [
+        "sha256:a8c6fbabd2ae946d01c95c138d576de188d2049b86bb58c1b488349e5f7c8fca"
+      ],
+      "rule_refs": [
+        {
+          "rule_id": "nrg-013",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L81",
+          "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+        }
+      ]
+    }
+  },
+  "volumes": [
+    {
+      "name": "CTV_Iliac",
+      "role": "Prophylactic pelvic nodes, starting with the iliac vessels",
+      "dicom_type": "CTV",
+      "include_when": {
+        "equals": {
+          "fact": "treat_pelvic_nodes",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrgm-010",
+            "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+            "locator": "nrg.txt, text L164"
+          },
+          {
+            "rule_id": "nrg-001",
+            "source_id": "pmid-32861817",
+            "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+            "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+          },
+          {
+            "rule_id": "nrg-011",
+            "source_id": "pmid-32861817",
+            "locator": "Modifications when treating clinically node positive cases, text L78",
+            "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+          }
+        ]
+      },
+      "part_of_target": {
+        "name": "Pelvic nodal CTV",
+        "with": [
+          "CTV_NodeMargin"
+        ]
+      },
+      "rule_refs": [
+        {
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+          "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+        },
+        {
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L78",
+          "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+        },
+        {
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817",
+          "locator": "Modifications when treating clinically node positive cases, text L79",
+          "quote": "sha256:11447f6a0e64685bf365352fc7eecd458f6c772801e1b1475d73aab9dca75802"
+        },
+        {
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817",
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+        }
+      ],
+      "steps": [
+        {
+          "id": "iliac_vessels",
+          "op": "union",
+          "inputs": [
+            "iliac_artery_left",
+            "iliac_artery_right",
+            "iliac_vena_left",
+            "iliac_vena_right"
+          ],
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            }
+          ]
+        },
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "iliac_vessels"
+          ],
+          "margin_mm": {
+            "parameter": "vessel_margin"
+          },
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            }
+          ]
+        },
+        {
+          "id": "exclude",
+          "op": "subtract",
+          "inputs": [
+            "margin",
+            "bones",
+            "muscle",
+            "urinary_bladder",
+            "bowel_loops",
+            "colon"
+          ],
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            },
+            {
+              "rule_id": "nrg-016",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L88",
+              "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+            },
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+              "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "rules_not_executed": [
+        {
+          "reason": "The expansion extends the selected margin (approximately 5 to 7 mm) above and below the ends of the vessel masks. Set the borders manually as in steps 1, 7 and 10 of the atlas. For step 1, start at the higher of the aortic bifurcation into common iliac arteries and the common iliac vein confluence with the inferior vena cava. L4-L5 is typical only.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-001",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L68",
+              "quote": "sha256:f9010cdd7a81855a931929a380b7882fd5c8b4b6431f85823d6c5d0562775d6b"
+            },
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            },
+            {
+              "rule_id": "nrg-007",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+              "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+            },
+            {
+              "rule_id": "nrg-010",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L77",
+              "quote": "sha256:b109396207a50b7bada4f40f54be4c06146fec1c3fc8e2cea03b87a75225043d"
+            }
+          ],
+          "anatomy": [
+            "aortic_bifurcation",
+            "caval_confluence"
+          ]
+        },
+        {
+          "reason": "Check full circumferential coverage of each iliac artery and vein. Correct missing or excess segments. Where clinically indicated, consider more generous margins, particularly 10 mm anterior to vessels.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            }
+          ],
+          "anatomy": [
+            "iliac_artery_left",
+            "iliac_artery_right",
+            "iliac_vena_left",
+            "iliac_vena_right"
+          ]
+        },
+        {
+          "reason": "Ensure posterior coverage between psoas major and the vertebral body.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            }
+          ],
+          "anatomy": [
+            "psoas_major_left",
+            "psoas_major_right",
+            "vertebral_body"
+          ]
+        },
+        {
+          "reason": "Set the width of the interspace between external and internal iliac contours to approximately 1.5 to 3 cm according to anatomy.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-003",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L70",
+              "quote": "sha256:b3c52bc3268a1389cdacd59a5402551bd89973033ac15b0e17a87b9f259dd872"
+            }
+          ],
+          "anatomy": [
+            "iliac_interspace"
+          ]
+        },
+        {
+          "reason": "Include the posterior mesorectal, presacral and prevertebral nodes down to the bottom of S3 (Fig. 3f).",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-004",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L71",
+              "quote": "sha256:45b9619f42f7dce69ae12483dd846a31fadd180a6bf03935cbc13842749bd91c"
+            }
+          ],
+          "anatomy": [
+            "prevertebral_nodes",
+            "presacral_nodes",
+            "posterior_mesorectal_nodes",
+            "bottom_s3"
+          ]
+        },
+        {
+          "reason": "Extend the posterior CTV border from the internal iliac vessels to the anterior edge of piriformis after the course of the pudendal and inferior gluteal arteries.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-005",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L72",
+              "quote": "sha256:25cff06c4054ef3ccf46cd81d5a52a13721aaa3e6028a187a7d0ae46ac73cd9a"
+            }
+          ],
+          "anatomy": [
+            "piriformis",
+            "pudendal_artery",
+            "inferior_gluteal_artery"
+          ]
+        },
+        {
+          "reason": "Begin tapering external iliac nodes as the vessels cross beneath the inguinal ligament into the inguinal canal. Coronal images often show this transition best.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-006",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L73",
+              "quote": "sha256:6a430ec606dafde0a7a24e815d205f021cf4b2046932072455febc0f1a9e2e74"
+            }
+          ],
+          "anatomy": [
+            "inguinal_ligament",
+            "inguinal_canal"
+          ]
+        },
+        {
+          "reason": "The external iliac taper should typically finish where the vessels lie entirely lateral to the most medial aspect of the acetabulum. This level is near the mid-femoral head and fovea.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-007",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L74",
+              "quote": "sha256:a503c8c1a35455aad30de53895c79f0f5ea333ca1acf60727790f4f8e2123370"
+            }
+          ],
+          "anatomy": [
+            "acetabulum",
+            "mid_femoral_head",
+            "fovea"
+          ]
+        },
+        {
+          "reason": "Extend obturator nodes to the posterior edge of obturator internus. The width can be between 1 and 2 cm.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-008",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L75",
+              "quote": "sha256:c026c63b999eb8b7033719d6b11a58267936155a38b956909fdc1316122da2d3"
+            }
+          ],
+          "anatomy": [
+            "obturator_nodes",
+            "obturator_internus"
+          ]
+        },
+        {
+          "reason": "Start tapering the obturator nodes at the top of the seminal vesicles, or at the top of the postoperative bed. Extend the contour approximately 1 cm anteriorly beyond the anterior edge of the obturator internus muscle (Fig. 3k–l). Registering an MRI can be useful in this area.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-009",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L76",
+              "quote": "sha256:2997e0aea8ac427fb9ea2e5ff8fbc25b60c2de2ff704fcac66ab7b67538d53a0"
+            }
+          ],
+          "anatomy": [
+            "obturator_internus",
+            "bed_top",
+            "seminal_vesicle_top"
+          ]
+        },
+        {
+          "reason": "The obturator nodes should end at the junction of the seminal vesicles with the prostate. After prostatectomy they should end at approximately the midportion of the contoured CTV bed (Fig. 3m).",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-010",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L77",
+              "quote": "sha256:b109396207a50b7bada4f40f54be4c06146fec1c3fc8e2cea03b87a75225043d"
+            }
+          ],
+          "anatomy": [
+            "bed_midportion",
+            "prostate_sv_junction"
+          ]
+        },
+        {
+          "reason": "For postoperative cases: Consider pathology and operative reports. Collaborate closely with urology and diagnostic radiology. Consider larger CTVs for pathologically involved nodes with extranodal extension. Identify clips and consider including them. Account for altered spread and consider wider coverage of uncertain postoperative changes. Register and use acquired PET or other advanced imaging.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-019",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L91",
+              "quote": "sha256:78e0ab86b15786d33ee5b5c800a02337e31a0fcfe54807217590dc782c96c69f"
+            }
+          ],
+          "anatomy": [
+            "surgical_clips",
+            "postoperative_changes",
+            "extranodal_extension"
+          ]
+        },
+        {
+          "reason": "Check the full CTV for residual bone, muscle, bladder and small or large bowel outside the masks. Review each loop abutting vessels and any extensive pelvic small bowel. Prioritize normal tissue constraints. Only rarely restore bowel at the radiation oncologist’s discretion, for example beside an involved node or tumor extension. The rectum is not subtracted.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            },
+            {
+              "rule_id": "nrg-016",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L88",
+              "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+            },
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+              "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+            }
+          ],
+          "anatomy": [
+            "bones",
+            "muscle",
+            "urinary_bladder",
+            "bowel_loops",
+            "colon",
+            "unmapped_bowel",
+            "unmapped_bone",
+            "unmapped_muscle"
+          ]
+        },
+        {
+          "reason": "Reserve consideration of the larger perirectal contour for rare, highly selected advanced T4 lesions at the radiation oncologist’s discretion. Figure E2 illustrates some posterior perirectal nodes. Use considerable discretion with mesorectal nodes and prioritize normal tissue constraints. Most of the group considered routine perirectal inclusion unnecessarily extensive.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-021",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L93",
+              "quote": "sha256:d1f7f188d890b088aa995a906ec89a670d7d2b8086483d5a35c463e70a5bcb73"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-007",
+              "quote": "sha256:aa5142ebee1203132cad10ff978a3e4d0751e7cb884d1d36a8580812e87069cb",
+              "locator": "nrg.txt, text L158"
+            },
+            {
+              "rule_id": "nrg-023",
+              "source_id": "pmid-32861817",
+              "locator": "Discussion, text L163",
+              "quote": "sha256:055a25804dc49ed8a261299d16f729206bb8af60a4e38ca0fe925f84199a729a"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-013",
+              "quote": "sha256:98cdf5fbd63cbb78910d7bf00d9d4e2d5c9055496b6f93dfbd502e7e49c30660",
+              "locator": "nrg2.txt, text L1"
+            },
+            {
+              "rule_id": "nrgm2-001",
+              "quote": "sha256:bd850e850dcac9a12b4b92268f5c8221ae6e8f9df56c58d99573e7ff2a3d6b3f",
+              "locator": "nrg.txt, text L163",
+              "source_id": "pmid-32861817"
+            }
+          ],
+          "anatomy": [
+            "perirectal_nodes"
+          ]
+        },
+        {
+          "reason": "Review all available relevant scans, including PET and MRI. Review advanced molecular imaging with nuclear medicine when available. Incorporate oncologic information, comorbidities and medical history. Adjust coverage to the case.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-015",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L87",
+              "quote": "sha256:a65094b4af0b3b6508f01fdd648c7bc99417ddf7c67455eb3154ae65471bb1b7"
+            },
+            {
+              "rule_id": "nrg-020",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L92",
+              "quote": "sha256:80f746a4e9c898a2cef50609ff1d1ef29a2bf32cb01d2065ba56f3360069f347"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-008",
+              "quote": "sha256:913ea276fff4df84ceff1c6acc520a49337da58875c5437c792d17b3bb6d9f6b",
+              "locator": "nrg.txt, text L162"
+            },
+            {
+              "rule_id": "nrg-022",
+              "source_id": "pmid-32861817",
+              "locator": "Discussion, text L162",
+              "quote": "sha256:6147ac6eb4bb965d7218adc66f3376ee00e8fbc424a8b41f8c0b800e9d79406a"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-009",
+              "quote": "sha256:0e4b4499aee405f8ef9c629b3f55bd9705a8d24de6c49de92e4944dfdeec4512",
+              "locator": "nrg.txt, text L163"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CTV_NodeMargin",
+      "role": "Prophylactic coverage around clinically suspicious nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "treat_pelvic_nodes",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-32861817",
+                "rule_id": "nrgm-010",
+                "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+                "locator": "nrg.txt, text L164"
+              },
+              {
+                "rule_id": "nrg-001",
+                "source_id": "pmid-32861817",
+                "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+                "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+              },
+              {
+                "rule_id": "nrg-011",
+                "source_id": "pmid-32861817",
+                "locator": "Modifications when treating clinically node positive cases, text L78",
+                "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "clinical_pelvic_nodes",
+              "value": "positive"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-32861817",
+                "rule_id": "nrg-013",
+                "locator": "Modifications when treating clinically node positive cases, text L81",
+                "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrgm-010",
+            "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+            "locator": "nrg.txt, text L164"
+          },
+          {
+            "rule_id": "nrg-001",
+            "source_id": "pmid-32861817",
+            "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+            "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+          },
+          {
+            "rule_id": "nrg-011",
+            "source_id": "pmid-32861817",
+            "locator": "Modifications when treating clinically node positive cases, text L78",
+            "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+          },
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrg-013",
+            "locator": "Modifications when treating clinically node positive cases, text L81",
+            "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "suspicious_nodes"
+          ],
+          "margin_mm": {
+            "parameter": "node_margin"
+          },
+          "rule_refs": [
+            {
+              "rule_id": "nrg-013",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L81",
+              "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+            }
+          ]
+        },
+        {
+          "id": "exclude",
+          "op": "subtract",
+          "inputs": [
+            "margin",
+            "bones",
+            "muscle",
+            "urinary_bladder",
+            "bowel_loops",
+            "colon"
+          ],
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            },
+            {
+              "rule_id": "nrg-016",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L88",
+              "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+            },
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+              "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+            }
+          ]
+        },
+        {
+          "id": "retain_nodes",
+          "op": "union",
+          "inputs": [
+            "exclude",
+            "suspicious_nodes"
+          ],
+          "rule_refs": [
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrg-012",
+              "locator": "Modifications when treating clinically node positive cases, text L80",
+              "quote": "sha256:8fc0c76469bd6a131f6f154395f8ecfea377da4f6e5df43c4a017bf238ee42ba"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrg-013",
+              "locator": "Modifications when treating clinically node positive cases, text L81",
+              "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+            }
+          ]
+        }
+      ],
+      "constructibility": "partial",
+      "part_of_target": {
+        "name": "Pelvic nodal CTV",
+        "with": [
+          "CTV_Iliac"
+        ]
+      },
+      "rules_not_executed": [
+        {
+          "reason": "Use Figure 1 to identify suspicious nodes. Consider all for diagnostic radiology review and contour as appropriate. Adjust prophylactic coverage from steps 1 to 10 of the atlas to include the selected margin around suspicious nodes. Check the approximately 5 to 7 mm margin. Review any overlap of the supplied contour with excluded masks. The supplied nodes are retained. An adjacent involved node is one reason to consider bowel inclusion at the radiation oncologist’s discretion.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-011",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L78",
+              "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+            },
+            {
+              "rule_id": "nrg-011",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L79",
+              "quote": "sha256:11447f6a0e64685bf365352fc7eecd458f6c772801e1b1475d73aab9dca75802"
+            },
+            {
+              "rule_id": "nrg-012",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L80",
+              "quote": "sha256:8fc0c76469bd6a131f6f154395f8ecfea377da4f6e5df43c4a017bf238ee42ba"
+            },
+            {
+              "rule_id": "nrg-013",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L81",
+              "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrg-016",
+              "locator": "Overarching points, text L90",
+              "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+            }
+          ],
+          "anatomy": [
+            "suspicious_nodes"
+          ]
+        },
+        {
+          "reason": "Check the full CTV for residual bone, muscle, bladder and small or large bowel outside the masks. Review each loop abutting vessels and any extensive pelvic small bowel. Prioritize normal tissue constraints. Only rarely restore bowel at the radiation oncologist’s discretion, for example beside an involved node or tumor extension. The rectum is not subtracted.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+              "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1"
+            },
+            {
+              "rule_id": "nrg-016",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L88",
+              "quote": "sha256:8c0b305844ea2513ba4388383c0cfe51988837ad39af39ef64b45488e2e439d5"
+            },
+            {
+              "rule_id": "nrg-002",
+              "source_id": "pmid-32861817",
+              "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+              "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4"
+            }
+          ],
+          "anatomy": [
+            "bones",
+            "muscle",
+            "urinary_bladder",
+            "bowel_loops",
+            "colon",
+            "unmapped_bowel",
+            "unmapped_bone",
+            "unmapped_muscle"
+          ]
+        },
+        {
+          "reason": "Figure 1, mesorectal and presacral nodes. Review CT/MRI size (short axis > 4 mm) and morphology (irregular border and/or heterogeneous morphology, only for nodes > 3 mm on MRI). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-019",
+              "quote": "sha256:1302e0664fb76e7b85d61401622a59915c7cbc14e3749f3f69d42d4a1eb0fb14",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-020",
+              "quote": "sha256:7a9c116a585e33490731bb883f973cd096f61060e4ef52937e0c1e5e5372bb3b",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-021",
+              "quote": "sha256:139abac8cd459dd431eb04f02d9ea01a26574349f59b72e40d5d69eaad7dd67f",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-022",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-023",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L2"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, internal iliac and obturator nodes. Review CT/MRI size (short axis > 7 mm) and morphology (irregular border and/or heterogeneous morphology). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-024",
+              "quote": "sha256:c6ca1817827547c1c600b61234718fb11ffc4ffba46329801630fbb64c948a64",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-025",
+              "quote": "sha256:3d987467b4e888888fc65345941fbdb8b64d8c63df2f1ff93d26e98d2c6a6287",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-026",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-027",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-028",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, common iliac and external iliac nodes. Review CT/MRI size (short axis > 8 mm) and morphology (irregular border and/or heterogeneous morphology). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-029",
+              "quote": "sha256:98f5d128e6de612a468b04364c846ae2d26758d97a6c288e1c2792685adba081",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-030",
+              "quote": "sha256:c881040de5f12192de798cca39262cb0427830c6961d3ec883be43f851a88ba2",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-031",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-032",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-033",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L4"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, Inguinal. Review CT/MRI size (Short axis > 8 mm) and morphology (Irregular Border and/or heterogenous morphology). Review PSMA PET (Asymmetric uptake that is greater than liver) and fluciclovine PET (Asymmetric uptake greater than BM).",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-034",
+              "quote": "sha256:8d8b4f1ff3dbe9169b77cbdc2e8313a0ad062c90eae16d8be8531a030168c6f9",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-035",
+              "quote": "sha256:c881040de5f12192de798cca39262cb0427830c6961d3ec883be43f851a88ba2",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-036",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-037",
+              "quote": "sha256:734abd94618c2fffb833b68d7eae8000fc9bc54b24d1c6207fa5135670583c8e",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-038",
+              "quote": "sha256:6df07150003fdef8aa86ecc160d65c5ae965eae543d3b5ade3042bc7e46fe785",
+              "locator": "nrg3.txt, text L5"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrg-013",
+          "locator": "Modifications when treating clinically node positive cases, text L81",
+          "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194"
+        }
+      ]
+    },
+    {
+      "name": "Boost_Nodes",
+      "role": "Primary nodal boost requiring clinical delineation",
+      "dicom_type": "GTV",
+      "include_when": {
+        "all": [
+          {
+            "equals": {
+              "fact": "treat_pelvic_nodes",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-32861817",
+                "rule_id": "nrgm-010",
+                "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+                "locator": "nrg.txt, text L164"
+              },
+              {
+                "rule_id": "nrg-001",
+                "source_id": "pmid-32861817",
+                "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+                "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+              },
+              {
+                "rule_id": "nrg-011",
+                "source_id": "pmid-32861817",
+                "locator": "Modifications when treating clinically node positive cases, text L78",
+                "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "clinical_pelvic_nodes",
+              "value": "positive"
+            },
+            "rule_refs": [
+              {
+                "source_id": "pmid-32861817",
+                "rule_id": "nrg-014",
+                "locator": "Modifications when treating clinically node positive cases, text L82",
+                "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrgm-010",
+            "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+            "locator": "nrg.txt, text L164"
+          },
+          {
+            "rule_id": "nrg-001",
+            "source_id": "pmid-32861817",
+            "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+            "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9"
+          },
+          {
+            "rule_id": "nrg-011",
+            "source_id": "pmid-32861817",
+            "locator": "Modifications when treating clinically node positive cases, text L78",
+            "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24"
+          },
+          {
+            "source_id": "pmid-32861817",
+            "rule_id": "nrg-014",
+            "locator": "Modifications when treating clinically node positive cases, text L82",
+            "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+          }
+        ]
+      },
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Compare nodal volumes before and after androgen deprivation therapy (ADT). Use residual gross nodes after ADT for the primary boost. The atlas gives no substitute contour if post-ADT assessment is unavailable.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-014",
+              "source_id": "pmid-32861817",
+              "locator": "Modifications when treating clinically node positive cases, text L82",
+              "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+            },
+            {
+              "rule_id": "nrg-014",
+              "source_id": "pmid-32861817",
+              "locator": "nrg.txt, text L85",
+              "quote": "sha256:97e10d2987c0ff5156698ec29f5bbdd6c0bf388898ef56a194864bac8a27b86e"
+            }
+          ],
+          "anatomy": [
+            "residual_gross_nodes"
+          ]
+        },
+        {
+          "reason": "Discuss the Figure 1 criteria with diagnostic radiology and nuclear medicine. Review suspicious simulation findings with diagnostic radiology. The radiation oncologist may include these nodes in a boost.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, mesorectal and presacral nodes. Review CT/MRI size (short axis > 4 mm) and morphology (irregular border and/or heterogeneous morphology, only for nodes > 3 mm on MRI). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-019",
+              "quote": "sha256:1302e0664fb76e7b85d61401622a59915c7cbc14e3749f3f69d42d4a1eb0fb14",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-020",
+              "quote": "sha256:7a9c116a585e33490731bb883f973cd096f61060e4ef52937e0c1e5e5372bb3b",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-021",
+              "quote": "sha256:139abac8cd459dd431eb04f02d9ea01a26574349f59b72e40d5d69eaad7dd67f",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-022",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L2"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-023",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L2"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, internal iliac and obturator nodes. Review CT/MRI size (short axis > 7 mm) and morphology (irregular border and/or heterogeneous morphology). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-024",
+              "quote": "sha256:c6ca1817827547c1c600b61234718fb11ffc4ffba46329801630fbb64c948a64",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-025",
+              "quote": "sha256:3d987467b4e888888fc65345941fbdb8b64d8c63df2f1ff93d26e98d2c6a6287",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-026",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-027",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L3"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-028",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L3"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, common iliac and external iliac nodes. Review CT/MRI size (short axis > 8 mm) and morphology (irregular border and/or heterogeneous morphology). Review PSMA PET (uptake greater than blood pool). Review fluciclovine PET. Its criterion is uptake greater than bone marrow (BM) for nodes > 1 cm and greater than blood pool for nodes < 1 cm. The fluciclovine criteria leave exactly 1 cm unspecified.",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-029",
+              "quote": "sha256:98f5d128e6de612a468b04364c846ae2d26758d97a6c288e1c2792685adba081",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-030",
+              "quote": "sha256:c881040de5f12192de798cca39262cb0427830c6961d3ec883be43f851a88ba2",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-031",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-032",
+              "quote": "sha256:f1f4e45ad22cedec8f7b14c00a79ca920738e4b6154a77732cbe24b918e1e2f8",
+              "locator": "nrg3.txt, text L4"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-033",
+              "quote": "sha256:d919979dbda32336c398d7469ad7fe4fc303679948c976a0ba30ecbeeaa5d489",
+              "locator": "nrg3.txt, text L4"
+            }
+          ]
+        },
+        {
+          "reason": "Figure 1, Inguinal. Review CT/MRI size (Short axis > 8 mm) and morphology (Irregular Border and/or heterogenous morphology). Review PSMA PET (Asymmetric uptake that is greater than liver) and fluciclovine PET (Asymmetric uptake greater than BM).",
+          "rule_refs": [
+            {
+              "rule_id": "nrg-017",
+              "source_id": "pmid-32861817",
+              "locator": "Overarching points, text L89",
+              "quote": "sha256:8ec1640c8f422a8210700dd1e23970c52873fd6a4b486c338b090c86af176013"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-003",
+              "quote": "sha256:6436d71e5eddc3db91a18e566f85d94f153170909d7ff2ed3e38edf3a87fe050",
+              "locator": "nrg.txt, text L94"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-014",
+              "quote": "sha256:3c05f7f43e1288cc20917f24322b33746d6515edc883eaff982a0c4835862ab1",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-015",
+              "quote": "sha256:7b6aff6f7103a72b8ebd1c1423b35bddcd60c27fa049259b6e1f5461ba4a9d73",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-016",
+              "quote": "sha256:c9f5fe614470cd88205ce36a63dc7226f6e781c924974e0039a5c5c5eea6b5aa",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-017",
+              "quote": "sha256:3b2ed2be6fee021a229a928555f4f3f25413039a4e9bbe782c9cda4d7a0857df",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-018",
+              "quote": "sha256:32af2846ff0a1bfc4a6aa86e0a47fff6da051dd3626e044f632f69a86d18c577",
+              "locator": "nrg3.txt, text L1"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-034",
+              "quote": "sha256:8d8b4f1ff3dbe9169b77cbdc2e8313a0ad062c90eae16d8be8531a030168c6f9",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-035",
+              "quote": "sha256:c881040de5f12192de798cca39262cb0427830c6961d3ec883be43f851a88ba2",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-036",
+              "quote": "sha256:77cd07b6396ae771d0b7428cc925afbd808fbcfd54764b2484b94286fc082ed2",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-037",
+              "quote": "sha256:734abd94618c2fffb833b68d7eae8000fc9bc54b24d1c6207fa5135670583c8e",
+              "locator": "nrg3.txt, text L5"
+            },
+            {
+              "source_id": "pmid-32861817",
+              "rule_id": "nrgm-038",
+              "quote": "sha256:6df07150003fdef8aa86ecc160d65c5ae965eae543d3b5ade3042bc7e46fe785",
+              "locator": "nrg3.txt, text L5"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-32861817",
+          "rule_id": "nrg-014",
+          "locator": "Modifications when treating clinically node positive cases, text L82",
+          "quote": "sha256:5a1e4fb63ff8125410a8160f81ea69335a0b6013b1c1fa20c3477c6307cad8c7"
+        }
+      ]
+    }
+  ],
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ]
+}

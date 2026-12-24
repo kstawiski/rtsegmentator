@@ -1,0 +1,16 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. Positive nodes are present. The team plans a boost to them.",
+  "expected": {
+    "nodal_or_deposit_disease": true,
+    "nodal_boost_planned": true
+  },
+  "evidence": {
+    "nodal_or_deposit_disease": [
+      "Positive nodes are present."
+    ],
+    "nodal_boost_planned": [
+      "The team plans a boost to them."
+    ]
+  }
+}

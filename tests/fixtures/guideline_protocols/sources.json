@@ -1,0 +1,72 @@
+[
+  {
+    "id": "synthetic-old",
+    "title": "Synthetic reference 1",
+    "first_author": null,
+    "issuing_body": null,
+    "journal": "Synthetic",
+    "year": 2001,
+    "doi": "10.0000/synthetic-1",
+    "pmid": "900000001",
+    "pmcid": null,
+    "document_type": "guideline",
+    "topics": [
+      "synthetic-topic"
+    ],
+    "status": "superseded",
+    "status_reason": "Synthetic test",
+    "supersedes": [],
+    "superseded_by": [
+      "synthetic-new"
+    ],
+    "corrections": [],
+    "added_on": "2005-01-01",
+    "checked_on": "2005-01-01"
+  },
+  {
+    "id": "synthetic-new",
+    "title": "Synthetic reference 2",
+    "first_author": null,
+    "issuing_body": null,
+    "journal": "Synthetic",
+    "year": 2002,
+    "doi": "10.0000/synthetic-2",
+    "pmid": "900000002",
+    "pmcid": null,
+    "document_type": "guideline",
+    "topics": [
+      "synthetic-topic"
+    ],
+    "status": "current",
+    "status_reason": "Synthetic test",
+    "supersedes": [
+      "synthetic-old"
+    ],
+    "superseded_by": [],
+    "corrections": [],
+    "added_on": "2005-01-01",
+    "checked_on": "2005-01-01"
+  },
+  {
+    "id": "synthetic-pending",
+    "title": "Synthetic reference 3",
+    "first_author": null,
+    "issuing_body": null,
+    "journal": "Synthetic",
+    "year": 2003,
+    "doi": "10.0000/synthetic-3",
+    "pmid": "900000003",
+    "pmcid": null,
+    "document_type": "guideline",
+    "topics": [
+      "synthetic-topic"
+    ],
+    "status": "candidate",
+    "status_reason": "Synthetic test",
+    "supersedes": [],
+    "superseded_by": [],
+    "corrections": [],
+    "added_on": "2005-01-01",
+    "checked_on": "2005-01-01"
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "file": "tech2.txt",
+  "source_id": "pmid-41662929",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Supplement B, Mandatory and Recommended/Optional OAR list"
+    },
+    {
+      "line": 2,
+      "label": "Supplement B, Definitions"
+    },
+    {
+      "line": 6,
+      "label": "Supplement B, Voting after first round (complete chart)"
+    },
+    {
+      "line": 9,
+      "label": "Supplement B, Organ-by-organ voting breakdown"
+    },
+    {
+      "line": 58,
+      "label": "Supplement B, Results Summed"
+    },
+    {
+      "line": 62,
+      "label": "Supplement B, Mandatory and Recommended/Optional OAR list"
+    },
+    {
+      "line": 63,
+      "label": "Supplement B, Definitions"
+    },
+    {
+      "line": 67,
+      "label": "Supplement B, Voting after second round (complete chart)"
+    },
+    {
+      "line": 70,
+      "label": "Supplement B, Organ-by-organ voting breakdown"
+    },
+    {
+      "line": 108,
+      "label": "Supplement B, Results Summed (post-meeting)"
+    }
+  ],
+  "notes": [
+    "This file is a supplement of the same guideline (source_id pmid-41662929): the organ-at-risk voting chart cited in the main text as Supplement B. It has no caption or table number, so labels are the supplement's own headings; its title line is Mandatory and Recommended/Optional OAR list.",
+    "The supplement repeats its title and Definitions block after the first-round summary (lines 62-66); the second block heads the second-round voting.",
+    "Colons ending the printed headings are dropped from the labels.",
+    "Manager: labels prefixed with Supplement B, the name the main text gives this chart (tech.txt line 63)."
+  ]
+}

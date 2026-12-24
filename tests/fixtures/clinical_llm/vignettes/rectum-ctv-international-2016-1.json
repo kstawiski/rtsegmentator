@@ -1,0 +1,29 @@
+{
+  "protocol_id": "rectum-ctv-international-2016",
+  "text": "Case review. No anal canal infiltration. Inguinal nodes are negative.",
+  "expected": {
+    "ct4": null,
+    "abdominal_positive": null,
+    "mesorectal_n2": null,
+    "posterior_positive": null,
+    "anterior_positive": null,
+    "lower_vagina": null,
+    "inguinal_positive": false,
+    "anal_canal": false,
+    "external_sphincter": null,
+    "massive_extension": null,
+    "direct_irf": null,
+    "superficial_apr": null,
+    "sphincter_infiltration": null,
+    "anterior_organ": null,
+    "extramesorectal_node": null
+  },
+  "evidence": {
+    "inguinal_positive": [
+      "Inguinal nodes are negative."
+    ],
+    "anal_canal": [
+      "No anal canal infiltration."
+    ]
+  }
+}

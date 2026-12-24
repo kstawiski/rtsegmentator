@@ -1,6 +1,6 @@
 # Deployment
 
-The supported examples are a single GPU container and a portal connected to an SSH GPU worker. Keep uploads and outputs on controlled storage. Put the portal behind authenticated TLS; the code has no user authentication or API-key enforcement.
+The supported examples are a single GPU container and a portal connected to an SSH GPU worker. Keep uploads and outputs on controlled storage. Put the portal behind authenticated TLS; the code has no user authentication or API-key enforcement. Only the settings on the Admin page need a password.
 
 ## Single host with local GPU
 
@@ -16,6 +16,12 @@ curl -fsS http://localhost:8080/api/v1/models
 ```
 
 The source Dockerfile is a generic CUDA image, not an export of a site-specific production image. The image installs the GL/X11/glib runtime libraries required by OpenCV and checks `cv2` and `rt_utils` imports during the build. Check the built image's drivers and model runtimes before use. See the model ledger for retained input and licensing restrictions.
+
+## TLS proxy
+
+The Compose file publishes port 8080 on `127.0.0.1`, so only the host itself can connect. If the proxy runs on another machine, set `PORTAL_BIND` to the host address that the proxy uses, and let only the proxy reach that port.
+
+The proxy must send `X-Forwarded-For` and `X-Forwarded-Proto`. The portal accepts them only from the addresses in `FORWARDED_ALLOW_IPS`, by default `127.0.0.1`. If the proxy runs in another container or on another host, set this variable to the address from which the proxy connects to the portal. For a proxy on the Docker host and the portal in Compose, this is the gateway address of the Compose network. Separate several addresses or networks with commas. List only proxies, because a listed client can claim any address. Without the right address the administrator's cookie lacks the `Secure` attribute, and all users share one limit for wrong passwords.
 
 ## Portal and SSH GPU worker
 
@@ -47,7 +53,7 @@ REMOTE_RUNTIME_ROOT=/runtimes
 PORTAL_DATA=/data
 ```
 
-Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8080 --workers 1`. Generic systemd and Supervisor examples are in `dicom-rt-portal.service` and `deploy/`. The worker receives only the selected series and required paired inputs/prompts. Configure writable scratch storage on the worker. Whole-job SSH mode and per-task SSH routing explicitly pass `REMOTE_SCRATCH_ROOT` as `RTSEG_SCRATCH_ROOT`, `REMOTE_NV_REASON_CT_CACHE` as `RTSEG_NV_REASON_CT_CACHE`, and `REMOTE_TOTALSEG_WEIGHTS_PATH` as `TOTALSEG_WEIGHTS_PATH` when set. They also pass application/model/runtime roots and the coverage mode. These settings do not require SSH `AcceptEnv`.
+Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8080 --workers 1`. Generic systemd and Supervisor examples are in `dicom-rt-portal.service` and `deploy/`. The container and these examples keep new files unreadable for other accounts on the host; if you start uvicorn yourself, run `umask 077` first. The worker receives only the selected series and required paired inputs/prompts. Configure writable scratch storage on the worker. Whole-job SSH mode and per-task SSH routing explicitly pass `REMOTE_SCRATCH_ROOT` as `RTSEG_SCRATCH_ROOT`, `REMOTE_NV_REASON_CT_CACHE` as `RTSEG_NV_REASON_CT_CACHE`, and `REMOTE_TOTALSEG_WEIGHTS_PATH` as `TOTALSEG_WEIGHTS_PATH` when set. They also pass application/model/runtime roots and the coverage mode. These settings do not require SSH `AcceptEnv`.
 
 ## Configuration
 
@@ -55,6 +61,11 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 |---|---|
 | `WORKER_MODE` | Public default `local`; also accepts `ssh`, `colab`, `auto` |
 | `PORTAL_DATA` | Job/upload root; default `data` beside `app.py`, container `/data` |
+| `PORTAL_BIND` | Host address on which `compose.yaml` publishes port 8080; default `127.0.0.1` |
+| `FORWARDED_ALLOW_IPS` | Addresses of proxies whose forwarded headers the portal accepts; default `127.0.0.1`. See [TLS proxy](#tls-proxy) |
+| `PORTAL_CONFIG_DIR` | Folder of its own for the administrator password hash and the language model settings; default `<PORTAL_DATA>/.config`. Use a local disk if the data folder is a network share that ignores file permissions. In a container, mount the folder so that the settings survive a new container |
+| `GUIDELINE_QUOTES_DIR` | Folder with your own [guideline quotation files](guideline-protocols.md#private-quotation-texts); default `guidelines/quotes`. The portal works without them |
+| `TARGET_SHOW_QUOTES` | `1` shows these quotations on the Targets tab and in downloads; default `0` |
 | `RTSEG_APP_ROOT` | Runner scripts and catalogs; defaults to the script directory, examples `/app` |
 | `RTSEG_MODEL_ROOT` | Model assets; default `/models` |
 | `RTSEG_RUNTIME_ROOT` | Isolated runtimes; runner fallback is the model root, examples explicitly `/runtimes` |
@@ -66,16 +77,41 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 | `TASK_TIME_LIMIT_SECONDS` | Local/SSH task time limit, default 43200 |
 | `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45 |
 | `MAX_UPLOAD_BYTES` | Upload limit, default 8589934592 bytes |
-| `RETENTION_HOURS` | Job/upload retention, default 24 |
+| `RETENTION_HOURS` | Job/upload retention, default 24. Retention leaves other folders in `PORTAL_DATA` alone |
 | `RTSEG_ORIENTATION_VALIDATION` | Portal fallback marker directory; default `<RTSEG_MODEL_ROOT>/orientation-validation` |
 | `RTSEG_CERR_MODERN_PYTHON` | Optional override of `<RTSEG_RUNTIME_ROOT>/envs/segmentation-modern/bin/python` |
 | `RTSEG_CERR_PROSTATE_PYTHON` | Optional override of `<RTSEG_MODEL_ROOT>/runtime-homes/cerr/env6-prostate/bin/python` |
 
+The [target settings](guideline-targets.md#configuration) limit guideline target builds and choose their Python environment. The [language model variables](language-model-layer.md#endpoint-and-data) apply until an administrator saves settings on the Admin page.
+
 Check the actual catalog after deployment. A source manifest or historical validation record does not install a model, enable it, or establish clinical suitability.
+
+## First administrator password
+
+The Admin page holds the language model settings. Set its first password on the portal server, because the browser cannot set it. In the portal program folder, use the account and the Python that run the portal:
+
+```bash
+python portal_llm.py set-admin-password --data /data
+```
+
+Replace `/data` with the `PORTAL_DATA` folder. If the portal runs with `PORTAL_CONFIG_DIR`, give that folder with `--config-dir` instead of `--data`. With the Compose file, run:
+
+```bash
+docker compose exec rtsegmentator /opt/rtsegmentator/venv/bin/python portal_llm.py set-admin-password
+```
+
+The command asks for the password twice. The password needs at least 12 characters. The portal does not need a restart. See [Language model and Admin page](language-model-layer.md#portal-administration).
 
 ## Updates and rollback
 
 Keep the preceding image and configuration until the replacement passes import, health, upload and synthetic geometry checks. Wait for active jobs and uploads to finish before recreation. Retain model/runtime checksums separately. If startup or verification fails, restore the previous image/configuration and inspect retained job state. Do not overwrite the model bundle while a job is using it.
+
+### From 1.0.0 to 1.1.0
+
+- Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb` and `biomedparse_prompted` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again. [BiomedParse](BIOMEDPARSE.md) gives the acceptance command. [GTRC-Net](GTRC_NET.md) describes what the acceptance must show, but the repository contains no script for it.
+- `compose.yaml` publishes port 8080 only on `127.0.0.1` of the host. If other machines connected to the container directly, set `PORTAL_BIND` and put an authenticated [TLS proxy](#tls-proxy) in front.
+- Target builds run on the portal host. If the portal was installed from `requirements.txt` alone, for example with an SSH worker, add the [packages of the builder](guideline-targets.md#configuration).
+- If you store guideline quotations, replace the files together with the protocols. A file that does not match the installed protocol stops the guideline functions.
 
 ## Selected tasks on a separate SSH GPU
 
@@ -83,7 +119,7 @@ For a local portal whose GPU cannot run NV-Reason-CT, retain `WORKER_MODE=local`
 
 Use the existing `SEGMENTATION_WORKER`, `REMOTE_JOB_ROOT`, `REMOTE_PYTHON`, `REMOTE_RUNNER`, `REMOTE_APP_ROOT`, `REMOTE_MODEL_ROOT` and `REMOTE_RUNTIME_ROOT` settings above. Install the same application version and the isolated report runtime on the worker. Configure writable scratch with `REMOTE_SCRATCH_ROOT=/scratch`, an optional persistent cache with `REMOTE_NV_REASON_CT_CACHE=/scratch/nv-reason-ct-cache`, and, if needed, `REMOTE_TOTALSEG_WEIGHTS_PATH` for the worker's existing coverage weights. `RTSEG_NV_REASON_CT_COVERAGE_MODE` is forwarded explicitly over SSH. Other worker runtime configuration belongs in the worker environment.
 
-The report transfer includes selected `input/`, paired `input_ct/` and `prompt.json` when present, plus finished RTSTRUCTs. Retrieval copies `output/report/` only for a routed report, then removes the remote job directory. Other routed tasks retrieve their named RTSTRUCT. Whole SSH jobs retrieve the complete output directory. The existing task time limit and remote runner stop apply; failed retrieval retains remote results for recovery. Local contour files survive report failure and retry.
+The report transfer includes selected `input/`, paired `input_ct/` and `prompt.json` when present, plus finished RTSTRUCTs. Retrieval copies `output/report/` only for a routed report, then removes the remote job directory. Other routed tasks retrieve their named RTSTRUCT. Whole SSH jobs retrieve the complete output directory. The existing task time limit and remote runner stop apply; failed retrieval retains remote results for recovery. Files are copied into a hidden folder first and get their final names only after the whole copy succeeded. A routed task that finished on the worker without a result to copy fails, and its remote directory stays until the job is deleted or runs again. Local contour files survive report failure and retry.
 
 Remote preflight runs during catalog refresh and is cached with the catalog. Local markers cannot enable a remote task. A failed remote check disables only routed tasks. Health reports remote reachability separately. Install and verify the remote report acceptance marker for the selected coverage mode before enabling the task.
 

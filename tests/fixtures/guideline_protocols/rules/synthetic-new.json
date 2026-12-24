@@ -1,0 +1,15 @@
+[
+  {
+    "rule_id": "new-pattern",
+    "instruction": {"quote": "Include  red  samples  or  marked  circles.", "locator": "Test pattern"}
+  },
+  {"rule_id": "new-grow", "instruction": {"quote": "Expand  by  1  mm  or  2  mm.", "locator": "Test grow"}},
+  {"rule_id": "new-choice", "instruction": {"quote": "Contract  by  0  mm  or  1  mm.", "locator": "Test choice"}},
+  {"rule_id": "new-adjust", "instruction": {"quote": "Expand  by  2  to  4  mm.", "locator": "Test adjust"}},
+  {"rule_id": "new-seed", "instruction": {"quote": "Use  the  solid  shape.", "locator": "Test seed"}},
+  {"rule_id": "base", "instruction": {"quote": "Always include the test shape.", "locator": "Test base"}},
+  {"rule_id": "dot", "instruction": {"quote": "Mark the missing dot manually.", "locator": "Test dot"}},
+  {"rule_id": "on", "instruction": {"quote": "When the switch is on, expand by 0.15 cm.", "locator": "Test on"}},
+  {"rule_id": "off", "instruction": {"quote": "When the switch is off, expand by 0.25 cm.", "locator": "Test off"}},
+  {"rule_id": "sample", "instruction": {"quote": "Copy the sample when the switch is on.", "locator": "Test sample"}}
+]

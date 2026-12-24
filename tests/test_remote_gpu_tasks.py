@@ -2,12 +2,19 @@
 import json
 import shlex
 import subprocess
+import sys
+import tarfile
+import threading
+import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
 from nv_reason_ct_report import TASK, write_report
+
+ROOT = Path(__file__).parents[1]
 
 
 def job_at(portal, models):
@@ -68,7 +75,8 @@ def test_transfer_and_task_scoped_retrieval_cleanup(portal, monkeypatch):
     tar = next(c for c in calls if c[0] == 'tar')
     assert tar[5:] == portal.worker_archive_members(job, [TASK])
     retrieval = next(i for i,c in enumerate(calls) if c[0] == 'scp')
-    cleanup = next(i for i,c in enumerate(calls) if c[0] == 'ssh' and 'rm -rf' in c[-1])
+    # The first rm -rf resets this task's output before the transfer; the last removes the worker job.
+    cleanup = max(i for i,c in enumerate(calls) if c[0] == 'ssh' and 'rm -rf' in c[-1])
     assert calls[retrieval][-2].endswith('/output/report')
     assert retrieval < cleanup
     assert contour.read_bytes() == b'keep me'
@@ -76,11 +84,12 @@ def test_transfer_and_task_scoped_retrieval_cleanup(portal, monkeypatch):
     assert not portal.metadata(job)['remote_results_retained']
     calls.clear()
     portal.retrieve_worker_results(job, '/jobs/test', 'body')
-    assert calls[0][-2].endswith('/output/body_RTSTRUCT.dcm*')
+    assert next(c for c in calls if c[0] == 'scp')[-2].endswith('/output/body_RTSTRUCT.dcm*')
 
 
 def test_failed_retrieval_retains_remote_directory(portal, monkeypatch):
     job = job_at(portal, [TASK]); (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'keep')
+    monkeypatch.setattr(portal, 'reset_task_output', lambda *args: None)
     monkeypatch.setattr(portal, 'prepare_worker_job', lambda *args: None)
     monkeypatch.setattr(portal, 'run_worker_task', lambda *args: None)
     def fail(*args): raise RuntimeError('worker disconnected')
@@ -178,6 +187,31 @@ def test_health_reports_remote_worker(portal, monkeypatch, reachable):
     assert value['worker_reachable']  # Local runtime status is independent.
 
 
+@pytest.mark.parametrize('mode', ['colab', 'auto'])
+def test_health_reports_a_silent_colab(portal, monkeypatch, mode):
+    monkeypatch.setattr(portal, 'WORKER_MODE', mode)
+    monkeypatch.setattr(portal, 'gpu_memory_mb', lambda: (None, None))
+    def run(command, **kwargs):
+        if command[0] == 'nvidia-smi': return SimpleNamespace(returncode=0)
+        raise subprocess.TimeoutExpired('colab', 20)
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    value = portal.health()
+    assert value['status'] == 'degraded' and value['worker_reachable'] is False
+
+
+def test_cleanup_continues_after_an_error(portal, monkeypatch):
+    calls = []
+    def cleanup():
+        calls.append(1)
+        raise OSError('disk full')
+    def sleep(seconds):
+        if len(calls) == 2: raise KeyboardInterrupt
+    monkeypatch.setattr(portal, 'cleanup_once', cleanup)
+    monkeypatch.setattr(portal.time, 'sleep', sleep)
+    with pytest.raises(KeyboardInterrupt): portal.cleanup_loop()
+    assert len(calls) == 2
+
+
 def test_no_remote_configuration_makes_no_ssh_calls(portal, monkeypatch):
     monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
     monkeypatch.setattr(portal, 'gpu_memory_mb', lambda: (None,None))
@@ -268,9 +302,10 @@ def test_remote_native_preflight_is_authoritative(portal,monkeypatch):
 def test_slow_worker_cleanup_after_retrieval_does_not_fail_task(portal, monkeypatch):
     job = job_at(portal, [TASK])
     monkeypatch.setattr(portal, 'prepare_worker_job', lambda *args: None)
+    monkeypatch.setattr(portal, 'reset_task_output', lambda *args: None)
     monkeypatch.setattr(portal, 'run_worker_task', lambda *args: None)
     retrieved = []
-    monkeypatch.setattr(portal, 'retrieve_worker_results', lambda *args: retrieved.append(args))
+    monkeypatch.setattr(portal, 'retrieve_worker_results', lambda *args: retrieved.append(args) or draft(job))
     def slow(*args, **kwargs): raise subprocess.TimeoutExpired('ssh', kwargs.get('timeout', 30))
     monkeypatch.setattr(portal, 'remove_worker_job', slow)
     portal.run_remote_gpu_task(job, TASK, 1, 1)
@@ -308,6 +343,22 @@ def test_retention_removes_pending_worker_copies_and_requeues_failures(portal, m
     assert not queue.exists()
 
 
+def test_retention_queues_the_worker_copy_of_a_leftover_before_deleting_it(portal, monkeypatch):
+    leftover = portal.BASE / portal.EXPIRED_DIR / 'interrupted'
+    leftover.mkdir(parents=True)
+    (leftover / 'job.json').write_text('{"remote_results_retained": true}')
+    remote = f"{portal.REMOTE_BASE}/interrupted"
+    removed, commands, rmtree = [], [], portal.shutil.rmtree
+    def delete(path, **kwargs):
+        removed.append(json.loads((portal.BASE / portal.REMOTE_CLEANUP_QUEUE).read_text()))
+        rmtree(path, **kwargs)
+    monkeypatch.setattr(portal.shutil, 'rmtree', delete)
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kw: commands.append(command[-1]))
+    portal.cleanup_once()
+    assert removed == [[remote]] and not leftover.exists()
+    assert len(commands) == 1 and remote in commands[0]
+
+
 @pytest.mark.parametrize('task_name', ['gtrc_psma_petct_ttb', 'gtrc_fdg_petct_ttb'])
 def test_routed_gtrc_petct_task_retrieves_rtstruct_and_prefixed_sidecars(portal, monkeypatch, task_name):
     job = job_at(portal, [task_name])
@@ -335,6 +386,7 @@ def test_routed_gtrc_petct_empty_prediction_retrieves_prefixed_sidecars_and_reco
     job = job_at(portal, [task_name])
     monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', {task_name})
     monkeypatch.setattr(portal, 'prepare_worker_job', lambda *args: None)
+    monkeypatch.setattr(portal, 'reset_task_output', lambda *args: None)
     def run_empty(*args):
         raise RuntimeError(f'{task_name}: empty prediction: no RTSTRUCT created')
     monkeypatch.setattr(portal, 'run_worker_task', run_empty)
@@ -349,3 +401,220 @@ def test_routed_gtrc_petct_empty_prediction_retrieves_prefixed_sidecars_and_reco
     assert meta['no_structures_found'] == [task_name]
     assert (job / 'output' / f'{task_name}_RTSTRUCT.dcm.lesions.json').is_file()
     assert (job / 'output' / f'{task_name}_RTSTRUCT.dcm.ttb_mask.nii.gz').is_file()
+
+
+def worker_answers(portal, monkeypatch, *answers):
+    """SSH probes give each answer in turn. An Event holds the probe until the test sets it."""
+    calls, answers = [], list(answers)
+    def run(command, **kwargs):
+        calls.append(command)
+        assert kwargs['timeout'] <= 10
+        answer = answers.pop(0)
+        if isinstance(answer, threading.Event):
+            answer.wait(10)
+            answer = subprocess.TimeoutExpired('ssh', 6)
+        if isinstance(answer, Exception): raise answer
+        return SimpleNamespace(returncode=answer[0], stdout=answer[1])
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    return calls
+
+
+@pytest.mark.parametrize('answer,expected', [
+    ((0, '20123, 24564\n'), (True, 20123, 24564)),
+    ((0, ''), (True, None, None)), ((0, '[N/A], [N/A]\n'), (True, None, None)),
+    ((255, ''), (False, None, None)), (subprocess.TimeoutExpired('ssh', 6), (False, None, None))])
+def test_health_reports_ssh_worker_gpu(portal, monkeypatch, answer, expected):
+    calls = worker_answers(portal, monkeypatch, answer)
+    health = portal.health()
+    assert (health['worker_reachable'], health['gpu_free_mb'], health['gpu_total_mb']) == expected
+    assert health['remote_worker_reachable'] is expected[0]
+    assert len(calls) == 1 and 'nvidia-smi' in calls[0][-1]
+    # The GPU a job would get: the first one CUDA offers it.
+    assert '-i "${gpu:-0}"' in calls[0][-1] and 'gpu=${CUDA_VISIBLE_DEVICES%%,*}' in calls[0][-1]
+    portal.health()
+    assert len(calls) == 1  # The answer is reused for a while.
+
+
+def test_health_does_not_wait_for_a_slow_worker(portal, monkeypatch):
+    held = threading.Event()
+    calls = worker_answers(portal, monkeypatch, (0, '1000, 2000'), held)
+    assert portal.health()['worker_reachable'] is True
+    monkeypatch.setattr(portal, 'WORKER_PROBE_TTL', -1)
+    monkeypatch.setattr(portal, 'WORKER_PROBE_WAIT', .05)
+    try:
+        started = time.monotonic()
+        assert portal.health()['gpu_free_mb'] == 1000 and portal.health()['worker_reachable'] is True
+        assert time.monotonic() - started < 3
+        assert len(calls) == 2  # One probe at a time.
+    finally:
+        held.set()
+    monkeypatch.setattr(portal, 'WORKER_PROBE_TTL', 60)
+    portal.worker_probe['future'].result(5)
+    assert portal.health()['worker_reachable'] is False
+
+
+@pytest.mark.parametrize('answered_before', [False, True])
+def test_health_answers_while_a_probe_hangs(portal, monkeypatch, answered_before):
+    held = threading.Event()
+    calls = worker_answers(portal, monkeypatch, *[(0, '1000, 2000')] * answered_before, held)
+    if answered_before: assert portal.health()['worker_reachable'] is True
+    monkeypatch.setattr(portal, 'WORKER_PROBE_TTL', -1)
+    monkeypatch.setattr(portal, 'WORKER_PROBE_LIMIT', .2)
+    try:
+        started = time.monotonic()
+        for _ in range(3):
+            health = portal.health()
+            assert health['worker_reachable'] is False and health['gpu_free_mb'] is None
+        assert time.monotonic() - started < 3
+        assert len(calls) == 1 + answered_before  # No second probe beside the hanging one.
+    finally:
+        held.set()
+
+
+def test_an_old_worker_answer_is_not_reported(portal, monkeypatch):
+    worker_answers(portal, monkeypatch, (0, '1000, 2000'), (255, ''))
+    portal.health()
+    portal.worker_probe['started'] -= 3600
+    monkeypatch.setattr(portal, 'WORKER_PROBE_WAIT', 0)
+    assert portal.health()['worker_reachable'] is False
+
+
+@pytest.mark.parametrize('devices,expected', [(None, (1000, 24000)), ('', (1000, 24000)), ('1,0', (30000, 80000)), ('7', (None, None))])
+def test_local_gpu_memory_is_that_of_the_gpu_a_job_uses(portal, monkeypatch, tmp_path, devices, expected):
+    tool = tmp_path / 'bin/nvidia-smi'
+    tool.parent.mkdir()
+    tool.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -i ] && gpu=$2; shift; done\n'
+                    '[ "${gpu:-0}" = 0 ] && echo "1000, 24000"\n[ "${gpu:-1}" = 1 ] && echo "30000, 80000"\n'
+                    '[ "${gpu:-0}" -le 1 ]\n')
+    tool.chmod(0o755)
+    monkeypatch.setenv('PATH', str(tool.parent), prepend=portal.os.pathsep)
+    if devices is None: monkeypatch.delenv('CUDA_VISIBLE_DEVICES', raising=False)
+    else: monkeypatch.setenv('CUDA_VISIBLE_DEVICES', devices)
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'local')
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
+    health = portal.health()
+    assert (health['gpu_free_mb'], health['gpu_total_mb']) == expected
+
+
+def test_release_waits_for_the_gpu_a_job_uses(portal, monkeypatch):
+    # GPU 1 is free from the start. Only GPU 0 counts, and it frees at the second look.
+    looks = []
+    def run(command, **kwargs):
+        if command[0] != 'nvidia-smi': return SimpleNamespace(returncode=0, stdout='', stderr='')
+        looks.append(command)
+        rows = [f'{23000 if len(looks) > 2 else 500}, 24000', '79000, 80000']
+        return SimpleNamespace(returncode=0, stdout=rows[int(command[-1])] if '-i' in command else '\n'.join(rows))
+    monkeypatch.delenv('CUDA_VISIBLE_DEVICES', raising=False)
+    monkeypatch.setattr(portal, 'GPU_RELEASE_COMMAND', 'release')
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    monkeypatch.setattr(portal.time, 'sleep', lambda seconds: None)
+    job = job_at(portal, ['total'])
+    portal.release_worker_gpu(job, 'total')
+    assert portal.metadata(job)['gpu_free_mb'] == 23000 and len(looks) == 3
+
+
+def oom_then_colab_outage(portal, monkeypatch, commands):
+    """total succeeds on the worker GPU, body exhausts it, and the Colab orchestrator then fails."""
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    monkeypatch.setattr(portal, 'GPU_RELEASE_COMMAND', '')
+    def local(job, task, *args):
+        if task == 'body': raise RuntimeError('CUDA out of memory')
+        (job / 'output' / (task + '_RTSTRUCT.dcm')).write_bytes(task.encode())
+    class Orchestrator:
+        returncode = 1
+        def __init__(self, command, **kwargs): commands.append(command)
+        def poll(self): return 1
+    monkeypatch.setattr(portal, 'run_local_task', local)
+    monkeypatch.setattr(portal.subprocess, 'Popen', Orchestrator)
+
+
+def test_failed_colab_fallback_keeps_the_requested_models_for_retry(portal, monkeypatch):
+    job = job_at(portal, ['total', 'body']); commands = []
+    oom_then_colab_outage(portal, monkeypatch, commands)
+    portal.process(job)
+    assert portal.metadata(job)['status'] == 'failed'
+    assert commands[0][commands[0].index('--tasks'):] == ['--tasks', 'body']
+    assert portal.metadata(job)['models'] == ['total', 'body']
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *args: None)
+    monkeypatch.setattr(portal, 'run_local_task', lambda job, task, *args:
+                        (job / 'output' / (task + '_RTSTRUCT.dcm')).write_bytes(task.encode()))
+    portal.retry_job(job.name); portal.process(job)
+    assert portal.metadata(job)['status'] == 'complete'
+    assert {p.name for p in (job / 'output').iterdir()} == {'total_RTSTRUCT.dcm', 'body_RTSTRUCT.dcm'}
+
+
+def test_resumed_colab_fallback_sends_only_unfinished_models(portal, monkeypatch):
+    job = job_at(portal, ['total', 'lung_vessels', 'body'])
+    (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'finished on the worker')
+    portal.save_metadata(job, fallback_reason='gpu_oom', completed_models=['total', 'lung_vessels'])
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    sent = []
+    monkeypatch.setattr(portal, 'run_colab_job_on_nfs_worker', lambda job, tasks, finalize: sent.extend(tasks) or
+                        (job / 'output/body_RTSTRUCT.dcm').write_bytes(b'colab'))
+    portal.process(job)
+    assert sent == ['body']
+    assert portal.metadata(job)['no_structures_found'] == ['lung_vessels']
+
+
+def test_colab_orchestrator_packs_the_subset_without_changing_the_job(portal, tmp_path):
+    job = job_at(portal, ['total', 'body']); before = (job / 'job.json').read_bytes()
+    (tmp_path / 'app').mkdir()
+    for path in [ROOT / 'catalog', ROOT / 'models', *ROOT.glob('*.json')]:
+        (tmp_path / 'app' / path.name).symlink_to(path)
+    colab = tmp_path / 'colab'
+    colab.write_text(f'#!/bin/sh\ncase "$*" in *rtseg-job.tar.gz) cp "$5" "{tmp_path}/sent.tar.gz";; *exec*) exit 1;; esac\n')
+    colab.chmod(0o755)
+    subprocess.run([sys.executable, str(ROOT / 'run_colab_remote.py'), str(job), '--session', 's', '--tasks', 'body',
+                    '--app-root', str(tmp_path / 'app'), '--model-root', str(tmp_path), '--runtime-root', str(tmp_path),
+                    '--colab', str(colab)], capture_output=True, timeout=60)
+    with tarfile.open(tmp_path / 'sent.tar.gz') as archive:
+        assert json.load(archive.extractfile('job/job.json'))['models'] == ['body']
+    assert (job / 'job.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('worker', ['worker@[::1]', 'worker@::1'])
+def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monkeypatch, worker):
+    monkeypatch.setenv('SEGMENTATION_WORKER', worker)
+    portal = request.getfixturevalue('portal')
+    job = job_at(portal, ['total']); commands = []
+    monkeypatch.setattr(portal, 'REMOTE_BASE', '~/jobs; touch pwned')
+    monkeypatch.setattr(portal, 'REMOTE_PYTHON', '~/venv/bin/python')
+    monkeypatch.setattr(portal, 'transfer_to_worker', lambda *args: None)
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs:
+                        commands.append(command) or SimpleNamespace(returncode=0))
+    class Orchestrator:
+        returncode = 0
+        def __init__(self, command, **kwargs): commands.append(command)
+        def poll(self): return 0
+    monkeypatch.setattr(portal.subprocess, 'Popen', Orchestrator)
+    remote = f'{portal.REMOTE_BASE}/{job.name}'
+    portal.stop_remote_task(remote, 'total')
+    portal.retrieve_worker_results(job, remote, 'total')
+    portal.run_colab_job_via_worker(job, finalize=False)
+    portal.save_metadata(job, status='processing')
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *args, **kwargs: None)
+    portal.recover_interrupted_jobs()
+    ssh = [command for command in commands if command[0] == 'ssh']
+    assert len(ssh) == 7 and all(command[-2] == 'worker@::1' for command in ssh)
+    for command in ssh:
+        # The shell, not the program, sees ~/; everything after it stays one word.
+        assert "~/'jobs; touch pwned/remote-test" in command[-1]
+    assert any(command[-1].startswith('~/venv/bin/python -c') for command in ssh)
+    probe = next(command for command in ssh if 'glob.glob' in command[-1])
+    assert shlex.split(probe[-1])[-1] == f'{remote}/output/total_RTSTRUCT.dcm*'
+    copies = [command for command in commands if command[0] == 'scp']
+    assert copies[0][3] == f'worker@[::1]:{remote}/output/total_RTSTRUCT.dcm*'
+    assert portal.worker_rsync_command('a.tar', '/jobs/a.tar')[-1] == 'worker@[::1]:/jobs/a.tar'
+
+
+def test_recovery_and_watchdog_skip_folders_that_are_not_jobs(portal, monkeypatch):
+    job = job_at(portal, ['total']); portal.save_metadata(job, status='processing')
+    foreign = job.rename(portal.BASE / 'job;touch pwned')
+    before = (foreign / 'job.json').read_bytes()
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal.subprocess, 'run', lambda *args, **kwargs: pytest.fail('unexpected remote command'))
+    portal.recover_interrupted_jobs()
+    portal.watchdog_once(time.time() + 10 * portal.RTSEG_STALL_SECONDS)
+    assert (foreign / 'job.json').read_bytes() == before

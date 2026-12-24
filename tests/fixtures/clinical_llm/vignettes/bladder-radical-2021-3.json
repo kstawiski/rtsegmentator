@@ -1,0 +1,26 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. The tumour is solitary. No CIS is present elsewhere. The index lesion lies outside the dome.",
+  "expected": {
+    "sex": null,
+    "prostate_findings": null,
+    "turbt": null,
+    "treat_pelvic_nodes": null,
+    "alignment": null,
+    "index_plan": null,
+    "index_easy": null,
+    "index_focality": true,
+    "index_ratio": null,
+    "outside_dome": true,
+    "superior_anterior": null
+  },
+  "evidence": {
+    "index_focality": [
+      "The tumour is solitary.",
+      "No CIS is present elsewhere."
+    ],
+    "outside_dome": [
+      "The index lesion lies outside the dome."
+    ]
+  }
+}

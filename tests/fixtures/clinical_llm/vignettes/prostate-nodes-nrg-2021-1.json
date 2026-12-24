@@ -1,0 +1,16 @@
+{
+  "protocol_id": "prostate-nodes-nrg-2021",
+  "text": "Case review. Pelvic nodes are clinically negative. The team decided against irradiating pelvic nodes.",
+  "expected": {
+    "treat_pelvic_nodes": false,
+    "clinical_pelvic_nodes": "negative"
+  },
+  "evidence": {
+    "treat_pelvic_nodes": [
+      "The team decided against irradiating pelvic nodes."
+    ],
+    "clinical_pelvic_nodes": [
+      "Pelvic nodes are clinically negative."
+    ]
+  }
+}

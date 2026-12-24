@@ -1,0 +1,96 @@
+{
+  "file": "nrg.txt",
+  "source_id": "pmid-32861817",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 45,
+      "label": "Introduction"
+    },
+    {
+      "line": 48,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 54,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 56,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 57,
+      "label": "Results"
+    },
+    {
+      "line": 61,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 63,
+      "label": "Fig. 3 legend"
+    },
+    {
+      "line": 65,
+      "label": "Fig. 4 legend"
+    },
+    {
+      "line": 67,
+      "label": "Results, Prophylactic nodal contouring steps"
+    },
+    {
+      "line": 78,
+      "label": "Results, Modifications when treating clinically node positive cases"
+    },
+    {
+      "line": 83,
+      "label": "Results, Radiation dosing to pelvic nodes"
+    },
+    {
+      "line": 86,
+      "label": "Results, Overarching points for consideration"
+    },
+    {
+      "line": 93,
+      "label": "Results"
+    },
+    {
+      "line": 95,
+      "label": "Table 1"
+    },
+    {
+      "line": 154,
+      "label": "Discussion"
+    },
+    {
+      "line": 166,
+      "label": "Conclusions"
+    },
+    {
+      "line": 168,
+      "label": "Supplementary Material"
+    },
+    {
+      "line": 171,
+      "label": "Footnotes"
+    },
+    {
+      "line": 175,
+      "label": "References"
+    },
+    {
+      "line": 217,
+      "label": "Associated Data"
+    }
+  ],
+  "notes": [
+    "Lines 54-55 are the Fig. 1 legend inside Methods and Materials; the text resumes in Methods and Materials at line 56.",
+    "Lines 67-94 sit under run-in paragraph leads (prophylactic contouring steps, clinically node positive modifications, radiation dosing, overarching points) that are not printed headings, so they carry the Results label.",
+    "Lines 1-4 and 217-219 are page navigation and associated-data text; they are folded into the neighbouring anchors.",
+    "Manager: the printed list lead-ins at lines 67, 78, 83 and 86 are used as second-level labels; the protocols cite them by these names."
+  ]
+}

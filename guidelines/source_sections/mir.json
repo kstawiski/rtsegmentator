@@ -1,0 +1,161 @@
+{
+  "file": "mir.txt",
+  "source_id": "pmid-32504762",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 3,
+      "label": "Highlights"
+    },
+    {
+      "line": 7,
+      "label": "Abstract"
+    },
+    {
+      "line": 8,
+      "label": "Abstract, Background and purpose"
+    },
+    {
+      "line": 10,
+      "label": "Abstract, Materials and methods"
+    },
+    {
+      "line": 12,
+      "label": "Abstract, Results"
+    },
+    {
+      "line": 14,
+      "label": "Abstract, Conclusion"
+    },
+    {
+      "line": 16,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 19,
+      "label": "Introduction"
+    },
+    {
+      "line": 33,
+      "label": "Materials and methods"
+    },
+    {
+      "line": 36,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 37,
+      "label": "Materials and methods, Stage one"
+    },
+    {
+      "line": 40,
+      "label": "Materials and methods, Stage two"
+    },
+    {
+      "line": 43,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 44,
+      "label": "Materials and methods, Stage two"
+    },
+    {
+      "line": 45,
+      "label": "Materials and methods, Stage three"
+    },
+    {
+      "line": 49,
+      "label": "Results"
+    },
+    {
+      "line": 51,
+      "label": "Table 1"
+    },
+    {
+      "line": 61,
+      "label": "Table 2"
+    },
+    {
+      "line": 72,
+      "label": "Results, Structures of interest"
+    },
+    {
+      "line": 75,
+      "label": "Fig. 3 legend"
+    },
+    {
+      "line": 76,
+      "label": "Results, Structures of interest"
+    },
+    {
+      "line": 78,
+      "label": "Results, Survey"
+    },
+    {
+      "line": 82,
+      "label": "Fig. 4 legend"
+    },
+    {
+      "line": 83,
+      "label": "Results, Survey"
+    },
+    {
+      "line": 85,
+      "label": "Fig. 5 legend"
+    },
+    {
+      "line": 86,
+      "label": "Results, Heart"
+    },
+    {
+      "line": 90,
+      "label": "Results, Skin"
+    },
+    {
+      "line": 92,
+      "label": "Results, Bowel"
+    },
+    {
+      "line": 97,
+      "label": "Fig. 6 legend"
+    },
+    {
+      "line": 98,
+      "label": "Results, New nomenclature"
+    },
+    {
+      "line": 99,
+      "label": "Table 3"
+    },
+    {
+      "line": 111,
+      "label": "Results, New nomenclature"
+    },
+    {
+      "line": 112,
+      "label": "Discussion"
+    },
+    {
+      "line": 127,
+      "label": "Conflict of interest"
+    },
+    {
+      "line": 129,
+      "label": "Acknowledgements"
+    },
+    {
+      "line": 131,
+      "label": "Appendix A. Supplementary data"
+    },
+    {
+      "line": 134,
+      "label": "References"
+    }
+  ],
+  "notes": [
+    "The saved web page does not mark heading levels. Structures of interest, Survey, Heart, Skin, Bowel and New nomenclature are placed under Results because they stand between Results and Discussion."
+  ]
+}

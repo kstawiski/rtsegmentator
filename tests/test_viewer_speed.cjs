@@ -18,7 +18,7 @@ function fixture(t, metadata = info) {
   const element = name => {
     if (!elements.has(name)) elements.set(name, {value:name==='opacity'?'80':name==='mode'?'outline':'',hidden:false,style:{},dataset:{},
       getContext:()=>ctx,getBoundingClientRect:()=>({width:640,height:480}),addEventListener(){},setAttribute(k,v){this[k]=v;if(k==='data-slice-index')this.dataset.sliceIndex=v;},
-      querySelectorAll:()=>[],focus(){},setPointerCapture(){}});
+      querySelectorAll:()=>[],focus(){},setPointerCapture(){},replaceChildren(...items){this.children=items;}});
     return elements.get(name);
   };
   const host = {querySelector:s=>element(s.match(/"([^"]+)"/)[1]),replaceChildren(){this.destroyed=true;}};
@@ -38,8 +38,9 @@ function fixture(t, metadata = info) {
       if(url.split('?')[0]==='/series' || url==='/other')request.respond(metadata);
     });
   });
-  for(const key of ['window','ResizeObserver','Image']) { const value=global[key];t.after(()=>{if(value===undefined)delete global[key];else global[key]=value;}); }
+  for(const key of ['window','document','ResizeObserver','Image']) { const value=global[key];t.after(()=>{if(value===undefined)delete global[key];else global[key]=value;}); }
   global.window={devicePixelRatio:1};
+  global.document={createElement:()=>({dataset:{},style:{},setAttribute(){},append(){}})};
   global.ResizeObserver=class {observe(){} disconnect(){}};
   global.Image=class {
     naturalWidth=32; naturalHeight=32;

@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rtsegmentator.target-result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "engine_version",
+    "spec_sha256",
+    "inputs",
+    "structures"
+  ],
+  "if": {"properties": {"spec_sha256": {"type": "null"}}},
+  "then": {
+    "description": "Plan only. No specification or structure was built.",
+    "properties": {"inputs": {"maxProperties": 0}, "structures": {"maxItems": 0}}
+  },
+  "else": {
+    "required": ["series_instance_uid", "frame_of_reference_uid"],
+    "properties": {"inputs": {"minProperties": 1}, "structures": {"minItems": 1}}
+  },
+  "properties": {
+    "schema": {"const": "rtsegmentator.target-result"},
+    "schema_version": {"const": "1.0"},
+    "engine_version": {"$ref": "#/$defs/text"},
+    "spec_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "series_instance_uid": {"$ref": "#/$defs/text"},
+    "frame_of_reference_uid": {"$ref": "#/$defs/text"},
+    "inputs": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^(?=.*\\S)[\\x20-\\x7e\\xa0-\\xff]+(?![\\s\\S])"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "source"],
+        "properties": {
+          "source_kind": {"enum": ["nifti_mask", "model_rtstruct", "supplied_rtstruct"]},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "status": {"$ref": "#/$defs/status"}, "source": {"anyOf": [{"$ref": "#/$defs/source"}, {"type": "null"}]}}
+      }
+    },
+    "structures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "dicom_type",
+          "role",
+          "rule_refs",
+          "outcome",
+          "reason",
+          "omissions",
+          "missing_required",
+          "voxel_count",
+          "volume_cm3",
+          "bounds_lps_mm",
+          "steps",
+          "mask",
+          "truncated_inputs"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^(?!\\s)(?!.*\\s$)[\\x20-\\x5b\\x5d-\\x7e\\xa0-\\xff]+(?![\\s\\S])"
+          },
+          "dicom_type": {"$ref": "#/$defs/dicom_type"},
+          "role": {"$ref": "#/$defs/text"},
+          "rule_refs": {"$ref": "#/$defs/rule_refs"},
+          "outcome": {"enum": ["constructed", "constructed_with_omissions", "not_constructed"]},
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "missing_required_input",
+                  "missing_reference_input",
+                  "unsupported_grid",
+                  "empty_result",
+                  "reference_excluded",
+                  "invalid_step"
+                ]
+              },
+              {"type": "null"}
+            ]
+          },
+          "omissions": {"type": "object", "additionalProperties": {"enum": ["segmented", "not_found", "truncated_at_field_edge", "outside_field_of_view", "anatomically_absent", "not_supported", "failed", "empty_result", "not_constructed"]}},
+          "missing_required": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+          "voxel_count": {"type": "integer", "minimum": 0},
+          "volume_cm3": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]},
+          "bounds_lps_mm": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {"type": "null"}
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "op", "inputs", "omitted_inputs", "parameters", "voxel_count"],
+              "properties": {
+                "id": {"$ref": "#/$defs/text"},
+                "op": {
+                  "enum": [
+                    "expand",
+                    "contract",
+                    "union",
+                    "intersection",
+                    "slicewise_hull",
+                    "subtract",
+                    "preserve",
+                    "limit_extent",
+                    "wall",
+                    "fill_holes",
+                    "keep_largest_component",
+                    "keep_components_touching",
+                    "split_side"
+                  ]
+                },
+                "inputs": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+                "dropped_operands": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+                "omitted_inputs": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+                "parameters": {"type": "object"},
+                "voxel_count": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+              }
+            },
+            "minItems": 1
+          },
+          "mask": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+          "annotations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "constructibility": {"enum": ["full", "partial"]},
+              "rules_not_executed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["reason", "rule_refs"],
+                  "properties": {
+                    "reason": {"$ref": "#/$defs/text"},
+                    "rule_refs": {"$ref": "#/$defs/rule_refs"},
+                    "organ": {"$ref": "#/$defs/text"},
+                    "volume": {"type": "string", "pattern": "\\S"},
+                    "anatomy": {"oneOf": [{"type": "string", "pattern": "\\S"}, {"type": "array", "items": {"type": "string", "pattern": "\\S"}}]}
+                  }
+                }
+              },
+              "protocol_id": {"$ref": "#/$defs/text"},
+              "variant": {"$ref": "#/$defs/text"},
+              "alternative_of": {"$ref": "#/$defs/text"},
+              "parameters": {
+                "type": "object",
+                "propertyNames": {"$ref": "#/$defs/text"},
+                "minProperties": 0,
+                "additionalProperties": {"type": "number"}
+              },
+              "part_of_target": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "companions", "warnings"],
+                "properties": {
+                  "name": {"type": "string", "pattern": "^(?!\\s)(?!.*\\s$)[\\x20-\\x5b\\x5d-\\x7e\\xa0-\\xff]+(?![\\s\\S])"},
+                  "companions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["name", "status", "constructibility", "outputs"],
+                      "properties": {
+                        "name": {"$ref": "#/$defs/text"},
+                        "status": {"enum": ["included", "excluded", "blocked", "unresolved", "no_applicable_rule"]},
+                        "constructibility": {"enum": ["full", "partial", "none", "unknown"]},
+                        "outputs": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+                      }
+                    }
+                  },
+                  "warnings": {"type": "array", "items": {"enum": ["target_part_missing"]}}
+                }
+              },
+              "dropped_operands": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+              "incomplete_targets": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+              "manual_evidence": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["volume", "step", "field", "rule_id", "reason_code", "note"], "properties": {"volume": {"$ref": "#/$defs/structure_name"}, "variant": {"$ref": "#/$defs/identifier"}, "step": {"$ref": "#/$defs/identifier"}, "field": {"$ref": "#/$defs/text"}, "parameter": {"$ref": "#/$defs/identifier"}, "rule_id": {"$ref": "#/$defs/text"}, "reason_code": {"$ref": "#/$defs/reason_code"}, "note": {"type": "string", "pattern": "\\S", "maxLength": 200}}}},
+              "qualified_distances": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["step", "field", "qualifier", "value", "unit", "value_mm", "rule_id"], "properties": {"step": {"$ref": "#/$defs/identifier"}, "field": {"$ref": "#/$defs/text"}, "parameter": {"$ref": "#/$defs/identifier"}, "rule_id": {"$ref": "#/$defs/text"}, "qualifier": {"$ref": "#/$defs/qualifier"}, "unit": {"enum": ["mm", "cm"]}, "value": {"$ref": "#/$defs/quantity"}, "value_mm": {"$ref": "#/$defs/quantity"}, "notice": {"$ref": "#/$defs/text"}, "toward": {"enum": ["left", "right", "anterior", "posterior", "superior", "inferior"]}}}}
+            }
+          },
+          "truncated_inputs": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "evidence_verification": {"enum": ["verified", "absent", "stale", "foreign", "invalid"]}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "task", "roi"],
+          "properties": {"kind": {"const": "model"}, "task": {"$ref": "#/$defs/text"}, "roi": {"$ref": "#/$defs/text"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "roi"],
+          "properties": {"kind": {"const": "supplied_rtstruct"}, "roi": {"$ref": "#/$defs/text"}}
+        }
+      ]
+    },
+    "dicom_type": {
+      "enum": [
+        "EXTERNAL",
+        "PTV",
+        "CTV",
+        "GTV",
+        "TREATED_VOLUME",
+        "IRRAD_VOLUME",
+        "BOLUS",
+        "AVOIDANCE",
+        "ORGAN",
+        "MARKER",
+        "REGISTRATION",
+        "ISOCENTER",
+        "CONTRAST_VESSEL",
+        "CAVITY",
+        "BRACHY_CHANNEL",
+        "BRACHY_ACCESSORY",
+        "BRACHY_SRC_APP",
+        "BRACHY_CHNL_SHLD",
+        "SUPPORT",
+        "FIXATION",
+        "DOSE_REGION",
+        "CONTROL",
+        "DOSE_MEASUREMENT"
+      ]
+    },
+    "rule_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "locator"],
+        "properties": {
+          "source_id": {"$ref": "#/$defs/text"},
+          "locator": {"$ref": "#/$defs/text"},
+          "rule_id": {"$ref": "#/$defs/text"},
+          "quote": {"$ref": "#/$defs/text"},
+          "place": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "segmented",
+        "not_found",
+        "truncated_at_field_edge",
+        "outside_field_of_view",
+        "anatomically_absent",
+        "not_supported",
+        "failed"
+      ]
+    },
+    "identifier": {"type": "string", "pattern": "^(?=.*\\S)[^\\r\\n]+(?![\\s\\S])"},
+    "structure_name": {"type": "string", "maxLength": 16, "pattern": "^(?!\\s)(?!.*\\s$)[\\x20-\\x5b\\x5d-\\x7e\\xa0-\\xff]+(?![\\s\\S])"},
+    "qualifier": {"enum": ["minimum", "maximum", "approximate", "optional"]},
+    "reason_code": {"oneOf": [{"type": "string", "enum": ["table_header", "spelled_number", "direction_implied", "other", "border_orientation", "negation_not_applicable", "bound_not_applicable", "fraction", "spelled_range", "two_bounds", "zero_words", "separated_options", "other_quantity", "respectively", "evaluation", "past_practice", "question", "addition", "figure", "option_context", "other_length", "threshold"]}, {"type": "array", "items": {"type": "string", "enum": ["table_header", "spelled_number", "direction_implied", "border_orientation", "negation_not_applicable", "bound_not_applicable", "fraction", "spelled_range", "two_bounds", "zero_words", "separated_options", "other_quantity", "respectively", "evaluation", "past_practice", "question", "addition", "figure", "option_context", "other_length", "threshold"]}, "uniqueItems": true, "minItems": 1}]},
+    "quantity": {"oneOf": [{"type": "number", "minimum": 0}, {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0}}]}
+  }
+}

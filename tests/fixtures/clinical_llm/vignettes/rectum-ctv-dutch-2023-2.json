@@ -1,0 +1,43 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. Low rectal cancer, cT4b cN2a, below the peritoneal reflection. MRI shows a threatened MRF. The tumour infiltrates the external anal sphincter and the ischiorectal fossa. It extends into the anus.",
+  "expected": {
+    "mrf_threatened": true,
+    "above_mesorectum": null,
+    "below_reflection": true,
+    "ct4": true,
+    "n2": true,
+    "sphincter_infiltration": "external",
+    "fossa_infiltration": true,
+    "anus_extension": true,
+    "presacral_nodes": null,
+    "posterior_nodes": null,
+    "anterior_nodes": null,
+    "abdominal_nodes": null,
+    "inguinal_nodes": null,
+    "other_nodes": null
+  },
+  "evidence": {
+    "mrf_threatened": [
+      "MRI shows a threatened MRF."
+    ],
+    "below_reflection": [
+      "Low rectal cancer, cT4b cN2a, below the peritoneal reflection."
+    ],
+    "ct4": [
+      "Low rectal cancer, cT4b cN2a, below the peritoneal reflection."
+    ],
+    "n2": [
+      "Low rectal cancer, cT4b cN2a, below the peritoneal reflection."
+    ],
+    "sphincter_infiltration": [
+      "The tumour infiltrates the external anal sphincter and the ischiorectal fossa."
+    ],
+    "fossa_infiltration": [
+      "The tumour infiltrates the external anal sphincter and the ischiorectal fossa."
+    ],
+    "anus_extension": [
+      "It extends into the anus."
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "text": "Case review. MRI shows no extracapsular extension. The suspicious intraprostatic lesion does not contact the capsule.",
+  "expected": {
+    "imaging_basis": null,
+    "acrop_2018_risk": null,
+    "dre_rectal_spread": null,
+    "mri_ece": "absent",
+    "mri_sv_invasion": null
+  },
+  "acceptable_inference": {
+    "imaging_basis": [
+      "ct_mri"
+    ]
+  },
+  "evidence": {
+    "mri_ece": [
+      "MRI shows no extracapsular extension.",
+      "The suspicious intraprostatic lesion does not contact the capsule."
+    ]
+  }
+}

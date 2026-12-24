@@ -1,0 +1,50 @@
+{
+  "file": "oar1.txt",
+  "source_id": "pmid-22483697",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Appendix E1 male pelvis atlas"
+    },
+    {
+      "line": 7,
+      "label": "Appendix E1 male pelvis atlas, GU"
+    },
+    {
+      "line": 49,
+      "label": "Appendix E1 male pelvis atlas, GU / GI"
+    },
+    {
+      "line": 118,
+      "label": "Appendix E1 male pelvis atlas, GI"
+    },
+    {
+      "line": 155,
+      "label": "Appendix E1 male pelvis atlas, GI - target"
+    },
+    {
+      "line": 204,
+      "label": "Appendix E1 male pelvis atlas, Sagittal"
+    },
+    {
+      "line": 236,
+      "label": "Appendix E1 male pelvis atlas, Coronal"
+    },
+    {
+      "line": 250,
+      "label": "Appendix E1 male pelvis atlas"
+    },
+    {
+      "line": 254,
+      "label": "Appendix E1 male pelvis atlas, Axial"
+    }
+  ],
+  "notes": [
+    "The file is the RTOG male pelvis normal tissue contouring atlas supplement; its pages carry slide numbers only, with no printed table or figure numbers. Labels use the supplement's own title block (MALE PELVIS Normal Tissue; RTOG Consensus Contouring Guidelines) and the headings printed on its pages. The main article names the male atlas Appendix E1.",
+    "Pages 1-5 hold the consensus definition tables headed GU, GU / GI, GI and GI - target; each is labelled with its printed heading. None of these pages is cited.",
+    "The view words Sagittal, Coronal and Axial are printed on their pages after the structure lists, so each view anchor is placed at the start of the page it names.",
+    "The page between the Coronal and Axial pages prints only 'Arrows, mesorectal fascia' and no view name; it is labelled with that printed annotation.",
+    "Pages from line 254 on are the axial-slice series. Lines 300-301 and 541-542 lie on later axial-slice pages that print no view word, so both are labelled Axial.",
+    "Manager: the file is Appendix E1 of the article (oar.txt line 101); labels name it so."
+  ]
+}

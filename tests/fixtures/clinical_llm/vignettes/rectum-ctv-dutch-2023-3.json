@@ -1,0 +1,37 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. The tumour invades the internal anal sphincter only. The ischiorectal fossa is free. A pathological node is present in the left anterior lateral (obturator) area. The posterior lateral areas show no pathological nodes. There are no pathological inguinal nodes.",
+  "expected": {
+    "mrf_threatened": null,
+    "above_mesorectum": null,
+    "below_reflection": null,
+    "ct4": null,
+    "n2": null,
+    "sphincter_infiltration": "internal",
+    "fossa_infiltration": false,
+    "anus_extension": null,
+    "presacral_nodes": null,
+    "posterior_nodes": false,
+    "anterior_nodes": true,
+    "abdominal_nodes": null,
+    "inguinal_nodes": false,
+    "other_nodes": null
+  },
+  "evidence": {
+    "sphincter_infiltration": [
+      "The tumour invades the internal anal sphincter only."
+    ],
+    "fossa_infiltration": [
+      "The ischiorectal fossa is free."
+    ],
+    "posterior_nodes": [
+      "The posterior lateral areas show no pathological nodes."
+    ],
+    "anterior_nodes": [
+      "A pathological node is present in the left anterior lateral (obturator) area."
+    ],
+    "inguinal_nodes": [
+      "There are no pathological inguinal nodes."
+    ]
+  }
+}

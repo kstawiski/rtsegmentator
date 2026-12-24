@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>6</Count><RetMax>6</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42364818</Id>
+	<Id>40071235</Id>
+	<Id>39748525</Id>
+	<Id>36410547</Id>
+	<Id>32613091</Id>
+	<Id>14704840</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("recurren*"[Title] OR "reirradiation"[Title]) AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title] OR ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title]))</QueryTranslation>
+
+</eSearchResult>

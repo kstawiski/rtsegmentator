@@ -1,0 +1,32 @@
+{
+  "protocol_id": "bladder-astro-2026",
+  "text": "Case review. Bladder cancer has spread to more than five metastatic sites, including liver and bone. There is concern about a higher risk of bowel complications after previous abdominal surgery. Cystoscopy and imaging show no T4 disease, no tumor at the base, neck or trigone and no prostatic urethral involvement.",
+  "expected": {
+    "course": "high",
+    "partial_boost": null,
+    "elective": null,
+    "extension": "neither",
+    "male": null,
+    "pathology": null,
+    "positive_margin": null,
+    "residual": null,
+    "prior_prostate": null,
+    "neobladder": null,
+    "bowel_risk": true,
+    "nodes_only": null,
+    "local_symptoms": null,
+    "response": null,
+    "palliation": null
+  },
+  "evidence": {
+    "course": [
+      "Bladder cancer has spread to more than five metastatic sites, including liver and bone."
+    ],
+    "extension": [
+      "Cystoscopy and imaging show no T4 disease, no tumor at the base, neck or trigone and no prostatic urethral involvement."
+    ],
+    "bowel_risk": [
+      "There is concern about a higher risk of bowel complications after previous abdominal surgery."
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 site_name: RTsegmentator
-site_description: DICOM RT segmentation portal and API with geometry-checked RTSTRUCT export and checksummed result manifests
+site_description: DICOM RT segmentation portal and API with geometry-checked RTSTRUCT export, checksummed result manifests and draft targets from pelvic contouring guidelines
 site_url: https://kstawiski.github.io/rtsegmentator/
 repo_url: https://github.com/kstawiski/rtsegmentator
 repo_name: rtsegmentator
@@ -60,8 +60,15 @@ nav:
     - Operations and safety: OPERATIONS.md
     - Automation API: API.md
     - Python client: client.md
+    - MCP server: mcp-server.md
     - Result manifest: result-manifest.md
     - RTpipeline integration: rt-suite.md
+  - Guideline targets and language model:
+    - Building targets from a guideline: guideline-targets.md
+    - Language model and Admin page: language-model-layer.md
+    - Guideline protocol format: guideline-protocols.md
+    - Guideline sources and updates: guideline-registry.md
+    - Target construction from the command line: target-construction.md
   - Models:
     - Model catalog: models.md
     - Model ledger: external-models.md

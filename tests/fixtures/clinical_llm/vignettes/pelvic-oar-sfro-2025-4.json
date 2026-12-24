@@ -1,0 +1,13 @@
+{
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "text": "Case review. Localised prostate cancer is planned for pelvic radiotherapy. The seminal vesicles are not involved on MRI.",
+  "expected": {
+    "sex": null
+  },
+  "acceptable_inference": {
+    "sex": [
+      "male"
+    ]
+  },
+  "evidence": {}
+}

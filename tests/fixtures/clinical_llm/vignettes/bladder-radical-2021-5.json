@@ -1,0 +1,18 @@
+{
+  "protocol_id": "bladder-radical-2021",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "sex": null,
+    "prostate_findings": null,
+    "turbt": null,
+    "treat_pelvic_nodes": null,
+    "alignment": null,
+    "index_plan": null,
+    "index_easy": null,
+    "index_focality": null,
+    "index_ratio": null,
+    "outside_dome": null,
+    "superior_anterior": null
+  },
+  "evidence": {}
+}

@@ -1,0 +1,32 @@
+{
+  "file": "gtv.txt",
+  "source_id": "pmid-41783373",
+  "anchors": [
+    {"line": 1, "label": "Title and abstract"},
+    {"line": 33, "label": "Introduction"},
+    {"line": 39, "label": "Materials and methods"},
+    {"line": 46, "label": "Results"},
+    {"line": 47, "label": "Results, Literature search and review"},
+    {"line": 51, "label": "Results, Consensus procedures and Delphi rounds"},
+    {"line": 55, "label": "Table 1"},
+    {"line": 79, "label": "Results, Falcon clinical cases delineation"},
+    {"line": 81, "label": "Fig. 1 legend"},
+    {"line": 83, "label": "Results, Falcon clinical cases delineation"},
+    {"line": 85, "label": "Results, Indication for dose escalation in rectal cancer"},
+    {"line": 100, "label": "Results, Advanced approach of dose escalation"},
+    {"line": 109, "label": "Results, GTV definition"},
+    {"line": 126, "label": "Results, GTV-CTV delineation"},
+    {"line": 131, "label": "Table 2"},
+    {"line": 138, "label": "Results, GTV evaluation during RT"},
+    {"line": 146, "label": "Discussion and future perspectives"},
+    {"line": 154, "label": "Declaration of competing interest"},
+    {"line": 157, "label": "Acknowledgements"},
+    {"line": 159, "label": "Footnotes"},
+    {"line": 161, "label": "Appendix A. Supplementary data"},
+    {"line": 163, "label": "References"}
+  ],
+  "notes": [
+    "Printed Results subsection headings carry numbers (for example '3.6. GTV definition'); the numbers are omitted from the labels and Results is used as the parent level.",
+    "Line 83 is the text that resumes the Falcon clinical cases delineation subsection after the Fig. 1 legend."
+  ]
+}

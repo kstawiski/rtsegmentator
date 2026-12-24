@@ -1,0 +1,241 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "synthetic-pattern",
+  "title": "Synthetic shapes",
+  "source_id": "synthetic-new",
+  "topic": "synthetic-topic",
+  "site": "Synthetic",
+  "setting": "Synthetic",
+  "encoded_on": "2005-01-01",
+  "encoder_notes": "",
+  "facts": {
+    "colour": {
+      "type": "enum",
+      "values": ["red", "blue"],
+      "question": "Which colour?",
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-pattern",
+          "locator": "Test pattern",
+          "quote": "Include red samples or marked circles."
+        }
+      ]
+    },
+    "shapes": {
+      "type": "enum_set",
+      "values": ["square", "circle"],
+      "question": "Which shapes are marked?",
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-pattern",
+          "locator": "Test pattern",
+          "quote": "Include red samples or marked circles."
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "size": {
+      "label": "margin size",
+      "unit": "mm",
+      "clauses": ["Expand by 1 mm or 2 mm."],
+      "options": [1, 2],
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-grow",
+          "locator": "Test grow",
+          "quote": "Expand by 1 mm or 2 mm."
+        }
+      ]
+    },
+    "depth": {
+      "label": "contraction depth",
+      "unit": "mm",
+      "clauses": ["Contract by 0 mm or 1 mm."],
+      "options": [0, 1],
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-choice",
+          "locator": "Test choice",
+          "quote": "Contract by 0 mm or 1 mm."
+        }
+      ]
+    },
+    "amount": {
+      "label": "margin amount",
+      "unit": "mm",
+      "clauses": ["Expand by 2 to 4 mm."],
+      "range": {"min": 2, "max": 4},
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-adjust",
+          "locator": "Test adjust",
+          "quote": "Expand by 2 to 4 mm."
+        }
+      ]
+    }
+  },
+  "anatomy": {
+    "seed": {
+      "source": {"kind": "model", "task": "total", "roi": "liver"},
+      "alternatives": [{"kind": "supplied_rtstruct", "roi": "sample"}],
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Same test shape.",
+      "rule_refs": [{"source_id": "synthetic-new", "rule_id": "new-seed", "locator": "Test seed", "quote": "Use the solid shape."}]
+    }
+  },
+  "volumes": [
+    {
+      "name": "Pattern",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {"fact": "colour", "value": "red"},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "new-pattern",
+                "locator": "Test pattern",
+                "quote": "Include red samples or marked circles."
+              }
+            ]
+          },
+          {
+            "includes": {"fact": "shapes", "value": "circle"},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "new-pattern",
+                "locator": "Test pattern",
+                "quote": "Include red samples or marked circles."
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "synthetic-new",
+            "rule_id": "new-pattern",
+            "locator": "Test pattern",
+            "quote": "Include red samples or marked circles."
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "grow",
+          "op": "expand",
+          "inputs": ["seed"],
+          "margin_mm": {"parameter": "size"},
+          "rule_refs": [
+            {
+              "source_id": "synthetic-new",
+              "rule_id": "new-grow",
+              "locator": "Test grow",
+              "quote": "Expand by 1 mm or 2 mm."
+            }
+          ]
+        },
+        {
+          "id": "choice",
+          "op": "contract",
+          "inputs": ["grow"],
+          "margin_mm": {"parameter": "depth"},
+          "rule_refs": [
+            {
+              "source_id": "synthetic-new",
+              "rule_id": "new-choice",
+              "locator": "Test choice",
+              "quote": "Contract by 0 mm or 1 mm."
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-pattern",
+          "locator": "Test pattern",
+          "quote": "Include red samples or marked circles."
+        }
+      ],
+      "constructibility": "full",
+      "rules_not_executed": []
+    },
+    {
+      "name": "Adjusted",
+      "role": "sample",
+      "dicom_type": "CTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {"fact": "colour", "value": "red"},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "new-pattern",
+                "locator": "Test pattern",
+                "quote": "Include red samples or marked circles."
+              }
+            ]
+          },
+          {
+            "includes": {"fact": "shapes", "value": "circle"},
+            "rule_refs": [
+              {
+                "source_id": "synthetic-new",
+                "rule_id": "new-pattern",
+                "locator": "Test pattern",
+                "quote": "Include red samples or marked circles."
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "synthetic-new",
+            "rule_id": "new-pattern",
+            "locator": "Test pattern",
+            "quote": "Include red samples or marked circles."
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "adjust",
+          "op": "expand",
+          "inputs": ["seed"],
+          "margin_mm": {"parameter": "amount"},
+          "rule_refs": [
+            {
+              "source_id": "synthetic-new",
+              "rule_id": "new-adjust",
+              "locator": "Test adjust",
+              "quote": "Expand by 2 to 4 mm."
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "synthetic-new",
+          "rule_id": "new-adjust",
+          "locator": "Test adjust",
+          "quote": "Expand by 2 to 4 mm."
+        }
+      ],
+      "constructibility": "full",
+      "rules_not_executed": []
+    }
+  ],
+  "organs_at_risk": {}
+}

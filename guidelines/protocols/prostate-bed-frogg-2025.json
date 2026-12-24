@@ -1,0 +1,1596 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "prostate-bed-frogg-2025",
+  "title": "FROGG 2025 | Prostate bed and pelvic nodal volumes after prostatectomy",
+  "site": "Prostate",
+  "setting": "Post-prostatectomy radiation therapy",
+  "encoded_on": "2026-12-16",
+  "encoder_notes": "Draw the prostate bed CTV manually using Table 7 and Figure 1. For the daily soft tissue imaging guide supply its two portions as CTV_Bed_Lower and CTV_Bed_Upper. Choose a larger upper anterior and posterior margin than the remaining upper margin. For pelvic nodal expansion supply CTV_Nodes drawn according to statement 7.4.",
+  "source_id": "frogg-prostate-bed-2025",
+  "topic": "prostate-bed",
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ],
+  "facts": {
+    "macroscopic_disease": {
+      "scope": "protocol",
+      "question": "Is macroscopic disease evident on clinical assessment and imaging?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-004",
+          "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+          "locator": "frogg25.txt, text L103-105"
+        }
+      ]
+    },
+    "salvage_positive": {
+      "scope": "protocol",
+      "question": "Is salvage treatment under consideration for a patient with pathologically involved lymph nodes at prostatectomy?",
+      "type": "boolean",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-003",
+          "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+          "locator": "Table 6, text L83"
+        }
+      ]
+    },
+    "elective_field": {
+      "scope": "protocol",
+      "question": "Does the treatment plan already include elective pelvic nodal irradiation?",
+      "type": "boolean",
+      "kind": "policy",
+      "note": "Table 6 gives options in statements 6.1 and 6.2. Statement 6.3 applies independently.",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-001",
+          "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+          "locator": "Table 6, text L81"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-002",
+          "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+          "locator": "Table 6, text L82"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-012",
+          "quote": "sha256:132c53e5d2e7ff0d1152906c636d261a8f1930995c9ec9acf68f518d82911525",
+          "locator": "Table 7, text L113"
+        }
+      ]
+    },
+    "bed_guidance": {
+      "scope": "protocol",
+      "question": "How does the department plan the prostate bed margins with the available image guidance?",
+      "type": "enum",
+      "kind": "policy",
+      "values": [
+        "daily_split",
+        "daily_other",
+        "other_guidance"
+      ],
+      "labels": {
+        "daily_split": "Daily soft tissue imaging with separate upper and lower margins per Table 7",
+        "daily_other": "Daily soft tissue imaging with another margin approach",
+        "other_guidance": "No daily soft tissue imaging"
+      },
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-013",
+          "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+          "locator": "Table 7, text L115-117"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        }
+      ]
+    }
+  },
+  "anatomy": {
+    "lower_bed": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "CTV_Bed_Lower"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Lower portion of the manually drawn prostate bed CTV in statement 7.3.",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-013",
+          "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+          "locator": "Table 7, text L115-117"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-005",
+          "quote": "sha256:493d20c57ea223b72faaa27a58beaa15f7ae9d62e3d1d953ccc55d2a0686031e",
+          "locator": "Table 7, text L107"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-007",
+          "quote": "sha256:39ad12ad37e8050d2157ddea8c259d2c0aa81841f589d48cfc63dc9a74d57ff9",
+          "locator": "Table 7, text L108"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-008",
+          "quote": "sha256:6594ee2caa77dc24b88697914f33a3e2d80c1bcbd6b0f09180054493f9e89084",
+          "locator": "Table 7, text L109"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-010",
+          "quote": "sha256:426f5029852c59063a7a2b88880660f9ddf3881065c50c0e54fcdc7dabb71367",
+          "locator": "Table 7, text L110"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-011",
+          "quote": "sha256:87f461822f4f58335affecf4d17602fe86d4ce15e095ece10ae3ebfad5bdf0be",
+          "locator": "frogg25.txt, text L111"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-022",
+          "quote": "sha256:61f29cc1e1da464ee131ecdfd77c94c549961ca3c74df7acd7b93b3cb90d5efe",
+          "locator": "frogg25.txt, text L111"
+        }
+      ]
+    },
+    "upper_bed": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "CTV_Bed_Upper"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Upper portion of the manually drawn prostate bed CTV in statement 7.3.",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-013",
+          "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+          "locator": "Table 7, text L115-117"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-005",
+          "quote": "sha256:493d20c57ea223b72faaa27a58beaa15f7ae9d62e3d1d953ccc55d2a0686031e",
+          "locator": "Table 7, text L107"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-007",
+          "quote": "sha256:39ad12ad37e8050d2157ddea8c259d2c0aa81841f589d48cfc63dc9a74d57ff9",
+          "locator": "Table 7, text L108"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-008",
+          "quote": "sha256:6594ee2caa77dc24b88697914f33a3e2d80c1bcbd6b0f09180054493f9e89084",
+          "locator": "Table 7, text L109"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-010",
+          "quote": "sha256:426f5029852c59063a7a2b88880660f9ddf3881065c50c0e54fcdc7dabb71367",
+          "locator": "Table 7, text L110"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-011",
+          "quote": "sha256:87f461822f4f58335affecf4d17602fe86d4ce15e095ece10ae3ebfad5bdf0be",
+          "locator": "frogg25.txt, text L111"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-022",
+          "quote": "sha256:61f29cc1e1da464ee131ecdfd77c94c549961ca3c74df7acd7b93b3cb90d5efe",
+          "locator": "frogg25.txt, text L111"
+        }
+      ]
+    },
+    "pelvic_nodes": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "CTV_Nodes"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Pelvic nodal CTV drawn according to NRG Oncology guidelines as specified in statement 7.4.",
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-012",
+          "quote": "sha256:132c53e5d2e7ff0d1152906c636d261a8f1930995c9ec9acf68f518d82911525",
+          "locator": "Table 7, text L113"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-015",
+          "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+          "locator": "Table 7, text L119"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {},
+  "parameters": {
+    "lower_margin": {
+      "label": "lower prostate bed margin",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 7
+      },
+      "clauses": [
+        "sha256:8f745226a36ba7b89e1005da6d920ee340b3591d366240aa45bf905ba64ad621"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        }
+      ]
+    },
+    "upper_ap": {
+      "label": "upper prostate bed anterior and posterior margin",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 10
+      },
+      "clauses": [
+        "sha256:3333472137083022f3e63dd7ae497ba6611574709021c8fa06400aad89b9688d"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        }
+      ]
+    },
+    "upper_remaining": {
+      "label": "upper prostate bed margin in other directions",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 10
+      },
+      "clauses": [
+        "sha256:a2a109944e9ab4bf9b4ecbc05fa8d97c612ad16415fdef2c0b6f9341ace96be7"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other",
+        "note": "Check that 5–10 mm applies throughout the upper bed with daily soft tissue imaging. The larger anterior and posterior margin is separate. Verify the other four directions share this selection."
+      }
+    },
+    "nodal_margin": {
+      "label": "pelvic nodal CTV-to-PTV margin",
+      "unit": "mm",
+      "range": {
+        "min": 5,
+        "max": 7
+      },
+      "clauses": [
+        "sha256:8f745226a36ba7b89e1005da6d920ee340b3591d366240aa45bf905ba64ad621"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-015",
+          "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+          "locator": "Table 7, text L119"
+        }
+      ]
+    }
+  },
+  "volumes": [
+    {
+      "name": "GTV",
+      "role": "Macroscopic disease",
+      "dicom_type": "GTV",
+      "include_when": {
+        "equals": {
+          "fact": "macroscopic_disease",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-004",
+            "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+            "locator": "frogg25.txt, text L103-105"
+          }
+        ]
+      },
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Table 7, statement 7.2. Contour all macroscopic disease determined clinically and on imaging as GTV.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-004",
+              "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+              "locator": "frogg25.txt, text L103-105"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-004",
+          "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+          "locator": "frogg25.txt, text L103-105"
+        }
+      ]
+    },
+    {
+      "name": "CTV_Bed",
+      "role": "Prostate bed",
+      "dicom_type": "CTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-005",
+            "quote": "sha256:493d20c57ea223b72faaa27a58beaa15f7ae9d62e3d1d953ccc55d2a0686031e",
+            "locator": "Table 7, text L107"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-007",
+            "quote": "sha256:39ad12ad37e8050d2157ddea8c259d2c0aa81841f589d48cfc63dc9a74d57ff9",
+            "locator": "Table 7, text L108"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-008",
+            "quote": "sha256:6594ee2caa77dc24b88697914f33a3e2d80c1bcbd6b0f09180054493f9e89084",
+            "locator": "Table 7, text L109"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-010",
+            "quote": "sha256:426f5029852c59063a7a2b88880660f9ddf3881065c50c0e54fcdc7dabb71367",
+            "locator": "Table 7, text L110"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-011",
+            "quote": "sha256:87f461822f4f58335affecf4d17602fe86d4ce15e095ece10ae3ebfad5bdf0be",
+            "locator": "frogg25.txt, text L111"
+          }
+        ]
+      },
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Inferior border (Table 7, statement 7.3 and Figure 1A). Identify the vesicourethral anastomosis (VUA) preferably on axial, coronal and sagittal T2-weighted MRI reconstructions. On CT use the first slice below the last visible urine. The border should lie 5–10 mm below the VUA. The larger margin is more appropriate without MRI or IV contrast to identify the VUA. With CT alone consider 10 mm. With MRI 5 mm may be used. If the VUA is unclear, use the slice above the penile bulb. Extend lower to include all inferior surgical clips.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-005",
+              "quote": "sha256:493d20c57ea223b72faaa27a58beaa15f7ae9d62e3d1d953ccc55d2a0686031e",
+              "locator": "Table 7, text L107"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-006",
+              "quote": "sha256:67180cfdf1a5ee1007d86379e444bed80ae2835855a0c42ad03d1274c2aecc1a",
+              "locator": "frogg25.txt, text L91"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-023",
+              "quote": "sha256:4705fb5ebc788ef5b0c59af35bfc12a393e480d7c5da7422fdbdf83207d51472",
+              "locator": "frogg25.txt, text L91"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-122",
+              "locator": "frogg25.txt, text L122",
+              "quote": "sha256:42ac237c83ba968f949bc883d54853c4661cc10220f2d118e3d286737bc36b3a"
+            }
+          ]
+        },
+        {
+          "reason": "Anterior border (Table 7, statement 7.3 and Figure 1A, E). Follow the posterior surface of the pubic symphysis from the inferior CTV border to 2–3 cm above it. Include at least 1.5 cm of bladder neck craniocaudally. Higher up, take the border 1.5 cm anteriorly around the lateral aspects of the posterior bladder wall.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-007",
+              "quote": "sha256:39ad12ad37e8050d2157ddea8c259d2c0aa81841f589d48cfc63dc9a74d57ff9",
+              "locator": "Table 7, text L108"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-095",
+              "locator": "frogg25.txt, text L95",
+              "quote": "sha256:23ce868aef301b4a8578e2b67ca8e039b902c200523e7a659066e680c636fdc2"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-122",
+              "locator": "frogg25.txt, text L122",
+              "quote": "sha256:42ac237c83ba968f949bc883d54853c4661cc10220f2d118e3d286737bc36b3a"
+            }
+          ]
+        },
+        {
+          "reason": "Posterior border (Table 7, statement 7.3 and Figure 1C). Only in the middle CTV, cover the posterolateral rectal recesses between levator ani and the anterior rectal wall. Table 7 requires at least 5 mm on both sides of the rectum. The posterior border discussion recommends 5 mm. Figure 1C gives 4–5 mm. Aim to cover any residual seminal vesicles or surgical clips. At or below the anorectal junction there is no need to wrap posteriorly. Higher up, follow the anterior mesorectal fascia.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-008",
+              "quote": "sha256:6594ee2caa77dc24b88697914f33a3e2d80c1bcbd6b0f09180054493f9e89084",
+              "locator": "Table 7, text L109"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-021",
+              "quote": "sha256:d1b973f89ab11a99955fd83a4eed4f07f6b2aac374f24e9d6b4c2e3d81860666",
+              "locator": "frogg25.txt, text L93"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-009",
+              "quote": "sha256:27a943650162c0e06788ba28af66aa0d37a5bd31478fdc497c18ed73786a5b0a",
+              "locator": "Fig. 1C, text L122"
+            }
+          ]
+        },
+        {
+          "reason": "Lateral border (Table 7, statement 7.3). Follow the medial edge of levator ani or obturator internus.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-010",
+              "quote": "sha256:426f5029852c59063a7a2b88880660f9ddf3881065c50c0e54fcdc7dabb71367",
+              "locator": "Table 7, text L110"
+            }
+          ]
+        },
+        {
+          "reason": "Superior border (Table 7, statement 7.3). Include the seminal vesicle bed defined by non-vascular clips up to the cut end of the vas deferens. If the seminal vesicles are pathologically uninvolved and the prostatic base is uninvolved, the border should lie at most 4.5 cm above the VUA. Include any residual seminal vesicles if the seminal vesicles were pathologically involved.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-011",
+              "quote": "sha256:87f461822f4f58335affecf4d17602fe86d4ce15e095ece10ae3ebfad5bdf0be",
+              "locator": "frogg25.txt, text L111"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-022",
+              "quote": "sha256:61f29cc1e1da464ee131ecdfd77c94c549961ca3c74df7acd7b93b3cb90d5efe",
+              "locator": "frogg25.txt, text L111"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-097",
+              "locator": "frogg25.txt, text L97",
+              "quote": "sha256:c6c40ef1d41d8656a08d2ef369fc1947237e2a7444d3003277858e1134de9a7f"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Patients should evacuate their bowels (Table 7, statement 7.1).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-101",
+              "locator": "frogg25.txt, text L101",
+              "quote": "sha256:f2ebc47c1a86b026e884a3312e9ab4b464270030707c4f3ff2743a71140943e9"
+            }
+          ]
+        },
+        {
+          "text": "Use a filling protocol for a comfortably full bladder at planning and during treatment (Table 7, statement 7.1).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-101",
+              "locator": "frogg25.txt, text L101",
+              "quote": "sha256:f2ebc47c1a86b026e884a3312e9ab4b464270030707c4f3ff2743a71140943e9"
+            }
+          ]
+        },
+        {
+          "text": "PSMA PET fusion may help identify macroscopic local recurrence or involved nodes (Table 7, statement 7.2).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-004",
+              "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+              "locator": "frogg25.txt, text L103-105"
+            }
+          ]
+        },
+        {
+          "text": "MRI fusion may help identify the VUA and penile bulb (Table 7, statement 7.2).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-004",
+              "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+              "locator": "frogg25.txt, text L103-105"
+            }
+          ]
+        },
+        {
+          "text": "MRI fusion may improve delineation of PSMA-avid local recurrence (Table 7, statement 7.2).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-004",
+              "quote": "sha256:bed20109d292edd7bb99d4b8a00f484126a9e190978ee0886c8a5ca7f145ecb3",
+              "locator": "frogg25.txt, text L103-105"
+            }
+          ]
+        },
+        {
+          "text": "A negative PSMA PET does not exclude local recurrence (Table 3, statements 3.3–3.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-042",
+              "locator": "frogg25.txt, text L42",
+              "quote": "sha256:ab2029cb34f755ed4ba14b48261956c27c7dd5ce6a312a64369b1f570e2dedca"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-043",
+              "locator": "frogg25.txt, text L43",
+              "quote": "sha256:42a725dd729deef41dbf05cfc7f1060c6cb298a02d493bb5e536c3ccd649ad23"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-018",
+              "quote": "sha256:dfcd0162fdc8fcc46ab89fbb2b5ebead53872b5712504be4882953d3d7fbceca",
+              "locator": "Table 3, text L44"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-045",
+              "locator": "frogg25.txt, text L45",
+              "quote": "sha256:e01c60f10fe25b6bdbbac384d2528621fc7675d5d36f5708f9e8795c7be372d8"
+            }
+          ]
+        },
+        {
+          "text": "Consider correlative imaging or biopsy if positive findings may change management (Table 3, statements 3.3–3.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-042",
+              "locator": "frogg25.txt, text L42",
+              "quote": "sha256:ab2029cb34f755ed4ba14b48261956c27c7dd5ce6a312a64369b1f570e2dedca"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-043",
+              "locator": "frogg25.txt, text L43",
+              "quote": "sha256:42a725dd729deef41dbf05cfc7f1060c6cb298a02d493bb5e536c3ccd649ad23"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-018",
+              "quote": "sha256:dfcd0162fdc8fcc46ab89fbb2b5ebead53872b5712504be4882953d3d7fbceca",
+              "locator": "Table 3, text L44"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-045",
+              "locator": "frogg25.txt, text L45",
+              "quote": "sha256:e01c60f10fe25b6bdbbac384d2528621fc7675d5d36f5708f9e8795c7be372d8"
+            }
+          ]
+        },
+        {
+          "text": "MRI can help detect and delineate local recurrence (Table 3, statements 3.3–3.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-042",
+              "locator": "frogg25.txt, text L42",
+              "quote": "sha256:ab2029cb34f755ed4ba14b48261956c27c7dd5ce6a312a64369b1f570e2dedca"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-043",
+              "locator": "frogg25.txt, text L43",
+              "quote": "sha256:42a725dd729deef41dbf05cfc7f1060c6cb298a02d493bb5e536c3ccd649ad23"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-018",
+              "quote": "sha256:dfcd0162fdc8fcc46ab89fbb2b5ebead53872b5712504be4882953d3d7fbceca",
+              "locator": "Table 3, text L44"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-045",
+              "locator": "frogg25.txt, text L45",
+              "quote": "sha256:e01c60f10fe25b6bdbbac384d2528621fc7675d5d36f5708f9e8795c7be372d8"
+            }
+          ]
+        },
+        {
+          "text": "Multiparametric MRI can clarify equivocal PET findings (Role for imaging investigations).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-042",
+              "locator": "frogg25.txt, text L42",
+              "quote": "sha256:ab2029cb34f755ed4ba14b48261956c27c7dd5ce6a312a64369b1f570e2dedca"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-043",
+              "locator": "frogg25.txt, text L43",
+              "quote": "sha256:42a725dd729deef41dbf05cfc7f1060c6cb298a02d493bb5e536c3ccd649ad23"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-018",
+              "quote": "sha256:dfcd0162fdc8fcc46ab89fbb2b5ebead53872b5712504be4882953d3d7fbceca",
+              "locator": "Table 3, text L44"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-045",
+              "locator": "frogg25.txt, text L45",
+              "quote": "sha256:e01c60f10fe25b6bdbbac384d2528621fc7675d5d36f5708f9e8795c7be372d8"
+            }
+          ]
+        },
+        {
+          "text": "Bladder tracer can limit PSMA PET detection above the bladder neck behind the symphysis (Clinical target volume delineation).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-095",
+              "locator": "frogg25.txt, text L95",
+              "quote": "sha256:23ce868aef301b4a8578e2b67ca8e039b902c200523e7a659066e680c636fdc2"
+            }
+          ]
+        },
+        {
+          "text": "FROGG prefers the VUA to a bony surrogate for the superior limit (Clinical target volume delineation).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-097",
+              "locator": "frogg25.txt, text L97",
+              "quote": "sha256:c6c40ef1d41d8656a08d2ef369fc1947237e2a7444d3003277858e1134de9a7f"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-017",
+              "quote": "sha256:5d1118f3c634db135f5d8043a68ed591077925f2496f21b8d5499354f415457a",
+              "locator": "Clinical target volume delineation, text L126"
+            }
+          ]
+        },
+        {
+          "text": "The position of the VUA relative to the symphysis varies (Clinical target volume delineation).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-097",
+              "locator": "frogg25.txt, text L97",
+              "quote": "sha256:c6c40ef1d41d8656a08d2ef369fc1947237e2a7444d3003277858e1134de9a7f"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-017",
+              "quote": "sha256:5d1118f3c634db135f5d8043a68ed591077925f2496f21b8d5499354f415457a",
+              "locator": "Clinical target volume delineation, text L126"
+            }
+          ]
+        },
+        {
+          "text": "In the study by Lim Joon and colleagues the MRI-defined VUA lay below the CT-defined VUA in 88 % of cases (Inferior border discussion).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-091",
+              "locator": "frogg25.txt, text L91",
+              "quote": "sha256:4a6e39f1e7285e5546564013e6e9d13e4edd71d717f6c31770239de60ada7aef"
+            }
+          ]
+        },
+        {
+          "text": "The median difference was 5 mm (Inferior border discussion).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-091",
+              "locator": "frogg25.txt, text L91",
+              "quote": "sha256:4a6e39f1e7285e5546564013e6e9d13e4edd71d717f6c31770239de60ada7aef"
+            }
+          ]
+        },
+        {
+          "text": "Balance recess coverage against gastrointestinal toxicity from greater rectal wall coverage (Posterior border discussion).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-021",
+              "quote": "sha256:d1b973f89ab11a99955fd83a4eed4f07f6b2aac374f24e9d6b4c2e3d81860666",
+              "locator": "frogg25.txt, text L93"
+            }
+          ]
+        },
+        {
+          "text": "Elective pelvic nodal irradiation can be considered with salvage prostate bed irradiation and androgen deprivation therapy (Table 6, statement 6.1).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-001",
+              "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+              "locator": "Table 6, text L81"
+            }
+          ]
+        },
+        {
+          "text": "Adding pelvic nodal irradiation to this combination improves biochemical control and time to second salvage androgen deprivation therapy (Table 6, statement 6.1).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-001",
+              "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+              "locator": "Table 6, text L81"
+            }
+          ]
+        },
+        {
+          "text": "Improved metastasis-free or overall survival has not been demonstrated (Table 6, statement 6.1).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-001",
+              "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+              "locator": "Table 6, text L81"
+            }
+          ]
+        },
+        {
+          "text": "Elective pelvic nodal irradiation may be discussed as an option after minimal or no lymph node dissection or with high risk of microscopic nodal involvement, or both (Table 6, statement 6.2).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-002",
+              "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+              "locator": "Table 6, text L82"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-078",
+              "locator": "frogg25.txt, text L78",
+              "quote": "sha256:f916bdf34cd0b6570b500b9bd1c7e6464dec2b56373f31867f494df49dbcda2d"
+            }
+          ]
+        },
+        {
+          "text": "Examples are pT3/4, ISUP grade group 4 or 5, pre-operative PSA > 20 ng/mL, pre-salvage PSA > 0.35 ng/mL or persistently elevated PSA with clear margins (Table 6, statement 6.2).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-002",
+              "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+              "locator": "Table 6, text L82"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-078",
+              "locator": "frogg25.txt, text L78",
+              "quote": "sha256:f916bdf34cd0b6570b500b9bd1c7e6464dec2b56373f31867f494df49dbcda2d"
+            }
+          ]
+        },
+        {
+          "text": "Elective pelvic nodal irradiation should be discussed after minimal or no dissection, especially at high risk (Role for elective nodal coverage).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-002",
+              "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+              "locator": "Table 6, text L82"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-078",
+              "locator": "frogg25.txt, text L78",
+              "quote": "sha256:f916bdf34cd0b6570b500b9bd1c7e6464dec2b56373f31867f494df49dbcda2d"
+            }
+          ]
+        },
+        {
+          "text": "Patients with pathologically involved nodes at prostatectomy being considered for salvage treatment should receive pelvic nodal irradiation in addition to prostate bed irradiation (Table 6, statement 6.3).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-003",
+              "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+              "locator": "Table 6, text L83"
+            }
+          ]
+        },
+        {
+          "text": "Pelvic nodal irradiation increases gastrointestinal and haematological toxicity and the risks of lymphoedema and pelvic insufficiency fractures (Table 6, statement 6.6).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-086",
+              "locator": "frogg25.txt, text L86",
+              "quote": "sha256:cf64f1725f6c73c06ec8348ff9ea81723ff1b6780de002b552cfeeeaa5cbb15a"
+            }
+          ]
+        },
+        {
+          "text": "Reported rates of severe toxicity are low (Table 6, statement 6.6).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-086",
+              "locator": "frogg25.txt, text L86",
+              "quote": "sha256:cf64f1725f6c73c06ec8348ff9ea81723ff1b6780de002b552cfeeeaa5cbb15a"
+            }
+          ]
+        },
+        {
+          "text": "In the inferior border discussion, up to 9 % of recurrences in the cited study lay > 5 mm below the VUA.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-091",
+              "locator": "frogg25.txt, text L91",
+              "quote": "sha256:4a6e39f1e7285e5546564013e6e9d13e4edd71d717f6c31770239de60ada7aef"
+            }
+          ]
+        },
+        {
+          "text": "In the superior border discussion, Horsley and colleagues found 6 % of recurrences > 45 mm above the VUA.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-097",
+              "locator": "frogg25.txt, text L97",
+              "quote": "sha256:c6c40ef1d41d8656a08d2ef369fc1947237e2a7444d3003277858e1134de9a7f"
+            }
+          ]
+        },
+        {
+          "text": "In the superior border discussion, the GFRU recommendation of 1 cm above the pubic symphysis for uninvolved seminal vesicles is cited for comparison.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-097",
+              "locator": "frogg25.txt, text L97",
+              "quote": "sha256:c6c40ef1d41d8656a08d2ef369fc1947237e2a7444d3003277858e1134de9a7f"
+            }
+          ]
+        },
+        {
+          "text": "The posterior border discussion reports that 26 % of recurrences in the Horsley study were in the posterolateral rectal recesses.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-021",
+              "quote": "sha256:d1b973f89ab11a99955fd83a4eed4f07f6b2aac374f24e9d6b4c2e3d81860666",
+              "locator": "frogg25.txt, text L93"
+            }
+          ]
+        },
+        {
+          "text": "The imaging discussion notes that PSMA PET may miss deposits < 4 mm.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-037",
+              "locator": "frogg25.txt, text L37",
+              "quote": "sha256:b3c54573681b1c3148e6807692093f2fef1ea8cc68101b351d23d4d014530c9c"
+            }
+          ]
+        },
+        {
+          "text": "Urinary tracer activity can obscure local recurrence on PSMA PET (Role for imaging investigations).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-037",
+              "locator": "frogg25.txt, text L37",
+              "quote": "sha256:b3c54573681b1c3148e6807692093f2fef1ea8cc68101b351d23d4d014530c9c"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-005",
+          "quote": "sha256:493d20c57ea223b72faaa27a58beaa15f7ae9d62e3d1d953ccc55d2a0686031e",
+          "locator": "Table 7, text L107"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-007",
+          "quote": "sha256:39ad12ad37e8050d2157ddea8c259d2c0aa81841f589d48cfc63dc9a74d57ff9",
+          "locator": "Table 7, text L108"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-008",
+          "quote": "sha256:6594ee2caa77dc24b88697914f33a3e2d80c1bcbd6b0f09180054493f9e89084",
+          "locator": "Table 7, text L109"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-010",
+          "quote": "sha256:426f5029852c59063a7a2b88880660f9ddf3881065c50c0e54fcdc7dabb71367",
+          "locator": "Table 7, text L110"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-011",
+          "quote": "sha256:87f461822f4f58335affecf4d17602fe86d4ce15e095ece10ae3ebfad5bdf0be",
+          "locator": "frogg25.txt, text L111"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-022",
+          "quote": "sha256:61f29cc1e1da464ee131ecdfd77c94c549961ca3c74df7acd7b93b3cb90d5efe",
+          "locator": "frogg25.txt, text L111"
+        }
+      ]
+    },
+    {
+      "name": "CTV_Nodes",
+      "role": "Pelvic nodes",
+      "dicom_type": "CTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "salvage_positive",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-003",
+                "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+                "locator": "Table 6, text L83"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "elective_field",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-001",
+                "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+                "locator": "Table 6, text L81"
+              },
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-002",
+                "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+                "locator": "Table 6, text L82"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-001",
+            "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+            "locator": "Table 6, text L81"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-002",
+            "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+            "locator": "Table 6, text L82"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-003",
+            "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+            "locator": "Table 6, text L83"
+          }
+        ]
+      },
+      "steps": [],
+      "constructibility": "none",
+      "rules_not_executed": [
+        {
+          "reason": "Table 7, statement 7.4. Delineate the pelvic nodal target volume according to NRG Oncology guidelines. This statement gives no nodal borders.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-012",
+              "quote": "sha256:132c53e5d2e7ff0d1152906c636d261a8f1930995c9ec9acf68f518d82911525",
+              "locator": "Table 7, text L113"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-003",
+          "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+          "locator": "Table 6, text L83"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-012",
+          "quote": "sha256:132c53e5d2e7ff0d1152906c636d261a8f1930995c9ec9acf68f518d82911525",
+          "locator": "Table 7, text L113"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-015",
+          "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+          "locator": "Table 7, text L119"
+        }
+      ]
+    },
+    {
+      "name": "PTV_Bed",
+      "role": "Prostate bed planning target",
+      "dicom_type": "PTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-013",
+            "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+            "locator": "Table 7, text L115-117"
+          }
+        ]
+      },
+      "advice": [
+        {
+          "text": "Base the expansion on image guidance and departmental experience (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        },
+        {
+          "text": "Daily cone beam CT is recommended, ideally matched to soft tissue (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        },
+        {
+          "text": "Anisotropic expansions can be considered to account for differences in motion between the upper and lower bed (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        },
+        {
+          "text": "The bed can be divided where the CTV moves away from the pubic symphysis (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        },
+        {
+          "text": "With daily soft tissue imaging the guide gives 5–7 mm below this division (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        },
+        {
+          "text": "With daily soft tissue imaging above this division the guide gives 5–10 mm with a more generous anterior and posterior margin (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        },
+        {
+          "text": "In Planning target volume delineation, Bell and colleagues compared six expansions and three matching techniques.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        },
+        {
+          "text": "Bell and colleagues found that daily soft tissue matching allowed smaller margins with less geographic miss.",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "guided",
+          "when": {
+            "equals": {
+              "fact": "bed_guidance",
+              "value": "daily_split"
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-013",
+                "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                "locator": "Table 7, text L115-117"
+              },
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-014",
+                "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                "locator": "Table 7, text L118"
+              }
+            ]
+          },
+          "constructibility": "partial",
+          "steps": [
+            {
+              "id": "expand_lower_bed",
+              "op": "expand",
+              "inputs": [
+                "lower_bed"
+              ],
+              "margin_mm": {
+                "parameter": "lower_margin"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            },
+            {
+              "id": "expand_upper_bed",
+              "op": "expand",
+              "inputs": [
+                "upper_bed"
+              ],
+              "anterior_mm": {
+                "parameter": "upper_ap"
+              },
+              "posterior_mm": {
+                "parameter": "upper_ap"
+              },
+              "left_mm": {
+                "parameter": "upper_remaining"
+              },
+              "right_mm": {
+                "parameter": "upper_remaining"
+              },
+              "superior_mm": {
+                "parameter": "upper_remaining"
+              },
+              "inferior_mm": {
+                "parameter": "upper_remaining"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            },
+            {
+              "id": "combine",
+              "op": "union",
+              "inputs": [
+                "expand_lower_bed",
+                "expand_upper_bed"
+              ],
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-013",
+                  "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                  "locator": "Table 7, text L115-117"
+                },
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            }
+          ],
+          "rules_not_executed": [
+            {
+              "reason": "Table 7, statement 7.5. Check the division of the supplied CTV portions. Ensure the upper anterior and posterior margins are more generous than the other upper margins. The planner cannot enforce this comparison.",
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-013",
+                  "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                  "locator": "Table 7, text L115-117"
+                },
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            }
+          ],
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        },
+        {
+          "id": "individual",
+          "when": {
+            "not": {
+              "equals": {
+                "fact": "bed_guidance",
+                "value": "daily_split"
+              },
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-013",
+                  "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                  "locator": "Table 7, text L115-117"
+                },
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-013",
+                "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                "locator": "Table 7, text L115-117"
+              },
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-014",
+                "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                "locator": "Table 7, text L118"
+              }
+            ]
+          },
+          "steps": [],
+          "constructibility": "none",
+          "rules_not_executed": [
+            {
+              "reason": "Table 7, statement 7.5. Expand the prostate bed CTV according to image guidance and departmental experience. No separate numerical guide is given for other approaches.",
+              "rule_refs": [
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-013",
+                  "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+                  "locator": "Table 7, text L115-117"
+                },
+                {
+                  "source_id": "frogg-prostate-bed-2025",
+                  "rule_id": "frogg25-014",
+                  "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+                  "locator": "Table 7, text L118"
+                }
+              ]
+            }
+          ],
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-014",
+              "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+              "locator": "Table 7, text L118"
+            }
+          ]
+        }
+      ],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-013",
+          "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+          "locator": "Table 7, text L115-117"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-014",
+          "quote": "sha256:4f3b0607d8f26853a3822f0ad192c881534186446a7d73813e50b22d6e9cbb98",
+          "locator": "Table 7, text L118"
+        }
+      ]
+    },
+    {
+      "name": "PTV_Nodes",
+      "role": "Pelvic nodal planning target",
+      "dicom_type": "PTV",
+      "include_when": {
+        "any": [
+          {
+            "equals": {
+              "fact": "salvage_positive",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-003",
+                "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+                "locator": "Table 6, text L83"
+              }
+            ]
+          },
+          {
+            "equals": {
+              "fact": "elective_field",
+              "value": true
+            },
+            "rule_refs": [
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-001",
+                "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+                "locator": "Table 6, text L81"
+              },
+              {
+                "source_id": "frogg-prostate-bed-2025",
+                "rule_id": "frogg25-002",
+                "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+                "locator": "Table 6, text L82"
+              }
+            ]
+          }
+        ],
+        "rule_refs": [
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-001",
+            "quote": "sha256:0bf92aec8396798a8951650e52e7f702f08d6af06c979b145762757a2a12b86d",
+            "locator": "Table 6, text L81"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-002",
+            "quote": "sha256:0d3e53bbda7232f23de7e632255ddb89579ab962bff8a7931ca9574a9637c1d5",
+            "locator": "Table 6, text L82"
+          },
+          {
+            "source_id": "frogg-prostate-bed-2025",
+            "rule_id": "frogg25-003",
+            "quote": "sha256:cdde7fbd9226a75894b5dd2b55c17134920bccfe0ead85e77c30ff048b4501c2",
+            "locator": "Table 6, text L83"
+          }
+        ]
+      },
+      "advice": [
+        {
+          "text": "Base the expansion on image guidance and departmental experience (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        },
+        {
+          "text": "Daily cone beam CT is recommended, ideally matched to soft tissue (Table 7, statement 7.5).",
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-013",
+              "quote": "sha256:4c5025a328cbeb0d5eaad4fb397c22ca4e942b9085c0aa1f172274d0182e72e7",
+              "locator": "Table 7, text L115-117"
+            },
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25m-129",
+              "locator": "frogg25.txt, text L129",
+              "quote": "sha256:d7567792bd4d8905d4d23c6de21264585ddb9453f7d5bdfa6326b98cb0f26f43"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "expand_pelvic_nodes",
+          "op": "expand",
+          "inputs": [
+            "pelvic_nodes"
+          ],
+          "margin_mm": {
+            "parameter": "nodal_margin"
+          },
+          "rule_refs": [
+            {
+              "source_id": "frogg-prostate-bed-2025",
+              "rule_id": "frogg25-015",
+              "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+              "locator": "Table 7, text L119"
+            }
+          ]
+        }
+      ],
+      "constructibility": "full",
+      "rules_not_executed": [],
+      "rule_refs": [
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-012",
+          "quote": "sha256:132c53e5d2e7ff0d1152906c636d261a8f1930995c9ec9acf68f518d82911525",
+          "locator": "Table 7, text L113"
+        },
+        {
+          "source_id": "frogg-prostate-bed-2025",
+          "rule_id": "frogg25-015",
+          "quote": "sha256:bcda326e608ae83414727e5a7ecef131e9f393da2627650ffb04b9c432a05306",
+          "locator": "Table 7, text L119"
+        }
+      ]
+    }
+  ]
+}

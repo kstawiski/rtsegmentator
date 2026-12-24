@@ -1,0 +1,66 @@
+{
+  "pmid-33118330": [
+    "bladder-directed",
+    "bladder-nodes"
+  ],
+  "pmid-41429726": [
+    "pelvic-oar"
+  ],
+  "pmid-21199428": [
+    "prostate-intact"
+  ],
+  "pmid-32504762": [
+    "pelvic-oar"
+  ],
+  "pmid-42486233": [
+    "prostate-intact"
+  ],
+  "pmid-32099912": [
+    "rectum-ctv"
+  ],
+  "web-cf953f9f15466874": [
+    "rectum-ctv",
+    "pelvic-oar"
+  ],
+  "web-4ec8346f8e3c37da": [
+    "rectum-ctv",
+    "rectum-gtv"
+  ],
+  "web-5a4292c0b24c8610": [
+    "rectum-ctv",
+    "rectum-gtv",
+    "pelvic-oar"
+  ],
+  "web-ad335803f93adf82": [
+    "bladder-directed",
+    "bladder-nodes",
+    "pelvic-oar"
+  ],
+  "web-318010d24abf4711": [
+    "prostate-intact",
+    "prostate-nodes",
+    "pelvic-oar"
+  ],
+  "web-83b07e56d7eb1f3b": [
+    "prostate-intact",
+    "prostate-nodes",
+    "pelvic-oar"
+  ],
+  "web-d2e33ea8203f2e90": [
+    "prostate-intact",
+    "pelvic-oar"
+  ],
+  "web-7686e95872ef4e36": [
+    "prostate-intact",
+    "pelvic-oar"
+  ],
+  "web-078ba3a8c20fbcc5": [
+    "prostate-bed",
+    "prostate-nodes"
+  ],
+  "web-32950e439db79373": [
+    "rectum-ctv",
+    "rectum-gtv",
+    "pelvic-oar"
+  ]
+}

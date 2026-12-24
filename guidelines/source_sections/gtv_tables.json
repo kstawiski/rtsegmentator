@@ -1,0 +1,10 @@
+{
+  "file": "gtv_tables.txt",
+  "source_id": "pmid-41783373",
+  "anchors": [
+    {"line": 1, "label": "Table 2"}
+  ],
+  "notes": [
+    "The file holds only table rows; its first line is a processing header that names Table 2. The caption of Table 2 is in the main text of the same source_id (gtv.txt). It says that the panel defined the primary and nodal GTV and CTV. The column header (Name of volume | Abbreviation | Definition | Notes) and the four rows (GTV primary, GTV node, CTV primary, CTV node) match that table."
+  ]
+}

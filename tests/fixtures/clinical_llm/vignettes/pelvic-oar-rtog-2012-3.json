@@ -1,0 +1,22 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. The uterine applicator was removed after the previous session. No applicator is present now.",
+  "expected": {
+    "tumor_category": null,
+    "uterine_applicator": false,
+    "sex": "female"
+  },
+  "acceptable_inference": {
+    "tumor_category": [
+      "GYN"
+    ]
+  },
+  "evidence": {
+    "uterine_applicator": [
+      "No applicator is present now."
+    ],
+    "sex": [
+      "The uterine applicator was removed after the previous session."
+    ]
+  }
+}

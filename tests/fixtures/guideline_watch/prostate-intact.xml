@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>48</Count><RetMax>48</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42946126</Id>
+	<Id>42596569</Id>
+	<Id>42232852</Id>
+	<Id>40914494</Id>
+	<Id>40154847</Id>
+	<Id>38986900</Id>
+	<Id>38969528</Id>
+	<Id>38796338</Id>
+	<Id>38664178</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37633499</Id>
+	<Id>37506982</Id>
+	<Id>37401187</Id>
+	<Id>37251620</Id>
+	<Id>37201758</Id>
+	<Id>36759200</Id>
+	<Id>36280446</Id>
+	<Id>35341986</Id>
+	<Id>34015368</Id>
+	<Id>33186618</Id>
+	<Id>32599279</Id>
+	<Id>31177044</Id>
+	<Id>30202803</Id>
+	<Id>29628205</Id>
+	<Id>29496279</Id>
+	<Id>29490670</Id>
+	<Id>28623847</Id>
+	<Id>27656107</Id>
+	<Id>27375167</Id>
+	<Id>26104940</Id>
+	<Id>25899220</Id>
+	<Id>25571248</Id>
+	<Id>25526901</Id>
+	<Id>23972722</Id>
+	<Id>23885662</Id>
+	<Id>23289478</Id>
+	<Id>22444999</Id>
+	<Id>19994539</Id>
+	<Id>19394158</Id>
+	<Id>18947938</Id>
+	<Id>18514340</Id>
+	<Id>17706307</Id>
+	<Id>17321620</Id>
+	<Id>17236961</Id>
+	<Id>16797094</Id>
+	<Id>15601331</Id>
+	<Id>12648789</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>(("prostat*"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title])) NOT ("bed"[Title] OR "postoperativ*"[Title] OR "postprostatectomy"[Title] OR "prostatectomy"[Title] OR "nodal"[Title] OR "lymph"[Title] OR "organs at risk"[Title])) OR ("prostat*"[Title] AND ("guideline*"[Title] OR "recommendation*"[Title] OR "consensus"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title] OR "brachytherapy"[Title]) AND ("delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "target volume*"[Title/Abstract]))</QueryTranslation>
+
+</eSearchResult>

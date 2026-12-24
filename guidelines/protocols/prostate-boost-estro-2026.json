@@ -1,0 +1,3583 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "prostate-boost-estro-2026",
+  "title": "ESTRO clinical practice consensus recommendations on focal boost in prostate cancer radiotherapy",
+  "site": "Prostate",
+  "setting": "Focal boost for prostate cancer",
+  "encoded_on": "2026-12-16",
+  "source_id": "pmid-42399065",
+  "topic": "prostate-intact",
+  "encoder_notes": "Use after the decision to boost. Draw each GTV manually. The optional PTV expansion uses one supplied GTV at a time. Map that lesion to GTV and retain separate names for multiple lesions. The expansion alone does not exclude organs from the planning boost volume. Complete Boost manually. Supply full organ contours as in Table 3. Use the chosen gland protocol for the prostate CTV. The section on multimodal image registration and fusion refers to ESTRO-ACROP [61].",
+  "organ_protocols": [
+    {
+      "id": "pelvic-oar-rtog-2012",
+      "topic": "pelvic-oar"
+    }
+  ],
+  "facts": {
+    "boost_ptv_margin": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "policy",
+      "question": "Has the treating physician chosen a separate PTV margin for this GTV?",
+      "note": "The GTV-to-PTV margin is optional. If chosen, use 2–3 mm (Margins and IGRT and Supplementary 1, Q12).",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-036",
+          "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+          "locator": "p42399065.txt, text L240"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-048",
+          "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+          "locator": "p42399065.txt, text L362"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-064",
+          "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+          "locator": "p42399065s1.txt, text L329"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-065",
+          "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+          "locator": "p42399065s1.txt, text L338"
+        }
+      ]
+    },
+    "boost_prv_rectum": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "policy",
+      "question": "Does the plan call for a rectal planning risk volume?",
+      "note": "A rectal PRV is not mandatory. If used, the recommended margin is 2–3 mm.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-066",
+          "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+          "locator": "p42399065s1.txt, text L347"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-067",
+          "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+          "locator": "p42399065s1.txt, text L354"
+        }
+      ]
+    },
+    "boost_prv_bladder": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "policy",
+      "question": "Does the plan call for a bladder planning risk volume?",
+      "note": "A bladder PRV is optional. If used, the recommended margin is 2–3 mm.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-068",
+          "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+          "locator": "p42399065s1.txt, text L362"
+        }
+      ]
+    },
+    "boost_prv_urethra": {
+      "scope": "protocol",
+      "type": "boolean",
+      "kind": "policy",
+      "question": "Does the plan call for a urethral planning risk volume?",
+      "note": "A urethral PRV is not mandatory. Half the experts favoured one. If used, the recommended margin is 2–3 mm.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-069",
+          "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+          "locator": "p42399065s1.txt, text L369"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-070",
+          "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+          "locator": "p42399065s1.txt, text L377"
+        }
+      ]
+    }
+  },
+  "anatomy": {
+    "drawn_gtv": {
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "GTV"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the complete GTV of the individual lesion drawn on the planning scan, including involved structures.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-024",
+          "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+          "locator": "p42399065.txt, text L209"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-033",
+          "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+          "locator": "p42399065.txt, text L231"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-035",
+          "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+          "locator": "p42399065.txt, text L233"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-044",
+          "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+          "locator": "p42399065.txt, text L335"
+        }
+      ]
+    }
+  },
+  "organs_at_risk": {
+    "rectum": {
+      "name": "Rectum",
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Rectum"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full rectum as in Table 3.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-071",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "locator": "p42399065.txt, text L278"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-038",
+          "quote": "sha256:bd6120b3ca3eb36bd2397d2722e931bca787a61450743fd12979649711606d9f",
+          "locator": "p42399065.txt, text L280"
+        }
+      ]
+    },
+    "bladder": {
+      "name": "Bladder",
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Bladder"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full bladder as in Table 3.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-071",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "locator": "p42399065.txt, text L278"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-041",
+          "quote": "sha256:a811a793062cffc2f69d8c7e905c37be25fefdf9bd15fe2a03644330392e52c0",
+          "locator": "p42399065.txt, text L293-294"
+        }
+      ]
+    },
+    "urethra": {
+      "name": "Urethra",
+      "source": {
+        "kind": "supplied_rtstruct",
+        "roi": "Urethra"
+      },
+      "required": true,
+      "definition_match": "equivalent",
+      "definition_note": "Supply the full prostatic urethra as in Table 3.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-071",
+          "quote": "sha256:bbacdb7c8c5644d9b125193f352fed7591a56fa26ac05f42e6929246bf773a34",
+          "locator": "p42399065.txt, text L278"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-039",
+          "quote": "sha256:88e76dffdebef95d31d696a26a1c9dd99a38ba912b88f56c3098ac69b25bd658",
+          "locator": "p42399065.txt, text L291"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-040",
+          "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+          "locator": "p42399065.txt, text L306"
+        }
+      ]
+    }
+  },
+  "parameters": {
+    "gtv_to_ptv": {
+      "label": "GTV-to-PTV margin",
+      "unit": "mm",
+      "range": {
+        "min": 2,
+        "max": 3
+      },
+      "clauses": [
+        "sha256:d67f63214e67deeaf814ee256ef4089003429c0d5d039a038c027686a32f8a38"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-036",
+          "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+          "locator": "p42399065.txt, text L240"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-048",
+          "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+          "locator": "p42399065.txt, text L362"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-064",
+          "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+          "locator": "p42399065s1.txt, text L329"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-065",
+          "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+          "locator": "p42399065s1.txt, text L338"
+        }
+      ],
+      "qualifier": "optional",
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "negation_not_applicable",
+        "note": "Check that “not mandatory” leaves the 2–3 mm margin available at the treating physician’s discretion (Key recommendations)."
+      }
+    },
+    "rectum_prv_margin": {
+      "label": "rectum PRV margin",
+      "unit": "mm",
+      "range": {
+        "min": 2,
+        "max": 3
+      },
+      "clauses": [
+        "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-066",
+          "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+          "locator": "p42399065s1.txt, text L347"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-067",
+          "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+          "locator": "p42399065s1.txt, text L354"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other_quantity",
+        "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a rectum PRV is used."
+      }
+    },
+    "bladder_prv_margin": {
+      "label": "bladder PRV margin",
+      "unit": "mm",
+      "range": {
+        "min": 2,
+        "max": 3
+      },
+      "clauses": [
+        "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-068",
+          "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+          "locator": "p42399065s1.txt, text L362"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other_quantity",
+        "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a bladder PRV is used."
+      }
+    },
+    "urethra_prv_margin": {
+      "label": "urethra PRV margin",
+      "unit": "mm",
+      "range": {
+        "min": 2,
+        "max": 3
+      },
+      "clauses": [
+        "sha256:5f08860bcef3bf6e90b1921e6f686371f8f6f34e867c7582e5e219b42d7a2e17"
+      ],
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-069",
+          "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+          "locator": "p42399065s1.txt, text L369"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-070",
+          "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+          "locator": "p42399065s1.txt, text L377"
+        }
+      ],
+      "evidence_check": {
+        "mode": "manual",
+        "reason_code": "other_quantity",
+        "note": "Check that 1 identifies Supplementary 1 and that 2–3 mm is the recommended margin when a urethra PRV is used."
+      }
+    }
+  },
+  "volumes": [
+    {
+      "name": "GTV",
+      "role": "Gross tumour volume for focal boosting",
+      "dicom_type": "GTV",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-004",
+            "quote": "sha256:bdabeadd6402d297356e09d0c79c366c8d63564f6c8debaf113fa76d048f976f",
+            "locator": "p42399065.txt, text L154"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-042",
+            "quote": "sha256:702ab7f155d6d04acd4c2fa6db2520ef3bf9b4e74ab38ec38972fb7f7ef0e3dc",
+            "locator": "p42399065.txt, text L330"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-044",
+            "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+            "locator": "p42399065.txt, text L335"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-033",
+            "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+            "locator": "p42399065.txt, text L231"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-004",
+          "quote": "sha256:bdabeadd6402d297356e09d0c79c366c8d63564f6c8debaf113fa76d048f976f",
+          "locator": "p42399065.txt, text L154"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-042",
+          "quote": "sha256:702ab7f155d6d04acd4c2fa6db2520ef3bf9b4e74ab38ec38972fb7f7ef0e3dc",
+          "locator": "p42399065.txt, text L330"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-044",
+          "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+          "locator": "p42399065.txt, text L335"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-033",
+          "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+          "locator": "p42399065.txt, text L231"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Review the imaging with the multidisciplinary team.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-012",
+              "quote": "sha256:5f31fb84909b257807b021194b3cb98992a506af99336ddbe4533fd5cb68c3f8",
+              "locator": "p42399065.txt, text L180"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-013",
+              "quote": "sha256:bab3ea8a51c6beed34960d3a12659ca1b8f37308c4615db0d40f51b7b5050077",
+              "locator": "p42399065.txt, text L182"
+            }
+          ]
+        },
+        {
+          "reason": "Use the biopsy findings, pathology and all relevant clinical information.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-012",
+              "quote": "sha256:5f31fb84909b257807b021194b3cb98992a506af99336ddbe4533fd5cb68c3f8",
+              "locator": "p42399065.txt, text L180"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-013",
+              "quote": "sha256:bab3ea8a51c6beed34960d3a12659ca1b8f37308c4615db0d40f51b7b5050077",
+              "locator": "p42399065.txt, text L182"
+            }
+          ]
+        },
+        {
+          "reason": "For CT simulation, register the MRI to the CT.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-018",
+              "quote": "sha256:351fcd507f91bcfb83890e5777a99aeebe4ec0ee5e8da222651dd7e00c7f1048",
+              "locator": "p42399065.txt, text L194"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "Use rigid registration of the prostate.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-018",
+              "quote": "sha256:351fcd507f91bcfb83890e5777a99aeebe4ec0ee5e8da222651dd7e00c7f1048",
+              "locator": "p42399065.txt, text L194"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "Matching the bones, other organs or the entire pelvis is unnecessary.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-018",
+              "quote": "sha256:351fcd507f91bcfb83890e5777a99aeebe4ec0ee5e8da222651dd7e00c7f1048",
+              "locator": "p42399065.txt, text L194"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "Key recommendations allow cognitive transfer if registration is unavailable.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-018",
+              "quote": "sha256:351fcd507f91bcfb83890e5777a99aeebe4ec0ee5e8da222651dd7e00c7f1048",
+              "locator": "p42399065.txt, text L194"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "For brachytherapy, register diagnostic mpMRI and PSMA-PET/CT to transrectal ultrasound during the session whenever possible.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-003",
+              "quote": "sha256:432d5bfb6082d3e9da662454382f9427455bc19fa5138395a44805f6087f667d",
+              "locator": "p42399065.txt, text L204"
+            }
+          ]
+        },
+        {
+          "reason": "Repeat registration for postimplant CT or MRI planning because needle trauma affects functional imaging.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-003",
+              "quote": "sha256:432d5bfb6082d3e9da662454382f9427455bc19fa5138395a44805f6087f667d",
+              "locator": "p42399065.txt, text L204"
+            }
+          ]
+        },
+        {
+          "reason": "Record findings from the other scans on the planning CT or on the planning MRI for MRI-only planning.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-023",
+              "quote": "sha256:2240ab91e76cdfaa224b08e70edf8abc830f077f5dac287bbe350cf8cb051890",
+              "locator": "p42399065.txt, text L207"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            }
+          ]
+        },
+        {
+          "reason": "Outline the prostate first.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-023",
+              "quote": "sha256:2240ab91e76cdfaa224b08e70edf8abc830f077f5dac287bbe350cf8cb051890",
+              "locator": "p42399065.txt, text L207"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            }
+          ]
+        },
+        {
+          "reason": "For brachytherapy, apply the same principles on transrectal ultrasound, CT or MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-023",
+              "quote": "sha256:2240ab91e76cdfaa224b08e70edf8abc830f077f5dac287bbe350cf8cb051890",
+              "locator": "p42399065.txt, text L207"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            }
+          ]
+        },
+        {
+          "reason": "Contour each lesion on T2-weighted MRI and functional imaging.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-055",
+              "quote": "sha256:3a875e06116905a1e75e76ea1e4a78852b229ca97e24630c1d287c102b3ecc42",
+              "locator": "p42399065s1.txt, text L249"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-057",
+              "quote": "sha256:81bc9624a2b2ff8434bb791c001524a57b8adfeb054dbfc159a731eb556146b9",
+              "locator": "p42399065s1.txt, text L264"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            }
+          ]
+        },
+        {
+          "reason": "T2-weighted MRI and the apparent diffusion coefficient (ADC) map are mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-055",
+              "quote": "sha256:3a875e06116905a1e75e76ea1e4a78852b229ca97e24630c1d287c102b3ecc42",
+              "locator": "p42399065s1.txt, text L249"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-057",
+              "quote": "sha256:81bc9624a2b2ff8434bb791c001524a57b8adfeb054dbfc159a731eb556146b9",
+              "locator": "p42399065s1.txt, text L264"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            }
+          ]
+        },
+        {
+          "reason": "Use staging PSMA-PET/CT when available.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-055",
+              "quote": "sha256:3a875e06116905a1e75e76ea1e4a78852b229ca97e24630c1d287c102b3ecc42",
+              "locator": "p42399065s1.txt, text L249"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-057",
+              "quote": "sha256:81bc9624a2b2ff8434bb791c001524a57b8adfeb054dbfc159a731eb556146b9",
+              "locator": "p42399065s1.txt, text L264"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            }
+          ]
+        },
+        {
+          "reason": "Merge the contours for each lesion into its final GTV (Key recommendations).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-055",
+              "quote": "sha256:3a875e06116905a1e75e76ea1e4a78852b229ca97e24630c1d287c102b3ecc42",
+              "locator": "p42399065s1.txt, text L249"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-057",
+              "quote": "sha256:81bc9624a2b2ff8434bb791c001524a57b8adfeb054dbfc159a731eb556146b9",
+              "locator": "p42399065s1.txt, text L264"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            }
+          ]
+        },
+        {
+          "reason": "Draw the GTV on the planning scan to match the diagnostic MRI as closely as possible.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "Use the prostate capsule and the urethra, if visible, to transfer the location.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-044",
+              "quote": "sha256:39e1b871c458fa3c2f42ea7b687b61c982de35199736e8e921dc052c2df064bd",
+              "locator": "p42399065.txt, text L335"
+            }
+          ]
+        },
+        {
+          "reason": "Draw and name each GTV separately, even on the same side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-031",
+              "quote": "sha256:d2faf6ceafb51f22f22ac5a770c52e8b14c28dd4b81df626b409da4f139b6877",
+              "locator": "p42399065.txt, text L227"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-047",
+              "quote": "sha256:03ebf82e2fa6c01b8cc62982c3c27c3f5ff4a9ff951b8ac60fef3134543eb00f",
+              "locator": "p42399065.txt, text L341"
+            }
+          ]
+        },
+        {
+          "reason": "Use names such as GTV1 and GTV2 to avoid interpolation between lesions.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-031",
+              "quote": "sha256:d2faf6ceafb51f22f22ac5a770c52e8b14c28dd4b81df626b409da4f139b6877",
+              "locator": "p42399065.txt, text L227"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-047",
+              "quote": "sha256:03ebf82e2fa6c01b8cc62982c3c27c3f5ff4a9ff951b8ac60fef3134543eb00f",
+              "locator": "p42399065.txt, text L341"
+            }
+          ]
+        },
+        {
+          "reason": "Define the superior and inferior limits.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-030",
+              "quote": "sha256:b78b1437ee3354397240ae6c9e2bf7fa92da3b3dcc6b452003f23b30505eb164",
+              "locator": "p42399065.txt, text L225"
+            }
+          ]
+        },
+        {
+          "reason": "Measure distances from the apex and base in mm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-030",
+              "quote": "sha256:b78b1437ee3354397240ae6c9e2bf7fa92da3b3dcc6b452003f23b30505eb164",
+              "locator": "p42399065.txt, text L225"
+            }
+          ]
+        },
+        {
+          "reason": "If shape and volume change along this axis, define the axial contour at the relevant levels.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-030",
+              "quote": "sha256:b78b1437ee3354397240ae6c9e2bf7fa92da3b3dcc6b452003f23b30505eb164",
+              "locator": "p42399065.txt, text L225"
+            }
+          ]
+        },
+        {
+          "reason": "Include the full tumour extent, including involvement of the urethra, bladder neck or seminal vesicles.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-033",
+              "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+              "locator": "p42399065.txt, text L231"
+            }
+          ]
+        },
+        {
+          "reason": "Extend the contour to cover gross extracapsular extension on MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-033",
+              "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+              "locator": "p42399065.txt, text L231"
+            }
+          ]
+        },
+        {
+          "reason": "The prostate CTV should include the GTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-033",
+              "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+              "locator": "p42399065.txt, text L231"
+            }
+          ]
+        },
+        {
+          "reason": "Include a transurethral resection cavity in the GTV only if histology shows tumour involvement.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "reason": "The prostate CTV should include the cavity.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "reason": "To distinguish transitional zone tumour from benign hypertrophy, assess the charcoal grey T2-weighted appearance alongside ADC or high b-value DWI (≥1400 s/mm2).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-034",
+              "quote": "sha256:6834afc5d2534b02936c3bcd6abffbad414d48eba0c5dee0c2fbf91705fb987a",
+              "locator": "p42399065.txt, text L235"
+            }
+          ]
+        },
+        {
+          "reason": "Check each GTV on sagittal and coronal images.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-032",
+              "quote": "sha256:b83832fff0c091a7afbe9b289b84eab1b6e81b4a42ddcfceb2a9bced50188a2e",
+              "locator": "p42399065.txt, text L229"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-047",
+              "quote": "sha256:03ebf82e2fa6c01b8cc62982c3c27c3f5ff4a9ff951b8ac60fef3134543eb00f",
+              "locator": "p42399065.txt, text L341"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The GTV represents a clinically significant local tumour suitable for focal boosting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-004",
+              "quote": "sha256:bdabeadd6402d297356e09d0c79c366c8d63564f6c8debaf113fa76d048f976f",
+              "locator": "p42399065.txt, text L154"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-042",
+              "quote": "sha256:702ab7f155d6d04acd4c2fa6db2520ef3bf9b4e74ab38ec38972fb7f7ef0e3dc",
+              "locator": "p42399065.txt, text L330"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-009",
+              "quote": "sha256:b3fc2ef6da3155d297de9f66e7746a7c9ac30dd0d5cdba1fb1842d3207c71027",
+              "locator": "p42399065.txt, text L176"
+            }
+          ]
+        },
+        {
+          "text": "A clearly visible lesion on imaging is required.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-004",
+              "quote": "sha256:bdabeadd6402d297356e09d0c79c366c8d63564f6c8debaf113fa76d048f976f",
+              "locator": "p42399065.txt, text L154"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-042",
+              "quote": "sha256:702ab7f155d6d04acd4c2fa6db2520ef3bf9b4e74ab38ec38972fb7f7ef0e3dc",
+              "locator": "p42399065.txt, text L330"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-009",
+              "quote": "sha256:b3fc2ef6da3155d297de9f66e7746a7c9ac30dd0d5cdba1fb1842d3207c71027",
+              "locator": "p42399065.txt, text L176"
+            }
+          ]
+        },
+        {
+          "text": "The lesion is likely to be PI-RADS 4 or 5 on T2-weighted and diffusion imaging.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-004",
+              "quote": "sha256:bdabeadd6402d297356e09d0c79c366c8d63564f6c8debaf113fa76d048f976f",
+              "locator": "p42399065.txt, text L154"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-042",
+              "quote": "sha256:702ab7f155d6d04acd4c2fa6db2520ef3bf9b4e74ab38ec38972fb7f7ef0e3dc",
+              "locator": "p42399065.txt, text L330"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-009",
+              "quote": "sha256:b3fc2ef6da3155d297de9f66e7746a7c9ac30dd0d5cdba1fb1842d3207c71027",
+              "locator": "p42399065.txt, text L176"
+            }
+          ]
+        },
+        {
+          "text": "Use pre-biopsy staging MRI whenever available.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-015",
+              "quote": "sha256:00e53284ddcaa677ae52b056a4251a7e3a220df4e8e8a45d1723075830fb7f3a",
+              "locator": "p42399065.txt, text L186"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "If pre-biopsy MRI is unavailable, obtain at least T2-weighted MRI and ADC before starting hormone therapy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-015",
+              "quote": "sha256:00e53284ddcaa677ae52b056a4251a7e3a220df4e8e8a45d1723075830fb7f3a",
+              "locator": "p42399065.txt, text L186"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Hormone therapy can obscure the tumour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-015",
+              "quote": "sha256:00e53284ddcaa677ae52b056a4251a7e3a220df4e8e8a45d1723075830fb7f3a",
+              "locator": "p42399065.txt, text L186"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Biopsy haemorrhage can alter T2-weighted appearances.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-015",
+              "quote": "sha256:00e53284ddcaa677ae52b056a4251a7e3a220df4e8e8a45d1723075830fb7f3a",
+              "locator": "p42399065.txt, text L186"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Use the same bowel and bladder preparation for simulation scans and each fraction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-017",
+              "quote": "sha256:f896c4b046ee0647a0115cb8cb7716dec63588c64cb2e109993e57cfa2cfb7fa",
+              "locator": "p42399065.txt, text L191"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-045",
+              "quote": "sha256:918589be53df2b67302c4121b952651391d927171c6bc2689ab52747a07b588b",
+              "locator": "p42399065.txt, text L337"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-006",
+              "quote": "sha256:b3bf64d6c35a023bbc4396bf27cd3dcc26a3fe0bc5ca6a9c4617948839a5f87e",
+              "locator": "p42399065.txt, text L309"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-010",
+              "quote": "sha256:95965b8dd365d5cdf4bba5c20ad6893b4bac9449e5d5d45879ad33bad52b28df",
+              "locator": "p42399065.txt, text L367"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-012",
+              "quote": "sha256:11f49bcc04568ef9c6e8d36b39b403c61fe7c7c8764426f2d807a301b77675f3",
+              "locator": "p42399065s1.txt, text L304"
+            }
+          ]
+        },
+        {
+          "text": "Aim for an empty rectum and a comfortably filled bladder.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-017",
+              "quote": "sha256:f896c4b046ee0647a0115cb8cb7716dec63588c64cb2e109993e57cfa2cfb7fa",
+              "locator": "p42399065.txt, text L191"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-045",
+              "quote": "sha256:918589be53df2b67302c4121b952651391d927171c6bc2689ab52747a07b588b",
+              "locator": "p42399065.txt, text L337"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-006",
+              "quote": "sha256:b3bf64d6c35a023bbc4396bf27cd3dcc26a3fe0bc5ca6a9c4617948839a5f87e",
+              "locator": "p42399065.txt, text L309"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-010",
+              "quote": "sha256:95965b8dd365d5cdf4bba5c20ad6893b4bac9449e5d5d45879ad33bad52b28df",
+              "locator": "p42399065.txt, text L367"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-012",
+              "quote": "sha256:11f49bcc04568ef9c6e8d36b39b403c61fe7c7c8764426f2d807a301b77675f3",
+              "locator": "p42399065s1.txt, text L304"
+            }
+          ]
+        },
+        {
+          "text": "Changes in filling can impair registration.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-017",
+              "quote": "sha256:f896c4b046ee0647a0115cb8cb7716dec63588c64cb2e109993e57cfa2cfb7fa",
+              "locator": "p42399065.txt, text L191"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-045",
+              "quote": "sha256:918589be53df2b67302c4121b952651391d927171c6bc2689ab52747a07b588b",
+              "locator": "p42399065.txt, text L337"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-006",
+              "quote": "sha256:b3bf64d6c35a023bbc4396bf27cd3dcc26a3fe0bc5ca6a9c4617948839a5f87e",
+              "locator": "p42399065.txt, text L309"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-010",
+              "quote": "sha256:95965b8dd365d5cdf4bba5c20ad6893b4bac9449e5d5d45879ad33bad52b28df",
+              "locator": "p42399065.txt, text L367"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-012",
+              "quote": "sha256:11f49bcc04568ef9c6e8d36b39b403c61fe7c7c8764426f2d807a301b77675f3",
+              "locator": "p42399065s1.txt, text L304"
+            }
+          ]
+        },
+        {
+          "text": "Focal boosting requires no additional preparation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-017",
+              "quote": "sha256:f896c4b046ee0647a0115cb8cb7716dec63588c64cb2e109993e57cfa2cfb7fa",
+              "locator": "p42399065.txt, text L191"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-045",
+              "quote": "sha256:918589be53df2b67302c4121b952651391d927171c6bc2689ab52747a07b588b",
+              "locator": "p42399065.txt, text L337"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-006",
+              "quote": "sha256:b3bf64d6c35a023bbc4396bf27cd3dcc26a3fe0bc5ca6a9c4617948839a5f87e",
+              "locator": "p42399065.txt, text L309"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-010",
+              "quote": "sha256:95965b8dd365d5cdf4bba5c20ad6893b4bac9449e5d5d45879ad33bad52b28df",
+              "locator": "p42399065.txt, text L367"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-012",
+              "quote": "sha256:11f49bcc04568ef9c6e8d36b39b403c61fe7c7c8764426f2d807a301b77675f3",
+              "locator": "p42399065s1.txt, text L304"
+            }
+          ]
+        },
+        {
+          "text": "Review the diagnostic report for PI-RADS 3–5 lesion locations.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-013",
+              "quote": "sha256:bab3ea8a51c6beed34960d3a12659ca1b8f37308c4615db0d40f51b7b5050077",
+              "locator": "p42399065.txt, text L182"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-025",
+              "quote": "sha256:1482337a0893fbbd16ef23e6b5e6d5a0218f0762cfa93760852ad8a50588d0a4",
+              "locator": "p42399065.txt, text L211"
+            }
+          ]
+        },
+        {
+          "text": "Radiologists’ annotations can help.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-013",
+              "quote": "sha256:bab3ea8a51c6beed34960d3a12659ca1b8f37308c4615db0d40f51b7b5050077",
+              "locator": "p42399065.txt, text L182"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-025",
+              "quote": "sha256:1482337a0893fbbd16ef23e6b5e6d5a0218f0762cfa93760852ad8a50588d0a4",
+              "locator": "p42399065.txt, text L211"
+            }
+          ]
+        },
+        {
+          "text": "Histological confirmation is preferable whenever possible.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-046",
+              "quote": "sha256:6b022218e1950562039120220451d4c455fd6ad664d2c6cfaa518d7a6eec5e1f",
+              "locator": "p42399065.txt, text L339"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-062",
+              "quote": "sha256:9a227e0b05b3777c7c4f28cc8125404848b9a3fcf4de2e4e1893e0e3e6dafd0c",
+              "locator": "p42399065s1.txt, text L313"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-063",
+              "quote": "sha256:a069b921a8e3ed13beebe7232991b4fa79e60f5f7ce11cdb37e837d10d34bc31",
+              "locator": "p42399065s1.txt, text L320"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "For isotolerated boosting it is not mandatory for GTV inclusion (Supplementary 1, Q11).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-046",
+              "quote": "sha256:6b022218e1950562039120220451d4c455fd6ad664d2c6cfaa518d7a6eec5e1f",
+              "locator": "p42399065.txt, text L339"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-062",
+              "quote": "sha256:9a227e0b05b3777c7c4f28cc8125404848b9a3fcf4de2e4e1893e0e3e6dafd0c",
+              "locator": "p42399065s1.txt, text L313"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-063",
+              "quote": "sha256:a069b921a8e3ed13beebe7232991b4fa79e60f5f7ce11cdb37e837d10d34bc31",
+              "locator": "p42399065s1.txt, text L320"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "A resection cavity has a separate histology requirement.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-046",
+              "quote": "sha256:6b022218e1950562039120220451d4c455fd6ad664d2c6cfaa518d7a6eec5e1f",
+              "locator": "p42399065.txt, text L339"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-062",
+              "quote": "sha256:9a227e0b05b3777c7c4f28cc8125404848b9a3fcf4de2e4e1893e0e3e6dafd0c",
+              "locator": "p42399065s1.txt, text L313"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-063",
+              "quote": "sha256:a069b921a8e3ed13beebe7232991b4fa79e60f5f7ce11cdb37e837d10d34bc31",
+              "locator": "p42399065s1.txt, text L320"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "Most experts considered diffusion-weighted imaging (DWI) mandatory without reaching consensus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-025",
+              "quote": "sha256:1482337a0893fbbd16ef23e6b5e6d5a0218f0762cfa93760852ad8a50588d0a4",
+              "locator": "p42399065.txt, text L211"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-056",
+              "quote": "sha256:fc0b764fae29b92bcc82e50355157f79a43f1ef6983d2ad67ac4d122a9c4308b",
+              "locator": "p42399065s1.txt, text L256"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-058",
+              "quote": "sha256:ba0696dbbff2d7232e0403a69fbe39d2d825f58a147c9700e2eabfd24bcda8aa",
+              "locator": "p42399065s1.txt, text L272"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-059",
+              "quote": "sha256:8263fb8152d7ee86d1816e282ec6ddc115c1d353c2aa91315a617faafe185bd7",
+              "locator": "p42399065s1.txt, text L280"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-061",
+              "quote": "sha256:7e0ebc358ae663a64e85be55557f7553934cbec84903c457e2809d1a1bf9fd05",
+              "locator": "p42399065s1.txt, text L296"
+            }
+          ]
+        },
+        {
+          "text": "Dynamic contrast enhancement, restriction spectrum imaging and rectal ultrasound are optional.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-025",
+              "quote": "sha256:1482337a0893fbbd16ef23e6b5e6d5a0218f0762cfa93760852ad8a50588d0a4",
+              "locator": "p42399065.txt, text L211"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-056",
+              "quote": "sha256:fc0b764fae29b92bcc82e50355157f79a43f1ef6983d2ad67ac4d122a9c4308b",
+              "locator": "p42399065s1.txt, text L256"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-058",
+              "quote": "sha256:ba0696dbbff2d7232e0403a69fbe39d2d825f58a147c9700e2eabfd24bcda8aa",
+              "locator": "p42399065s1.txt, text L272"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-059",
+              "quote": "sha256:8263fb8152d7ee86d1816e282ec6ddc115c1d353c2aa91315a617faafe185bd7",
+              "locator": "p42399065s1.txt, text L280"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-061",
+              "quote": "sha256:7e0ebc358ae663a64e85be55557f7553934cbec84903c457e2809d1a1bf9fd05",
+              "locator": "p42399065s1.txt, text L296"
+            }
+          ]
+        },
+        {
+          "text": "Restriction spectrum imaging can help localise the tumour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-010",
+              "quote": "sha256:91becdb24689f0b661b29a407c19095b5b512cd1ef3e9dc7ada00f01b420fe41",
+              "locator": "p42399065.txt, text L177"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-025",
+              "quote": "sha256:1482337a0893fbbd16ef23e6b5e6d5a0218f0762cfa93760852ad8a50588d0a4",
+              "locator": "p42399065.txt, text L211"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-056",
+              "quote": "sha256:fc0b764fae29b92bcc82e50355157f79a43f1ef6983d2ad67ac4d122a9c4308b",
+              "locator": "p42399065s1.txt, text L256"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-058",
+              "quote": "sha256:ba0696dbbff2d7232e0403a69fbe39d2d825f58a147c9700e2eabfd24bcda8aa",
+              "locator": "p42399065s1.txt, text L272"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-059",
+              "quote": "sha256:8263fb8152d7ee86d1816e282ec6ddc115c1d353c2aa91315a617faafe185bd7",
+              "locator": "p42399065s1.txt, text L280"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-061",
+              "quote": "sha256:7e0ebc358ae663a64e85be55557f7553934cbec84903c457e2809d1a1bf9fd05",
+              "locator": "p42399065s1.txt, text L296"
+            }
+          ]
+        },
+        {
+          "text": "High-grade tumours generally restrict diffusion.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-026",
+              "quote": "sha256:48a6ad3acf03725331adde5d1b37e1b805691fc4a15727056fbf0799c5c0849f",
+              "locator": "p42399065.txt, text L213"
+            }
+          ]
+        },
+        {
+          "text": "Start with high b-value DWI (≥1400 s/mm2) or ADC maps, or both, if helpful.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-026",
+              "quote": "sha256:48a6ad3acf03725331adde5d1b37e1b805691fc4a15727056fbf0799c5c0849f",
+              "locator": "p42399065.txt, text L213"
+            }
+          ]
+        },
+        {
+          "text": "Look for a bright lesion on high b-value DWI with low signal on ADC and T2-weighted MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-026",
+              "quote": "sha256:48a6ad3acf03725331adde5d1b37e1b805691fc4a15727056fbf0799c5c0849f",
+              "locator": "p42399065.txt, text L213"
+            }
+          ]
+        },
+        {
+          "text": "Distortion from rectal gas can shift ADC relative to T2-weighted MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "ADC helps identify tumour.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "T2-weighted MRI is more reliable for location.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "A resection cavity can resemble cancer on ADC.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-014",
+              "quote": "sha256:a070f6c9045f8cf8b72d0796590f6e9453190415fdd2f5ccbdf538fc5ecb9ff2",
+              "locator": "p42399065.txt, text L184"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-035",
+              "quote": "sha256:80c20ac8a24fcfdc79562bdb521c357b5f47f85bcab6d9ddfe074dde115127b3",
+              "locator": "p42399065.txt, text L233"
+            }
+          ]
+        },
+        {
+          "text": "Peripheral and transitional zone cancers can cross anatomical boundaries.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            }
+          ]
+        },
+        {
+          "text": "MRI can underestimate tumour volume.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Consider available PSMA-PET/CT findings.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "There was no consensus on routine use.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Supplementary 1, Q9-6 reports strong consensus that it is not mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-011",
+              "quote": "sha256:8796933fdb7332139bfb5a28e31d105cac7b78f7037ca52e711c34c789b98e24",
+              "locator": "p42399065.txt, text L178"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-060",
+              "quote": "sha256:bf95f54bb89eea5d0f0e434a8be095eb3d57f4f5e76cf61e7cffe3b80415c172",
+              "locator": "p42399065s1.txt, text L288"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-043",
+              "quote": "sha256:9b9e0e71af9b6ab8b91a9c2cd7a5dfcf03e401c19b2319fb60c016f144731f4e",
+              "locator": "p42399065.txt, text L333"
+            }
+          ]
+        },
+        {
+          "text": "Use appropriate PSMA-PET/CT windowing.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            }
+          ]
+        },
+        {
+          "text": "There is no agreed uptake threshold.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            }
+          ]
+        },
+        {
+          "text": "Proposed thresholds classify lesions with SUVmax between 5 and 8 as suspicious.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            }
+          ]
+        },
+        {
+          "text": "SUVmax values of 12 or higher suggest a very high likelihood of clinically significant cancer.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            }
+          ]
+        },
+        {
+          "text": "Low-grade cancers can show little or no uptake.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-027",
+              "quote": "sha256:32c6a2d5c9ebac36d41c754c9f705b0bf8f598817d897045b05d3d0d8985fe12",
+              "locator": "p42399065.txt, text L215"
+            }
+          ]
+        },
+        {
+          "text": "Interpret the PRIMARY score alongside clinical findings and mpMRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            }
+          ]
+        },
+        {
+          "text": "PSMA-PET has lower spatial resolution than MRI.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            }
+          ]
+        },
+        {
+          "text": "Lesions can differ between scans.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            }
+          ]
+        },
+        {
+          "text": "Prostate motion between PET and CT or MRI can affect localisation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-016",
+              "quote": "sha256:3c4e200601081fc2f6d884e905683db3f2a7e307c489917d577d717e72a64307",
+              "locator": "p42399065.txt, text L188"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-001",
+              "quote": "sha256:f0248a6ac1ab26ae90ccfaff3b52d6f7cf527b30e4a3393b351d0afd46149bef",
+              "locator": "p42399065.txt, text L152"
+            }
+          ]
+        },
+        {
+          "text": "Fiducials can aid registration but are optional for focal boosting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-020",
+              "quote": "sha256:1a89127495ba61ee049a257031b48332574f16c91569b68de067cfa70b2a5400",
+              "locator": "p42399065.txt, text L198"
+            }
+          ]
+        },
+        {
+          "text": "If CT boundaries are unclear, drawing the prostate on MRI first may help.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-020",
+              "quote": "sha256:1a89127495ba61ee049a257031b48332574f16c91569b68de067cfa70b2a5400",
+              "locator": "p42399065.txt, text L198"
+            }
+          ]
+        },
+        {
+          "text": "Automated MRI prostate contours may save time.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-020",
+              "quote": "sha256:1a89127495ba61ee049a257031b48332574f16c91569b68de067cfa70b2a5400",
+              "locator": "p42399065.txt, text L198"
+            }
+          ]
+        },
+        {
+          "text": "After initial registration, you can overlay the MRI prostate contour on CT.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-021",
+              "quote": "sha256:b6b481977574aac3a07b15c2d8575ca077c95c36850a7fc18f994fa7131bd398",
+              "locator": "p42399065.txt, text L200"
+            }
+          ]
+        },
+        {
+          "text": "Translate and, if needed, rotate it to match the prostate position and orientation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-021",
+              "quote": "sha256:b6b481977574aac3a07b15c2d8575ca077c95c36850a7fc18f994fa7131bd398",
+              "locator": "p42399065.txt, text L200"
+            }
+          ]
+        },
+        {
+          "text": "Couch surface, scan angle, slice spacing and organ filling can alter anatomy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-022",
+              "quote": "sha256:aed8cd48ca3b23686922863062db486c704a0a8affd6f6a7628b407b20ecb0a5",
+              "locator": "p42399065.txt, text L202"
+            }
+          ]
+        },
+        {
+          "text": "Hormone therapy or an outlet procedure since MRI can change prostate shape.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-022",
+              "quote": "sha256:aed8cd48ca3b23686922863062db486c704a0a8affd6f6a7628b407b20ecb0a5",
+              "locator": "p42399065.txt, text L202"
+            }
+          ]
+        },
+        {
+          "text": "After either change, a new planning MRI gives more accurate anatomy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-022",
+              "quote": "sha256:aed8cd48ca3b23686922863062db486c704a0a8affd6f6a7628b407b20ecb0a5",
+              "locator": "p42399065.txt, text L202"
+            }
+          ]
+        },
+        {
+          "text": "You can register the earlier MRI to it.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-022",
+              "quote": "sha256:aed8cd48ca3b23686922863062db486c704a0a8affd6f6a7628b407b20ecb0a5",
+              "locator": "p42399065.txt, text L202"
+            }
+          ]
+        },
+        {
+          "text": "The ultrasound probe can distort the prostate and complicate transfer of the GTV and urethra.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            }
+          ]
+        },
+        {
+          "text": "With the probe in place, deformable registration may be preferable for ultrasound-based brachytherapy planning.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-019",
+              "quote": "sha256:e736fb9edefc7096839f780e5ee1dd7bbfa80c36da623b3cfb14c32b9a5340ff",
+              "locator": "p42399065.txt, text L196"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-028",
+              "quote": "sha256:2dea91c1ecc7b149032c21ef056fd2d02161bb72119849b3f4ee6a3acce2ca22",
+              "locator": "p42399065.txt, text L217"
+            }
+          ]
+        },
+        {
+          "text": "Figure 1 shows the GTV in green on matched T2-weighted MRI, PSMA-PET/CT, DWI and ADC images.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-004",
+              "quote": "sha256:405f2d1d61cf36eff6762ddc2470a81a65916069c99576c46551c64c148c46d6",
+              "locator": "p42399065.txt, text L219"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-029",
+              "quote": "sha256:ef9cdc22dc4585f480501ea45cb749ec909c18620539377f7067961b4867d2dc",
+              "locator": "p42399065.txt, text L222"
+            }
+          ]
+        },
+        {
+          "text": "There is no consensus on a maximum lesion count.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-007",
+              "quote": "sha256:853d39a41f4c07b348ba954dbfac9f34e08a04d67319aa4be1b0abb4ffd6ed0f",
+              "locator": "p42399065.txt, text L172"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-051",
+              "quote": "sha256:8b492af6b2a6dbce22fc81e94a37fe0676ac88ab12f0b6cd064e91a8f4019362",
+              "locator": "p42399065s1.txt, text L54"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-052",
+              "quote": "sha256:1cad5307d144825d487ec8b8b4b7ca03779f21fbd0d4ff995ef5fdc5cf758d6e",
+              "locator": "p42399065s1.txt, text L62"
+            }
+          ]
+        },
+        {
+          "text": "Experts favouring a limit suggested 2–3 lesions.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-007",
+              "quote": "sha256:853d39a41f4c07b348ba954dbfac9f34e08a04d67319aa4be1b0abb4ffd6ed0f",
+              "locator": "p42399065.txt, text L172"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-051",
+              "quote": "sha256:8b492af6b2a6dbce22fc81e94a37fe0676ac88ab12f0b6cd064e91a8f4019362",
+              "locator": "p42399065s1.txt, text L54"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-052",
+              "quote": "sha256:1cad5307d144825d487ec8b8b4b7ca03779f21fbd0d4ff995ef5fdc5cf758d6e",
+              "locator": "p42399065s1.txt, text L62"
+            }
+          ]
+        },
+        {
+          "text": "More than 3 GTVs may indicate diffuse disease.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-007",
+              "quote": "sha256:853d39a41f4c07b348ba954dbfac9f34e08a04d67319aa4be1b0abb4ffd6ed0f",
+              "locator": "p42399065.txt, text L172"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-051",
+              "quote": "sha256:8b492af6b2a6dbce22fc81e94a37fe0676ac88ab12f0b6cd064e91a8f4019362",
+              "locator": "p42399065s1.txt, text L54"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-052",
+              "quote": "sha256:1cad5307d144825d487ec8b8b4b7ca03779f21fbd0d4ff995ef5fdc5cf758d6e",
+              "locator": "p42399065s1.txt, text L62"
+            }
+          ]
+        },
+        {
+          "text": "Use caution when tumour involves >50–75% of the prostate.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-008",
+              "quote": "sha256:bc0c43fb2e6d3026a97c27ea3d1ceefa0eb46df4d02d5405847b7ac66eadc94d",
+              "locator": "p42399065.txt, text L173"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-053",
+              "quote": "sha256:b3d462428dd8013d6c84100471109434d5b23e8ed060375401adfb8879d1bba9",
+              "locator": "p42399065s1.txt, text L70"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-054",
+              "quote": "sha256:bfa809103a3c0a0741869a2d36fe4134774b971136b4b3f46fae80c7c3da70d3",
+              "locator": "p42399065s1.txt, text L78"
+            }
+          ]
+        },
+        {
+          "text": "A focal boost may then escalate dose to the entire gland.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-008",
+              "quote": "sha256:bc0c43fb2e6d3026a97c27ea3d1ceefa0eb46df4d02d5405847b7ac66eadc94d",
+              "locator": "p42399065.txt, text L173"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-053",
+              "quote": "sha256:b3d462428dd8013d6c84100471109434d5b23e8ed060375401adfb8879d1bba9",
+              "locator": "p42399065s1.txt, text L70"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-054",
+              "quote": "sha256:bfa809103a3c0a0741869a2d36fe4134774b971136b4b3f46fae80c7c3da70d3",
+              "locator": "p42399065s1.txt, text L78"
+            }
+          ]
+        },
+        {
+          "text": "Experts agreed on a relative volume limit.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-008",
+              "quote": "sha256:bc0c43fb2e6d3026a97c27ea3d1ceefa0eb46df4d02d5405847b7ac66eadc94d",
+              "locator": "p42399065.txt, text L173"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-053",
+              "quote": "sha256:b3d462428dd8013d6c84100471109434d5b23e8ed060375401adfb8879d1bba9",
+              "locator": "p42399065s1.txt, text L70"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-054",
+              "quote": "sha256:bfa809103a3c0a0741869a2d36fe4134774b971136b4b3f46fae80c7c3da70d3",
+              "locator": "p42399065s1.txt, text L78"
+            }
+          ]
+        },
+        {
+          "text": "Those favouring a limit recommended a combined GTV below 50% of prostate volume (Supplementary 1, Q3-2).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-008",
+              "quote": "sha256:bc0c43fb2e6d3026a97c27ea3d1ceefa0eb46df4d02d5405847b7ac66eadc94d",
+              "locator": "p42399065.txt, text L173"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-053",
+              "quote": "sha256:b3d462428dd8013d6c84100471109434d5b23e8ed060375401adfb8879d1bba9",
+              "locator": "p42399065s1.txt, text L70"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-054",
+              "quote": "sha256:bfa809103a3c0a0741869a2d36fe4134774b971136b4b3f46fae80c7c3da70d3",
+              "locator": "p42399065s1.txt, text L78"
+            }
+          ]
+        },
+        {
+          "text": "Online adaptation with daily recontouring and replanning may be considered when available.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-007",
+              "quote": "sha256:a171eda8e9ec34fca7dafd3669d64189c003b42ebca693a357a07cbef4363dc7",
+              "locator": "p42399065.txt, text L320"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-011",
+              "quote": "sha256:42cbaa7755e0b5c14b2ab51f36056f8ce5708411e87ed26e75bab258f7115d72",
+              "locator": "p42399065.txt, text L371"
+            }
+          ]
+        },
+        {
+          "text": "MRI-guided online adaptation does not require redrawing the GTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-007",
+              "quote": "sha256:a171eda8e9ec34fca7dafd3669d64189c003b42ebca693a357a07cbef4363dc7",
+              "locator": "p42399065.txt, text L320"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-011",
+              "quote": "sha256:42cbaa7755e0b5c14b2ab51f36056f8ce5708411e87ed26e75bab258f7115d72",
+              "locator": "p42399065.txt, text L371"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boost",
+      "role": "Planning boost volume",
+      "dicom_type": "TREATED_VOLUME",
+      "include_when": {
+        "always": true,
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-037",
+            "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+            "locator": "p42399065.txt, text L241"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-049",
+            "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+            "locator": "p42399065.txt, text L343"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065m-005",
+            "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+            "locator": "p42399065.txt, text L277"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-049",
+          "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+          "locator": "p42399065.txt, text L343"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065m-005",
+          "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+          "locator": "p42399065.txt, text L277"
+        }
+      ],
+      "constructibility": "none",
+      "steps": [],
+      "rules_not_executed": [
+        {
+          "reason": "Exclude organs of interest from the boost volume (Key recommendations).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-049",
+              "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+              "locator": "p42399065.txt, text L343"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-033",
+              "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+              "locator": "p42399065.txt, text L231"
+            }
+          ]
+        },
+        {
+          "reason": "Keep the full tumour extent in the GTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-049",
+              "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+              "locator": "p42399065.txt, text L343"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-033",
+              "quote": "sha256:85e61eb55094623b3f2f2764e7dc163dcc6a7045007cf915ac0cf600a78c51f9",
+              "locator": "p42399065.txt, text L231"
+            }
+          ]
+        },
+        {
+          "reason": "An appropriate margin should surround the GTV.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-048",
+              "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+              "locator": "p42399065.txt, text L362"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-064",
+              "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+              "locator": "p42399065s1.txt, text L329"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-065",
+              "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+              "locator": "p42399065s1.txt, text L338"
+            }
+          ]
+        },
+        {
+          "reason": "The section on margins and IGRT gives no general width beyond the optional GTV-to-PTV margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-048",
+              "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+              "locator": "p42399065.txt, text L362"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-064",
+              "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+              "locator": "p42399065s1.txt, text L329"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-065",
+              "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+              "locator": "p42399065s1.txt, text L338"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Proximity to the urethra, bladder or rectum need not prevent boosting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-005",
+              "quote": "sha256:35d95b37bf4056f2e96506394d63aca19299a17c25d29c1be4ba1f575996f2de",
+              "locator": "p42399065.txt, text L168"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-002",
+              "quote": "sha256:99af4d40956f8c5bf6f0f4a2f4e444b6c402b866901c397bd60d7443e7d2d37e",
+              "locator": "p42399065.txt, text L169"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-008",
+              "quote": "sha256:d51f8f852a7245ba361c430b98cf7832c37ccfde6fa141e49f42ed1241ef6b49",
+              "locator": "p42399065.txt, text L356"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-013",
+              "quote": "sha256:57a24329bb66ade1dfc457cc893f5a30f65dc35f9bd000a9ec25220e0592504d",
+              "locator": "p42399065s1.txt, text L385"
+            }
+          ]
+        },
+        {
+          "text": "Always prioritise organ constraints over boost coverage.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-005",
+              "quote": "sha256:35d95b37bf4056f2e96506394d63aca19299a17c25d29c1be4ba1f575996f2de",
+              "locator": "p42399065.txt, text L168"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-002",
+              "quote": "sha256:99af4d40956f8c5bf6f0f4a2f4e444b6c402b866901c397bd60d7443e7d2d37e",
+              "locator": "p42399065.txt, text L169"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-008",
+              "quote": "sha256:d51f8f852a7245ba361c430b98cf7832c37ccfde6fa141e49f42ed1241ef6b49",
+              "locator": "p42399065.txt, text L356"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-013",
+              "quote": "sha256:57a24329bb66ade1dfc457cc893f5a30f65dc35f9bd000a9ec25220e0592504d",
+              "locator": "p42399065s1.txt, text L385"
+            }
+          ]
+        },
+        {
+          "text": "Large adjacent lesions risk inadequate coverage.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-005",
+              "quote": "sha256:35d95b37bf4056f2e96506394d63aca19299a17c25d29c1be4ba1f575996f2de",
+              "locator": "p42399065.txt, text L168"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-002",
+              "quote": "sha256:99af4d40956f8c5bf6f0f4a2f4e444b6c402b866901c397bd60d7443e7d2d37e",
+              "locator": "p42399065.txt, text L169"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-008",
+              "quote": "sha256:d51f8f852a7245ba361c430b98cf7832c37ccfde6fa141e49f42ed1241ef6b49",
+              "locator": "p42399065.txt, text L356"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-013",
+              "quote": "sha256:57a24329bb66ade1dfc457cc893f5a30f65dc35f9bd000a9ec25220e0592504d",
+              "locator": "p42399065s1.txt, text L385"
+            }
+          ]
+        },
+        {
+          "text": "Gross invasion of the non-proximal seminal vesicles or a tumour mainly there complicates boosting.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-006",
+              "quote": "sha256:4e5c7c07794c70abdfbdddcdb126943600957136263631550a1de8b95a63a3fa",
+              "locator": "p42399065.txt, text L170"
+            }
+          ]
+        },
+        {
+          "text": "Motion typically requires large margins.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-006",
+              "quote": "sha256:4e5c7c07794c70abdfbdddcdb126943600957136263631550a1de8b95a63a3fa",
+              "locator": "p42399065.txt, text L170"
+            }
+          ]
+        },
+        {
+          "text": "Nearby bowel and bladder limit coverage.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-006",
+              "quote": "sha256:4e5c7c07794c70abdfbdddcdb126943600957136263631550a1de8b95a63a3fa",
+              "locator": "p42399065.txt, text L170"
+            }
+          ]
+        },
+        {
+          "text": "Separate boost volumes can be combined for planning.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-009",
+              "quote": "sha256:797f9a8848477c0363967caf0d96ee33a1b737220a76433bbe926f208dee6e52",
+              "locator": "p42399065.txt, text L360"
+            }
+          ]
+        },
+        {
+          "text": "Separate optimisation volumes may help when lesions differ in proximity to organs.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-009",
+              "quote": "sha256:797f9a8848477c0363967caf0d96ee33a1b737220a76433bbe926f208dee6e52",
+              "locator": "p42399065.txt, text L360"
+            }
+          ]
+        },
+        {
+          "text": "Optimise and report doses for each GTV separately.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-009",
+              "quote": "sha256:797f9a8848477c0363967caf0d96ee33a1b737220a76433bbe926f208dee6e52",
+              "locator": "p42399065.txt, text L360"
+            }
+          ]
+        },
+        {
+          "text": "Planning risk volumes (PRVs) or the prostate PTV minus the boost PTV can help create steep dose gradients.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            }
+          ]
+        },
+        {
+          "text": "In FLAME, hypo-FLAME and hypo-FLAME 2.0, the whole-prostate CTV included a 4 mm GTV margin for microscopic extracapsular extension and excluded organs of interest.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            }
+          ]
+        },
+        {
+          "text": "FLAME and hypo-FLAME used no separate boost CTV or PTV margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            }
+          ]
+        },
+        {
+          "text": "HypoFocal-SBRT used a 0–2 mm PTV margin.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            }
+          ]
+        },
+        {
+          "text": "These margins describe trial practice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            }
+          ]
+        },
+        {
+          "text": "Avoid hotspots in the bladder wall and trigone.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-040",
+              "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+              "locator": "p42399065.txt, text L306"
+            }
+          ]
+        },
+        {
+          "text": "Optimal dose guidance remains under study.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-040",
+              "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+              "locator": "p42399065.txt, text L306"
+            }
+          ]
+        },
+        {
+          "text": "Routine urethral contouring is recommended to avoid hotspots.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-040",
+              "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+              "locator": "p42399065.txt, text L306"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            }
+          ]
+        },
+        {
+          "text": "General process for contouring the GTV refers to a urethral atlas [65].",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-040",
+              "quote": "sha256:8ec7af4a2f6cdcad6bfe31ca37fe13597d40c61ef7632ce3911631d1617d4802",
+              "locator": "p42399065.txt, text L306"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-024",
+              "quote": "sha256:8e83f60ba01a2f61d02b5e9484bf937f4fad7f34127d70d5ec484cab88d87a3b",
+              "locator": "p42399065.txt, text L209"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PTV-GTV",
+      "role": "Separate planning target volume for the GTV",
+      "dicom_type": "PTV",
+      "include_when": {
+        "equals": {
+          "fact": "boost_ptv_margin",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-036",
+            "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+            "locator": "p42399065.txt, text L240"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-048",
+            "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+            "locator": "p42399065.txt, text L362"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-064",
+            "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+            "locator": "p42399065s1.txt, text L329"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-065",
+            "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+            "locator": "p42399065s1.txt, text L338"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-036",
+          "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+          "locator": "p42399065.txt, text L240"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-048",
+          "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+          "locator": "p42399065.txt, text L362"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-064",
+          "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+          "locator": "p42399065s1.txt, text L329"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-065",
+          "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+          "locator": "p42399065s1.txt, text L338"
+        }
+      ],
+      "constructibility": "full",
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "drawn_gtv"
+          ],
+          "margin_mm": {
+            "parameter": "gtv_to_ptv"
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-048",
+              "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+              "locator": "p42399065.txt, text L362"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-064",
+              "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+              "locator": "p42399065s1.txt, text L329"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-065",
+              "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+              "locator": "p42399065s1.txt, text L338"
+            }
+          ]
+        }
+      ],
+      "rules_not_executed": [],
+      "advice": [
+        {
+          "text": "The GTV-to-PTV margin is optional.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-048",
+              "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+              "locator": "p42399065.txt, text L362"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-064",
+              "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+              "locator": "p42399065s1.txt, text L329"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-065",
+              "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+              "locator": "p42399065s1.txt, text L338"
+            }
+          ]
+        },
+        {
+          "text": "If chosen, use 2–3 mm (Margins and IGRT and Supplementary 1, Q12).",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-036",
+              "quote": "sha256:de1c00649db03936e3df410449cda52fb01b5805c201688450598d4e32cf7b9a",
+              "locator": "p42399065.txt, text L240"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-048",
+              "quote": "sha256:761ee6c0efa4f2b5fa5b961c74167dfe63dfd551ba28121f5dd42993a59c1545",
+              "locator": "p42399065.txt, text L362"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-064",
+              "quote": "sha256:02d9f85f085e6e7ee19bca4efd0b27e7069dc01242ba14c4d71f8198365638ed",
+              "locator": "p42399065s1.txt, text L329"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-065",
+              "quote": "sha256:e9dfad3afc97a4d003e8ace803474c5cc7ffd90f902f2f1b71281dd5077f9b92",
+              "locator": "p42399065s1.txt, text L338"
+            }
+          ]
+        },
+        {
+          "text": "Exclude organs of interest when drawing the planning boost volume.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-049",
+              "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+              "locator": "p42399065.txt, text L343"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            }
+          ]
+        },
+        {
+          "text": "The expansion alone does not do this.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-049",
+              "quote": "sha256:45fa343030f5f1035b837cf224bf8815d344b230932fb14f8cd3652505c7add4",
+              "locator": "p42399065.txt, text L343"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065m-005",
+              "quote": "sha256:f46bc82aeda3c5f579ce2181616f845fc875d0a2b74e2e944b48c25e6571a278",
+              "locator": "p42399065.txt, text L277"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PRV-Rectum",
+      "role": "Planning risk volume for the rectum",
+      "dicom_type": "AVOIDANCE",
+      "include_when": {
+        "equals": {
+          "fact": "boost_prv_rectum",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-037",
+            "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+            "locator": "p42399065.txt, text L241"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-050",
+            "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+            "locator": "p42399065.txt, text L364"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-066",
+            "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+            "locator": "p42399065s1.txt, text L347"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-067",
+            "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+            "locator": "p42399065s1.txt, text L354"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-066",
+          "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+          "locator": "p42399065s1.txt, text L347"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-067",
+          "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+          "locator": "p42399065s1.txt, text L354"
+        }
+      ],
+      "constructibility": "full",
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "rectum"
+          ],
+          "margin_mm": {
+            "parameter": "rectum_prv_margin"
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-066",
+              "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+              "locator": "p42399065s1.txt, text L347"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-067",
+              "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+              "locator": "p42399065s1.txt, text L354"
+            }
+          ]
+        }
+      ],
+      "rules_not_executed": [],
+      "advice": [
+        {
+          "text": "A rectal PRV is not mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-066",
+              "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+              "locator": "p42399065s1.txt, text L347"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-067",
+              "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+              "locator": "p42399065s1.txt, text L354"
+            }
+          ]
+        },
+        {
+          "text": "If used, the recommended margin is 2–3 mm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-066",
+              "quote": "sha256:a3971df9f5616050861e26186104afe2a8aac6ea871bf01138d58d5031e72655",
+              "locator": "p42399065s1.txt, text L347"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-067",
+              "quote": "sha256:553bacdc2c1bf8bd274003b515f772254fd7791530a2d4169b89d20109573d1c",
+              "locator": "p42399065s1.txt, text L354"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PRV-Bladder",
+      "role": "Planning risk volume for the bladder",
+      "dicom_type": "AVOIDANCE",
+      "include_when": {
+        "equals": {
+          "fact": "boost_prv_bladder",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-037",
+            "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+            "locator": "p42399065.txt, text L241"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-050",
+            "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+            "locator": "p42399065.txt, text L364"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-068",
+            "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+            "locator": "p42399065s1.txt, text L362"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-068",
+          "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+          "locator": "p42399065s1.txt, text L362"
+        }
+      ],
+      "constructibility": "full",
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "bladder"
+          ],
+          "margin_mm": {
+            "parameter": "bladder_prv_margin"
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-068",
+              "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+              "locator": "p42399065s1.txt, text L362"
+            }
+          ]
+        }
+      ],
+      "rules_not_executed": [],
+      "advice": [
+        {
+          "text": "A bladder PRV is optional.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-068",
+              "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+              "locator": "p42399065s1.txt, text L362"
+            }
+          ]
+        },
+        {
+          "text": "If used, the recommended margin is 2–3 mm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-068",
+              "quote": "sha256:3d71e23d1e7bf93c703132dd5d83948af3701abdade56f1f39900013f5d02d00",
+              "locator": "p42399065s1.txt, text L362"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PRV-Urethra",
+      "role": "Planning risk volume for the urethra",
+      "dicom_type": "AVOIDANCE",
+      "include_when": {
+        "equals": {
+          "fact": "boost_prv_urethra",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-037",
+            "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+            "locator": "p42399065.txt, text L241"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-050",
+            "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+            "locator": "p42399065.txt, text L364"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-069",
+            "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+            "locator": "p42399065s1.txt, text L369"
+          },
+          {
+            "source_id": "pmid-42399065",
+            "rule_id": "p42399065-070",
+            "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+            "locator": "p42399065s1.txt, text L377"
+          }
+        ]
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-037",
+          "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+          "locator": "p42399065.txt, text L241"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-050",
+          "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+          "locator": "p42399065.txt, text L364"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-069",
+          "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+          "locator": "p42399065s1.txt, text L369"
+        },
+        {
+          "source_id": "pmid-42399065",
+          "rule_id": "p42399065-070",
+          "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+          "locator": "p42399065s1.txt, text L377"
+        }
+      ],
+      "constructibility": "full",
+      "steps": [
+        {
+          "id": "margin",
+          "op": "expand",
+          "inputs": [
+            "urethra"
+          ],
+          "margin_mm": {
+            "parameter": "urethra_prv_margin"
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-069",
+              "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+              "locator": "p42399065s1.txt, text L369"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-070",
+              "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+              "locator": "p42399065s1.txt, text L377"
+            }
+          ]
+        }
+      ],
+      "rules_not_executed": [],
+      "advice": [
+        {
+          "text": "A urethral PRV is not mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-069",
+              "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+              "locator": "p42399065s1.txt, text L369"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-070",
+              "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+              "locator": "p42399065s1.txt, text L377"
+            }
+          ]
+        },
+        {
+          "text": "Half the experts favoured one.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-069",
+              "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+              "locator": "p42399065s1.txt, text L369"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-070",
+              "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+              "locator": "p42399065s1.txt, text L377"
+            }
+          ]
+        },
+        {
+          "text": "If used, the recommended margin is 2–3 mm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-037",
+              "quote": "sha256:dd66c6b7a49b9a3a342f781af2b46f06897e14f6851978fd7e38c1fba5816e33",
+              "locator": "p42399065.txt, text L241"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-050",
+              "quote": "sha256:ac783683e7e719a0959bfe5ddc86ca6bb6b3ef46453173744b4a8d6e98ef3845",
+              "locator": "p42399065.txt, text L364"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-069",
+              "quote": "sha256:26c80aa2d77a0aed54c751299007eff773e6a2cbd894c1aa54e70e4b7d5d9cff",
+              "locator": "p42399065s1.txt, text L369"
+            },
+            {
+              "source_id": "pmid-42399065",
+              "rule_id": "p42399065-070",
+              "quote": "sha256:4a5a02f32367d854ea84e56db7e501cf27241de4f9ad450a5f1c27992b9cf6ad",
+              "locator": "p42399065s1.txt, text L377"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

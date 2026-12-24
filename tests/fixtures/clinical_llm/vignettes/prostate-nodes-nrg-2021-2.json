@@ -1,0 +1,13 @@
+{
+  "protocol_id": "prostate-nodes-nrg-2021",
+  "text": "Case review. Pelvic nodes are clinically positive.",
+  "expected": {
+    "treat_pelvic_nodes": null,
+    "clinical_pelvic_nodes": "positive"
+  },
+  "evidence": {
+    "clinical_pelvic_nodes": [
+      "Pelvic nodes are clinically positive."
+    ]
+  }
+}

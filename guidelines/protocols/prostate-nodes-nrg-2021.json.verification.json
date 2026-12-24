@@ -1,0 +1,190 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "margin_mm",
+      "note": "Check the approximate margin around suspicious nodes. Steps 1 to 10 refer to the volume that may change.",
+      "parameter": "node_margin",
+      "reason_code": [
+        "other_quantity",
+        "option_context"
+      ],
+      "rule_id": "nrg-013",
+      "step": "margin",
+      "volume": "CTV_NodeMargin"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [
+    {
+      "definition_match": "approximation",
+      "definition_note": "Table 1 specifies small bowel loops. Verify the small bowel mask loop by loop.",
+      "key": "bowel_loops",
+      "label": "small_bowel",
+      "name": "SmallBowelLoops",
+      "rule_refs": [
+        {
+          "locator": "nrg.txt, text L109",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "rule_id": "nrgm-004",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "nrg.txt, text L126",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "rule_id": "nrgm-005",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "nrg.txt, text L145",
+          "quote": "sha256:8a36e11730324badb419d8a017e102c899aacb6870919a11f4ca7a931a456a5e",
+          "rule_id": "nrgm-006",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1",
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L90",
+          "quote": "sha256:935658c932aeeaa02c35c903bbb6d3804e098d45ddb2c8cda1a8c16ec1adcfd4",
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "nrg.txt, text L164",
+          "quote": "sha256:e6895a19fd14d21e0f8791725ee7878d68255b3a033f3f4bcf319d9227799abe",
+          "rule_id": "nrgm-010",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L67",
+          "quote": "sha256:7dee8fe93104b04d62e721faaa8e6a1a9cf30083a1043cbff46f980153b80ec9",
+          "rule_id": "nrg-001",
+          "source_id": "pmid-32861817"
+        },
+        {
+          "locator": "Modifications when treating clinically node positive cases, text L78",
+          "quote": "sha256:eeefa6cdfc9f9bc0aaec7e96f91e853979581588495533c82fd19e70809cce24",
+          "rule_id": "nrg-011",
+          "source_id": "pmid-32861817"
+        }
+      ],
+      "task": "total"
+    }
+  ],
+  "protocol_id": "prostate-nodes-nrg-2021",
+  "protocol_sha256": "5a1c92501eb5c4c88e81efcdf3422ba26d92abfb99df2e196e9047ed8c828bba",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "parameter": "vessel_margin",
+      "qualifier": "approximate",
+      "rule_id": "nrg-002",
+      "step": "margin",
+      "unit": "mm",
+      "value": [
+        5,
+        7
+      ],
+      "value_mm": [
+        5,
+        7
+      ],
+      "volume": "CTV_Iliac"
+    },
+    {
+      "field": "margin_mm",
+      "parameter": "node_margin",
+      "qualifier": "approximate",
+      "rule_id": "nrg-013",
+      "step": "margin",
+      "unit": "mm",
+      "value": [
+        5,
+        7
+      ],
+      "value_mm": [
+        5,
+        7
+      ],
+      "volume": "CTV_NodeMargin"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:03c7eb33ccac4596406f9cc2f99b3dd48436960a8611fea6478d53c635e9e445",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "approximate",
+        "range": {
+          "max": 7,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+      "mode": "automatic",
+      "operation": "expand iliac_vessels",
+      "parameter": "vessel_margin",
+      "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1",
+      "rule_id": "nrg-002",
+      "rule_refs": [
+        {
+          "locator": "Prophylactic nodal contouring steps, Figs. 3 and 4, text L69",
+          "quote": "sha256:f7d0255de131aa87fb8e57f15e57be8982ce2901d4fb0b5f8334b022042140b1",
+          "rule_id": "nrg-002",
+          "source_id": "pmid-32861817"
+        }
+      ],
+      "sentence": "sha256:e75757934da707b679d7dd8479a2d05bc77b24961109c352ca2044a6824a1b67",
+      "source_id": "pmid-32861817",
+      "step": "margin",
+      "volume": "CTV_Iliac"
+    },
+    {
+      "clause": "sha256:a8c6fbabd2ae946d01c95c138d576de188d2049b86bb58c1b488349e5f7c8fca",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "approximate",
+        "range": {
+          "max": 7,
+          "min": 5
+        },
+        "unit": "mm"
+      },
+      "field": "margin_mm",
+      "locator": "Modifications when treating clinically node positive cases, text L81",
+      "mode": "manual",
+      "note": "Check the approximate margin around suspicious nodes. Steps 1 to 10 refer to the volume that may change.",
+      "operation": "expand suspicious_nodes",
+      "parameter": "node_margin",
+      "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194",
+      "reason_code": [
+        "other_quantity",
+        "option_context"
+      ],
+      "rule_id": "nrg-013",
+      "rule_refs": [
+        {
+          "locator": "Modifications when treating clinically node positive cases, text L81",
+          "quote": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194",
+          "rule_id": "nrg-013",
+          "source_id": "pmid-32861817"
+        }
+      ],
+      "sentence": "sha256:d25e784275a5dc39f09751f44f1db1ed6cd148269965d3ac8dd7dd79ca71d194",
+      "source_id": "pmid-32861817",
+      "step": "margin",
+      "volume": "CTV_NodeMargin"
+    }
+  ],
+  "rules_sha256": "0cdb5ce9398ed56161729ce384e10e98902d4dafd5486577633647b8757355ab",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

@@ -1,0 +1,42 @@
+<eSearchResult>
+<Count>35</Count><RetMax>35</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42028292</Id>
+	<Id>41289930</Id>
+	<Id>39749306</Id>
+	<Id>39264453</Id>
+	<Id>38421252</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37401187</Id>
+	<Id>37183078</Id>
+	<Id>37059334</Id>
+	<Id>36759200</Id>
+	<Id>36280446</Id>
+	<Id>34015368</Id>
+	<Id>33965893</Id>
+	<Id>33582104</Id>
+	<Id>33517323</Id>
+	<Id>31051281</Id>
+	<Id>31042111</Id>
+	<Id>30037499</Id>
+	<Id>29370651</Id>
+	<Id>27749412</Id>
+	<Id>26900365</Id>
+	<Id>26549865</Id>
+	<Id>26109913</Id>
+	<Id>25895763</Id>
+	<Id>25367321</Id>
+	<Id>25366677</Id>
+	<Id>29424605</Id>
+	<Id>23972722</Id>
+	<Id>23845839</Id>
+	<Id>23707439</Id>
+	<Id>18953445</Id>
+	<Id>17614338</Id>
+	<Id>17236961</Id>
+	<Id>15161124</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>"prostat*"[Title] AND ("recurren*"[Title] OR "relapse*"[Title] OR "salvage"[Title] OR "reirradiation"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))</QueryTranslation>
+
+</eSearchResult>

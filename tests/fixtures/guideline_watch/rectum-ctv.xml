@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>36</Count><RetMax>36</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>43034599</Id>
+	<Id>42364818</Id>
+	<Id>41783373</Id>
+	<Id>41662929</Id>
+	<Id>40960003</Id>
+	<Id>40151044</Id>
+	<Id>40071235</Id>
+	<Id>39971233</Id>
+	<Id>39603501</Id>
+	<Id>36410547</Id>
+	<Id>35243017</Id>
+	<Id>34237715</Id>
+	<Id>34126137</Id>
+	<Id>34114070</Id>
+	<Id>33327030</Id>
+	<Id>33097436</Id>
+	<Id>32599279</Id>
+	<Id>32544967</Id>
+	<Id>31882252</Id>
+	<Id>31863608</Id>
+	<Id>31015111</Id>
+	<Id>28351504</Id>
+	<Id>27528121</Id>
+	<Id>27373910</Id>
+	<Id>25752378</Id>
+	<Id>24996454</Id>
+	<Id>23336255</Id>
+	<Id>23224073</Id>
+	<Id>21962822</Id>
+	<Id>24673921</Id>
+	<Id>20400244</Id>
+	<Id>19117696</Id>
+	<Id>20041045</Id>
+	<Id>16750329</Id>
+	<Id>14704840</Id>
+	<Id>14633275</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>(("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("compartments"[Title] OR "planning"[Title] OR "volumes"[Title]))) OR (("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("clinical target volume"[Title] OR "clinical target volumes"[Title]) AND "definition"[Title]) OR (("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]) AND ("guideline*"[Title] OR "recommendation*"[Title]) AND ("postoperative"[Title] OR "preoperative"[Title] OR "adjuvant"[Title] OR "neoadjuvant"[Title] OR "ASTRO"[Title])) OR (("rectal"[Title] OR "rectum"[Title] OR "anorectal"[Title]) AND ("guideline*"[Title] OR "recommendation*"[Title] OR "consensus"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title] OR "brachytherapy"[Title]) AND ("delineat*"[Title/Abstract] OR "contour*"[Title/Abstract] OR "target volume*"[Title/Abstract]))</QueryTranslation>
+
+</eSearchResult>

@@ -59,15 +59,15 @@ The assessed-upload endpoint accepts `prompt_json` and validates the required pr
 
 ## RTSTRUCT geometry gate
 
-The converters require the prediction, model input and DICOM source grid to differ only by a full-grid axis permutation or flip, require an explicit name for every nonzero label, and check DICOM SOP class and source image references. Both writers use the same SimpleITK/GDCM file order as `dicom_series_to_nifti.py`. Each polygon uses its own slice's position, orientation and pixel spacing: DICOM row spacing applies to rows and column spacing to columns. Each contour references that slice's SOP Instance UID. Overlapping-mask conversion preserves separate ROIs.
+The converters require the prediction, model input and DICOM source grid to differ only by a full-grid axis permutation or flip, require finite 16-bit label values, finite mask values and one explicit name for every nonzero label, and check DICOM SOP class and source image references. Both writers use the same SimpleITK/GDCM file order as `dicom_series_to_nifti.py`. Each polygon uses its own slice's position, orientation and pixel spacing: DICOM row spacing applies to rows and column spacing to columns. Each contour references that slice's SOP Instance UID. Overlapping-mask conversion preserves separate ROIs.
 
-Validation compares physical LPS bounds and independently rasterizes contours on the referenced acquired planes. A NIfTI affine cannot represent irregular slice spacing, so it is checked for source-grid correspondence but does not position contours. The thresholds are unchanged: minimum Dice 0.95, plane error at most 0.05 voxel, and bounding-box tolerance equal to the larger of 2.1 mm and 2.1 times the largest voxel spacing. Large gaps do not enlarge the plane tolerance.
+Validation compares physical LPS bounds and independently rasterizes contours on the referenced acquired planes. Each structure needs a contour on every slice that contains its voxels and on no other slice. A NIfTI affine cannot represent irregular slice spacing, so it is checked for source-grid correspondence but does not position contours. The thresholds are unchanged: minimum Dice 0.95, plane error at most 0.05 voxel, and bounding-box tolerance equal to the larger of 2.1 mm and 2.1 times the largest voxel spacing. Large gaps do not enlarge the plane tolerance.
 
 External model availability also requires orientation acceptance markers. These technical checks detect conversion errors; they do not measure segmentation accuracy in a new patient. Empty candidate predictions may complete with a no-candidates note; contours are not fabricated.
 
 The earlier `rt-utils==1.2.7` volume transform swapped unequal row/column spacings and assumed uniform slice spacing. The physical gate rejected the tested non-square results before delivery. A supplemental square-pixel gapped fixture exposed a limit of the old affine-based gate: it passed despite a maximum 1.600000 mm displacement from the referenced slice. The corrected gate checks acquired planes. `rtstruct_geometry.py` now constructs per-slice contours while retaining rt-utils for the DICOM container and ROI metadata. The synthetic orientation matrix exercises the production converters and independent viewer mapping, including non-square pixels, gapped stacks and IOP `1,0,0,0,-1,0` and `0,1,0,0,0,-1`. TotalSegmentator also uses this converter; its native RTSTRUCT writer is not used. The crop tool retains existing contour coordinates and only removes contours outside the crop and rewrites references.
 
-The writer retains rt-utils' complete OpenCV contour set, including one-point, two-point and zero-area pieces at scan edges. The validator rasterizes their source pixel centres, and the independent viewer mapping preserves the same points. Every piece receives the same coordinate, plane and reference checks; the complete mask remains subject to the unchanged geometry thresholds. An ROI omission note applies only if a nonempty mask produces no contour at all. The converter reports its name and voxel count in the worker log; the portal includes these omissions in job details, `conversion_notes` and `CONVERSION_NOTES.txt` in the result ZIP. If no ROI remains, the job uses the no-structures outcome with explicit omission notes. SCT's valid empty masks use the same empty-result path; missing SCT files still fail. HD-CTBET mirrors model directories into job scratch so training logs do not target the read-only bundle. SegVol's catalog `prompt_contract.allow_box_with_points=false` is enforced by shared server validation with HTTP 400; text may accompany either points or a box.
+The converters preserve point and line contours at scan edges. When outlines revisit a pixel or share a wall, the writer divides the affected plane into disjoint rectangles, lines and points. This keeps holes open without using self-intersecting polygons. The validator rasterizes their source pixel centres, and the independent viewer mapping preserves the same points. Every piece receives the same coordinate, plane and reference checks; the complete mask remains subject to the unchanged geometry thresholds. An ROI omission note applies only if a nonempty mask produces no contour at all. The converter reports its name and voxel count in the worker log; the portal includes these omissions in job details, `conversion_notes` and `CONVERSION_NOTES.txt` in the result ZIP. If no ROI remains, the job uses the no-structures outcome with explicit omission notes. SCT's valid empty masks use the same empty-result path. An SCT run without any mask file fails; if only some of the listed masks are missing, the job names them in its notes. HD-CTBET mirrors model directories into job scratch so training logs do not target the read-only bundle. SegVol's catalog `prompt_contract.allow_box_with_points=false` is enforced by shared server validation with HTTP 400; text may accompany either points or a box.
 
 ## Prostate SBRT crop
 
@@ -196,7 +196,7 @@ The job status panel shows the current model and stage, a structure count when a
 
 Runners emit flushed `RTSEG_PROGRESS` JSON lines for input staging, DICOM conversion, inference start/end, label post-processing, contour creation, RTSTRUCT writing, geometry validation and export. Per-structure updates are limited to about one per second. The monitor checks every five seconds and also recognizes Predicting, Resampling and Saving messages from existing runners. Local process-tree CPU ticks count as activity even when a task writes no log. SSH tasks currently use log activity only; remote CPU sampling is not implemented.
 
-`RTSEG_STALL_SECONDS` defaults to `1200` (20 minutes). A task is stalled only when neither its log nor its local process tree shows activity for this interval. The warning remains visible for one monitor interval before recovery. `RTSEG_STALL_RETRIES` defaults to `1`; zero disables the automatic retry. On a stall the portal stops the process tree and, for SSH, the remote task. It records an event, removes only that task's partial output and work directory, and reruns the task from retained input. Its log retains both attempts. Completed task outputs are preserved. A second stall with the default limit fails the job and reports the task and stage. GPU OOM fallback and the absolute `TASK_TIME_LIMIT_SECONDS` limit retain their existing behavior.
+`RTSEG_STALL_SECONDS` defaults to `1200` (20 minutes). A task is stalled only when neither its log nor its local process tree shows activity for this interval. The warning remains visible for one monitor interval before recovery. `RTSEG_STALL_RETRIES` defaults to `1`; zero disables the automatic retry. On a stall the portal stops the process tree and, for SSH, the remote task. It records an event, removes only that task's partial output and work directory, and reruns the task from retained input. Its log retains both attempts; the conversion notes in the result come from the last one. Completed task outputs are preserved. A second stall with the default limit fails the job and reports the task and stage. GPU OOM fallback and the absolute `TASK_TIME_LIMIT_SECONDS` limit retain their existing behavior.
 
 `TASK_TIME_LIMIT_SECONDS` is one absolute budget across all stall attempts of a task, including time spent stopping and preparing a retry. Attempt start times remain separate for progress reporting.
 
@@ -210,6 +210,72 @@ RTSTRUCT comparison retains the Dice threshold (0.95), plane tolerance (0.05 vox
 
 ## BiomedParse v2
 
-Install the final layout described in [BIOMEDPARSE.md](BIOMEDPARSE.md), then run its acceptance command separately on each intended GPU class. The code accepts sm61 (24 GB class) and sm90 (80 GB class); neither has been tested by this CPU-only integration worker. Acceptance markers are device-specific and also bind the exact GPU name, memory, torch version, compiled architectures, source files, checkpoint digest, adapter files, tokenizer and environment lock. No marker is supplied by this integration.
+Install the final layout described in [BIOMEDPARSE.md](BIOMEDPARSE.md), then run its acceptance command separately on each intended GPU class. The code accepts sm61 (24 GB class) and sm90 (80 GB class). Acceptance markers are device-specific and also bind the exact GPU name, memory, torch version, compiled architectures, source files, checkpoint digest, adapter files, tokenizer and environment lock. No marker is supplied with the source. Renew the marker when an update changes one of these files.
 
-For H100 routing, add `biomedparse_prompted` to the existing `REMOTE_GPU_TASKS` setting on the portal and enable it in the remote worker task list. This is a proposed configuration change for the manager; no production configuration was changed. A local P6000 marker never enables the remote H100 route, or conversely. The existing remote preflight timeout stays 900 seconds; checkpoint checks use the persistent held-MRI digest cache.
+For H100 routing, add `biomedparse_prompted` to the existing `REMOTE_GPU_TASKS` setting on the portal and enable it in the remote worker task list. A local P6000 marker never enables the remote H100 route, or conversely. The existing remote preflight timeout stays 900 seconds; checkpoint checks use the persistent held-MRI digest cache.
+
+## Admin page
+
+The Admin page holds the language model settings and has the only password in the portal. The first password is set [on the server](DEPLOYMENT.md#first-administrator-password). To replace a lost password, run the same command again. This ends every earlier session.
+
+The password hash (`admin.json`) and the settings with the API key (`llm.json`) are in `PORTAL_CONFIG_DIR`, or in `.config` in the data folder. Protect this folder and its backups like other credentials. Approve an endpoint for patient data only when your institution allows it. The approval covers one endpoint and one model. See [Language model and Admin page](language-model-layer.md#portal-administration).
+
+## Guideline target builds
+
+[Guideline targets](guideline-targets.md) share the parent job's retention
+deadline. Creating a build never extends it. The builder's time limit is
+the shorter of `TARGET_TIMEOUT_SECONDS` and the remaining retention time.
+After expiry, job-scoped target routes and the viewer return 404. Job status
+and deletion of a finished job remain available until the cleanup sweep
+removes the job and all builds. Deleting the
+job also stops running builder process groups and removes queued work and
+files. Delete an individual finished build through its target route.
+Deletion waits for packaging to finish. At the per-job limit the oldest
+finished build is removed first, with the directory name breaking ties.
+Queue positions count waiting builds across all jobs. Set `TARGET_WORKERS`
+to at least one and `TARGET_TIMEOUT_SECONDS` to a finite positive value.
+
+The [settings table](guideline-targets.md#configuration) lists the limits.
+`TARGET_MAX_QUEUE` defaults to 20 waiting builds. A full queue returns 429.
+`TARGET_MAX_FACTS_BYTES` defaults to 262,144 bytes. Excess facts return 413.
+`TARGET_MAX_LOG_BYTES` defaults to 1,048,576 bytes. The log preserves the
+beginning and end of longer output with a truncation marker. Builds with a
+supplied file discard subprocess output to protect uploaded values. Protect
+build directories, backups and downloaded archives as patient-related data.
+
+The service checks all size and count settings at startup. Each must be a
+positive integer. The upload reader accepts only Implicit VR Little Endian
+and Explicit VR Little Endian. It refuses files when the plan requests no
+supplied ROI. It checks references and ROI names across the file and checks
+contour geometry only for ROIs used by the plan, including alternatives.
+An empty mask disqualifies a model ROI and rejects a requested uploaded
+ROI. A partial contour can reflect manual work required by the protocol,
+an approximate input, an omitted optional input, an input reaching or
+crossing the image boundary or a missing companion structure.
+
+The portal needs no guideline quotations. To show them, copy the private
+quotation files to `GUIDELINE_QUOTES_DIR` (default `guidelines/quotes`) and set
+`TARGET_SHOW_QUOTES=1`. `plan_targets.py` writes them readable by their owner
+only, so give the portal's user access to the copy. Replace these files whenever a release changes the
+protocols. If a file lacks a quotation of the installed protocol, the guideline
+routes fail and the portal log names the file. Replace it, or remove it to run
+without quotations. Changes take effect without a restart. Keep this folder out
+of the repository, images and public backups: the passages belong to their publishers.
+
+A verified quotation record applies to its protocol and source text.
+The four unverified states are `absent` (missing), `stale` (out of date),
+`foreign` (another file) and `invalid` (unreadable or malformed). An invalid
+record leaves other protocols available. The optional `confirmed_by` name
+stays with the build, including its package manifest. Deleting the build
+or job removes the server copy. Protect downloaded copies separately.
+
+Treat a supplied target RTSTRUCT as patient data with the same access,
+storage and retention controls as the retained input series. The portal
+checks the upload in memory before queueing. Set `TARGET_MAX_RTSTRUCT_BYTES`
+to limit each file during receipt (default 52,428,800 bytes). Allow memory
+for concurrent uploads and DICOM parsing. Keep request bodies out of proxy
+logs. The accepted file stays in the build directory as `supplied.dcm`.
+Build deletion, removal at capacity and parent job deletion or expiry remove
+it with the build. The viewer indexes only the generated target RTSTRUCT.
+The ZIP contains the supplied file's digest and ROI availability only in
+its manifest. It can also contain structures derived from supplied contours.

@@ -1,0 +1,8 @@
+{
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "text": "Case review. The patient has anal canal cancer and will receive pelvic and inguinal radiotherapy. The bladder was comfortably full on the planning CT.",
+  "expected": {
+    "sex": null
+  },
+  "evidence": {}
+}

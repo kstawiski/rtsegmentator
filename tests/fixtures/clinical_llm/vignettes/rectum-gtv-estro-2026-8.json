@@ -1,0 +1,9 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. If a nodal boost is planned, the team will discuss the dose.",
+  "expected": {
+    "nodal_or_deposit_disease": null,
+    "nodal_boost_planned": null
+  },
+  "evidence": {}
+}

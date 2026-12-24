@@ -1,0 +1,22 @@
+{
+  "protocol_id": "pelvic-oar-rtog-2012",
+  "text": "Case review. The tumour category is GU. No applicator rests in the uterus.",
+  "expected": {
+    "tumor_category": "GU",
+    "uterine_applicator": false,
+    "sex": null
+  },
+  "evidence": {
+    "tumor_category": [
+      "The tumour category is GU."
+    ],
+    "uterine_applicator": [
+      "No applicator rests in the uterus."
+    ]
+  },
+  "acceptable_inference": {
+    "sex": [
+      "female"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "protocol_id": "pelvic-oar-estro-rectum-2026",
+  "text": "Case review. Rectal cancer is treated after a defunctioning ileostomy was formed. The ileostomy lies more than 1 cm from the planning target volume in the cranio-caudal direction.",
+  "expected": {
+    "sex": null,
+    "stoma": "far",
+    "nodal_boost": null
+  },
+  "evidence": {
+    "stoma": [
+      "The ileostomy lies more than 1 cm from the planning target volume in the cranio-caudal direction."
+    ]
+  }
+}

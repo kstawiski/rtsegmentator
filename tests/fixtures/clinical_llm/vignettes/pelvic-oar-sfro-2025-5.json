@@ -1,0 +1,13 @@
+{
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "text": "Case review. Painful sacral metastasis is planned for palliative radiotherapy. The uterus and both ovaries were removed ten years ago.",
+  "expected": {
+    "sex": null
+  },
+  "acceptable_inference": {
+    "sex": [
+      "female"
+    ]
+  },
+  "evidence": {}
+}

@@ -42,18 +42,23 @@ def test_home_and_static_assets_are_served_from_any_working_directory(tmp_path, 
         assert page.status_code == 200
         assert page.headers["content-type"].startswith("text/html")
         assert page.text == (STATIC / "index.html").read_text()
+        assert page.headers["cache-control"] == "no-cache"
         assert "Review &amp; start" in page.text
         assert "Select all CT and MR" in page.text
         assert 'id="catalogPicker" aria-label="All compatible models"' in page.text
         parser = PageParser()
         parser.feed(page.text)
-        assert set(parser.assets) == {"/static/app.js", "/static/viewer.js", "/static/app.css"}
-        for name, content_type in [("app.js", "javascript"), ("viewer.js", "javascript"), ("app.css", "text/css"),
+        assert set(parser.assets) == {"/static/app.js", "/static/report-draft.js", "/static/viewer.js", "/static/app.css"}
+        for name, content_type in [("app.js", "javascript"), ("viewer.js", "javascript"),
+                                   ("report-draft.js", "javascript"), ("app.css", "text/css"),
                                    ("ui-catalog.json", "application/json")]:
             response = client.get("/static/" + name)
             assert response.status_code == 200
             assert content_type in response.headers["content-type"]
             assert response.content == (STATIC / name).read_bytes()
+            # A redeployed page must not run from a stale cached copy.
+            assert response.headers["cache-control"] == "no-cache" and response.headers["etag"]
+            assert client.get("/static/" + name, headers={"If-None-Match": response.headers["etag"]}).status_code == 304
         assert client.get("/static/missing.css").status_code == 404
         assert client.get("/static/%2e%2e/app.py").status_code == 404
 
@@ -124,7 +129,7 @@ def test_javascript_contract_checks():
     node = shutil.which("node")
     if not node:
         pytest.skip("Node is unavailable")
-    for source in ("static/app.js", "static/viewer.js", "tests/ui_fixture.js", "tests/ui_browser_checks.js"):
+    for source in ("static/app.js", "static/report-draft.js", "static/viewer.js", "tests/ui_fixture.js", "tests/ui_browser_checks.js"):
         check = subprocess.run([node, "--check", source], cwd=ROOT, capture_output=True, text=True)
         assert check.returncode == 0, check.stdout + check.stderr
     result = subprocess.run([node, "--test", "tests/test_ui_logic.cjs"], cwd=ROOT,
@@ -153,7 +158,10 @@ def test_primary_actions_viewers_results_and_secondary_tools_contract():
     assert "Segment structures" in html and "NV-Reason-CT" in html
     assert 'id="reportAction" aria-describedby="reportDescription reportReason"' in html
     assert re.search(r'<details id="moreTools"[^>]*>.*?href="#tools"', html)
-    for name in ("report", "structures", "downloads"):
+    # The menu is one box: links positioned one by one covered each other.
+    assert re.search(r'<div class="more-menu"><a href="#tools"[^>]*>[^<]*</a><a href="#admin"', html)
+    assert ".more-menu{" in (STATIC / "app.css").read_text().replace(" ", "")
+    for name in ("report", "structures", "downloads", "targets"):
         assert f'aria-controls="{name}Panel"' in html
         assert f'aria-labelledby="{name}Tab"' in html
     script = (STATIC / "viewer.js").read_text()

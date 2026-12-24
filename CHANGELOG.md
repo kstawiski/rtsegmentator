@@ -1,5 +1,166 @@
 # Changelog
 
+## 1.1.0 — 2026-12-24
+
+After a segmentation job, the portal can now build draft target volumes and organs at
+risk for the pelvis. It follows one of fifteen published guidelines and a clinician's
+answers to its questions.
+
+- The new Targets tab shows which volumes a guideline asks for. It builds what it can
+  from the contours of the job and lists what must be drawn by hand.
+- The Report tab can turn the findings that you enter into a draft report.
+- Administrators connect a language model on the new Admin page. The portal uses it only
+  for report drafts and for proposing answers from a clinical note.
+- 18 CT tasks now replace the fill outside the reconstruction circle with air before the
+  model runs. This fill could make a model miss structures, and the export checks did
+  not detect the loss.
+
+RTsegmentator remains research software. A clinician must review every contour, plan
+and report draft before use.
+
+### Guideline targets
+
+The protocols follow these guidelines:
+
+- Prostate: ESTRO ACROP 2018 (prostate and seminal vesicles), ESTRO 2026 (focal boost),
+  ESTRO ACROP 2023 and FROGG 2025 (prostate bed), NRG Oncology 2021 and GFRU 2024
+  (pelvic nodes).
+- Bladder: the 2021 recommendations for radical radiotherapy, and ASTRO 2026.
+- Rectum: the 2016 international consensus and the Dutch 2023 guideline (CTV), and
+  ESTRO 2026 (GTV and dose escalation).
+- Pelvic organs at risk: RTOG 2012, Global Harmonization Group 2020, SFRO 2025, and
+  ESTRO 2026 for rectal cancer.
+
+They differ in what the portal can build:
+
+- Four protocols build target volumes from model contours: ESTRO ACROP 2018 (prostate
+  CTV), NRG Oncology 2021 and GFRU 2024 (nodal CTV around the iliac vessels), and the
+  2021 bladder recommendations (bladder CTV and PTV). All these volumes are partial and
+  need manual editing.
+- Five protocols add margins around contours that you draw and supply as an RTSTRUCT:
+  both prostate bed protocols, the prostate focal boost, the rectal GTV protocol and the
+  Dutch rectal protocol.
+- ASTRO 2026 for the bladder and the 2016 rectal consensus are checklists for manual
+  drawing. The four organ protocols copy the organs that the models provide and list the
+  others.
+- You always draw gross tumour volumes and boost volumes yourself.
+
+[Building targets from a guideline](https://kstawiski.github.io/rtsegmentator/guideline-targets/)
+lists what each protocol builds.
+
+### Targets tab
+
+- Answer the questions of the guideline, choose distances where it gives a range and
+  review the plan. Nothing is built until you start the build.
+- Each instruction names the section, table or figure of the guideline. The page warns
+  when a guideline has been replaced or corrected and when the last search for newer
+  guidelines is too old.
+- The result says for each structure whether it was built in full, built in part, not
+  built or left for manual drawing. Partial structures carry the note "Partial: manual
+  editing required" in the RTSTRUCT.
+- Each build has its own ZIP package with a manifest, and its contours open in the
+  viewer. The API and `rtseg_client.py` can also plan, build, download and verify
+  targets.
+- The portal refuses a build if the plan or a model contour changed after your review.
+
+### Report drafts
+
+- Enter findings and measurements on the Report tab. You can add the volumes of model
+  contours as measurements. The language model receives these entries and no images.
+- Every sentence must cite an entry. The portal rejects a sentence with a number, side
+  or named structure that its cited entries do not contain. It also rejects a measurement
+  taken from the other side and a sentence that reverses negative or positive findings.
+- The draft lists the rejected sentences and the findings it did not use. Below each
+  sentence it shows the words that the cited findings do not contain.
+- These checks cannot find every error, for example a wrong conclusion or an omitted
+  finding. A radiologist must review and sign the report.
+- The portal does not store the findings or the draft. Copy or download the draft
+  before you leave the page.
+
+### Language model and Admin page
+
+- The Admin page holds the address, model, key and limits of any endpoint compatible
+  with the OpenAI API. It can list the models and test the connection.
+- On the Targets tab, the model can propose answers from a clinical note. Each proposal
+  shows the passage it came from and has no effect until you accept it.
+- Until the administrator approves the endpoint for patient data, the portal sends only
+  text that the user marks as invented. The approval covers one endpoint and one model.
+- [Language model and Admin page](https://kstawiski.github.io/rtsegmentator/language-model-layer/)
+  describes the settings.
+
+### MCP server
+
+- `rtseg_mcp.py` lets an assistant that supports the Model Context Protocol check jobs,
+  preview target plans and start builds. A build needs a previewed plan and the name of
+  the clinician who approved it. The server cannot verify that name.
+- The assistant can use files and submit scans only if the operator allows it.
+- See [MCP server](https://kstawiski.github.io/rtsegmentator/mcp-server/).
+
+### Models and CT preparation
+
+- BiomedParse v2 can now be installed. It segments one named target, for example an
+  organ or a lesion, on CT, MR or PET. The weights have a non-commercial licence.
+- In the
+  [18 CT tasks](https://kstawiski.github.io/rtsegmentator/external-models/#ct-input-preparation),
+  the most frequent fill value of each slice becomes air. The job log warns if other
+  fill values remain. The NV-Segment CT tasks replace all the fill they recognise.
+- Slices that contain only fill are not repaired.
+
+### RTSTRUCT export
+
+- An RTSTRUCT appears in the results only after all export checks have passed. A failed
+  export leaves no incomplete file there.
+- The checks now also confirm that the file refers to the correct study, series and
+  images, that no structure with content is missing, that each structure has a contour on
+  every slice with its voxels, and that the contour borders fit the source images. The
+  tolerances are unchanged.
+- The export stops if a prediction contains invalid values or label numbers that the
+  label map does not name exactly once.
+- The result notes name the structures that a model did not find. If a model found
+  nothing, its tables and maps stay in the package.
+- A repeated task clears only its own earlier output.
+- A task fails if it finished on the SSH worker but its result cannot be copied. The
+  result stays on the worker. An interrupted copy leaves no incomplete file.
+
+### Portal
+
+- After an update, the browser loads the new version of the pages by itself.
+- The status line shows the GPU memory of the SSH worker. It turns red only when the
+  worker cannot be reached.
+- Jobs show the titles of the models, the transfer size and the number of active jobs.
+- The health route answers within seconds when the worker does not respond.
+- If a job moves to Colab because the GPU memory is full, a retry still runs all the
+  models you asked for.
+- Retention deletes only jobs and uploads. Other folders in the data folder stay.
+
+### When you update
+
+- Run the technical acceptance again for the two GTRC-Net tasks and for BiomedParse.
+  Their source files changed, so they stay disabled until new acceptance markers exist.
+- `compose.yaml` now publishes port 8080 only on the host itself. If other machines
+  connect to the container directly, set `PORTAL_BIND` and put an authenticated TLS proxy
+  in front. If the proxy runs in another container or on another host, name it in
+  `FORWARDED_ALLOW_IPS`. See
+  [TLS proxy](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#tls-proxy).
+- Files that the container and the supplied service examples create can no longer be read
+  by other accounts on the host.
+- Set the first administrator password on the server. The browser cannot set it. See
+  [deployment](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/).
+- `PORTAL_CONFIG_DIR` moves the password hash and the language model settings out of the
+  data folder. Use it if the data folder is a network share that ignores file
+  permissions.
+- Target builds run on the portal host. A portal with an SSH worker needs the
+  [listed Python packages](https://kstawiski.github.io/rtsegmentator/guideline-targets/#configuration)
+  there. The container image includes them.
+- The release contains no guideline quotations. It contains their locations and
+  fingerprints, and the portal plans and builds without the text. To show quotations,
+  put your own copies in `GUIDELINE_QUOTES_DIR` and set `TARGET_SHOW_QUOTES=1`. See
+  [private quotation texts](https://kstawiski.github.io/rtsegmentator/guideline-protocols/#private-quotation-texts).
+- The `TARGET_*` variables limit the size, number and duration of target builds. The
+  `RTSEG_LLM_*` variables configure the language model until an administrator saves
+  settings on the Admin page. All of them are optional.
+- The Compose files now name the image `rtsegmentator:1.1`.
+
 ## 1.0.0 — 2026-10-25
 
 First public release.

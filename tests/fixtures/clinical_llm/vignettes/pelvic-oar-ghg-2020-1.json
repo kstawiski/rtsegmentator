@@ -1,0 +1,12 @@
+{
+  "protocol_id": "pelvic-oar-ghg-2020",
+  "text": "Case review. A man with localised prostate cancer is referred for external beam radiotherapy in a clinical trial. The planning CT was fused with a T2-weighted MRI. No urinary catheter was in place.",
+  "expected": {
+    "sex": "male"
+  },
+  "evidence": {
+    "sex": [
+      "A man with localised prostate cancer is referred for external beam radiotherapy in a clinical trial."
+    ]
+  }
+}

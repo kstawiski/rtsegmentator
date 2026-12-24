@@ -1,0 +1,13 @@
+{
+  "protocol_id": "prostate-nodes-gfru-2024",
+  "text": "Case review. Biochemical relapse after prostatectomy. The first plan did not include the pelvic lymph nodes. The team has now decided to treat them.",
+  "expected": {
+    "treat_pelvic_nodes": true
+  },
+  "evidence": {
+    "treat_pelvic_nodes": [
+      "The first plan did not include the pelvic lymph nodes.",
+      "The team has now decided to treat them."
+    ]
+  }
+}

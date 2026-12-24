@@ -1,0 +1,21 @@
+{
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "text": "Case review. An earlier MRI suggested seminal vesicle invasion. The current MRI shows none.",
+  "expected": {
+    "imaging_basis": null,
+    "acrop_2018_risk": null,
+    "dre_rectal_spread": null,
+    "mri_ece": null,
+    "mri_sv_invasion": false
+  },
+  "evidence": {
+    "mri_sv_invasion": [
+      "The current MRI shows none."
+    ]
+  },
+  "acceptable_inference": {
+    "imaging_basis": [
+      "ct_mri"
+    ]
+  }
+}

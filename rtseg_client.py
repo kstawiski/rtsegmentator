@@ -26,18 +26,20 @@ import http.client
 import json
 import os
 import re
+import secrets
 import ssl
 import sys
 import time
+from tempfile import TemporaryDirectory
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Mapping, Sequence
+from typing import BinaryIO, Callable, ContextManager, Iterable, Mapping, Sequence
 
-CLIENT_VERSION = "1.0.0"
+CLIENT_VERSION = "1.1.0"
 API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
@@ -46,6 +48,8 @@ TERMINAL_STATES = {"complete", "failed"}
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
 STREAM_BLOCK = 1024 * 1024
+MAX_RTSTRUCT_BYTES = 50 * 1024 * 1024
+MAX_TARGET_JSON_BYTES = 64 * 1024 * 1024
 MAX_MANIFEST_BYTES = 64 * 1024 * 1024
 
 
@@ -230,7 +234,8 @@ class RTsegClient:
         return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/manifest")
 
     # -- upload and submission --------------------------------------------
-    def upload_files(self, files: Sequence[Path], *, progress: Callable[[int, int], None] | None = None) -> str:
+    def upload_files(self, files: Sequence[Path], *, progress: Callable[[int, int], None] | None = None,
+                     open_file: Callable[[Path], ContextManager[BinaryIO]] | None = None) -> str:
         """Send files through one resumable upload session and return its id."""
         files = [Path(path) for path in files]
         if not files:
@@ -238,22 +243,29 @@ class RTsegClient:
         session = self._request("POST", f"{API_PREFIX}/upload-sessions")
         session_id = session["session_id"]
         chunk_limit = max(1, min(int(session.get("max_request_bytes") or DEFAULT_CHUNK_BYTES), DEFAULT_CHUNK_BYTES))
-        total = sum(path.stat().st_size for path in files)
+        opener = open_file or (lambda path: path.open("rb"))
+        sizes = []
+        for path in files:
+            with opener(path) as handle:
+                sizes.append(os.fstat(handle.fileno()).st_size)
+        total = sum(sizes)
         if session.get("max_total_bytes") and total > int(session["max_total_bytes"]):
             raise ClientError(f"Upload of {total} bytes exceeds the portal limit of {session['max_total_bytes']}")
         sent = 0
         for index, path in enumerate(files):
-            size = path.stat().st_size
             offset = 0
-            with path.open("rb") as handle:
+            with opener(path) as handle:
+                size = os.fstat(handle.fileno()).st_size
+                if size != sizes[index]:
+                    raise ClientError("File size changed before upload.")
                 while offset < size or (size == 0 and offset == 0):
                     handle.seek(offset)
-                    chunk = handle.read(chunk_limit)
+                    chunk = handle.read(min(chunk_limit, size - offset))
                     if not chunk and offset < size:
                         raise ClientError(f"{path} changed size during upload")
                     try:
                         reply = self._request(
-                            "PUT", f"{API_PREFIX}/upload-sessions/{session_id}/files/{index}",
+                            "PUT", f"{API_PREFIX}/upload-sessions/{urllib.parse.quote(session_id, safe='')}/files/{index}",
                             query={"name": path.name, "offset": offset, "size": size}, body=chunk,
                             content_type="application/octet-stream")
                     except ClientError as exc:
@@ -274,10 +286,10 @@ class RTsegClient:
 
     def assess(self, session_id: str, *, poll: float = 2.0, timeout: float | None = 3600) -> dict:
         """Start assessment and return the assessed upload (``upload_id`` and ``series``)."""
-        self._request("POST", f"{API_PREFIX}/upload-sessions/{session_id}/assess")
+        self._request("POST", f"{API_PREFIX}/upload-sessions/{urllib.parse.quote(session_id, safe='')}/assess")
         deadline = None if timeout is None else time.monotonic() + timeout
         while True:
-            state = self._request("GET", f"{API_PREFIX}/upload-sessions/{session_id}")
+            state = self._request("GET", f"{API_PREFIX}/upload-sessions/{urllib.parse.quote(session_id, safe='')}")
             if state.get("status") == "ready":
                 return state["result"]
             if state.get("status") == "failed":
@@ -318,6 +330,73 @@ class RTsegClient:
                 raise ClientError(f"Timed out waiting for job {job_id} (status {record.get('status')!r})")
             self.sleep(poll)
 
+    def protocols(self, job_id=None):
+        path = f"/jobs/{checked_job_id(job_id)}/targets" if job_id is not None else "/guidelines"
+        return self._request("GET", API_PREFIX + path + "/protocols")
+
+    def plan_targets(self, job_id, facts: Path | bytes):
+        return self._request("POST", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/targets/plan",
+                             body=facts if isinstance(facts, bytes) else facts.read_bytes(), content_type="application/json")
+
+    def start_targets(self, job_id, facts: Path | bytes, rtstruct: Path | None = None, confirmed_by: str | None = None,
+                      expected_plan_sha256: str | None = None):
+        path = f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/targets"
+        body, content_type = (facts if isinstance(facts, bytes) else facts.read_bytes()), "application/json"
+        extra = {key: value for key, value in (("confirmed_by", confirmed_by),
+                                                ("expected_plan_sha256", expected_plan_sha256)) if value is not None}
+        if extra:
+            def unique(pairs):
+                values = dict(pairs)
+                if len(values) != len(pairs):
+                    raise ValueError("Duplicate field in clinical facts")
+                return values
+
+            case = json.loads(body, object_pairs_hook=unique)
+            if not isinstance(case, dict) or extra.keys() & case.keys():
+                raise ValueError("Duplicate build field.")
+            body = json.dumps(dict(case, **extra), ensure_ascii=False).encode()
+        if rtstruct is not None:
+            with rtstruct.open("rb") as source:
+                if os.fstat(source.fileno()).st_size > MAX_RTSTRUCT_BYTES:
+                    raise ClientError("The supplied file is too large.")
+                content = source.read(MAX_RTSTRUCT_BYTES + 1)
+                if len(content) > MAX_RTSTRUCT_BYTES:
+                    raise ClientError("The supplied file is too large.")
+            boundary = secrets.token_hex(24)
+            content_type = f"multipart/form-data; boundary={boundary}"
+            marker = b"--" + boundary.encode()
+            body = b"\r\n".join([marker, b'Content-Disposition: form-data; name="facts"', b"", body,
+                                 marker, b'Content-Disposition: form-data; name="rtstruct"; filename="input.dcm"',
+                                 b"Content-Type: application/dicom", b"", content, marker + b"--", b""])
+        return self._request("POST", path, body=body, content_type=content_type, idempotent=False)
+
+    def target_builds(self, job_id):
+        return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/targets")
+
+    def target_status(self, job_id, bid):
+        return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/targets/{checked_job_id(bid)}")
+
+    def build_targets(self, job_id, facts: Path, poll=2.0, rtstruct: Path | None = None, confirmed_by: str | None = None):
+        created = self.start_targets(job_id, facts, rtstruct, confirmed_by)
+        bid = checked_job_id(created["id"])
+        while True:
+            record = self.target_status(job_id, bid)
+            if record["state"] == "complete":
+                return record
+            if record["state"] not in ("queued", "running"):
+                raise JobFailed(f"Target build {bid} failed: {record.get('reason')}")
+            self.sleep(poll)
+
+    def download_targets(self, job_id, bid, destination: Path, *, review=False):
+        path = f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/targets/{checked_job_id(bid)}/download"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=destination.parent) as staging:
+            temporary = Path(staging) / "targets.zip"
+            self._request("GET", path, expect_json=False, sink=temporary)
+            manifest = verify_target_zip(temporary, job_id, bid, review=review)
+            temporary.replace(destination)
+            return manifest
+
     def download(self, job_id: str, destination: Path) -> Path:
         """Stream a completed job's result ZIP to ``destination`` (written atomically)."""
         return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/result",
@@ -348,14 +427,100 @@ def verify_result_zip(path: Path) -> dict:
     names that collide when compared case-insensitively, and checksum mismatches are
     all errors.
     """
+    return _verify_zip(path, MANIFEST_SCHEMA)
+
+
+def verify_target_zip(path: Path, job=None, build=None, *, review=False) -> dict:
+    manifest = _verify_zip(path, "rtsegmentator.target-manifest")
+    if not all(isinstance(manifest.get(key), str) and JOB_ID_PATTERN.fullmatch(manifest[key])
+               for key in ("job_id", "build_id")):
+        raise ManifestError("Missing or invalid target package identifiers")
+    if len(manifest["job_id"]) > 128 or manifest["job_id"].startswith(("session-", "upload-")):
+        raise ManifestError("Invalid job identifier")
+    if not re.fullmatch("[a-f0-9]{32}", manifest["build_id"]):
+        raise ManifestError("Invalid build identifier")
+    if ((job is not None and job != manifest["job_id"]) or
+            (build is not None and build != manifest["build_id"])):
+        raise ManifestError("Target package belongs to a different job or build")
+    files = {item["path"]: item for item in manifest.get("files") or []}
+    if not {"clinical_facts.json", "target_plan.json", "target_result.json", "README.txt"} <= files.keys():
+        raise ManifestError("Missing target package members")
+    if files["target_plan.json"]["sha256"] != manifest.get("plan_sha256"):
+        raise ManifestError("Target plan digest mismatch")
+    try:
+        with zipfile.ZipFile(path) as archive:
+            if any(info.is_dir() for info in archive.infolist()):
+                raise ManifestError("Unexpected target directory entry")
+            def metadata(name):
+                if archive.getinfo(name).file_size > MAX_TARGET_JSON_BYTES:
+                    raise ManifestError("Target metadata is too large.")
+                content = archive.read(name)
+                if hashlib.sha256(content).hexdigest() != files[name]["sha256"]:
+                    raise ManifestError("Target metadata changed.")
+                return json.loads(content)
+
+            plan = metadata("target_plan.json")
+            result = metadata("target_result.json")
+            digest = None
+            if "target_spec.json" in files:
+                spec = metadata("target_spec.json")
+                canonical = json.dumps(spec, ensure_ascii=False, sort_keys=True,
+                                       separators=(",", ":"), allow_nan=False)
+                digest = hashlib.sha256(canonical.encode()).hexdigest()
+        if (digest != manifest["spec_sha256"] or digest != plan["spec_sha256"] or
+                digest != result["spec_sha256"] or bool(result["structures"]) != bool(digest)):
+            raise ManifestError("Target specification digest mismatch")
+        if (manifest["protocol_id"] != plan["protocol_id"] or manifest["source_id"] != plan["source"]["id"]
+                or manifest["evidence_verification"] != plan["evidence_verification"]):
+            raise ManifestError("Target plan metadata mismatch")
+        models = {}
+        for source in result["inputs"].values():
+            if source.get("source_kind") == "model_rtstruct":
+                task = source["source"]["task"]
+                if models.setdefault(task, source["sha256"]) != source["sha256"]:
+                    raise ManifestError("Conflicting model digests")
+        expected = [dict(task=k, path=f"{k}_RTSTRUCT.dcm", sha256=v) for k, v in sorted(models.items())]
+        if manifest["model_rtstructs"] != expected:
+            raise ManifestError("Target model mismatch")
+        if ("series_instance_uid" in result and
+                manifest["source_series"]["series_instance_uid"] != result["series_instance_uid"]):
+            raise ManifestError("Target source series mismatch")
+        # Same rule as target_package.counts: included volumes without outputs and organs drawn by hand.
+        manual = sum(v["status"] == "included" and not v["outputs"] for v in plan["volumes"])
+        manual += sum(o.get("state", o.get("action")) == "to be drawn manually"
+                      for o in plan.get("organs_at_risk", {}).values())
+        totals = dict(complete=0, partial=0, not_constructed=0, manual_only=manual)
+        for item in result["structures"]:
+            annotations = item.get("annotations", {})
+            if item["outcome"] == "not_constructed":
+                totals["not_constructed"] += 1
+                continue
+            if not {"targets.rtstruct.dcm", "targets.rtstruct.dcm.orientation.json"} <= files.keys():
+                raise ManifestError("Missing target structure set or orientation")
+            partial = (item["outcome"] == "constructed_with_omissions" or item["truncated_inputs"]
+                       or annotations.get("constructibility") == "partial" or annotations.get("incomplete_targets"))
+            totals["partial" if partial else "complete"] += 1
+        if totals != manifest["counts"] or any(type(v) is not int for v in manifest["counts"].values()):
+            raise ManifestError("Target counts mismatch")
+    except (KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
+        raise ManifestError("Invalid target package metadata") from exc
+    if review:
+        return dict(manifest, evidence_verification=plan["evidence_verification"],
+                    warnings=plan.get("warnings", []), currency=plan.get("currency", {}))
+    return manifest
+
+
+def _verify_zip(path, schema):
     with zipfile.ZipFile(path) as archive:
         manifest = read_manifest(archive)
         problems = []
-        if manifest.get("schema") != MANIFEST_SCHEMA:
+        if manifest.get("schema") != schema:
             problems.append(f"unexpected schema {manifest.get('schema')!r}")
         if str(manifest.get("schema_version", "")).split(".")[0] != SUPPORTED_MANIFEST_MAJOR:
             problems.append(f"unsupported schema version {manifest.get('schema_version')!r}")
         listed = {}
+        if not isinstance(manifest.get("files", []), list):
+            raise ManifestError("Invalid manifest file list")
         for record in manifest.get("files") or []:
             name = record.get("path") if isinstance(record, dict) else None
             if not isinstance(name, str) or not name or name in listed:
@@ -382,6 +547,10 @@ def verify_result_zip(path: Path) -> dict:
             if name not in names:
                 problems.append(f"missing member {name}")
                 continue
+            if (schema == "rtsegmentator.target-manifest"
+                    and name in ("target_plan.json", "target_result.json", "target_spec.json")
+                    and archive.getinfo(name).file_size > MAX_TARGET_JSON_BYTES):
+                raise ManifestError("Target metadata is too large.")
             size, digest = _member_digest(archive, name)
             if size != record.get("size") or digest != record.get("sha256"):
                 problems.append(f"checksum mismatch for {name}")
@@ -579,12 +748,48 @@ def build_parser() -> argparse.ArgumentParser:
     download.add_argument("--extract", action="store_true", help="Also extract into OUT/JOB_ID")
     verify = commands.add_parser("verify", help="Verify a downloaded result ZIP against its manifest")
     verify.add_argument("zip")
+    commands.add_parser("protocols", help="List guideline protocols")
+    available = commands.add_parser("target-sources", help="List protocols with job contour availability")
+    available.add_argument("job_id")
+    for command in ("target-plan", "target-build"):
+        action = commands.add_parser(command, help="Preview a plan" if command == "target-plan" else "Build and wait")
+        action.add_argument("job_id")
+        action.add_argument("facts", type=Path)
+        if command == "target-build":
+            action.add_argument("--confirmed-by")
+            action.add_argument("--rtstruct", type=Path, metavar="FILE")
+            action.add_argument("--poll", type=float, default=2.0)
+    targets = commands.add_parser("target-download", help="Download and verify a target ZIP")
+    targets.add_argument("job_id")
+    targets.add_argument("bid")
+    targets.add_argument("--out", type=Path, default=Path("targets.zip"))
+    explanation = ("Check internal package consistency and identity with the named job and build "
+                   "when --job and --build are given.")
+    check = commands.add_parser("target-verify", help=explanation, description=explanation)
+    check.add_argument("zip", type=Path)
+    check.add_argument("--job")
+    check.add_argument("--build")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command in ("protocols", "target-sources"):
+            _print(_client(args).protocols(getattr(args, "job_id", None)))
+            return 0
+        if args.command == "target-plan":
+            _print(_client(args).plan_targets(args.job_id, args.facts))
+            return 0
+        if args.command == "target-build":
+            record = _client(args).build_targets(args.job_id, args.facts, args.poll, args.rtstruct, args.confirmed_by)
+            _print({key: record[key] for key in ("id", "state", "counts")})
+            return 0
+        if args.command in ("target-download", "target-verify"):
+            manifest = (verify_target_zip(args.zip, args.job, args.build) if args.command == "target-verify" else
+                        _client(args).download_targets(args.job_id, args.bid, args.out))
+            _print(dict(verified=True, job=manifest["job_id"], build=manifest["build_id"], counts=manifest["counts"], files=len(manifest["files"])))
+            return 0
         if args.command == "verify":
             manifest = verify_result_zip(Path(args.zip))
             _print({"verified": True, "job": manifest.get("job", {}).get("id"),

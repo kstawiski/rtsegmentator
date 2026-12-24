@@ -1,0 +1,16 @@
+{
+  "protocol_id": "rectum-gtv-estro-2026",
+  "text": "Case review. No lymph node disease or tumour deposits identified. No boost to nodes or tumoral deposits is planned.",
+  "expected": {
+    "nodal_or_deposit_disease": false,
+    "nodal_boost_planned": false
+  },
+  "evidence": {
+    "nodal_or_deposit_disease": [
+      "No lymph node disease or tumour deposits identified."
+    ],
+    "nodal_boost_planned": [
+      "No boost to nodes or tumoral deposits is planned."
+    ]
+  }
+}

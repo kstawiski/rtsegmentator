@@ -1,0 +1,22 @@
+{
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "text": "Case review. Pathology shows seminal vesicle invasion. The VUA is visible.",
+  "expected": {
+    "bed_setting": null,
+    "imaging_basis": null,
+    "vua_visible": true,
+    "sv_invasion": true,
+    "sv_imaging": null,
+    "cranial_clips": null,
+    "fascia_visible": null,
+    "daily_reproducible_bladder": null
+  },
+  "evidence": {
+    "vua_visible": [
+      "The VUA is visible."
+    ],
+    "sv_invasion": [
+      "Pathology shows seminal vesicle invasion."
+    ]
+  }
+}

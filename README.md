@@ -10,6 +10,14 @@ RTsegmentator is the segmentation component of a two-part radiotherapy research 
 
 ## Features
 
+After a segmentation job, the portal can also:
+
+- build draft target volumes and organs at risk for the pelvis by one of [fifteen published guidelines](docs/guideline-targets.md), and list the volumes that must be drawn by hand;
+- [draft a report](docs/language-model-layer.md#report-draft) from the findings that you enter, and propose answers to the questions of a guideline from a clinical note. Both use a language model that an administrator connects on the [Admin page](docs/language-model-layer.md#portal-administration);
+- work with an assistant through the [MCP server](docs/mcp-server.md).
+
+Segmentation, export and jobs:
+
 - Separate uploaded studies into image series before selecting models. PET1 ISRT tasks require a CT in the same Study and Frame of Reference.
 - Upload folders, extensionless DICOM files and ZIP archives. Resumable upload sessions accept chunks up to 32 MiB and report upload progress.
 - Discover TotalSegmentator tasks from the installed runtime and external tasks from committed catalogs. Catalog results are cached; stale results remain available during a background refresh.
@@ -38,7 +46,7 @@ docker compose up -d
 curl -fsS http://localhost:8080/api/v1/health
 ```
 
-Open `http://localhost:8080`. Configure authenticated TLS before accepting medical data. The application does not enforce user identity or `RTSEG_API_KEY`.
+Open `http://localhost:8080`. Configure authenticated TLS before accepting medical data. The application does not enforce user identity or `RTSEG_API_KEY`. Only the settings on the Admin page need a password.
 
 Model weights, runtimes, licenses and patient images are excluded from the source tree. The base image is not a complete external-model installation. See [deployment](docs/DEPLOYMENT.md) and [containers](docs/CONTAINERS.md) for mounts and SSH configuration.
 
@@ -82,6 +90,10 @@ CPU tests use synthetic images. Inference needs the separate model/runtime bundl
 - `catalog/`, `labels/`, `models/manifests/`, `models/patches/`: task definitions, labels and upstream compatibility records.
 - `result_manifest.py`, `schemas/result-manifest-1.0.schema.json`: the result manifest and its JSON Schema.
 - `rtseg_client.py`: standard-library API client and command-line tool (vendored unchanged by RTpipeline).
+- `guidelines/`, `guideline_registry/`, `plan_targets.py`, `guideline_watch.py`: guideline protocols and sources, the planner and the search for newer guidelines.
+- `target_engine/`, `build_targets.py`, `portal_targets.py`: construction of target volumes and the Targets tab routes.
+- `clinical_llm/`, `clinical_llm.py`, `portal_llm.py`, `portal_report.py`: language model functions, the Admin page and report drafts.
+- `rtseg_mcp.py`, `rtseg_mcp_server/`: the MCP server.
 - [API](docs/API.md), [operations](docs/OPERATIONS.md), [model ledger](EXTERNAL_MODELS.md), [public release checklist](docs/PUBLIC_RELEASE_CHECKLIST.md).
 
 ## Citing and licence

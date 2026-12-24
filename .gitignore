@@ -50,6 +50,7 @@ checkpoints/
 
 # Private / local operational files - never publish
 private/
+guidelines/quotes/
 secrets/
 offline/
 rtsegmentator-offline/

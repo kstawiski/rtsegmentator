@@ -1,0 +1,45 @@
+{
+  "protocol_id": "bladder-astro-2026",
+  "text": "Case review. Radical cystectomy with an ileal neobladder was performed for urothelial carcinoma with no distant metastases, and adjuvant radiotherapy is now planned. Pathology showed ypT3 ypN1 disease. The surgical margins are negative. There is no gross residual disease. Because of the neobladder, the clinician has chosen pelvic nodal radiotherapy alone. The patient is a woman.",
+  "expected": {
+    "course": "post",
+    "partial_boost": null,
+    "elective": null,
+    "extension": null,
+    "male": false,
+    "pathology": true,
+    "positive_margin": false,
+    "residual": false,
+    "prior_prostate": null,
+    "neobladder": true,
+    "bowel_risk": null,
+    "nodes_only": true,
+    "local_symptoms": null,
+    "response": null,
+    "palliation": null
+  },
+  "evidence": {
+    "course": [
+      "Radical cystectomy with an ileal neobladder was performed for urothelial carcinoma with no distant metastases, and adjuvant radiotherapy is now planned."
+    ],
+    "male": [
+      "The patient is a woman."
+    ],
+    "pathology": [
+      "Pathology showed ypT3 ypN1 disease."
+    ],
+    "positive_margin": [
+      "The surgical margins are negative."
+    ],
+    "residual": [
+      "There is no gross residual disease."
+    ],
+    "neobladder": [
+      "Radical cystectomy with an ileal neobladder was performed for urothelial carcinoma with no distant metastases, and adjuvant radiotherapy is now planned.",
+      "Because of the neobladder, the clinician has chosen pelvic nodal radiotherapy alone."
+    ],
+    "nodes_only": [
+      "Because of the neobladder, the clinician has chosen pelvic nodal radiotherapy alone."
+    ]
+  }
+}

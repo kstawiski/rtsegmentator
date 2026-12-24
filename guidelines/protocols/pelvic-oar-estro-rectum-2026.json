@@ -1,0 +1,3039 @@
+{
+  "schema": "rtsegmentator.guideline-protocol",
+  "schema_version": "1.0",
+  "id": "pelvic-oar-estro-rectum-2026",
+  "title": "ESTRO 2026 guidelines for organs at risk in rectal cancer",
+  "site": "Rectum",
+  "setting": "IMRT and IGRT for rectal cancer",
+  "encoded_on": "2026-12-16",
+  "source_id": "pmid-41662929",
+  "topic": "pelvic-oar",
+  "encoder_notes": "This checklist covers organs at risk in Table 2. Optional entries apply to selected patients. For the RTOG pelvic atlas (2012), choose that guideline in the list. Review general preparation and auto-delineation advice under Bladder. See Spc_Bowel for target margin advice.",
+  "facts": {
+    "sex": {
+      "scope": "protocol",
+      "type": "enum",
+      "question": "What is the patient's sex?",
+      "values": [
+        "male",
+        "female"
+      ],
+      "labels": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-075",
+          "locator": "tech.txt, text L75",
+          "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-006",
+          "locator": "KQ3–4 Table 2, text L76",
+          "quote": "sha256:0051e5cac3911a67e091de7a92f56002e04b49625d11816cfd7a43afd68d6351"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-008",
+          "locator": "KQ3–4 Table 2, text L79",
+          "quote": "sha256:a69c38fbdc43c5cd168ee70ec9ea1638a07c682974b3ab6bccb1e25acec28316"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-020",
+          "locator": "tech.txt, text L82",
+          "quote": "sha256:6834cc2e66ed0784595c86f2745bb9af68220cfbad892718627d66c173ae052c"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-010",
+          "locator": "KQ3–4 Table 2, text L85",
+          "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-086",
+          "locator": "tech.txt, text L86",
+          "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-021",
+          "locator": "tech.txt, text L87",
+          "quote": "sha256:6ac0020eeb47fe39f43b12c0781705e5a5d46f933d807d7c8e749b41b251b804"
+        }
+      ]
+    },
+    "stoma": {
+      "scope": "protocol",
+      "type": "enum",
+      "question": "Is there a stoma, and if so, how close is it to the PTV in the cranio-caudal direction?",
+      "values": [
+        "absent",
+        "near",
+        "far"
+      ],
+      "labels": {
+        "absent": "No stoma",
+        "near": "Within 1 cm of the PTV",
+        "far": "More than 1 cm from the PTV"
+      },
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-124",
+          "locator": "tech2.txt, text L124",
+          "quote": "sha256:1698a5094424315f306385404b6d3a21454eff5908f945254a32ac840fb15c4b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        }
+      ]
+    },
+    "nodal_boost": {
+      "scope": "protocol",
+      "type": "boolean",
+      "question": "Is a boost planned to lymph nodes?",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-012",
+          "locator": "tech.txt, text L88",
+          "quote": "sha256:118c2d37c3b190ebf8ff651ebb40c54432673208a64580f4b4a18be841f92f71"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-012",
+          "locator": "KQ3–4 Table 2, text L89",
+          "quote": "sha256:b120fa375b68b779ff9b1fe67b2a7dc809c7f17aeb3237ee825eed3f9e213439"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-019",
+          "locator": "tech.txt, text L384",
+          "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+        }
+      ]
+    }
+  },
+  "anatomy": {},
+  "parameters": {},
+  "volumes": [],
+  "organs_at_risk": {
+    "bladder": {
+      "name": "Bladder",
+      "definition_match": "approximation",
+      "definition_note": "Mandatory by unanimous agreement. Check the bladder base, dome and outer wall on the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-006",
+          "locator": "tech.txt, text L6",
+          "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-015",
+          "locator": "tech.txt, KQ3, text L64",
+          "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-001",
+          "locator": "KQ3–4 Table 2, text L70",
+          "quote": "sha256:c5af4602b5f83b60b43e4a0e744f904238dcfba3b2e7d15fa75027d325d9b4ed"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Mandatory by unanimous agreement. Contour the entire bladder from base to dome. Follow the outer bladder wall laterally.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-006",
+              "locator": "tech.txt, text L6",
+              "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-015",
+              "locator": "tech.txt, KQ3, text L64",
+              "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-001",
+              "locator": "KQ3–4 Table 2, text L70",
+              "quote": "sha256:c5af4602b5f83b60b43e4a0e744f904238dcfba3b2e7d15fa75027d325d9b4ed"
+            }
+          ]
+        }
+      ],
+      "required": true,
+      "source": {
+        "kind": "model",
+        "task": "total",
+        "roi": "urinary_bladder"
+      },
+      "advice": [
+        {
+          "text": "Mandatory organs have known dose constraints.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-003",
+              "locator": "tech2.txt, text L3",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-004",
+              "locator": "tech2.txt, text L4",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-005",
+              "locator": "tech2.txt, text L5",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-064",
+              "locator": "tech2.txt, text L64",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-065",
+              "locator": "tech2.txt, text L65",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-066",
+              "locator": "tech2.txt, text L66",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            }
+          ]
+        },
+        {
+          "text": "Recommended organs help improve or evaluate the plan.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-003",
+              "locator": "tech2.txt, text L3",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-004",
+              "locator": "tech2.txt, text L4",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-005",
+              "locator": "tech2.txt, text L5",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-064",
+              "locator": "tech2.txt, text L64",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-065",
+              "locator": "tech2.txt, text L65",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-066",
+              "locator": "tech2.txt, text L66",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            }
+          ]
+        },
+        {
+          "text": "Optional organs are relevant to selected patients.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-003",
+              "locator": "tech2.txt, text L3",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-004",
+              "locator": "tech2.txt, text L4",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-005",
+              "locator": "tech2.txt, text L5",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-064",
+              "locator": "tech2.txt, text L64",
+              "quote": "sha256:ab61fdb439fcdb255e69432a86a0a1b28410d2e723401aefde1f99876b6dc01c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-065",
+              "locator": "tech2.txt, text L65",
+              "quote": "sha256:7c7a62497ce8833ea975d557e2f84daa94ddfb2169879bbd20a76fdad96215a3"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-066",
+              "locator": "tech2.txt, text L66",
+              "quote": "sha256:19efdd5a549745bd56798a622f55fe5b80ec3b5dafe73145443a32d26533b733"
+            }
+          ]
+        },
+        {
+          "text": "Use consensus contouring guidelines and standard names.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-036",
+              "locator": "tech.txt, text L36",
+              "quote": "sha256:5cdc1a251641def4b91d19a9394766ea7f916c899ab5129e21df343364337413"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-090",
+              "locator": "tech.txt, text L90",
+              "quote": "sha256:e5d7c8e767d60b1caa0b4a710fdbd1db227570fb1c29ec55f5f45a5a96ab8aa7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-094",
+              "locator": "tech.txt, text L94",
+              "quote": "sha256:3907cc0aa78db897226317dcd254a17586de5cfc974ec1688bed68d4d8ba75c8"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-095",
+              "locator": "tech.txt, text L95",
+              "quote": "sha256:4052fe7b8fdc21d824ab2136075f6a0dad767960b3b37cdfdd486ea64e299a9c"
+            }
+          ]
+        },
+        {
+          "text": "Table 1 recommends AAPM TG-263.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-036",
+              "locator": "tech.txt, text L36",
+              "quote": "sha256:5cdc1a251641def4b91d19a9394766ea7f916c899ab5129e21df343364337413"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-090",
+              "locator": "tech.txt, text L90",
+              "quote": "sha256:e5d7c8e767d60b1caa0b4a710fdbd1db227570fb1c29ec55f5f45a5a96ab8aa7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-094",
+              "locator": "tech.txt, text L94",
+              "quote": "sha256:3907cc0aa78db897226317dcd254a17586de5cfc974ec1688bed68d4d8ba75c8"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-095",
+              "locator": "tech.txt, text L95",
+              "quote": "sha256:4052fe7b8fdc21d824ab2136075f6a0dad767960b3b37cdfdd486ea64e299a9c"
+            }
+          ]
+        },
+        {
+          "text": "Table 2 suggests names where no standard exists.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-036",
+              "locator": "tech.txt, text L36",
+              "quote": "sha256:5cdc1a251641def4b91d19a9394766ea7f916c899ab5129e21df343364337413"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-090",
+              "locator": "tech.txt, text L90",
+              "quote": "sha256:e5d7c8e767d60b1caa0b4a710fdbd1db227570fb1c29ec55f5f45a5a96ab8aa7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-094",
+              "locator": "tech.txt, text L94",
+              "quote": "sha256:3907cc0aa78db897226317dcd254a17586de5cfc974ec1688bed68d4d8ba75c8"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-095",
+              "locator": "tech.txt, text L95",
+              "quote": "sha256:4052fe7b8fdc21d824ab2136075f6a0dad767960b3b37cdfdd486ea64e299a9c"
+            }
+          ]
+        },
+        {
+          "text": "Supine positioning should be the first choice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-033",
+              "locator": "tech.txt, text L33",
+              "quote": "sha256:6acda52db8d7077514d68c9a5cea7d7a1663d38b5accf7488ca7fab7cbeecd76"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-056",
+              "locator": "tech.txt, text L56",
+              "quote": "sha256:f18eb3b0e25142011044cd8e5bdd409d3ed4a7dad1e5103c6d02abe82527f24b"
+            }
+          ]
+        },
+        {
+          "text": "Prone positioning on a bellyboard should be an alternative when reducing bowel dose is the primary concern.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-033",
+              "locator": "tech.txt, text L33",
+              "quote": "sha256:6acda52db8d7077514d68c9a5cea7d7a1663d38b5accf7488ca7fab7cbeecd76"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-056",
+              "locator": "tech.txt, text L56",
+              "quote": "sha256:f18eb3b0e25142011044cd8e5bdd409d3ed4a7dad1e5103c6d02abe82527f24b"
+            }
+          ]
+        },
+        {
+          "text": "Use a preparation protocol for a comfortably full bladder at planning and treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            }
+          ]
+        },
+        {
+          "text": "Teach patients to maintain hydration.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            }
+          ]
+        },
+        {
+          "text": "Key question 2 recommends drinking 300–500 ml 30–45 min before imaging or treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            }
+          ]
+        },
+        {
+          "text": "Chemotherapy or medication can affect bladder filling.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-058",
+              "locator": "tech.txt, text L58",
+              "quote": "sha256:4eeca4450927023678e6e415313d9b94a57ebabce5cc3dd57f15856687b87cd7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-166",
+              "locator": "tech.txt, text L166",
+              "quote": "sha256:3dd3f2250d667e780ae3744a7c81f33fecb0e22ddefcfceaa54e1776aa7a32d6"
+            }
+          ]
+        },
+        {
+          "text": "Ultrasound can help assess bladder volume before treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-058",
+              "locator": "tech.txt, text L58",
+              "quote": "sha256:4eeca4450927023678e6e415313d9b94a57ebabce5cc3dd57f15856687b87cd7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-166",
+              "locator": "tech.txt, text L166",
+              "quote": "sha256:3dd3f2250d667e780ae3744a7c81f33fecb0e22ddefcfceaa54e1776aa7a32d6"
+            }
+          ]
+        },
+        {
+          "text": "Volumetric imaging can help assess anatomy and predict volume.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-058",
+              "locator": "tech.txt, text L58",
+              "quote": "sha256:4eeca4450927023678e6e415313d9b94a57ebabce5cc3dd57f15856687b87cd7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-059",
+              "locator": "tech.txt, text L59",
+              "quote": "sha256:48d3077e686448684971d667138cb2ee84caa9a89bea01121dc88c99023ce447"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-166",
+              "locator": "tech.txt, text L166",
+              "quote": "sha256:3dd3f2250d667e780ae3744a7c81f33fecb0e22ddefcfceaa54e1776aa7a32d6"
+            }
+          ]
+        },
+        {
+          "text": "Auto-delineation can save time and can be used for organs at risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-097",
+              "locator": "tech.txt, text L97",
+              "quote": "sha256:a5f6250a343f5db7148b3dcf13d235f98bed7f33b6f92ac2df538fd77c9f14f9"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-099",
+              "locator": "tech.txt, text L99",
+              "quote": "sha256:5890113d9eecf7aa63c21b7250cebdb85beec6c954602b991d231a75af7e5c77"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Auto-delineation can be considered for target volumes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-097",
+              "locator": "tech.txt, text L97",
+              "quote": "sha256:a5f6250a343f5db7148b3dcf13d235f98bed7f33b6f92ac2df538fd77c9f14f9"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-099",
+              "locator": "tech.txt, text L99",
+              "quote": "sha256:5890113d9eecf7aa63c21b7250cebdb85beec6c954602b991d231a75af7e5c77"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Review contours and adjust them as needed.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-097",
+              "locator": "tech.txt, text L97",
+              "quote": "sha256:a5f6250a343f5db7148b3dcf13d235f98bed7f33b6f92ac2df538fd77c9f14f9"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-099",
+              "locator": "tech.txt, text L99",
+              "quote": "sha256:5890113d9eecf7aa63c21b7250cebdb85beec6c954602b991d231a75af7e5c77"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Externally trained models may differ from local practice.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Assess geometric accuracy and dosimetric impact.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Define how to handle corrections.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Check each case and perform routine model quality assurance.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Recommission models periodically.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        },
+        {
+          "text": "Key question 5 gives no agreed threshold for recommissioning.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-037",
+              "locator": "tech.txt, text L37",
+              "quote": "sha256:295f3929e95e55d7b4f640a494c8adc639bed7107327ab0bd45337598c441e12"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-098",
+              "locator": "tech.txt, text L98",
+              "quote": "sha256:31302ac5ceeeb7bf37f90edf0063f44b2aa6d7a71377872f0dfa0cb3cc358b91"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-100",
+              "locator": "tech.txt, text L100",
+              "quote": "sha256:b3dd27ef9545383dfb69fb5594fd33474950c6f6f7fc0ee0da6412b07f6dad55"
+            }
+          ]
+        }
+      ]
+    },
+    "femur_head_r": {
+      "name": "Femur_Head_R",
+      "definition_match": "unavailable",
+      "definition_note": "Mandatory by unanimous agreement. The femoral head contour extends into the proximal shaft.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-006",
+          "locator": "tech.txt, text L6",
+          "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-015",
+          "locator": "tech.txt, KQ3, text L64",
+          "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-002",
+          "locator": "KQ3–4 Table 2, text L71",
+          "quote": "sha256:d919b7e1d242c4c5d3f010948f544f18663f85f1c423445166f841e2d33147c6"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Mandatory by unanimous agreement. Include the femoral head, neck and greater trochanter. Include the proximal shaft to the caudal limit of the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-006",
+              "locator": "tech.txt, text L6",
+              "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-015",
+              "locator": "tech.txt, KQ3, text L64",
+              "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-002",
+              "locator": "KQ3–4 Table 2, text L71",
+              "quote": "sha256:d919b7e1d242c4c5d3f010948f544f18663f85f1c423445166f841e2d33147c6"
+            }
+          ]
+        }
+      ]
+    },
+    "femur_head_l": {
+      "name": "Femur_Head_L",
+      "definition_match": "unavailable",
+      "definition_note": "Mandatory by unanimous agreement. The femoral head contour extends into the proximal shaft.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-006",
+          "locator": "tech.txt, text L6",
+          "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-015",
+          "locator": "tech.txt, KQ3, text L64",
+          "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-002",
+          "locator": "KQ3–4 Table 2, text L71",
+          "quote": "sha256:d919b7e1d242c4c5d3f010948f544f18663f85f1c423445166f841e2d33147c6"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Mandatory by unanimous agreement. Include the femoral head, neck and greater trochanter. Include the proximal shaft to the caudal limit of the lesser trochanter.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-006",
+              "locator": "tech.txt, text L6",
+              "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-015",
+              "locator": "tech.txt, KQ3, text L64",
+              "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-002",
+              "locator": "KQ3–4 Table 2, text L71",
+              "quote": "sha256:d919b7e1d242c4c5d3f010948f544f18663f85f1c423445166f841e2d33147c6"
+            }
+          ]
+        }
+      ]
+    },
+    "spc_bowel": {
+      "name": "Spc_Bowel",
+      "definition_match": "unavailable",
+      "definition_note": "Mandatory by majority agreement. The limits depend on the PTV and CTV. This protocol supplies neither target.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-006",
+          "locator": "tech.txt, text L6",
+          "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-015",
+          "locator": "tech.txt, KQ3, text L64",
+          "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-003",
+          "locator": "KQ3–4 Table 2, text L72",
+          "quote": "sha256:451dde80af4f0b04ea2cd117df398468b51da4f01d126a87a26c19f2d161e14b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-110",
+          "locator": "tech2.txt, text L110",
+          "quote": "sha256:14e93390a1a901bf2732862b2d128565b665736c722c944061bbca5398b80eab"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-111",
+          "locator": "tech2.txt, text L111",
+          "quote": "sha256:98c9af00c0f8e286a673f76dff2fd4daaaedd40fff21aa6cdcf53640b99e8656"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Mandatory by majority agreement. Contour abdominal contents that could contain bowel loops during treatment. Start at the lowest small or large bowel loop, excluding the rectum. Stop 2 cm superior to the PTV. Exclude the CTV, muscles and major vessels, including the common, internal and external iliac vessels. Subtract the bladder and, if relevant, the uterus.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-006",
+              "locator": "tech.txt, text L6",
+              "quote": "sha256:87ee5b7e10b85fcb84caf5002ce3bcaee457abadd40ce872dfd44243221e26d4"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-015",
+              "locator": "tech.txt, KQ3, text L64",
+              "quote": "sha256:40571f15fcf5340b04d23d1a625944b117b9872e74e2d61ad589e01cdbc6f7d6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-003",
+              "locator": "KQ3–4 Table 2, text L72",
+              "quote": "sha256:451dde80af4f0b04ea2cd117df398468b51da4f01d126a87a26c19f2d161e14b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-110",
+              "locator": "tech2.txt, text L110",
+              "quote": "sha256:14e93390a1a901bf2732862b2d128565b665736c722c944061bbca5398b80eab"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-111",
+              "locator": "tech2.txt, text L111",
+              "quote": "sha256:98c9af00c0f8e286a673f76dff2fd4daaaedd40fff21aa6cdcf53640b99e8656"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Supplement B reports no consensus on whether separate bowel loops should also be mandatory.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-110",
+              "locator": "tech2.txt, text L110",
+              "quote": "sha256:14e93390a1a901bf2732862b2d128565b665736c722c944061bbca5398b80eab"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-111",
+              "locator": "tech2.txt, text L111",
+              "quote": "sha256:98c9af00c0f8e286a673f76dff2fd4daaaedd40fff21aa6cdcf53640b99e8656"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-112",
+              "locator": "tech2.txt, text L112",
+              "quote": "sha256:9c64fb065af060575b661d50940292a3858bb44a4b66376a3d2682895dbb14ee"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-113",
+              "locator": "tech2.txt, text L113",
+              "quote": "sha256:40dd502b91bb204266c95751abf0bab9b4b4fc5952aec80c40e4e33ba0b5dbcf"
+            }
+          ]
+        },
+        {
+          "text": "Advise patients to empty their bowels before planning and treatment.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-060",
+              "locator": "tech.txt, text L60",
+              "quote": "sha256:0906f136865ee83bdade59e1d828da2d0781c9d3973934582c97427002ad77a9"
+            }
+          ]
+        },
+        {
+          "text": "Minimise rectal gas and stool.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-060",
+              "locator": "tech.txt, text L60",
+              "quote": "sha256:0906f136865ee83bdade59e1d828da2d0781c9d3973934582c97427002ad77a9"
+            }
+          ]
+        },
+        {
+          "text": "Assess rectal diameter to check that the planning CT represents reproducible anatomy.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-060",
+              "locator": "tech.txt, text L60",
+              "quote": "sha256:0906f136865ee83bdade59e1d828da2d0781c9d3973934582c97427002ad77a9"
+            }
+          ]
+        },
+        {
+          "text": "Key question 2 gives an example upper limit of 4 cm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-060",
+              "locator": "tech.txt, text L60",
+              "quote": "sha256:0906f136865ee83bdade59e1d828da2d0781c9d3973934582c97427002ad77a9"
+            }
+          ]
+        },
+        {
+          "text": "Consider reviewing scout and diagnostic images or allowing the patient to pass gas or empty the bowel.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-034",
+              "locator": "tech.txt, text L34",
+              "quote": "sha256:3f70c2fef59decc90f1c3a5284ac402aac9c4dd588869a6b07314f7e5851b809"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-060",
+              "locator": "tech.txt, text L60",
+              "quote": "sha256:0906f136865ee83bdade59e1d828da2d0781c9d3973934582c97427002ad77a9"
+            }
+          ]
+        },
+        {
+          "text": "Age, frailty and fertility preservation can complicate decisions about which organs to outline.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-022",
+              "locator": "tech.txt, text L91",
+              "quote": "sha256:b67c99edd094b1b19c50a6d255c113f6f70ff017486d4d7f3644a605916cf946"
+            }
+          ]
+        },
+        {
+          "text": "For organ preservation, the panel identified the rectal wall as a potential organ at risk.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-022",
+              "locator": "tech.txt, text L91",
+              "quote": "sha256:b67c99edd094b1b19c50a6d255c113f6f70ff017486d4d7f3644a605916cf946"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-022",
+              "locator": "tech.txt, text L167",
+              "quote": "sha256:9d05ffd6ccdca9d98d9572d631a10caf099fdf80ddc8cc7225dcd55e5ecc4b24"
+            }
+          ]
+        },
+        {
+          "text": "The panel made no recommendation on rectal wall delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-022",
+              "locator": "tech.txt, text L91",
+              "quote": "sha256:b67c99edd094b1b19c50a6d255c113f6f70ff017486d4d7f3644a605916cf946"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-022",
+              "locator": "tech.txt, text L167",
+              "quote": "sha256:9d05ffd6ccdca9d98d9572d631a10caf099fdf80ddc8cc7225dcd55e5ecc4b24"
+            }
+          ]
+        },
+        {
+          "text": "The optimal approach to maintaining consistent bladder and rectal filling remains unclear.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-058",
+              "locator": "tech.txt, text L58",
+              "quote": "sha256:4eeca4450927023678e6e415313d9b94a57ebabce5cc3dd57f15856687b87cd7"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-166",
+              "locator": "tech.txt, text L166",
+              "quote": "sha256:3dd3f2250d667e780ae3744a7c81f33fecb0e22ddefcfceaa54e1776aa7a32d6"
+            }
+          ]
+        },
+        {
+          "text": "The guideline excludes CTV and GTV definition.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-026",
+              "locator": "tech.txt, text L26",
+              "quote": "sha256:71f36329e49242a9def220370343fc071c08e3860a8624514a4214a6874129bb"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-016",
+              "locator": "tech.txt, text L45",
+              "quote": "sha256:7d07c8269a8d50f7991756a4fdef64f4676e1045939adeddea7d27fe7645d8c6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-168",
+              "locator": "tech.txt, text L168",
+              "quote": "sha256:02b59d12a45f2f8e392347c636ca1b88006e804003811168a3ad47de914374a1"
+            }
+          ]
+        },
+        {
+          "text": "PTV margins should account for all planning and delivery errors, including setup and shape variation even with daily image guidance.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-026",
+              "locator": "tech.txt, text L26",
+              "quote": "sha256:71f36329e49242a9def220370343fc071c08e3860a8624514a4214a6874129bb"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-016",
+              "locator": "tech.txt, text L45",
+              "quote": "sha256:7d07c8269a8d50f7991756a4fdef64f4676e1045939adeddea7d27fe7645d8c6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-168",
+              "locator": "tech.txt, text L168",
+              "quote": "sha256:02b59d12a45f2f8e392347c636ca1b88006e804003811168a3ad47de914374a1"
+            }
+          ]
+        },
+        {
+          "text": "Define separate margins for the primary tumour, involved nodes, upper and lower mesorectum and other elective nodal regions.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-026",
+              "locator": "tech.txt, text L26",
+              "quote": "sha256:71f36329e49242a9def220370343fc071c08e3860a8624514a4214a6874129bb"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-016",
+              "locator": "tech.txt, text L45",
+              "quote": "sha256:7d07c8269a8d50f7991756a4fdef64f4676e1045939adeddea7d27fe7645d8c6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-168",
+              "locator": "tech.txt, text L168",
+              "quote": "sha256:02b59d12a45f2f8e392347c636ca1b88006e804003811168a3ad47de914374a1"
+            }
+          ]
+        },
+        {
+          "text": "Margins may vary by direction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-026",
+              "locator": "tech.txt, text L26",
+              "quote": "sha256:71f36329e49242a9def220370343fc071c08e3860a8624514a4214a6874129bb"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-016",
+              "locator": "tech.txt, text L45",
+              "quote": "sha256:7d07c8269a8d50f7991756a4fdef64f4676e1045939adeddea7d27fe7645d8c6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-168",
+              "locator": "tech.txt, text L168",
+              "quote": "sha256:02b59d12a45f2f8e392347c636ca1b88006e804003811168a3ad47de914374a1"
+            }
+          ]
+        },
+        {
+          "text": "The Discussion gives no fixed PTV margin because local workflows differ.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-014",
+              "locator": "tech.txt, text L14",
+              "quote": "sha256:8fdc3dd3bcd4293eedae3516fddce789aac67bc065270f22ecf15e15c2823114"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-026",
+              "locator": "tech.txt, text L26",
+              "quote": "sha256:71f36329e49242a9def220370343fc071c08e3860a8624514a4214a6874129bb"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-016",
+              "locator": "tech.txt, text L45",
+              "quote": "sha256:7d07c8269a8d50f7991756a4fdef64f4676e1045939adeddea7d27fe7645d8c6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-168",
+              "locator": "tech.txt, text L168",
+              "quote": "sha256:02b59d12a45f2f8e392347c636ca1b88006e804003811168a3ad47de914374a1"
+            }
+          ]
+        },
+        {
+          "text": "Key question 13 highlights daily volumetric imaging or adaptive workflows to assess anatomical changes.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-154",
+              "locator": "tech.txt, text L154",
+              "quote": "sha256:9d05a79cfacad22776fe063047abd8cbfd68fbc29af8ee69af62328f2e6a41a1"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            }
+          ]
+        },
+        {
+          "text": "Target shape can vary despite setup correction.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-154",
+              "locator": "tech.txt, text L154",
+              "quote": "sha256:9d05a79cfacad22776fe063047abd8cbfd68fbc29af8ee69af62328f2e6a41a1"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-157",
+              "locator": "tech.txt, text L157",
+              "quote": "sha256:51e21b316510b14fafb9c93753fbe7fb9b3109f936daa5263bed527a390d87f6"
+            }
+          ]
+        }
+      ]
+    },
+    "bag_ostomy": {
+      "name": "Bag_Ostomy",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. Table 2 lists the stoma bag for avoidance without a consensus contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-004",
+          "locator": "KQ3–4 Table 2, text L74",
+          "quote": "sha256:435ebd07a83c36d17ba92aa0a90f010ceb779c3da55f8d84c18645838172f046"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-122",
+          "locator": "tech2.txt, text L122",
+          "quote": "sha256:e288ab40d8efa3a1b9fdf4a249babd551c9f095bd86fd2348ee23800c7cbef03"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-123",
+          "locator": "tech2.txt, text L123",
+          "quote": "sha256:a8037246e6f928d3ecdf95990a263f0a2f7e533294d9fa4b51cec817eca9fb57"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-124",
+          "locator": "tech2.txt, text L124",
+          "quote": "sha256:1698a5094424315f306385404b6d3a21454eff5908f945254a32ac840fb15c4b"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. The stoma bag should serve as an avoidance structure. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-004",
+              "locator": "KQ3–4 Table 2, text L74",
+              "quote": "sha256:435ebd07a83c36d17ba92aa0a90f010ceb779c3da55f8d84c18645838172f046"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-122",
+              "locator": "tech2.txt, text L122",
+              "quote": "sha256:e288ab40d8efa3a1b9fdf4a249babd551c9f095bd86fd2348ee23800c7cbef03"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-123",
+              "locator": "tech2.txt, text L123",
+              "quote": "sha256:a8037246e6f928d3ecdf95990a263f0a2f7e533294d9fa4b51cec817eca9fb57"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-124",
+              "locator": "tech2.txt, text L124",
+              "quote": "sha256:1698a5094424315f306385404b6d3a21454eff5908f945254a32ac840fb15c4b"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "stoma",
+          "value": "near"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-018",
+            "locator": "tech.txt, text L35",
+            "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-030",
+            "locator": "tech.txt, KQ3, text L65",
+            "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-004",
+            "locator": "KQ3–4 Table 2, text L74",
+            "quote": "sha256:435ebd07a83c36d17ba92aa0a90f010ceb779c3da55f8d84c18645838172f046"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-122",
+            "locator": "tech2.txt, text L122",
+            "quote": "sha256:e288ab40d8efa3a1b9fdf4a249babd551c9f095bd86fd2348ee23800c7cbef03"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-123",
+            "locator": "tech2.txt, text L123",
+            "quote": "sha256:a8037246e6f928d3ecdf95990a263f0a2f7e533294d9fa4b51cec817eca9fb57"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-124",
+            "locator": "tech2.txt, text L124",
+            "quote": "sha256:1698a5094424315f306385404b6d3a21454eff5908f945254a32ac840fb15c4b"
+          }
+        ],
+        "restriction": true
+      }
+    },
+    "genitals": {
+      "name": "Genitals",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. Table 2 gives separate definitions for female and male genitalia.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-075",
+          "locator": "tech.txt, text L75",
+          "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-116",
+          "locator": "tech2.txt, text L116",
+          "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-117",
+          "locator": "tech2.txt, text L117",
+          "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. For female genitalia, include the clitoris, labia majora and minora, mons pubis and surrounding fat. For male genitalia, include the entire penis, scrotum, perineal body and surrounding fat. Extend laterally to the inguinal creases.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-075",
+              "locator": "tech.txt, text L75",
+              "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-116",
+              "locator": "tech2.txt, text L116",
+              "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-117",
+              "locator": "tech2.txt, text L117",
+              "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+            }
+          ]
+        }
+      ]
+    },
+    "penilebulb": {
+      "name": "PenileBulb",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. Table 2 distinguishes the bulb from the penile shaft.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-006",
+          "locator": "KQ3–4 Table 2, text L76",
+          "quote": "sha256:0051e5cac3911a67e091de7a92f56002e04b49625d11816cfd7a43afd68d6351"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-116",
+          "locator": "tech2.txt, text L116",
+          "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-117",
+          "locator": "tech2.txt, text L117",
+          "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. Outline the bulbous spongiosum immediately caudal to the genitourinary diaphragm. Do not extend into the penile shaft.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-006",
+              "locator": "KQ3–4 Table 2, text L76",
+              "quote": "sha256:0051e5cac3911a67e091de7a92f56002e04b49625d11816cfd7a43afd68d6351"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-116",
+              "locator": "tech2.txt, text L116",
+              "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-117",
+              "locator": "tech2.txt, text L117",
+              "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-018",
+            "locator": "tech.txt, text L35",
+            "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-030",
+            "locator": "tech.txt, KQ3, text L65",
+            "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-006",
+            "locator": "KQ3–4 Table 2, text L76",
+            "quote": "sha256:0051e5cac3911a67e091de7a92f56002e04b49625d11816cfd7a43afd68d6351"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-116",
+            "locator": "tech2.txt, text L116",
+            "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-117",
+            "locator": "tech2.txt, text L117",
+            "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      },
+      "advice": [
+        {
+          "text": "Table 2 describes a normal cranio-caudal extent of 9–10 mm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-006",
+              "locator": "KQ3–4 Table 2, text L76",
+              "quote": "sha256:0051e5cac3911a67e091de7a92f56002e04b49625d11816cfd7a43afd68d6351"
+            }
+          ]
+        }
+      ]
+    },
+    "bone_sacrum": {
+      "name": "Bone_Sacrum",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. No consensus guideline available in Table 2.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L77",
+          "quote": "sha256:eb6f34383a8483ee5e8aee4792a4a49c8670c0663dfb6ab0887594ffa009fabf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-119",
+          "locator": "tech2.txt, text L119",
+          "quote": "sha256:029bb52bf827a0b0036e116283279dca0e2ac7fb9ce7b2c03307dacdd517ff7d"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-120",
+          "locator": "tech2.txt, text L120",
+          "quote": "sha256:71bf7420f6b0292fb0bc26c9785a4d57bbb830afe7179629f5c6a6e11f9cab3d"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L77",
+              "quote": "sha256:eb6f34383a8483ee5e8aee4792a4a49c8670c0663dfb6ab0887594ffa009fabf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-119",
+              "locator": "tech2.txt, text L119",
+              "quote": "sha256:029bb52bf827a0b0036e116283279dca0e2ac7fb9ce7b2c03307dacdd517ff7d"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-120",
+              "locator": "tech2.txt, text L120",
+              "quote": "sha256:71bf7420f6b0292fb0bc26c9785a4d57bbb830afe7179629f5c6a6e11f9cab3d"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Sacral bones and the lumbosacral plexus may warrant delineation when a boost to clinically involved nodes is planned.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        }
+      ]
+    },
+    "sphincter_anal": {
+      "name": "Sphincter_Anal",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. Table 2 gives an approximate landmark without a consensus contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-007",
+          "locator": "KQ3–4 Table 2, text L78",
+          "quote": "sha256:2f94f1e3e748c3743d48559afa50122cc943e832e26b1e574db586d00084c6a1"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-125",
+          "locator": "tech2.txt, text L125",
+          "quote": "sha256:a91553047cb2042a06094b0fb09465dd7d82cb0b2f896e83f93dfdd911fb17ea"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-126",
+          "locator": "tech2.txt, text L126",
+          "quote": "sha256:f40bfe36796d68cc7d462bb642e59b44731e9052fb15dfbb5421b0245486ee78"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. Table 2 gives no consensus guideline for delineation. Table 2 places the sphincter about 1 cm below the last contrast in the rectal ampulla. See Arias et al. [48] for images.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-007",
+              "locator": "KQ3–4 Table 2, text L78",
+              "quote": "sha256:2f94f1e3e748c3743d48559afa50122cc943e832e26b1e574db586d00084c6a1"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-125",
+              "locator": "tech2.txt, text L125",
+              "quote": "sha256:a91553047cb2042a06094b0fb09465dd7d82cb0b2f896e83f93dfdd911fb17ea"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-126",
+              "locator": "tech2.txt, text L126",
+              "quote": "sha256:f40bfe36796d68cc7d462bb642e59b44731e9052fb15dfbb5421b0245486ee78"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "The vagina and anal sphincter may warrant delineation when a primary tumour boost is planned.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        },
+        {
+          "text": "The anal sphincter may warrant delineation when organ preservation is planned up front.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        }
+      ]
+    },
+    "vagina": {
+      "name": "Vagina",
+      "definition_match": "unavailable",
+      "definition_note": "Recommended by majority agreement. Table 2 describes the vagina by its anatomical connections.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-018",
+          "locator": "tech.txt, text L35",
+          "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-030",
+          "locator": "tech.txt, KQ3, text L65",
+          "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-008",
+          "locator": "KQ3–4 Table 2, text L79",
+          "quote": "sha256:a69c38fbdc43c5cd168ee70ec9ea1638a07c682974b3ab6bccb1e25acec28316"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-116",
+          "locator": "tech2.txt, text L116",
+          "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-117",
+          "locator": "tech2.txt, text L117",
+          "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Recommended by majority agreement. Outline the central muscular tube connecting the cervix or vaginal vault to the vulva.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-018",
+              "locator": "tech.txt, text L35",
+              "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-030",
+              "locator": "tech.txt, KQ3, text L65",
+              "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-008",
+              "locator": "KQ3–4 Table 2, text L79",
+              "quote": "sha256:a69c38fbdc43c5cd168ee70ec9ea1638a07c682974b3ab6bccb1e25acec28316"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-116",
+              "locator": "tech2.txt, text L116",
+              "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-117",
+              "locator": "tech2.txt, text L117",
+              "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-018",
+            "locator": "tech.txt, text L35",
+            "quote": "sha256:ded133e58e8b8ef9e15002c359954cbf018a5afb29c197cfccc628cdeccbeb3b"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-030",
+            "locator": "tech.txt, KQ3, text L65",
+            "quote": "sha256:96e3493070c6a50415b13b1f1b271d9e82d60dcacec9281f6fed1950810353a0"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-008",
+            "locator": "KQ3–4 Table 2, text L79",
+            "quote": "sha256:a69c38fbdc43c5cd168ee70ec9ea1638a07c682974b3ab6bccb1e25acec28316"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-116",
+            "locator": "tech2.txt, text L116",
+            "quote": "sha256:cfa0444b67415b16cc55822af6e6cadb71925e5f2b72f122955a88c9181ad715"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-117",
+            "locator": "tech2.txt, text L117",
+            "quote": "sha256:6b54109273d74d41b961df2ec71cb7d5d5a8eb3a20fe28d72c462ec8454f0f9b"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      },
+      "advice": [
+        {
+          "text": "Table 2 describes a length of approximately 7–9 cm.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-008",
+              "locator": "KQ3–4 Table 2, text L79",
+              "quote": "sha256:a69c38fbdc43c5cd168ee70ec9ea1638a07c682974b3ab6bccb1e25acec28316"
+            }
+          ]
+        },
+        {
+          "text": "The vagina and anal sphincter may warrant delineation when a primary tumour boost is planned.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        }
+      ]
+    },
+    "bonemarrow": {
+      "name": "BoneMarrow",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. No consensus guideline available in Table 2.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-026",
+          "locator": "tech2.txt, text L26",
+          "quote": "sha256:ed7800011b6467109554cd44c09e74e02b728d763c6a3c7a435aa0f365c78cd1"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-027",
+          "locator": "tech2.txt, text L27",
+          "quote": "sha256:bfa0053f14e94951c16048f1b5af371c424516c723f7ced90bcb0bc6d3c8aeee"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-028",
+          "locator": "tech2.txt, text L28",
+          "quote": "sha256:232b389388b08be6f2a43c2103b165b6ba72ea70b00435704f4d7aefa0cb6bac"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-060",
+          "locator": "tech2.txt, text L60",
+          "quote": "sha256:396a0b4c5c9c98509dc85c43df5b70685a92fefe5721d6d7e9131682d52fe555"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-019",
+          "locator": "tech.txt, text L81",
+          "quote": "sha256:e1ec12e8239511e3b1265b8bce33bc723534a7019d8e357c6e5035a735623d2c"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Table 2 gives no consensus guideline for delineation. Definitions vary in the dose-response literature.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-026",
+              "locator": "tech2.txt, text L26",
+              "quote": "sha256:ed7800011b6467109554cd44c09e74e02b728d763c6a3c7a435aa0f365c78cd1"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-027",
+              "locator": "tech2.txt, text L27",
+              "quote": "sha256:bfa0053f14e94951c16048f1b5af371c424516c723f7ced90bcb0bc6d3c8aeee"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-028",
+              "locator": "tech2.txt, text L28",
+              "quote": "sha256:232b389388b08be6f2a43c2103b165b6ba72ea70b00435704f4d7aefa0cb6bac"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-060",
+              "locator": "tech2.txt, text L60",
+              "quote": "sha256:396a0b4c5c9c98509dc85c43df5b70685a92fefe5721d6d7e9131682d52fe555"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L81",
+              "quote": "sha256:e1ec12e8239511e3b1265b8bce33bc723534a7019d8e357c6e5035a735623d2c"
+            }
+          ]
+        }
+      ],
+      "advice": [
+        {
+          "text": "Bone marrow may warrant delineation when total neoadjuvant treatment is planned.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        }
+      ]
+    },
+    "cervix": {
+      "name": "Cervix",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. No consensus guideline available in Table 2.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-020",
+          "locator": "tech.txt, text L82",
+          "quote": "sha256:6834cc2e66ed0784595c86f2745bb9af68220cfbad892718627d66c173ae052c"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-114",
+          "locator": "tech2.txt, text L114",
+          "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-115",
+          "locator": "tech2.txt, text L115",
+          "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-020",
+              "locator": "tech.txt, text L82",
+              "quote": "sha256:6834cc2e66ed0784595c86f2745bb9af68220cfbad892718627d66c173ae052c"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-114",
+              "locator": "tech2.txt, text L114",
+              "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-115",
+              "locator": "tech2.txt, text L115",
+              "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-020",
+            "locator": "tech.txt, text L82",
+            "quote": "sha256:6834cc2e66ed0784595c86f2745bb9af68220cfbad892718627d66c173ae052c"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-114",
+            "locator": "tech2.txt, text L114",
+            "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-115",
+            "locator": "tech2.txt, text L115",
+            "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "diverticulum": {
+      "name": "Diverticulum",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. The definition depends on a stoma.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "tech.txt, text L83",
+          "quote": "sha256:bde180cc6723b1dea7a1612b303ed07a3b98f7eaee2e25ee4a4184d3960f0d96"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Key question 3 defines this as the bowel segment ending in the stoma. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "tech.txt, text L83",
+              "quote": "sha256:bde180cc6723b1dea7a1612b303ed07a3b98f7eaee2e25ee4a4184d3960f0d96"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "not": {
+          "equals": {
+            "fact": "stoma",
+            "value": "absent"
+          },
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "tech.txt, text L83",
+              "quote": "sha256:bde180cc6723b1dea7a1612b303ed07a3b98f7eaee2e25ee4a4184d3960f0d96"
+            }
+          ]
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "tech.txt, text L83",
+            "quote": "sha256:bde180cc6723b1dea7a1612b303ed07a3b98f7eaee2e25ee4a4184d3960f0d96"
+          }
+        ]
+      }
+    },
+    "spc_inguinal": {
+      "name": "Spc_Inguinal",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. Table 2 identifies the skin fold for avoidance.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-009",
+          "locator": "KQ3–4 Table 2, text L84",
+          "quote": "sha256:d73f5f98a03681c3fbd9a6c7b686905d40f777d78866f611e0fdd2b15ab410cc"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Outline the skin fold. It should serve as an avoidance structure. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-009",
+              "locator": "KQ3–4 Table 2, text L84",
+              "quote": "sha256:d73f5f98a03681c3fbd9a6c7b686905d40f777d78866f611e0fdd2b15ab410cc"
+            }
+          ]
+        }
+      ]
+    },
+    "adnexa_r": {
+      "name": "Adnexa_R",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. The contour covers both adnexal structures on this side.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-010",
+          "locator": "KQ3–4 Table 2, text L85",
+          "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Include the ovary and fallopian tube on this side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-010",
+              "locator": "KQ3–4 Table 2, text L85",
+              "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-010",
+            "locator": "KQ3–4 Table 2, text L85",
+            "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "adnexa_l": {
+      "name": "Adnexa_L",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. The contour covers both adnexal structures on this side.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-010",
+          "locator": "KQ3–4 Table 2, text L85",
+          "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Include the ovary and fallopian tube on this side.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-010",
+              "locator": "KQ3–4 Table 2, text L85",
+              "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-010",
+            "locator": "KQ3–4 Table 2, text L85",
+            "quote": "sha256:678c6ee8233caec297f0bc314cd8aa7c22f3bc6c16a1beec108a305b25992c48"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "prostate": {
+      "name": "Prostate",
+      "definition_match": "approximation",
+      "definition_note": "Optional by majority agreement. Check the apex and base on the model contour.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-086",
+          "locator": "tech.txt, text L86",
+          "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Outline the prostate from the apex inferiorly to the base superiorly.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-086",
+              "locator": "tech.txt, text L86",
+              "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+            }
+          ]
+        }
+      ],
+      "required": false,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "prostate"
+      },
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-086",
+            "locator": "tech.txt, text L86",
+            "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "seminalvesc": {
+      "name": "SeminalVesc",
+      "definition_match": "approximation",
+      "definition_note": "Optional by majority agreement. Check the model contour on slices shared with the prostate.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech-086",
+          "locator": "tech.txt, text L86",
+          "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Include the entire seminal vesicles, including slices that also show the prostate.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech-086",
+              "locator": "tech.txt, text L86",
+              "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+            }
+          ]
+        }
+      ],
+      "required": false,
+      "source": {
+        "kind": "model",
+        "task": "cads_open_556_rt_oars",
+        "roi": "seminal_vesicle"
+      },
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "male"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-086",
+            "locator": "tech.txt, text L86",
+            "quote": "sha256:028093b1ccf907366e6786d89267db33c4dbf87dfa30b66485fce6c02abfe882"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "uterus": {
+      "name": "Uterus",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. No consensus guideline available in Table 2.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-021",
+          "locator": "tech.txt, text L87",
+          "quote": "sha256:6ac0020eeb47fe39f43b12c0781705e5a5d46f933d807d7c8e749b41b251b804"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-114",
+          "locator": "tech2.txt, text L114",
+          "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "techm-tech2-115",
+          "locator": "tech2.txt, text L115",
+          "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. Table 2 gives no consensus guideline for delineation.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-021",
+              "locator": "tech.txt, text L87",
+              "quote": "sha256:6ac0020eeb47fe39f43b12c0781705e5a5d46f933d807d7c8e749b41b251b804"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-114",
+              "locator": "tech2.txt, text L114",
+              "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "techm-tech2-115",
+              "locator": "tech2.txt, text L115",
+              "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "sex",
+          "value": "female"
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-021",
+            "locator": "tech.txt, text L87",
+            "quote": "sha256:6ac0020eeb47fe39f43b12c0781705e5a5d46f933d807d7c8e749b41b251b804"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-114",
+            "locator": "tech2.txt, text L114",
+            "quote": "sha256:fc81be8a711d457a4516489f0bd60d5895423a219b2f7035b0cab75717d2a12f"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech2-115",
+            "locator": "tech2.txt, text L115",
+            "quote": "sha256:cfa6c8248f763ede11846ec5bb546d56f23d987ae602bea540339979ac5a4c38"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "techm-tech-075",
+            "locator": "tech.txt, text L75",
+            "quote": "sha256:d4d2a5b73d3f7b5dbc95a3f2dbf7809fa3bddb4f5aaea6c2c283195211036bea"
+          }
+        ]
+      }
+    },
+    "sacralplex": {
+      "name": "SacralPlex",
+      "definition_match": "unavailable",
+      "definition_note": "Optional by majority agreement. Table 2 specifies the limits for a nodal boost.",
+      "rule_refs": [
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-014",
+          "locator": "KQ3–4 Table 2, text L80",
+          "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-031",
+          "locator": "tech.txt, text L66",
+          "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-012",
+          "locator": "KQ3–4 Table 2, text L89",
+          "quote": "sha256:b120fa375b68b779ff9b1fe67b2a7dc809c7f17aeb3237ee825eed3f9e213439"
+        },
+        {
+          "source_id": "pmid-41662929",
+          "rule_id": "tech-012",
+          "locator": "tech.txt, text L88",
+          "quote": "sha256:118c2d37c3b190ebf8ff651ebb40c54432673208a64580f4b4a18be841f92f71"
+        }
+      ],
+      "rules_not_executed": [
+        {
+          "reason": "Optional by majority agreement. When lymph nodes are boosted, the panel advises contouring the lumbosacral plexus from the L4 nerve root to the most cranial part of the femoral neck.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-014",
+              "locator": "KQ3–4 Table 2, text L80",
+              "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-031",
+              "locator": "tech.txt, text L66",
+              "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-012",
+              "locator": "KQ3–4 Table 2, text L89",
+              "quote": "sha256:b120fa375b68b779ff9b1fe67b2a7dc809c7f17aeb3237ee825eed3f9e213439"
+            },
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-012",
+              "locator": "tech.txt, text L88",
+              "quote": "sha256:118c2d37c3b190ebf8ff651ebb40c54432673208a64580f4b4a18be841f92f71"
+            }
+          ]
+        }
+      ],
+      "include_when": {
+        "equals": {
+          "fact": "nodal_boost",
+          "value": true
+        },
+        "rule_refs": [
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-014",
+            "locator": "KQ3–4 Table 2, text L80",
+            "quote": "sha256:59be71333c960fd08e7e4fe9862206d9355f0a9884121a5b50ef8b36efdfe4cf"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-031",
+            "locator": "tech.txt, text L66",
+            "quote": "sha256:c63bab07a3d96e4599e8be96db40b7e159b719197e0c24f57095a7ee1933b923"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-012",
+            "locator": "KQ3–4 Table 2, text L89",
+            "quote": "sha256:b120fa375b68b779ff9b1fe67b2a7dc809c7f17aeb3237ee825eed3f9e213439"
+          },
+          {
+            "source_id": "pmid-41662929",
+            "rule_id": "tech-012",
+            "locator": "tech.txt, text L88",
+            "quote": "sha256:118c2d37c3b190ebf8ff651ebb40c54432673208a64580f4b4a18be841f92f71"
+          }
+        ]
+      },
+      "advice": [
+        {
+          "text": "Sacral bones and the lumbosacral plexus may warrant delineation when a boost to clinically involved nodes is planned.",
+          "rule_refs": [
+            {
+              "source_id": "pmid-41662929",
+              "rule_id": "tech-019",
+              "locator": "tech.txt, text L384",
+              "quote": "sha256:d05f4e194589b258fa425652e61f7260c5a49a88d5d530ff3ca9cd04f2534be2"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

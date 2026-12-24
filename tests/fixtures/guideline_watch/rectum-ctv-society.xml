@@ -1,0 +1,84 @@
+<eSearchResult>
+<Count>77</Count><RetMax>77</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42364818</Id>
+	<Id>41895479</Id>
+	<Id>41662929</Id>
+	<Id>41638580</Id>
+	<Id>41602368</Id>
+	<Id>41414787</Id>
+	<Id>41139631</Id>
+	<Id>40934606</Id>
+	<Id>40209514</Id>
+	<Id>40071235</Id>
+	<Id>39971233</Id>
+	<Id>39748525</Id>
+	<Id>39603501</Id>
+	<Id>38957327</Id>
+	<Id>38701503</Id>
+	<Id>37787973</Id>
+	<Id>37535679</Id>
+	<Id>35858729</Id>
+	<Id>34953708</Id>
+	<Id>34534612</Id>
+	<Id>34349247</Id>
+	<Id>33341331</Id>
+	<Id>33216491</Id>
+	<Id>33097436</Id>
+	<Id>33005755</Id>
+	<Id>32613091</Id>
+	<Id>32342861</Id>
+	<Id>32099912</Id>
+	<Id>31882252</Id>
+	<Id>31863608</Id>
+	<Id>31445109</Id>
+	<Id>31015111</Id>
+	<Id>30983773</Id>
+	<Id>30192320</Id>
+	<Id>30006429</Id>
+	<Id>29878949</Id>
+	<Id>29704788</Id>
+	<Id>31047469</Id>
+	<Id>28632308</Id>
+	<Id>28632307</Id>
+	<Id>28351504</Id>
+	<Id>28349281</Id>
+	<Id>27801543</Id>
+	<Id>27523414</Id>
+	<Id>27478689</Id>
+	<Id>27254838</Id>
+	<Id>26163950</Id>
+	<Id>25782566</Id>
+	<Id>25752378</Id>
+	<Id>25609317</Id>
+	<Id>25497119</Id>
+	<Id>24286634</Id>
+	<Id>24268926</Id>
+	<Id>24078665</Id>
+	<Id>23575392</Id>
+	<Id>23224073</Id>
+	<Id>24673921</Id>
+	<Id>20843179</Id>
+	<Id>20555109</Id>
+	<Id>20398849</Id>
+	<Id>19147247</Id>
+	<Id>19056185</Id>
+	<Id>18637934</Id>
+	<Id>17491031</Id>
+	<Id>16630234</Id>
+	<Id>16514383</Id>
+	<Id>16038640</Id>
+	<Id>15888739</Id>
+	<Id>15875292</Id>
+	<Id>14704840</Id>
+	<Id>14633275</Id>
+	<Id>10790613</Id>
+	<Id>10063559</Id>
+	<Id>9588913</Id>
+	<Id>7486820</Id>
+	<Id>7574347</Id>
+	<Id>6818192</Id>
+</IdList>
+<TranslationSet /><QueryTranslation>(("rectal"[Title] OR "rectum"[Title]) AND ((("radiotherap*"[Title] OR "radiation therap*"[Title] OR "SBRT"[Title] OR "SABR"[Title] OR "irradiation"[Title] OR "reirradiation"[Title] OR "hypofractionat*"[Title] OR "focal boost"[Title] OR "IMRT"[Title]) AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type] OR "Consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "guidance"[Title] OR "Delphi"[Title])) OR ("Radiotherapy"[MeSH Terms] AND ("Practice Guideline"[Publication Type] OR "Guideline"[Publication Type] OR "Consensus Statement"[Publication Type] OR "consensus development conference*"[Publication Type])))) OR (("rectal"[Title] OR "rectum"[Title]) AND "mesorectal"[Title] AND "target volume*"[Title])</QueryTranslation>
+
+</eSearchResult>

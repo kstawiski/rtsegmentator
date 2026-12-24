@@ -1,0 +1,459 @@
+{
+  "url": "https://dccg.dk/retningslinjer/",
+  "links": [
+    {
+      "text": "",
+      "target": "https://dccg.dk"
+    },
+    {
+      "text": "Arbejdsgrupper",
+      "target": "https://dccg.dk/arbejdsgrupper/"
+    },
+    {
+      "text": "Årsberetninger",
+      "target": "https://dccg.dk/arsberetninger/"
+    },
+    {
+      "text": "Årshjul",
+      "target": "https://dccg.dk/arshjul-2/"
+    },
+    {
+      "text": "Årshjul",
+      "target": "https://dccg.dk/arshjul/"
+    },
+    {
+      "text": "Årsrapporter",
+      "target": "https://dccg.dk/arsrapporter/"
+    },
+    {
+      "text": "Benchmarking rapporter",
+      "target": "https://dccg.dk/benchmarking-rapporter/"
+    },
+    {
+      "text": "Databasens datasæt",
+      "target": "https://dccg.dk/databasens-datasaet/"
+    },
+    {
+      "text": "Indikatorer",
+      "target": "https://dccg.dk/databasens-indikatorer/"
+    },
+    {
+      "text": "DMCG",
+      "target": "https://dccg.dk/dmcg/"
+    },
+    {
+      "text": "Dokumentation af databasen",
+      "target": "https://dccg.dk/dokumentation-af-databasen/"
+    },
+    {
+      "text": "Endorsement",
+      "target": "https://dccg.dk/endorsement/"
+    },
+    {
+      "text": "Forretningsorden",
+      "target": "https://dccg.dk/forretningsorden/"
+    },
+    {
+      "text": "Kalender",
+      "target": "https://dccg.dk/kalender/"
+    },
+    {
+      "text": "Kommende begivenheder",
+      "target": "https://dccg.dk/kalender/list/?eventDisplay=list"
+    },
+    {
+      "text": "Tidligere begivenheder",
+      "target": "https://dccg.dk/kalender/list/?eventDisplay=past"
+    },
+    {
+      "text": "Indrapportering til databasen",
+      "target": "https://dccg.dk/kms-skemaer/"
+    },
+    {
+      "text": "Kræftplaner",
+      "target": "https://dccg.dk/kraeftplaner/"
+    },
+    {
+      "text": "Medlemmer",
+      "target": "https://dccg.dk/medlemmer-2/"
+    },
+    {
+      "text": "Medlemmer",
+      "target": "https://dccg.dk/medlemmer/"
+    },
+    {
+      "text": "Nyheder",
+      "target": "https://dccg.dk/nyheder/"
+    },
+    {
+      "text": "Nyhedsbrev",
+      "target": "https://dccg.dk/nyhedsbrev/"
+    },
+    {
+      "text": "Om databasen",
+      "target": "https://dccg.dk/om-databasen/"
+    },
+    {
+      "text": "Ongoing – recruiting",
+      "target": "https://dccg.dk/ongoing-recruiting/"
+    },
+    {
+      "text": "Publikationer baseret på DCCG data",
+      "target": "https://dccg.dk/publikationer-baseret-pa-dccg-data/"
+    },
+    {
+      "text": "Referater",
+      "target": "https://dccg.dk/referater-2/"
+    },
+    {
+      "text": "Referater",
+      "target": "https://dccg.dk/referater-3/"
+    },
+    {
+      "text": "Referater",
+      "target": "https://dccg.dk/referater/"
+    },
+    {
+      "text": "Relaterede guidelines fra andre selskaber",
+      "target": "https://dccg.dk/relaterede-guidelines-fra-andre-selskaber/"
+    },
+    {
+      "text": "Aktuelle retningslinjer",
+      "target": "https://dccg.dk/retningslinjer/"
+    },
+    {
+      "text": "Kontakt",
+      "target": "https://dccg.dk/retningslinjer/"
+    },
+    {
+      "text": "Skip to content",
+      "target": "https://dccg.dk/retningslinjer/"
+    },
+    {
+      "text": "Vidensbank",
+      "target": "https://dccg.dk/retningslinjer/"
+    },
+    {
+      "text": "Styregruppen",
+      "target": "https://dccg.dk/styregruppen/"
+    },
+    {
+      "text": "Tidligere retningslinjer",
+      "target": "https://dccg.dk/tidligere-retningslinjer/"
+    },
+    {
+      "text": "Udtræk fra databasen",
+      "target": "https://dccg.dk/udtraek-fra-databasen/"
+    },
+    {
+      "text": "Vedtægter",
+      "target": "https://dccg.dk/vedtaegter/"
+    },
+    {
+      "text": "Vejledninger",
+      "target": "https://dccg.dk/vejledninger/"
+    },
+    {
+      "text": "Blodtransfusion",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Blodtransfusion.pdf"
+    },
+    {
+      "text": "Indikationer for adjuverende kemoterapi til patienter med kolon- eller rectumcancer i UICC stadie II",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_Adj-KRC_st_II_AdmGodk220121.pdf"
+    },
+    {
+      "text": "Hartmanns operation eller intersphinkterisk abdominoperineal ekscision",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_Hartmanns_interspf_abdominoper_v1.0_AdmGodk130122.pdf"
+    },
+    {
+      "text": "Undersøgelse af lokalresektater med karcinom",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_Lokalresektater_med_karcinom_v1.0_AdmGodk270921.pdf"
+    },
+    {
+      "text": "Primær forebyggelse af kolorektalcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_Primaer-forebyggelse_kolorektal_c_v1.0_AdmGodk030323.pdf"
+    },
+    {
+      "text": "TNM Klassifikation ved tyk- og endetarmskræft inkl. blindtarmen",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_TNM-klassifikation_v1.0_AdmGodk270921.pdf"
+    },
+    {
+      "text": "Aflastende stomi",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_aflastende_stomi_v1.0_AdmGodk_080421.pdf"
+    },
+    {
+      "text": "Lokalbehandling af lungemetastaser hos patienter med kolorektal cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_beh_oligometa_lungemeta_v1.0_AdmGodk280423.pdf"
+    },
+    {
+      "text": "Kirurgisk behandling af lav cancer recti – Abdominoperineal rectumexcision",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/DCCG_lav_c_recti_v1.0_AdmGod_150421.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/LITTERATUR.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteratur-Symptomer-klinisk-mistanke-og-undersogelsesstrategi.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-Billeddiagnostik-ved-lokalrecidiv.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-Billeddiagnostisk-pavisning-af-ny-cancer.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-Den-multidisciplinaere-team-konference-MDTkonferencen.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-Lokal-stadieinddeling-af-coloncancer.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-MR-staging-af-rectumcancer.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-Rehabilitering-og-palliation.pdf"
+    },
+    {
+      "text": "Referencer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Litteraturliste-TRUS.pdf"
+    },
+    {
+      "text": "Lokal avanceret rectumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Lokal-avanceret-rectumcancer_AdmGodk170320.pdf"
+    },
+    {
+      "text": "Lokal stadieinddeling af cancer coli",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Lokal-stadieinddeling-af-cancer-coli.pdf"
+    },
+    {
+      "text": "Lokal stadieinddeling af cancer recti – MR",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Lokal-stadieinddeling-af-cancer-recti-MR.pdf"
+    },
+    {
+      "text": "Lokalrecidiv af rectumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Lokalrecidiv-af-rectumcancer_AdmGodk310320.pdf"
+    },
+    {
+      "text": "MDT",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/MDT.pdf"
+    },
+    {
+      "text": "Opfølgning efter lokalbehandling af rectumcancer ved specielle options Ver. 1.1",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Opfolgning-efter-lokalbehandling-af-rectumcancer-ved-specielle-options-Ver.-1.1.pdf"
+    },
+    {
+      "text": "Påvisning af ny cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Pavisning-af-ny-cancer.pdf"
+    },
+    {
+      "text": "Præoperativ billeddiagnostik",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Praeoperativ-billeddiagnostik.pdf"
+    },
+    {
+      "text": "Rehabilitering og palliation",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Rehabilitering-og-palliation.pdf"
+    },
+    {
+      "text": "Symptomer, klinisk mistanke og undersøgelsesstrategi",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Symptomer-klinisk-mistanke-og-undersogelsesstrategi.pdf"
+    },
+    {
+      "text": "Tarmudrensning",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Tarmudrensning-for-elektiv-kolorektal-kirurgi_Admgodk_051119.pdf"
+    },
+    {
+      "text": "Transrektal ultralydsskanning (TRUS)",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/Transrektal-ultralydsskanning-TRUS.pdf"
+    },
+    {
+      "text": "Billeddiagnostik mhp. påvisning af lokalrecidiv",
+      "target": "https://dccg.dk/wp-content/uploads/2023/06/billeddiagnostik-mhp-pavisning-af-lokalrecidiv.pdf"
+    },
+    {
+      "text": "Blæredrænage",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/2017_Blaeredraenage.pdf"
+    },
+    {
+      "text": "Stomimarkering Ver 2.0",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/2018_stomimarkering_ver2.0.pdf"
+    },
+    {
+      "text": "Colons anatomi",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/Colons-anatomi-20211121.pdf"
+    },
+    {
+      "text": "Antibiotikaprofylakse i forbindelse med kolorektalkirurgi",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/DCCG-Vejledning-Antibiotikaprofylakse-i-forbindelse-med-kolorektalkirurgi-version-1.pdf"
+    },
+    {
+      "text": "Diagnostik og behandling af suspekte synkrone laterale lymfeknuder på bækkenvæggen ved rektumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/DCCG-vejledning-Diagnostik-og-behandling-af-suspekte-synkrone-laterale-lymfeknuder-paa-baekkenvaeggen-ved-rektumcancer.pdf"
+    },
+    {
+      "text": "Definition af resektioner ved cancer coli i DCCG databasen",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/Definition-af-resektioner-ved-cancer-coli-i-DCCG-databasen-20211220.pdf"
+    },
+    {
+      "text": "ERAS inkl. væskebehandling",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/ERAS-inkl.-vaeskebehandling-endelig-version-2022-05-16.pdf"
+    },
+    {
+      "text": "Kirurgisk behandling af rektumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/Kirurgisk-behandling-af-rektumcancer-endelig-version-2022-05-15.pdf"
+    },
+    {
+      "text": "Radiologisk beskrivelse ved CT colon cancer staging",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/Radiologisk-beskrivelse-ved-CT-colon-cancer-staging3-2020-02-05.pdf"
+    },
+    {
+      "text": "SNOMED-kodning af kolorektalcancer prøver (Link til patobank)",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/SNOMED-kodning-af-kolorektalcancer-prover-2020-version-2.pdf"
+    },
+    {
+      "text": "Anastomoselækage efter operation for rectumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/Vejledning-anastomoselaekage-rektum-Endelig-2023-01-31.pdf"
+    },
+    {
+      "text": "Generel introduktion til TNM Klassifikationen (eksternt link)",
+      "target": "https://dccg.dk/wp-content/uploads/2023/07/introduktion_til_8._udgave_af_uiccs_tnm_klassifikation__version_1.0__20170308.pdf"
+    },
+    {
+      "text": "Minimal invasiv kirurgi ved behandling af rectumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2023/11/DCCG_minimal-invasiv-rectumkirurgi_v.1.0_AdmGodk141123.pdf"
+    },
+    {
+      "text": "Behandling af obstruktiv og perforeret kolorektal kræft",
+      "target": "https://dccg.dk/wp-content/uploads/2023/12/DCCG_beh_obstruk_kolerektal_v.2.0_AdmGodk131223.pdf"
+    },
+    {
+      "text": "Lokalavanceret og lokalrecidiverende koloncancer - kirurgisk behandling",
+      "target": "https://dccg.dk/wp-content/uploads/2024/01/DCCG_Lokalavan_lokalrecidiv_kolonc_v.2.0_AdmGodk110124.pdf"
+    },
+    {
+      "text": "Anastomoselækage ved kolonoperationer - diagnostik og behandling",
+      "target": "https://dccg.dk/wp-content/uploads/2024/01/Vejledening-anastomoselaekage-colon-endelig-2023.pdf"
+    },
+    {
+      "text": "Adjuverende kemoterapi ved koloncancer stadium III",
+      "target": "https://dccg.dk/wp-content/uploads/2024/02/DCCG_AdjKemoColon-StadiumIII_v2.1_AdmGodk030122.pdf"
+    },
+    {
+      "text": "Endoskopiske procedurer ved mistanke om kolorektal cancer - biopsi og tumor markering",
+      "target": "https://dccg.dk/wp-content/uploads/2024/02/DCCG_Endo_proce_v_mistanke_kol_can_v.1.0_AdmGodk021123.pdf"
+    },
+    {
+      "text": "Præoperativ og kurativ intenderet onkologisk behandling til patienter med rektum cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/02/DCCG_Kurativ_onko_bh_rectum_v2.0_AdmGodk_230124.pdf"
+    },
+    {
+      "text": "Neoadjuverende kemoterapi (NAC) til kolon cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/03/DCCG_neoadju_kemo_kolonc_v.1.0_AdmGodk120324.pdf"
+    },
+    {
+      "text": "Mismatch repair defekt (dMMR)",
+      "target": "https://dccg.dk/wp-content/uploads/2024/03/Vejledning-dMMR20240401.pdf"
+    },
+    {
+      "text": "Præhabilitering ved kolorektalcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG-Praehabilitering_v1.1_AdmGodk_100924.pdf"
+    },
+    {
+      "text": "Anæmi, jernbehandling og blodtransfusion",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_Anaemi-og-jernbeh_blodtrans_v2.1_AdmGodk100924.pdf"
+    },
+    {
+      "text": "Arvelig disposition for kolorektalcancer, Lynch syndrom, FCC og let øget risiko – Udredning, behandling og screeningsprogrammer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_Arvelig-tarmkraeft_v2.1_AdmGodk100924.pdf"
+    },
+    {
+      "text": "CME eller konventionel resektion af colon cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_CME_v1.1_AdmGodk100924.pdf"
+    },
+    {
+      "text": "Minimal invasiv colonkirurgi",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_Colon-MIS_1.2_AdmGodk100924.pdf"
+    },
+    {
+      "text": "Management of treatment-related sequelae following colorectal cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_Manag_treat-related_seq_colorec_v1.1_AdmGodk_100924.pdf"
+    },
+    {
+      "text": "Palliativ kirurgi",
+      "target": "https://dccg.dk/wp-content/uploads/2024/09/DCCG_Palliativ-kirurgi_v2.1_AdmGodk_100924.pdf"
+    },
+    {
+      "text": "Kirurgisk behandling af Kolorektalcancer; Synkron og metakron, sporadisk, ikke-Lynch KRC",
+      "target": "https://dccg.dk/wp-content/uploads/2024/10/DCCG_Kir_beh_KRC_synkr_metak_v2.1_AdmGodk260924.pdf"
+    },
+    {
+      "text": "Test for aktivitet af dihydropyrimidine dehydrogenase forud for behandling med 5-fluorouracil- (i.v.), capecitabin- og tegafurholdige præparater",
+      "target": "https://dccg.dk/wp-content/uploads/2024/11/DCCG_DPD_aktivitetsmaling_v.1.0_AdmGodk121124.pdf"
+    },
+    {
+      "text": "Makroskopisk undersøgelse af tarmresektater med karcinom",
+      "target": "https://dccg.dk/wp-content/uploads/2025/03/Makroskopisk-undersogelse-af-tarmresektater-vejledning-1.pdf"
+    },
+    {
+      "text": "Mikroskopisk undersøgelse af tarmresektater med karcinom",
+      "target": "https://dccg.dk/wp-content/uploads/2025/05/Mikroskopi-VEJLEDNING86.pdf"
+    },
+    {
+      "text": "Cytoreduktiv kirurgi (CRS) – Behandling af peritoneale metastaser (PM) hos patienter med kolorektal cancer (KRC)",
+      "target": "https://dccg.dk/wp-content/uploads/2025/11/DCCG_Cytoreduktiv-kirurgi-CRS_v3.0_AdmGodk_241125.pdf"
+    },
+    {
+      "text": "Adjuverende kemoterapi ved rektumcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/03/DCCG_Adjuverende_kemoterapi_rektumcancer_v.3.0_AdmGodk_260226.pdf"
+    },
+    {
+      "text": "Den uventet maligne polyp - udredning og behandling ved uventet fund af tidlig kolorektalcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/03/DCCG_den_uventet_maligne_polyp_V1.0_AdmGodk_120126.pdf"
+    },
+    {
+      "text": "Opfølgning efter kurativ tarmresektion for stadium I-III kolorektalcancer.",
+      "target": "https://dccg.dk/wp-content/uploads/2026/07/DCCG_Opfolgning-efter-kurativ-tarmresektion-for-stadium-I-III-kolorektal-cancer_v1.0_AdmGodk_230626.pdf"
+    },
+    {
+      "text": "Vejledning til strålebehandling af rectum cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/08/DCCG-Vejledning-ved-stralebehandling-af-cancer-recti-2026.pdf"
+    },
+    {
+      "text": "Medicinsk onkologisk behandling af metastaserende kolorektalcancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/09/DCCG_Med_onk_beh_meta_kol_v2.0_AdmGodk.pdf"
+    },
+    {
+      "text": "ESGAR MR-skema til re-stadieindeling efter radiokemoterapi af rektum cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/11/Figure-1-MRI-to-guide-clinical-management-of-rectal-cancer-updated-consensus-recommendations-from.pdf"
+    },
+    {
+      "text": "ESGAR MR-skema til primær stadieinddeling af rektum cancer",
+      "target": "https://dccg.dk/wp-content/uploads/2026/11/Figure-2-MRI-to-guide-clinical-management-of-rectal-cancer-updated-consensus-recommendations-from.pdf"
+    },
+    {
+      "text": "Lægeweb",
+      "target": "https://laegeweb.dk/"
+    },
+    {
+      "text": "Privatlivspolitik",
+      "target": "https://websitejanitor.biz/privatpolitik/"
+    },
+    {
+      "text": "Pakkeforløb",
+      "target": "https://www.sst.dk/da/Udgivelser/2022/Pakkeforloeb-for-kraeft-i-tyk-og-endetarm"
+    },
+    {
+      "text": "Screening",
+      "target": "https://www.sst.dk/da/Viden/Screening/Screening-for-kraeft/Tarmkraeft"
+    }
+  ],
+  "accepted_on": "2026-12-16",
+  "accept_note": "DCCG colorectal guidelines including rectal recurrence and lateral pelvic nodes."
+}

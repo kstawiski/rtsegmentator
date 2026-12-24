@@ -1,0 +1,269 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [
+    {
+      "field": "margin_mm",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-012",
+      "step": "margin",
+      "volume": "CTV_PN_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-020",
+      "step": "margin",
+      "volume": "CTV_Post_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-028",
+      "step": "margin",
+      "volume": "CTV_Ant_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-036",
+      "step": "margin",
+      "volume": "CTV_IN_Margin"
+    }
+  ],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "protocol_sha256": "3c57eedb791db41a253ac430bba17ef5f226b5512df361660957bc34937523af",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "dutch1-012",
+      "step": "margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "CTV_PN_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "dutch1-020",
+      "step": "margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "CTV_Post_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "dutch1-028",
+      "step": "margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "CTV_Ant_Margin"
+    },
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "dutchm-003",
+      "step": "margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "CTV_Abd_PS"
+    },
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "dutch1-036",
+      "step": "margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "CTV_IN_Margin"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:26e0731f082f0ff43b0344e30a2a9711d20d87c1997150565bde48d657feda7c",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+      "mode": "manual",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "operation": "expand nodes_presacral",
+      "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-012",
+      "rule_refs": [
+        {
+          "locator": "Appendix 1, LPRGE consensus 2023, text L23",
+          "quote": "sha256:fab5385cd6693b00f4b6cb9ca2c2d9dcb396169cd58ca3b05cb1f448a0046268",
+          "rule_id": "dutch1-012",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:0cb3bbd83f7a6c5a5b44acbd63c55be23790ed7299e715ca3c8ef42f727fc313",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_PN_Margin"
+    },
+    {
+      "clause": "sha256:89173dd4fe11cd8e2cf22f264a24daae58fdbffe59682597a94b08224a89f462",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+      "mode": "manual",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "operation": "expand nodes_posterior",
+      "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-020",
+      "rule_refs": [
+        {
+          "locator": "Appendix 1, LPRGE consensus 2023, text L32",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91",
+          "rule_id": "dutch1-020",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:ea15337f3f32948972db648b571ac3d295ca60d91b141cc05edeeed5b42fec78",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_Post_Margin"
+    },
+    {
+      "clause": "sha256:89173dd4fe11cd8e2cf22f264a24daae58fdbffe59682597a94b08224a89f462",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+      "mode": "manual",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "operation": "expand nodes_anterior",
+      "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-028",
+      "rule_refs": [
+        {
+          "locator": "Appendix 1, LPRGE consensus 2023, text L41",
+          "quote": "sha256:00f978a8e754999feea3b5e0b84d2863dbd60b1cc8ebaa95f446b7e51224fd91",
+          "rule_id": "dutch1-028",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:ea15337f3f32948972db648b571ac3d295ca60d91b141cc05edeeed5b42fec78",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_Ant_Margin"
+    },
+    {
+      "clause": "sha256:2abeff3252d2c96612e320cbb860342c0cb865b584c03cb72711bf957e52654d",
+      "conditional": false,
+      "encoded": {
+        "unit": "cm",
+        "value": 1
+      },
+      "field": "margin_mm",
+      "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+      "mode": "automatic",
+      "operation": "expand tumour_and_sphincter",
+      "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1",
+      "rule_id": "dutch1-047",
+      "rule_refs": [
+        {
+          "locator": "Appendix 1, LPRGE consensus 2023, text L56",
+          "quote": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1",
+          "rule_id": "dutch1-047",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:5c2f692da1b0ad6d5206279106663f2a70e565c963f24a6868f5194a561397c1",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_IRF"
+    },
+    {
+      "clause": "sha256:46e512349b7ed660d2dde89e64a9131769a400b5f2d1ab460f79f9f91e10ec12",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "dutch1.txt, text L60",
+      "mode": "automatic",
+      "operation": "expand nodes_abdominal",
+      "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f",
+      "rule_id": "dutchm-003",
+      "rule_refs": [
+        {
+          "locator": "dutch1.txt, text L60",
+          "quote": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f",
+          "rule_id": "dutchm-003",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:692d34e567cc353ee98bd0f434d8b10a80b52565f1dcff4e7af4445422b1a82f",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_Abd_PS"
+    },
+    {
+      "clause": "sha256:3394e5649171277fc0e3edd20b4e86448379d0ed379052e6fc03a83fc1c246d2",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+      "mode": "manual",
+      "note": "Check that “not involved” names the organs to spare and leaves the 5 mm minimum unchanged.",
+      "operation": "expand nodes_inguinal",
+      "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968",
+      "reason_code": "negation_not_applicable",
+      "rule_id": "dutch1-036",
+      "rule_refs": [
+        {
+          "locator": "Appendix 1, LPRGE consensus 2023, text L63",
+          "quote": "sha256:e5700e338aa836bf0348a232416644352f63caea1452dba28ec236e4bb734968",
+          "rule_id": "dutch1-036",
+          "source_id": "pmid-39971233"
+        }
+      ],
+      "sentence": "sha256:be529592370192a278957d6878d825cbc4b2fa34705ddb08cf736f629f6e8d3d",
+      "source_id": "pmid-39971233",
+      "step": "margin",
+      "volume": "CTV_IN_Margin"
+    }
+  ],
+  "rules_sha256": "e727ce6ae81849632f0f3fe12d45529e7d3c528eab9e8d8159922ceee33d6a8c",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

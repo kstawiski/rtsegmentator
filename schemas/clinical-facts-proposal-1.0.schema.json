@@ -1,0 +1,181 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "rtsegmentator.clinical-facts-proposal"
+    },
+    "schema_version": {
+      "const": "2.1"
+    },
+    "protocol_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "protocol_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "proposal_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "text_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "model": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "template_version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "semantic_limit": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "not_found",
+              "left_to_clinician",
+              "dropped"
+            ]
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "excerpts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "places": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "context": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "context_start": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end",
+                      "context",
+                      "context_start"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "text",
+                "places"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 8
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "status",
+          "value",
+          "excerpts",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rejections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "protocol_id",
+    "protocol_sha256",
+    "text_sha256",
+    "proposal_sha256",
+    "model",
+    "template_version",
+    "time",
+    "semantic_limit",
+    "facts",
+    "rejections"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rtsegmentator.clinical-facts-proposal",
+  "$defs": {}
+}

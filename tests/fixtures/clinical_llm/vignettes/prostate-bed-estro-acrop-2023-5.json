@@ -1,0 +1,15 @@
+{
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "bed_setting": null,
+    "imaging_basis": null,
+    "vua_visible": null,
+    "sv_invasion": null,
+    "sv_imaging": null,
+    "cranial_clips": null,
+    "fascia_visible": null,
+    "daily_reproducible_bladder": null
+  },
+  "evidence": {}
+}

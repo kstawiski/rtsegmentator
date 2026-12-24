@@ -1,0 +1,9 @@
+{
+  "protocol_id": "prostate-nodes-nrg-2021",
+  "text": "Case review. The patient’s brother had clinically positive pelvic nodes.",
+  "expected": {
+    "treat_pelvic_nodes": null,
+    "clinical_pelvic_nodes": null
+  },
+  "evidence": {}
+}

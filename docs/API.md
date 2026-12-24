@@ -25,8 +25,8 @@ Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned a
 
 Other routes:
 
-- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.0.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
-- `GET /api/v1/health` — portal mode, worker reachability, `catalog_built_at` (Unix timestamp of the last successful build, or `null`), `catalog_refreshing` (boolean), and `catalog_error` (`null` or a short failure summary). A refresh error makes health `degraded`; the last good catalog remains available. Errors clear after a successful refresh. The models endpoint returns HTTP `503` if the first build fails.
+- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.1.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
+- `GET /api/v1/health` — portal mode, worker reachability, `catalog_built_at` (Unix timestamp of the last successful build, or `null`), `catalog_refreshing` (boolean), and `catalog_error` (`null` or a short failure summary). A refresh error makes health `degraded`; the last good catalog remains available. Errors clear after a successful refresh. The models endpoint returns HTTP `503` if the first build fails. `gpu_free_mb` and `gpu_total_mb` give GPU memory in MiB, or `null` if it is not known. They describe the one GPU that jobs use, on the SSH worker or in local mode on the portal host: the first one in `CUDA_VISIBLE_DEVICES`, otherwise GPU 0. In SSH mode the portal asks the worker at most every 20 seconds. If a check takes longer than 1.5 seconds, health returns the previous answer when that is less than 2 minutes old. After 8 seconds without a result, health reports the worker as not reachable.
 - `GET /api/v1/models` — model catalog, modalities, outputs, availability, and curated `clinical_tags` for tumor-site discovery. Tags mean a model may be useful in that planning workflow; they do not imply tumor-segmentation capability or a clinical indication.
   Each task includes `structure_kind` (`fixed`, `variable`, `prompted`, `report`, or `unresolved`),
   `structure_names` (exact exported ROI names), and `structure_count` (an integer for `fixed`, null otherwise).
@@ -95,13 +95,13 @@ Example contour response:
 {"index":10,"rois":[{"key":"a2b3c4d5e6f78901:1","paths":[[[27.0,3.0],[30.0,3.0],[30.0,15.0],[40.0,15.0],[40.0,18.0],[27.0,18.0]]]}]}
 ```
 
-Coordinates are floats: `x = column`, `y = row`; `(0,0)` is the centre of the top-left stored pixel. Indices are zero based. Each path is a closed polygon; close its last point to its first when drawing. Use an even-odd fill rule for multiple paths belonging to one ROI, including `CLOSEDPLANAR_XOR`. `key` identifies output-relative RTSTRUCT path plus ROI number, so repeated numbers/names from different models remain distinct. `model` is the filename stem with `_RTSTRUCT` removed; `label` is `StructureSetLabel` or that model name. Colours use `ROIDisplayColor`, with a fixed palette when absent or invalid. RTSTRUCT discovery includes nested DICOM output files. ROIs with no matching source planes have `slices: []`; they are not overlaid on a different series. Unsupported non-closed contours return 422. Report-only and empty-prediction jobs have no structure sets. `report` means the completed job's JSON report is available through the existing report routes, including a report that records `not_generated`; it does not assert a successful diagnostic report.
+Coordinates are floats: `x = column`, `y = row`; `(0,0)` is the centre of the top-left stored pixel. Indices are zero based. Each path is a closed polygon; close its last point to its first when drawing. Use an even-odd fill rule for multiple paths belonging to one ROI, including `CLOSEDPLANAR_XOR`. `xor` is present and true if the ROI has a `CLOSEDPLANAR_XOR` contour on the slice. `key` identifies output-relative RTSTRUCT path plus ROI number, so repeated numbers/names from different models remain distinct. `model` is the filename stem with `_RTSTRUCT` removed; `label` is `StructureSetLabel` or that model name. Colours use `ROIDisplayColor`, with a fixed palette when absent or invalid. RTSTRUCT discovery includes nested DICOM output files but no hidden folders. ROIs with no matching source planes have `slices: []`; they are not overlaid on a different series. Unsupported non-closed contours return 422. Report-only and empty-prediction jobs have no structure sets. `report` means the completed job's JSON report is available through the existing report routes, including a report that records `not_generated`; it does not assert a successful diagnostic report.
 
 Geometry and prompt contract:
 
 - Sort slices by `dot(IPP, cross(IOP[0:3], IOP[3:6]))`, increasing along the slice normal. Do not sort by raw patient z, filename or `InstanceNumber`.
 - Match a contour's `ContourImageSequence` SOP Instance UID first. A foreign UID never falls back to distance. Without image references, select the nearest acquired plane within half the smallest acquired spacing (capped by `SpacingBetweenSlices`, if present). Equidistant planes are ambiguous and omitted. This prevents a large gap from widening the matching tolerance. Conflicting references, off-plane referenced contours and nonplanar contours return 422.
-- For patient point `P`, slice origin `IPP`, first IOP triplet `C`, second IOP triplet `R`, and DICOM spacing `[dr, dc]`, compute `x = dot(P - IPP, C) / dc` and `y = dot(P - IPP, R) / dr`. Each slice supplies its own origin. A different Frame of Reference is not treated as registration.
+- For patient point `P`, slice origin `IPP`, first IOP triplet `C`, second IOP triplet `R`, and DICOM spacing `[dr, dc]`, compute `x = dot(P - IPP, C) / dc` and `y = dot(P - IPP, R) / dr`. The portal also corrects direction cosines that are slightly off unit length or a right angle, and moves a vertex within 0.0087 mm of a pixel centre onto it. Each slice supplies its own origin. A different Frame of Reference is not treated as registration.
 - The existing `/api/uploads/{uid}/preview?series_key=...&index=...` now shares this order and rendering. It retains its index-clamping behaviour and dimension headers. Its former raw-z ordering and per-image percentile window fallback have changed. New image routes reject out-of-range indices. Existing prompted runners receive `[column,row,slice]` on the selected series through `dicom_series_to_nifti.py` (GDCM/SimpleITK) and preserve those array indices. Prompts saved against the old preview can refer to a different slice in flipped/non-axial series; recreate those prompts. An irregular stack retains acquired slice indices, although NIfTI conversion represents its slice spacing with an average.
 
 Missing, expired or already deleted data return 404, including completed jobs from before input retention was introduced. Unsupported/malformed geometry, multiframe images, colour images, decoding failures and invalid windows return 422. Compressed transfer syntaxes require an appropriate installed pydicom decoder. The selected series must have consistent dimensions, in-plane spacing, orientation and Frame of Reference, with distinct slice planes and SOP Instance UIDs. No resampling is performed. The separate prostate crop tool still has its own output package and input cleanup; it does not retain a selected viewer series.
@@ -236,6 +236,56 @@ JSON includes revision/hashes, package versions, geometry/HU checks, coverage mo
 When remote tasks are configured, health adds `remote_gpu_tasks`, `remote_worker` and `remote_worker_reachable`; failed reachability makes overall health `degraded` without changing local worker reachability. Routed catalog entries expose `execution_backend: "ssh"`. Unreachable remote preflight disables those tasks with `remote_worker_unreachable_or_preflight_failed`; missing task results use `remote_preflight_missing`. Catalog caching and refresh rules remain the same.
 
 
+## Report draft from findings
+
+The configured language model writes a draft from findings that a person supplies. It receives no images.
+See [Report draft](language-model-layer.md#report-draft) for the findings document and its checks.
+
+| Route under `/api/v1` | Result |
+| --- | --- |
+| `GET /llm/status` | `configured`, `model` and `patient_data_approved` |
+| `POST /llm/draft-report` | Checked sentences of a draft. The body is a `schemas/report-findings-1.0.schema.json` document. |
+| `GET /jobs/{jid}/volumes` | Volumes of the model structures of a completed job |
+
+```bash
+api=http://localhost:8080/api/v1
+curl -fsS -H 'Content-Type: application/json' --data-binary @findings.json \
+  "$api/llm/draft-report?synthetic=true"
+curl -fsS "$api/jobs/$JOB/volumes"
+```
+
+`synthetic=true` declares invented findings. Without it, the route returns 403 unless the administrator approved
+the endpoint for patient data. It returns 409 when no model is configured, 400 for an invalid document, 413 above
+256 KiB, 415 for another content type and 502 with a reason when the model call fails or the input exceeds the
+character limit on the Admin page. The portal sends only the document and stores or logs neither it nor the draft.
+
+```json
+{
+  "model": "example-model",
+  "template_version": "report-2.0",
+  "limits": "The checks compare citations, numbers, units, …",
+  "sections": {
+    "technique": [{"text": "Axial CT.", "ids": ["examination"]}],
+    "findings": [{"text": "Left focus measures 15 mm.", "ids": ["focus"]}],
+    "impression": []
+  },
+  "rejected": [{"section": "impression", "text": "Focus of 9 mm.", "reason": "unsupported measurement"}],
+  "unused": ["other"]
+}
+```
+
+A kept sentence of the findings or the impression can also have `not_in_findings`, the list of its words
+that the cited findings do not contain.
+
+`ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
+
+The volume route returns `{"structures":[{"model":"total","name":"liver","volume_ml":1512.4}]}`.
+Each volume counts the voxels inside or on the contour, as the target engine does, and uses the acquired slice
+positions. Built guideline targets, structures without a contour on the series, structures with a self-intersecting
+contour and single-slice series are left out.
+The first request can return HTTP 202 with `Retry-After: 1` while the viewer indexes the contours. The result is then
+kept with the job until the job is deleted. Unfinished jobs and tool jobs return 409.
+
 ## Several series from one assessed upload
 
 After assessment, submit repeated `series_keys` and `models` form fields to
@@ -361,3 +411,198 @@ until the replacement image arrives. Background builds and their caches remain
 process-local and are invalidated by output/source file versions and job deletion;
 restart or eviction can require rebuilding. This implementation does not persist
 an overlay index to disk.
+
+## Guideline targets
+
+These routes create [research drafts for review](guideline-targets.md) on a
+completed segmentation job. Job detail adds only the `target_builds` count.
+Use the synthetic registry for these examples. Set `JOB` to a completed test
+job with a retained series and a `total` model RTSTRUCT containing `liver`.
+
+```bash
+api=http://localhost:8080/api/v1
+targets="$api/jobs/$JOB/targets"
+cat >facts.json <<'JSON'
+{
+  "schema": "rtsegmentator.clinical-facts",
+  "schema_version": "1.0",
+  "protocol_id": "synthetic-switch",
+  "facts": {"enabled": true},
+  "basis": {"enabled": "flag-42"},
+  "parameter_selections": {"size": 1}
+}
+JSON
+```
+
+Both POST routes accept `schemas/clinical-facts-1.0.schema.json` with a required
+`protocol_id`. Omit unknown answers or use `"unknown"`. Each basis identifier
+starts with an ASCII letter or digit and can contain ASCII letters, digits, dots,
+underscores, colons and hyphens, up to 200 characters. Invalid facts, unknown
+fields and unknown protocols return 400. A content type other than
+`application/json`, or `multipart/form-data` for creation, returns 415. All job-scoped target routes
+return 404 for missing or expired jobs. Job status and deletion of a finished
+job remain available until cleanup. Global guideline routes have no job deadline.
+Incomplete jobs and tool jobs return 409. Quotations are omitted unless
+`TARGET_SHOW_QUOTES=1` and the server stores the
+[private quotation texts](guideline-protocols.md#private-quotation-texts).
+
+| Route under `/api/v1` | Example | Result |
+| --- | --- | --- |
+| `GET /guidelines/protocols` | `curl -fsS "$api/guidelines/protocols"` | Indexed protocols, sources, currency, verification, ordered questions, parameters and model sources |
+| `GET /guidelines/status` | `curl -fsS "$api/guidelines/status"` | Registry currency for every topic |
+| `GET /jobs/{jid}/targets/protocols` | `curl -fsS "$targets/protocols"` | Protocols with each task and ROI marked available, missing or ineligible, with reasons |
+| `POST /jobs/{jid}/targets/plan` | `curl -fsS -H 'Content-Type: application/json' --data-binary @facts.json "$targets/plan"` | Synchronous plan without storage |
+| `POST /jobs/{jid}/targets` | `curl -fsS -H 'Content-Type: application/json' --data-binary @facts.json "$targets"` | HTTP 202 with `id` and `state`. Set `BUILD` to this ID. |
+| `GET /jobs/{jid}/targets` | `curl -fsS "$targets"` | Builds newest first, with creation time, protocol, state and counts |
+| `GET /jobs/{jid}/targets/{bid}` | `curl -fsS "$targets/$BUILD"` | State, counts, queue position across all jobs, facts, plan and completed structure summaries, including partial causes and companion outcomes |
+| `GET /jobs/{jid}/targets/{bid}/download` | `curl -fsS "$targets/$BUILD/download" -o targets.zip` | Separate target package, or 409 until complete |
+| `DELETE /jobs/{jid}/targets/{bid}` | `curl -fsS -X DELETE "$targets/$BUILD"` | Removes a finished build and its viewer entry. Active builds return 409. |
+
+Viewer structure sets from completed builds carry `kind: "guideline_targets"`,
+`build_id` and a label with protocol title and creation time. Each ROI includes
+`dicom_type` and `partial`. An unreadable target file yields
+`overlay_status: "failed"` and no ROIs. Model sets keep their existing fields.
+
+Build lists, details and manifests separate `complete` and `partial` structures.
+`not_constructed` counts planned outputs without a contour. `manual_only`
+counts included volumes and organs that require entirely manual drawing. Counts of output
+structures are available when packaging finishes.
+
+Creation returns 409 with a reason when no eligible source can supply a
+required input. A missing supplied ROI is identified by its protocol name.
+Creation and the job's protocol catalog also return 409 when another request
+is still reading the contours of the same job after 60 seconds. Try again later.
+A full waiting queue returns 429. Neither response creates a build.
+Creation also computes the preview digest again from the plan, the job, its
+CT series and the model RTSTRUCT files on disk. When the request carries
+`expected_plan_sha256` and the recomputed digest differs, creation returns 409
+with `The plan changed after the preview. Preview it again.` and queues
+nothing.
+The subprocess timeout cannot exceed the job's remaining retention.
+A verified record indicates that quotations were checked against the source.
+Without the private texts, `evidence_verification.notice` gives the date of that
+check and says that the quotations are not stored on this server.
+The four unverified states are `absent` (missing), `stale` (out of date),
+`foreign` (another protocol) and `invalid` (unreadable or malformed).
+A corrupt record affects only its protocol. The catalog, preview, archived
+plan and executable specification retain `invalid`. Older plans may contain
+`absent` with warning code `evidence_verification_invalid`. Build detail
+returns the stored plan unchanged apart from quotation filtering.
+Lists and details include
+`verification_status` and `superseded` from the build. Viewer labels
+identify unverified protocols and superseded sources.
+
+A contour is partial when the protocol requires manual completion, an
+input approximates the definition, an optional input was omitted, an input
+reaches or crosses the image boundary or a companion structure is missing.
+
+Creation accepts an optional `confirmed_by` in the JSON object, including
+the multipart `facts` part. Use one nonblank line of at most 200 printable
+characters without controls. The portal stores it separately from facts
+and returns it in build detail and the package manifest. This field extends
+the strict version 1.0 manifest schema. Deleting the build or job removes
+the server copy.
+
+Target responses use `Cache-Control: private, no-store`.
+
+### Catalog and preview
+
+Both protocol catalogs include `supplied_sources`. Each entry gives the
+protocol `input`, exact `roi`, whether the input is `required`, whether this
+source is an `alternative`, and the `definition_note` when available.
+Entries in `currency.newer_current_sources` include `id`, `year`, `title`,
+`issuing_body` and `document_type`.
+
+The catalog marks a model ROI available after the builder's reader can
+rasterize at least one voxel. Reasons distinguish `no_series`, `multiple_series`, `missing_file`,
+`missing_roi`, `frame_mismatch`, `series_mismatch`, `image_mismatch`,
+`invalid_rtstruct`, `empty_roi` and `invalid_roi`. A later input error reports
+`input_failed`, `input_kind` and `task` on the failed build.
+
+Preview accepts JSON only. Add `?steps=true` to the plan URL to receive
+`{ "plan": …, "steps": … }`. The plan is unchanged. The steps object maps
+each planned output name to its ordered operations, resolved operands,
+distances in millimetres, border when applicable and citations. An empty
+object means there are no operations to run. Preview does not inspect files.
+
+### Plan fields
+
+The portal returns the format 2.2 planner fields in a version 1.0 plan.
+The same quotation policy applies to nested references throughout the response.
+In the catalog, submit the original `facts[].values`. Display the matching
+`labels` entry or the conflict reading's `label` and `rule_refs`. For example,
+`{"labels":{"red":"Red sample"}}` displays “Red sample” and submits `red`.
+If a label is missing, replace underscores with spaces for display only.
+
+| Field | Meaning and example |
+|---|---|
+| `schema`, `schema_version` | Document type `rtsegmentator.target-plan` and version `1.0`. |
+| `protocol_id`, `title`, `topic`, `encoder_notes` | Selected protocol, display title, topic and encoding notes. The example uses `synthetic-switch`, “Synthetic shapes”, `synthetic-topic` and an empty note. |
+| `source`, `additional_sources` | Main and other cited records with identifiers, index `title`, year, status, replacements and corrections. For example, `synthetic-old` is superseded and the additional list is empty. |
+| `currency`, `additional_topics` | Main and related topic checks with dates, screening, current sources and attention flags. The example has `last_checked` of `2005-01-01` and no other topics. |
+| `warnings`, `evidence_verification` | Each warning has a code, message and detail, for example `source_superseded`. A `newer_current_source` detail entry gives the newer document `id`, `year` and, when the index has one, `title`. The quotation record gives status, protocol digest, whether checks ran and any saved verification details or warning. A missing record gives `absent`. |
+| `facts`, `basis`, `declarations` | Answers, evidence identifiers and input overrides with status and basis. The example gives `enabled=true`, basis `flag-42` and no overrides. |
+| `parameters`, `parameter_selections` | Each parameter's `label`, units, allowed values or ranges, qualifiers and references, then selected numbers. The example selects 1 mm from the two `size` options. |
+| `answered_questions` | Ordered question, raw answer and display label. See the excerpt below. |
+| `unknown_facts`, `unanswered_not_needed` | Unanswered questions with optional notes, keyed by fact. Only the first group can affect the plan. Both are empty when the switch is answered. |
+| `source_conflicts` | Questions with differing passages, selected value or `unknown`, basis, question references and each reading's label and references. One example is `anterior_nodes` in `rectum-ctv-international-2016`. |
+| `enumeration` | Combination limit, largest enumeration and names where the limit was reached. An empty `limit_reached` means no structure reached the limit. |
+| `clinical_decision` | Responsibility sentence for the whole plan, shown once before the structures. |
+| `anatomy`, `visual_references` | Input definitions with sources, alternatives, requirement, definition match, notes and citations. The synthetic `seed` uses the liver ROI. Visual references such as `levator_ani` identify landmarks for manual review; the page lists each with its definition note and citations. |
+| `volumes`, `organs_at_risk` | Ordered target decisions and organ entries keyed by input, for example `Shape` and `sample`. An organ-only protocol returns `volumes: []`. |
+| `organ_protocols` | Separate regional protocols by ID, topic and the linked protocol `title`, for example `{"id":"pelvic-oar-rtog-2012","topic":"pelvic-oar","title":"RTOG pelvic normal tissue consensus atlas (2012) with sigmoid erratum"}`. |
+| `exclusivity_unproven`, `manual_evidence`, `clip_borders` | Names with possible variant overlap, evidence to check by volume, variant, step, field, parameter, rule and reason, with what the clinician checks in the paper in `what_to_check`, and active borders with landmark and offset. All three lists are empty in the switch example. |
+| `spec_sha256`, `plan_sha256` | Digest of the quotation-free executable specification (`null` for no build) and the portal digest of the normalized plan, the protocol file, the job id, the CT series instance UID and the SHA-256 of each model RTSTRUCT file the plan reads, taken from the files on disk. Creation computes the digest again from the files on disk and returns 409 when it differs. Send the preview digest as `expected_plan_sha256` to enable that check. |
+
+Example preview excerpt for the synthetic request above
+
+```json
+{
+  "answered_questions": [{"question":"Is the switch on?","answer":true,"label":"Yes"}],
+  "enumeration": {"limit":4096,"largest":1,"limit_reached":[]},
+  "clinical_decision":"The clinical decision on every structure remains with the clinician.",
+  "volumes":[{"name":"Shape","status":"included","state":"included",
+    "outputs":[{"name":"Shape","alternative_of":null,"parameters":{"size":1},
+      "executed_steps":["Expand liver, margin 1 mm."]}]}]
+}
+```
+
+#### Structure fields
+
+- `name`, `role`, `dicom_type` and optional `definition` identify the structure, for example the CTV `Shape`. `condition` (organ `include_when`), `evaluation`, `facts_used`, `variant` and `rule_refs` explain selection.
+- `status` drives processing. Read `state` for the distinction between “not indicated by the answers given” and “excluded by rule”. The latter carries `restriction_refs`. A manual organ has `action` and `state` of “to be drawn manually”. Organs carry the same states as volumes. `value to choose` marks a decided structure that waits only for parameter values, named in `unresolved_parameters`.
+- `unknown_facts`, `unresolved_parameters` and `blocked_by` name pending answers, distances and dependencies. For example, an unanswered switch can leave `Shape` unresolved. `dropped_operands` lists removed inputs and `reason` explains failures such as `all_operands_excluded`.
+- `constructibility` rates the selected rule. `effective_constructibility` includes dependencies. An included organ carries `constructibility` `full`, `partial` or `none`; an excluded or unresolved structure has no `constructibility` and a null `effective_constructibility`. `inputs_used` gives their definition matches and notes. `part_of_target` names the group, companions, outputs and warnings. `incomplete_targets` identifies inherited gaps.
+- `rules_not_executed` lists manual instructions with reasons, references and any origin. `common_manual_rules` applies across possible answers. `advice` contains cited text and does not lower a full rating. For example, “Check the shape.” can accompany an automatic step. An excluded structure carries no instructions, inputs, distances or advice. A structure whose inclusion is undecided has empty `common_manual_rules` and `advice`.
+- `outputs` lists names, `alternative_of`, parameter values, `executed_steps` as in the excerpt and `steps`, which gives the `id` and `rule_refs` of each executed step in the same order. A copied organ carries its steps directly. `qualified_distances` gives the step, field, rule, quantity, unit, qualifier and any parameter, direction or selection notice. For example, `minimum` means at least the stated distance. `zero_distances` distinguishes a stated zero from an unstated distance.
+
+### Supplied contours
+
+Build creation also accepts `multipart/form-data`. Send the clinical-facts
+JSON in `facts` and optionally one DICOM RT Structure Set in `rtstruct`.
+
+```bash
+curl -fsS -F 'facts=<facts.json' -F 'rtstruct=@contours.dcm' "$targets"
+```
+
+The portal accepts only Implicit VR Little Endian and Explicit VR Little
+Endian. It checks the transfer syntax before parsing the data set and
+rejects uploads for plans without supplied contours. Frame, series, image
+references and ROI names are checked across the file. Only ROIs used by
+the plan, including alternatives, undergo contour geometry checks and
+rasterization. A present ROI with no voxels returns HTTP 400 with
+`detail.reason` set to `empty_roi` and its protocol name in `detail.roi`.
+A contour crossing the image edge is clipped and marks the result partial.
+
+Other rejected files return HTTP 400 with a `detail` code of `invalid_rtstruct`,
+`no_retained_series`, `frame_mismatch`, `series_mismatch`, `image_mismatch`,
+`invalid_roi`, `unsupported_transfer_syntax`, `no_supplied_contours` or `too_large`. No build is queued. The default file limit is
+52,428,800 bytes. The default limit
+for a JSON facts body or multipart facts part is 262,144 bytes. Excess facts
+return 413 before JSON parsing.
+
+When a file is supplied, build detail and the target manifest include
+`supplied_rtstruct.sha256` and a `supplied_rtstruct.sources` array. Each
+entry has `input`, `roi` and a boolean `found`. Presence of a name does not
+establish use. Check the result input's `source_kind` and `sha256` for the
+source actually used. The download excludes the supplied file.

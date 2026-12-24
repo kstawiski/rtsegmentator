@@ -1,0 +1,12 @@
+{
+  "protocol_id": "prostate-intact-estro-acrop-2018",
+  "text": "Case review. The consultation was rescheduled.",
+  "expected": {
+    "imaging_basis": null,
+    "acrop_2018_risk": null,
+    "dre_rectal_spread": null,
+    "mri_ece": null,
+    "mri_sv_invasion": null
+  },
+  "evidence": {}
+}

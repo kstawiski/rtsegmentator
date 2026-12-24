@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>22</Count><RetMax>22</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42933265</Id>
+	<Id>42744092</Id>
+	<Id>40839895</Id>
+	<Id>37337479</Id>
+	<Id>37217391</Id>
+	<Id>36517192</Id>
+	<Id>35691550</Id>
+	<Id>34955411</Id>
+	<Id>34118357</Id>
+	<Id>33493633</Id>
+	<Id>33384390</Id>
+	<Id>32461298</Id>
+	<Id>31368905</Id>
+	<Id>28796558</Id>
+	<Id>28244409</Id>
+	<Id>27869092</Id>
+	<Id>27511849</Id>
+	<Id>22339742</Id>
+	<Id>22339740</Id>
+	<Id>24673921</Id>
+	<Id>19394154</Id>
+	<Id>3809178</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>("bladder"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title])) AND ("cancer"[Title] OR "carcinoma"[Title] OR "tumor*"[Title] OR "tumour*"[Title] OR "cystectomy"[Title] OR "adaptive"[Title])) OR ("bladder"[Title] AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title]) AND ("guideline"[Publication Type] OR "consensus"[Title/Abstract] OR "recommendations"[Title/Abstract]))</QueryTranslation>
+
+</eSearchResult>

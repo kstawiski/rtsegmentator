@@ -1,0 +1,34 @@
+{
+  "protocol_id": "rectum-ctv-dutch-2023",
+  "text": "Case review. Pathological nodes lie in the pelvic presacral space and in the right posterior lateral (internal iliac) area. The abdominal presacral nodes are not enlarged and look benign. The anterior lateral (obturator) nodes are negative.",
+  "expected": {
+    "mrf_threatened": null,
+    "above_mesorectum": null,
+    "below_reflection": null,
+    "ct4": null,
+    "n2": null,
+    "sphincter_infiltration": null,
+    "fossa_infiltration": null,
+    "anus_extension": null,
+    "presacral_nodes": true,
+    "posterior_nodes": true,
+    "anterior_nodes": false,
+    "abdominal_nodes": false,
+    "inguinal_nodes": null,
+    "other_nodes": null
+  },
+  "evidence": {
+    "presacral_nodes": [
+      "Pathological nodes lie in the pelvic presacral space and in the right posterior lateral (internal iliac) area."
+    ],
+    "posterior_nodes": [
+      "Pathological nodes lie in the pelvic presacral space and in the right posterior lateral (internal iliac) area."
+    ],
+    "anterior_nodes": [
+      "The anterior lateral (obturator) nodes are negative."
+    ],
+    "abdominal_nodes": [
+      "The abdominal presacral nodes are not enlarged and look benign."
+    ]
+  }
+}

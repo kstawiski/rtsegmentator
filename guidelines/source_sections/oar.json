@@ -1,0 +1,128 @@
+{
+  "file": "oar.txt",
+  "source_id": "pmid-22483697",
+  "anchors": [
+    {
+      "line": 1,
+      "label": "Title and abstract"
+    },
+    {
+      "line": 33,
+      "label": "Abstract"
+    },
+    {
+      "line": 34,
+      "label": "Abstract, Purpose"
+    },
+    {
+      "line": 36,
+      "label": "Abstract, Methods and Materials"
+    },
+    {
+      "line": 38,
+      "label": "Abstract, Results"
+    },
+    {
+      "line": 40,
+      "label": "Abstract, Conclusions"
+    },
+    {
+      "line": 43,
+      "label": "Introduction"
+    },
+    {
+      "line": 48,
+      "label": "Methods and Materials"
+    },
+    {
+      "line": 68,
+      "label": "Methods and Materials, Statistical analysis"
+    },
+    {
+      "line": 70,
+      "label": "Results"
+    },
+    {
+      "line": 72,
+      "label": "Table, RTOG male and female pelvis normal tissue consensus definitions"
+    },
+    {
+      "line": 98,
+      "label": "Results"
+    },
+    {
+      "line": 99,
+      "label": "Results, Clinical target volume (CTV) consensus development"
+    },
+    {
+      "line": 103,
+      "label": "Fig. 1 legend"
+    },
+    {
+      "line": 105,
+      "label": "Fig. 2 legend"
+    },
+    {
+      "line": 107,
+      "label": "RTOG consensus definitions"
+    },
+    {
+      "line": 108,
+      "label": "RTOG consensus definitions, Rectum, AnoRectum, AnoRectumSig, Sigmoid, and Mesorectum"
+    },
+    {
+      "line": 113,
+      "label": "RTOG consensus definitions, SmallBowel, Colon, and BowelBag"
+    },
+    {
+      "line": 116,
+      "label": "RTOG consensus definitions, Bladder"
+    },
+    {
+      "line": 118,
+      "label": "RTOG consensus definitions, UteroCervix and Adnexa"
+    },
+    {
+      "line": 120,
+      "label": "Fig. 3 legend"
+    },
+    {
+      "line": 122,
+      "label": "RTOG consensus definitions, Prostate, SeminalVesc, and PenileBulb"
+    },
+    {
+      "line": 125,
+      "label": "RTOG consensus definitions, Femurs"
+    },
+    {
+      "line": 127,
+      "label": "Discussion"
+    },
+    {
+      "line": 138,
+      "label": "Conclusions"
+    },
+    {
+      "line": 140,
+      "label": "Supplementary Material"
+    },
+    {
+      "line": 143,
+      "label": "Acknowledgment"
+    },
+    {
+      "line": 146,
+      "label": "Footnotes"
+    },
+    {
+      "line": 149,
+      "label": "References"
+    }
+  ],
+  "notes": [
+    "The table caption at line 72 prints 'Table.' with no number; the article text refers to this table as Table 1, so it is labelled Table 1.",
+    "Lines 1-32 are web page navigation, title, author list and affiliations before the Abstract; folded into Title and abstract.",
+    "Lines 140-148 (Supplementary Material, Acknowledgment, Footnotes) are back matter between Conclusions and References and are labelled as printed.",
+    "Manager: the only table is printed as \"Table\" without a number; labelled with its printed caption."
+  ]
+}

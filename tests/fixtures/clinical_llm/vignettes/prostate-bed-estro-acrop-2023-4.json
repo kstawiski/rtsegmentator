@@ -1,0 +1,19 @@
+{
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "text": "Case review. The VUA was visible on an earlier scan. It cannot be identified today.",
+  "expected": {
+    "bed_setting": null,
+    "imaging_basis": null,
+    "vua_visible": false,
+    "sv_invasion": null,
+    "sv_imaging": null,
+    "cranial_clips": null,
+    "fascia_visible": null,
+    "daily_reproducible_bladder": null
+  },
+  "evidence": {
+    "vua_visible": [
+      "It cannot be identified today."
+    ]
+  }
+}

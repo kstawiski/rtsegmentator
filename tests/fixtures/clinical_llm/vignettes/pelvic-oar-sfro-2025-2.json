@@ -1,0 +1,12 @@
+{
+  "protocol_id": "pelvic-oar-sfro-2025",
+  "text": "Case review. A woman with stage IIB cervical cancer starts pelvic radiotherapy with weekly cisplatin. Sparing of the pelvic bone marrow is requested.",
+  "expected": {
+    "sex": "female"
+  },
+  "evidence": {
+    "sex": [
+      "A woman with stage IIB cervical cancer starts pelvic radiotherapy with weekly cisplatin."
+    ]
+  }
+}

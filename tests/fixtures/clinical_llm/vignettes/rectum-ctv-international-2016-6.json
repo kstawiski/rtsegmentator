@@ -1,0 +1,38 @@
+{
+  "protocol_id": "rectum-ctv-international-2016",
+  "text": "Case review. Abdominal presacral nodes are positive. Numerous mesorectal nodes meet cN2 criteria. The internal iliac nodes are positive. The obturator nodes are involved. The inferior third of the vagina is uninvolved.",
+  "expected": {
+    "ct4": null,
+    "abdominal_positive": true,
+    "mesorectal_n2": true,
+    "posterior_positive": true,
+    "anterior_positive": true,
+    "lower_vagina": false,
+    "inguinal_positive": null,
+    "anal_canal": null,
+    "external_sphincter": null,
+    "massive_extension": null,
+    "direct_irf": null,
+    "superficial_apr": null,
+    "sphincter_infiltration": null,
+    "anterior_organ": null,
+    "extramesorectal_node": null
+  },
+  "evidence": {
+    "abdominal_positive": [
+      "Abdominal presacral nodes are positive."
+    ],
+    "mesorectal_n2": [
+      "Numerous mesorectal nodes meet cN2 criteria."
+    ],
+    "posterior_positive": [
+      "The internal iliac nodes are positive."
+    ],
+    "anterior_positive": [
+      "The obturator nodes are involved."
+    ],
+    "lower_vagina": [
+      "The inferior third of the vagina is uninvolved."
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>20</Count><RetMax>20</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42144102</Id>
+	<Id>41469156</Id>
+	<Id>40914494</Id>
+	<Id>37808453</Id>
+	<Id>37729971</Id>
+	<Id>37633499</Id>
+	<Id>37401187</Id>
+	<Id>37251620</Id>
+	<Id>36759200</Id>
+	<Id>34015368</Id>
+	<Id>33186618</Id>
+	<Id>27909738</Id>
+	<Id>27656107</Id>
+	<Id>25534278</Id>
+	<Id>22444999</Id>
+	<Id>21906279</Id>
+	<Id>21377287</Id>
+	<Id>19394158</Id>
+	<Id>18514340</Id>
+	<Id>17706307</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>("prostat*"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("bed"[Title] OR "fossa"[Title] OR "postoperativ*"[Title] OR "postprostatectomy"[Title] OR "prostatectomy"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("bed"[Title] OR "fossa"[Title]))) OR ("prostat*"[Title] AND ("post-prostatectomy"[Title] OR "postprostatectomy"[Title] OR "postoperative"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]) AND "consensus"[Title])</QueryTranslation>
+
+</eSearchResult>

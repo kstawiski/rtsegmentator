@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult>
+<Count>13</Count><RetMax>13</RetMax><RetStart>0</RetStart>
+<IdList>
+	<Id>42933265</Id>
+	<Id>42744092</Id>
+	<Id>36517192</Id>
+	<Id>35691550</Id>
+	<Id>34118357</Id>
+	<Id>33493633</Id>
+	<Id>33384390</Id>
+	<Id>32461298</Id>
+	<Id>28244409</Id>
+	<Id>27869092</Id>
+	<Id>27511849</Id>
+	<Id>22339742</Id>
+	<Id>24673921</Id>
+</IdList>
+<TranslationSet/><QueryTranslation>("bladder"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title] OR ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title])) AND ("nodal"[Title] OR "node*"[Title] OR "pelvic"[Title] OR "cystectomy"[Title] OR "adjuvant"[Title] OR "postoperativ*"[Title] OR "ASTRO"[Title] OR "planning"[Title] OR "delivery"[Title])) OR ("bladder"[Title] AND ("consensus"[Title] OR "guideline*"[Title] OR "recommendation*"[Title] OR "atlas"[Title] OR "atlases"[Title] OR "delivery guidance"[Title] OR "planning guidance"[Title]) AND ("radiotherap*"[Title] OR "radiation"[Title] OR "irradiation"[Title] OR "IMRT"[Title] OR "SBRT"[Title] OR "reirradiation"[Title]) AND "target volume*"[Title/Abstract]) OR ("bladder"[Title] AND "cystectomy"[Title] AND ("contour*"[Title] OR "delineat*"[Title] OR "target volume*"[Title] OR "CTV"[Title] OR "GTV"[Title]))</QueryTranslation>
+
+</eSearchResult>

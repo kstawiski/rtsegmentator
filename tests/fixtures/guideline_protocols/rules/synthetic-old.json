@@ -1,0 +1,7 @@
+[
+  {"rule_id": "switch", "instruction": {"quote": "Use  the  shape  if  the  switch  is  on.", "locator": "Test switch"}},
+  {"rule_id": "grow", "instruction": {"quote": "Expand  by  1  mm  or  2  mm.", "locator": "Test grow"}},
+  {"rule_id": "seed", "instruction": {"quote": "Use  the  solid  shape.", "locator": "Test seed"}},
+  {"rule_id": "trim", "instruction": {"quote": "Trim  the  shape  by  1  mm.", "locator": "Test trim"}},
+  {"rule_id": "manual", "instruction": {"quote": "Draw  the  dot  manually.", "locator": "Test manual"}}
+]

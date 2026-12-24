@@ -1,0 +1,20 @@
+{
+  "protocol_id": "pelvic-oar-estro-rectum-2026",
+  "text": "Case review. A woman with low rectal cancer starts short-course radiotherapy. She has a defunctioning loop colostomy, which lies within 1 cm of the planning target volume in the cranio-caudal direction. No boost to lymph nodes is planned.",
+  "expected": {
+    "sex": "female",
+    "stoma": "near",
+    "nodal_boost": false
+  },
+  "evidence": {
+    "sex": [
+      "A woman with low rectal cancer starts short-course radiotherapy."
+    ],
+    "stoma": [
+      "She has a defunctioning loop colostomy, which lies within 1 cm of the planning target volume in the cranio-caudal direction."
+    ],
+    "nodal_boost": [
+      "No boost to lymph nodes is planned."
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "protocol_id": "pelvic-oar-ghg-2020",
+  "text": "Case review. The patient is a woman with locally advanced cervical cancer. She is planned for pelvic chemoradiation. Both ovaries were left in place.",
+  "expected": {
+    "sex": "female"
+  },
+  "evidence": {
+    "sex": [
+      "The patient is a woman with locally advanced cervical cancer."
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "text": "Case review. Adjuvant radiation is planned with no local recurrence on imaging. Preoperative MRI is available to guide delineation of the seminal vesicle bed. The mesorectal fascia is clearly visible at the seminal vesicle bed.",
+  "expected": {
+    "bed_setting": true,
+    "imaging_basis": null,
+    "vua_visible": null,
+    "sv_invasion": null,
+    "sv_imaging": true,
+    "cranial_clips": null,
+    "fascia_visible": true,
+    "daily_reproducible_bladder": null
+  },
+  "evidence": {
+    "bed_setting": [
+      "Adjuvant radiation is planned with no local recurrence on imaging."
+    ],
+    "sv_imaging": [
+      "Preoperative MRI is available to guide delineation of the seminal vesicle bed."
+    ],
+    "fascia_visible": [
+      "The mesorectal fascia is clearly visible at the seminal vesicle bed."
+    ]
+  }
+}

@@ -6,7 +6,10 @@ software: review every contour before any clinical use.
 
 A user uploads a study, picks a series and one or more models, and downloads a ZIP
 with one RTSTRUCT per model. The same steps run unattended through the
-[automation API](API.md) or the [Python client](client.md).
+[automation API](API.md), [Python client](client.md) or [MCP server](mcp-server.md).
+
+After segmentation, the portal can also build draft target volumes by a published
+pelvic contouring guideline and draft a report from the findings that you enter.
 
 ## What the portal does
 
@@ -24,6 +27,15 @@ with one RTSTRUCT per model. The same steps run unattended through the
   [manifest](result-manifest.md) with the source series, each model's outcome and
   exact ROI names, the catalog's licence and limitation text where recorded, and a
   SHA-256 checksum for every file.
+- **Builds draft targets from a guideline.** The Targets tab offers fifteen protocols
+  for prostate, bladder and rectal cancer and the pelvic organs at risk. You answer the
+  questions of the guideline and review the plan. The portal then builds what it can
+  from the contours of the job and lists what must be drawn by hand. See
+  [building targets from a guideline](guideline-targets.md).
+- **Drafts a report from your findings.** On the Report tab, a language model turns the
+  findings that you enter into a draft. The model can also propose answers to the
+  questions of a guideline from a clinical note. An administrator connects it on the
+  [Admin page](language-model-layer.md). The other functions work without it.
 - **Feeds analysis pipelines.** [RTpipeline](rt-suite.md) sends a course's planning
   CT to the portal, verifies the returned package and uses the structures for
   dose-volume histograms and radiomics.
@@ -43,8 +55,8 @@ curl -fsS http://localhost:8080/api/v1/health
 Open `http://localhost:8080`. Model weights, runtimes and patient images are not part
 of the repository or the base image; [deployment](DEPLOYMENT.md) and
 [containers](CONTAINERS.md) describe the mounts and an SSH GPU worker. The portal has
-no user authentication: put it behind authenticated TLS before it receives medical
-data.
+no user accounts, and only the settings on the Admin page need a password. Put it behind
+authenticated TLS before it receives medical data.
 
 Submit a series from the command line once the portal is running:
 
@@ -58,7 +70,9 @@ python rtseg_client.py --url http://localhost:8080 submit ./CT_SERIES \
 RTsegmentator checks that each RTSTRUCT is geometrically consistent with its source
 images and that each model ran under its documented input contract. These checks do
 not establish that a model's contours are anatomically or clinically correct for a
-given patient, scanner or protocol. Model-specific restrictions are recorded in the
+given patient, scanner or protocol. Guideline targets and report drafts need the same
+review: many target volumes are partial and need manual editing, and gross tumour
+volumes are always drawn by hand. Model-specific restrictions are recorded in the
 [model ledger](external-models.md); the manifest of each result copies the catalog's
 licence and limitation fields where they are recorded.
 

@@ -1,0 +1,54 @@
+{
+  "checker_sha256": "e84ea10e06cf99b3e486812ae86e4117180630b9f976212076af67ae6f0285a3",
+  "clip_borders": [],
+  "date": "2026-12-24",
+  "manual_evidence": [],
+  "notes": [],
+  "organ_entries": [],
+  "protocol_id": "prostate-bed-estro-acrop-2023",
+  "protocol_sha256": "b8391b0d177fcdf3e82b00fd8a1244d0f1082fe8d011c5e9c3139754e55c4f88",
+  "qualified_distances": [
+    {
+      "field": "margin_mm",
+      "qualifier": "minimum",
+      "rule_id": "bed-009",
+      "step": "minimum_margin",
+      "unit": "mm",
+      "value": 5,
+      "value_mm": 5,
+      "volume": "PTV_Bed"
+    }
+  ],
+  "review_sheet": [
+    {
+      "clause": "sha256:a00fc32e15998dcede6efce9f2bc22505b6d58e7bcbd33966022060a45d2de99",
+      "conditional": false,
+      "encoded": {
+        "qualifier": "minimum",
+        "unit": "mm",
+        "value": 5
+      },
+      "field": "margin_mm",
+      "locator": "PTV margins, text L97",
+      "mode": "automatic",
+      "operation": "expand supplied_bed",
+      "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+      "rule_id": "bed-009",
+      "rule_refs": [
+        {
+          "locator": "PTV margins, text L97",
+          "quote": "sha256:27b9e20bf8ac099de02e29f3896a6687a66a09b4ec19f66bc75dcd27ae31b396",
+          "rule_id": "bed-009",
+          "source_id": "pmid-37251620"
+        }
+      ],
+      "sentence": "sha256:eea1cdb8ec1758f4439f612df4a4bc7d95dde58fcf41258efe6c0af4805a856e",
+      "source_id": "pmid-37251620",
+      "step": "minimum_margin",
+      "volume": "PTV_Bed"
+    }
+  ],
+  "rules_sha256": "c9130fa32bbc2e1a94ec8928ba49fc8727d05c52c2761c111c5c77b275efc8d4",
+  "tool_version": "2.4",
+  "zero_distances": []
+}

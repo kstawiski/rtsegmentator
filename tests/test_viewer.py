@@ -278,6 +278,17 @@ def test_uid_priority_distance_fallback_gaps_and_per_slice_origin(portal, synthe
     assert np.array_equal(rasterize(paths, (32, 48)), make_mask()[:, :, 3])
 
 
+def test_leftover_staging_folder_is_not_shown(portal, synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source)
+    job = make_job(portal, source)
+    for name in ("total_RTSTRUCT.dcm", ".rtstruct-partial-killed/partial.dcm"):
+        (job / "output" / name).parent.mkdir(exist_ok=True)
+        make_rtstruct(source, job / "output" / name)
+    info = ready(TestClient(portal.app), f"/api/v1/jobs/{job.name}/viewer").json()
+    assert [s["model"] for s in info["structure_sets"]] == ["total"]
+
+
 def test_windows_rescale_monochrome_and_validation(portal, synthetic_ct, tmp_path):
     source = tmp_path / "source"
     paths = make_series(synthetic_ct, source)
