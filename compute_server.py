@@ -39,7 +39,7 @@ ABANDONED_SECONDS = 2 * 3600
 CHECK_SECONDS = 60
 MAX_JSON_BYTES = 1024 ** 2
 KEY_LENGTH = 20
-UNKNOWN_JOB = "The compute server does not have this job, for example because it was restarted. Retry the job."
+UNKNOWN_JOB = "Your compute server no longer has this job, for example because it was restarted. Retry the job."
 
 
 class Refused(Exception):
