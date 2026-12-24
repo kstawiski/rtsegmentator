@@ -51,7 +51,7 @@ window.fetch=async(input,options={})=>{
   if(action==='PUT ')Object.assign(desktop.settings,sent);
   else if(action==='POST /runtime')Object.assign(desktop.runtime,{state:'installing',progress:37,detail:'Downloading the model software, 1.1 of 2.9 GB'});
   else if(action==='POST /runtime/cancel')Object.assign(desktop.runtime,{state:'absent',progress:null,detail:'Not installed.'});
-  else if(action==='DELETE /runtime')Object.assign(desktop.runtime,{state:'absent',size_bytes:null});
+  else if(action==='DELETE /runtime')Object.assign(desktop.runtime,{state:'absent',detail:'Not installed.',size_bytes:null});
   else if(action==='POST /colab/consent')Object.assign(desktop.consent,{accepted:sent.accepted,accepted_at:sent.accepted?'2026-01-02T10:00:00+00:00':null});
   else if(action==='POST /colab/sign-in')return answer({url:'https://accounts.google.com/synthetic'});
   else if(action==='POST /colab/sign-in/complete'){
