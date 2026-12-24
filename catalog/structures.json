@@ -4820,7 +4820,7 @@
     ],
     "count": 117,
     "source": "TotalSegmentator task class map",
-    "note": "Only structures found in the scan are written to the RTSTRUCT."
+    "note": "Earlier version of the whole-body CT model. It draws the first sacral vertebra (vertebrae_S1) as its own structure."
   },
   "total_mr": {
     "kind": "fixed",
@@ -5003,7 +5003,7 @@
     ],
     "count": 117,
     "source": "TotalSegmentator task class map",
-    "note": "Only structures found in the scan are written to the RTSTRUCT."
+    "note": "Newer version of the whole-body CT model. It has no separate first sacral vertebra. It can draw a sixth lumbar vertebra (vertebrae_L6), which most people do not have. Do not treat its sacrum as the same structure as the sacrum from total."
   },
   "totalsegmentator2d_projection_ct": {
     "kind": "unresolved",

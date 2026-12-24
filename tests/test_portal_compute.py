@@ -107,7 +107,7 @@ class Colab:
     """Runs a script of outcomes and records what the portal asked for. The compute server plays the same script."""
     def __init__(self):
         self.runs, self.released, self.outcomes, self.before = [], [], {}, None
-        self.supported = lambda task: task in {"total", "body", "lung_vessels"}
+        self.supported = lambda task: task in {"total", "total_v3", "body", "lung_vessels"}
 
     def run_on_server(self, job, tasks, *, server, report, on_result, stop):
         self.run_tasks(job, tasks, account=None, app_root=None, gpu="server", report=report, on_result=on_result, stop=stop)
@@ -436,13 +436,14 @@ def test_retry_runs_only_missing_local_models(desktop, client, synthetic_ct):
     assert logs == {name: (desktop.BASE / data["id"] / f"{name}.log").stat().st_mtime_ns for name in logs}
 
 
-def test_prostate_crop_option_works_for_both_backends(desktop, client, synthetic_ct, colab, monkeypatch):
+@pytest.mark.parametrize("task", ["total", "total_v3"])
+def test_prostate_crop_option_works_for_both_backends(desktop, client, synthetic_ct, colab, monkeypatch, task):
     cropped = []
     monkeypatch.setattr(desktop, "postprocess_prostate_crop", lambda job: cropped.append(job.name))
-    data = run(desktop, client, synthetic_ct, "total", postprocess="prostate_sbrt_crop")
+    data = run(desktop, client, synthetic_ct, task, postprocess="prostate_sbrt_crop")
     connect(desktop)
     desktop.compute.save(backend="colab")
-    other = run(desktop, client, synthetic_ct, "total", postprocess="prostate_sbrt_crop")
+    other = run(desktop, client, synthetic_ct, task, postprocess="prostate_sbrt_crop")
     assert cropped == [data["id"], other["id"]] and other["status"] == "complete"
 
 

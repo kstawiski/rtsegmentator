@@ -9,6 +9,7 @@ from pydicom.uid import RTStructureSetStorage
 from rtstruct_roundtrip import read_rtstruct, source_plane_geometry
 
 from .contours import ROUNDING_MM, plane_pixels, rasterize
+from .spec import model_for
 
 DECLARATIONS = ("outside_field_of_view", "anatomically_absent", "not_supported", "failed")
 
@@ -35,6 +36,8 @@ def resolve_inputs(inputs, load, declarations):
             continue
         record = {"source": None, "status": "not_found"}
         for source in [entry["source"], *entry.get("alternatives", [])]:
+            if isinstance(load, MaskLoader):
+                source = load.current(source)
             mask = load(source)
             if mask is None:
                 continue
@@ -170,6 +173,13 @@ class MaskLoader:
                 raise ValueError("mask outside mask directory")
             if not path.is_file():
                 raise ValueError(f"missing mask file: {path}")
+
+    def current(self, source):
+        """Name the model that supplies a source. The portal's plan already does; a plan made without a job cannot."""
+        if source["kind"] != "model":
+            return source
+        drawn = {task for task, rois in self.mapping.items() if source["roi"] in rois}
+        return dict(source, task=model_for(source, drawn | self.models.keys()))
 
     def _check_values(self, path, image):
         data = np.asanyarray(image.dataobj)

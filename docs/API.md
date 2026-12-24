@@ -8,10 +8,12 @@ Submit one DICOM image series as repeated multipart `files` fields. Repeat `mode
 
 ```bash
 curl -fsS -X POST http://localhost:8080/api/v1/jobs \
-  -F 'models=total' \
+  -F 'models=total_v3' \
   -F 'files=@CT.1.dcm' \
   -F 'files=@CT.2.dcm'
 ```
+
+`total_v3` is the whole-body CT model that the page preselects. A request for the earlier version `total` still runs `total`.
 
 One request can carry at most 1000 files. Send a longer series as one ZIP archive or through a [resumable upload](#resumable-uploads).
 
@@ -133,7 +135,7 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
-Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
+Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total_v3` or `total` inference. A job with both models uses the prostate of `total_v3`. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
 
 ## Cancel and retry
 
@@ -321,7 +323,7 @@ kept with the job until the job is deleted. Unfinished jobs and tool jobs return
 After assessment, submit repeated `series_keys` and `models` form fields to
 `POST /api/v1/uploads/{uid}/jobs`. Optional fields are `prompt_json` and `postprocess`.
 Models form one selection: each job receives the subset supporting its series modality.
-For example, select `total`, `nv_segment_ctmr_ct_body`, `total_mr` and
+For example, select `total_v3`, `nv_segment_ctmr_ct_body`, `total_mr` and
 `nv_segment_ctmr_mri_body` for a CT/MR upload. The report model runs only on non-CBCT CT.
 PET models requiring CT use a copy of a series with matching, present Study and Frame of
 Reference identifiers. The matching CT can also be selected for its own job.
@@ -330,7 +332,7 @@ The response is HTTP 202:
 
 ```json
 {"batch_id":"batch-example","ids":["JOB_CT","JOB_MR"],"jobs":[
-  {"id":"JOB_CT","series_key":"CT_KEY","models":["total","nv_segment_ctmr_ct_body"]},
+  {"id":"JOB_CT","series_key":"CT_KEY","models":["total_v3","nv_segment_ctmr_ct_body"]},
   {"id":"JOB_MR","series_key":"MR_KEY","models":["total_mr","nv_segment_ctmr_mri_body"]}
 ]}
 ```
@@ -339,7 +341,7 @@ All selection validation precedes job creation. HTTP 400 identifies duplicate/un
 series keys, unavailable models, models applying to no selected series, a series with
 nothing to run, missing paired CT, or invalid prompts/postprocessing. Interactive models
 require exactly one selected series because prompt coordinates refer to that series.
-`postprocess=prostate_sbrt_crop` applies only to jobs supporting local `total` inference;
+`postprocess=prostate_sbrt_crop` applies only to jobs supporting local `total_v3` or `total` inference;
 requesting it when no job qualifies returns 400. A rejected selection leaves the staged
 upload available for correction. Successful submission moves the selected series into
 separate jobs and removes the staged upload, including unselected series.
@@ -496,7 +498,7 @@ an overlay index to disk.
 These routes create [research drafts for review](guideline-targets.md) on a
 completed segmentation job. Job detail adds only the `target_builds` count.
 Use the synthetic registry for these examples. Set `JOB` to a completed test
-job with a retained series and a `total` model RTSTRUCT containing `liver`.
+job with a retained series and a `total_v3` or `total` model RTSTRUCT containing `liver`.
 
 ```bash
 api=http://localhost:8080/api/v1
@@ -597,6 +599,13 @@ rasterize at least one voxel. Reasons distinguish `no_series`, `multiple_series`
 `missing_roi`, `frame_mismatch`, `series_mismatch`, `image_mismatch`,
 `invalid_rtstruct`, `empty_roi` and `invalid_roi`. A later input error reports
 `input_failed`, `input_kind` and `task` on the failed build.
+
+The job routes name the whole-body CT model that the job has. A protocol source
+from `total` is listed with task `total_v3` when the job has a `total_v3` result,
+and with `total` when only that result exists. Without either, `total_v3` is named
+as the model to run, and a `total` result works too. `GET /guidelines/protocols` has
+no job and keeps the task `total` of the protocol file. See
+[whole-body CT models](guideline-targets.md#whole-body-ct-models).
 
 Preview accepts JSON only. Add `?steps=true` to the plan URL to receive
 `{ "plan": …, "steps": … }`. The plan is unchanged. The steps object maps

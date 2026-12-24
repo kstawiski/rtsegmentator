@@ -111,7 +111,7 @@
       <section id="reviewStep" class="panel step-panel" aria-labelledby="reviewTitle" hidden>
         <div class="section-heading"><div><p class="eyebrow">STEP 4 OF 4</p><h2 id="reviewTitle" tabindex="-1">Review and start</h2><p class="muted">Confirm the series, model inputs and requested outputs.</p></div></div>
         <div id="reviewContent" class="review-grid"></div>
-        <section id="postprocessPanel" class="option-panel" hidden><h3>Optional prostate SBRT crop</h3><label class="check-label"><input id="prostatePostprocess" type="checkbox"> Add a CT + RTSTRUCT crop to prostate ±15 cm</label><p class="small muted" data-desktop="Uses the prostate contour from TotalSegmentator total. The full RTSTRUCT is retained.">Uses the prostate contour from TotalSegmentator total. The full RTSTRUCT is retained. Available with local total inference.</p><p id="postprocessError" class="error" role="alert" hidden></p></section>
+        <section id="postprocessPanel" class="option-panel" hidden><h3>Optional prostate SBRT crop</h3><label class="check-label"><input id="prostatePostprocess" type="checkbox"> Add a CT + RTSTRUCT crop to prostate ±15 cm</label><p class="small muted" data-desktop="Uses the prostate contour of the selected whole-body CT model. The full RTSTRUCT is retained.">Uses the prostate contour of the selected whole-body CT model. The full RTSTRUCT is retained. Available when that model runs on this server.</p><p id="postprocessError" class="error" role="alert" hidden></p></section>
         <section id="gtrcOptionsPanel" class="option-panel" aria-labelledby="gtrcOptionsTitle" hidden>
           <h3 id="gtrcOptionsTitle">GTRC-Net PET/CT options</h3>
           <div id="gtrcFdgThresholdRow" hidden>

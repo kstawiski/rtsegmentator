@@ -22,7 +22,7 @@ from guideline_registry.protocol_schema import read_json
 from result_manifest import dumps, utc_iso
 from target_package import RT, counts, package, summaries
 from target_planning import (JobBusy, inspect_model, inventory, model_sources, plan, protocols,
-                             public, registry, required_failure, retained, supplied_sources)
+                             public, registry, required_failure, retained, supplied_sources, use_job_models)
 
 
 ACTIVE = {"queued", "running"}
@@ -291,7 +291,9 @@ class TargetService:
             return
         for path in jobs:
             try:
-                inventory(self.job(path.name)[0], [dict(s) for s in sources])
+                job, wanted = self.job(path.name)[0], [dict(s) for s in sources]
+                use_job_models(job, wanted)
+                inventory(job, wanted)
             except Exception:
                 continue  # Unfinished, deleted or unreadable. A request reports the reason.
 
@@ -494,7 +496,9 @@ class TargetService:
         def available(jid: str):
             job, _ = self.job(jid)
             items = catalog()
-            available_inputs(job, (s for p in items for s in p["model_sources"]))
+            sources = [s for p in items for s in p["model_sources"]]
+            use_job_models(job, sources)
+            available_inputs(job, sources)
             return items
 
         def resolve_case(jid, case, include_steps=False):

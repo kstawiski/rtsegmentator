@@ -33,6 +33,17 @@ The plan names the model task and the structure behind each contour. Most copied
 organs only approximate the definition of the guideline, and the plan says how they
 differ.
 
+### Whole-body CT models
+
+The protocols take the bladder, bowel, femurs and iliac vessels from the
+TotalSegmentator model `total`. A job with the newer model `total_v3` can supply the
+same structures. When a job has both results, the portal uses `total_v3`. The inputs,
+the plan, the result and the manifest name the model that supplied each structure.
+
+Three spine names are never exchanged: `sacrum`, `vertebrae_S1` and `vertebrae_L6`.
+They may not mean the same in both models. A protocol that asks for one of them from
+`total` needs a `total` result. No indexed protocol asks for them.
+
 ## Targets tab
 
 Open a completed segmentation job and choose **Targets**. The tab is unavailable

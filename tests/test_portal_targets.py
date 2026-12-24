@@ -193,7 +193,8 @@ def test_eligibility(api, portal, job):
     assert response.status_code == 409 and response.json()["detail"]["reason"] == "series_mismatch"
     assert not (job / "targets").exists()
     path.unlink()
-    assert source()["status"] == "missing" and source()["task"] == "total"
+    # Without either whole-body CT model the newer one is the model to run.
+    assert source()["status"] == "missing" and source()["task"] == "total_v3"
     response = client.post(base, json=CASE)
     assert response.status_code == 409 and response.json()["detail"]["reason"] == "missing_file"
     assert not (job / "targets").exists()
