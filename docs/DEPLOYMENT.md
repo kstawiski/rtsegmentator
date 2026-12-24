@@ -109,6 +109,15 @@ The command asks for the password twice. The password needs at least 12 characte
 
 Keep the preceding image and configuration until the replacement passes import, health, upload and synthetic geometry checks. Wait for active jobs and uploads to finish before recreation. Retain model/runtime checksums separately. If startup or verification fails, restore the previous image/configuration and inspect retained job state. Do not overwrite the model bundle while a job is using it.
 
+### From 1.1.0 to 1.2.0
+
+- Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri` and `umambamtl_cspca_bpmri` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again.
+- Copy the new program files to the SSH worker together with the portal. The conversion and the ISRT models run there.
+- The portal now refuses a series that is not one volume, for example with two phases at the same slice positions. Scripts that sent such series get an error. Send each phase as its own series.
+- `MAX_UPLOAD_BYTES` now also limits the unpacked size of all ZIP archives of one upload. Raise it if your users send larger archives.
+- Keep `WORKER_MODE` as it is. The new value `desktop` is only for the [desktop app](desktop.md).
+- The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists the earlier results to repeat.
+
 ### From 1.0.0 to 1.1.0
 
 - Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb` and `biomedparse_prompted` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again. [BiomedParse](BIOMEDPARSE.md) gives the acceptance command. [GTRC-Net](GTRC_NET.md) describes what the acceptance must show, but the repository contains no script for it.

@@ -4,6 +4,9 @@ RTsegmentator is a web portal and REST API that runs open segmentation models on
 DICOM CT, MR and PET series and returns DICOM RTSTRUCT contours. It is research
 software: review every contour before any clinical use.
 
+It is available as a server portal and as a [desktop app](desktop.md) for Windows and
+macOS.
+
 A user uploads a study, picks a series and one or more models, and downloads a ZIP
 with one RTSTRUCT per model. The same steps run unattended through the
 [automation API](API.md), [Python client](client.md) or [MCP server](mcp-server.md).
@@ -40,7 +43,14 @@ pelvic contouring guideline and draft a report from the findings that you enter.
   CT to the portal, verifies the returned package and uses the structures for
   dose-volume histograms and radiomics.
 
-## Quick start
+## Desktop app
+
+The [desktop app](desktop.md) needs no server, terminal or administrator rights. It runs
+the TotalSegmentator tasks that need no licence key. The models run
+[on your own computer](local-inference.md) if it has a suitable NVIDIA graphics card or
+Apple silicon, and otherwise on a GPU in your own [Google Colab](colab.md) account.
+
+## Server quick start
 
 A single host with an NVIDIA GPU:
 

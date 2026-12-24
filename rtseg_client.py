@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, ContextManager, Iterable, Mapping, Sequence
 
-CLIENT_VERSION = "1.1.0"
+CLIENT_VERSION = "1.2.0"
 API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
