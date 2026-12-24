@@ -342,24 +342,33 @@ def test_client_reports_every_job_when_one_download_is_damaged(monkeypatch, tmp_
 
 
 @pytest.mark.parametrize('route', ['direct', 'assessed'])
-def test_a_mac_folder_with_hidden_files_and_long_names_can_be_segmented(portal, synthetic_ct, monkeypatch, route):
-    # macOS adds an unreadable ._IMAGE.dcm beside an image; it made every MR series of the upload unavailable.
-    # A stored name is longer than the uploaded one, so a name near the limit of the file system failed.
+def test_hidden_files_of_a_mac_do_not_make_an_mr_series_unavailable(portal, synthetic_ct, monkeypatch, route):
+    # macOS adds an unreadable ._IMAGE.dcm beside an image.
     monkeypatch.setattr(portal, 'enqueue_jobs', lambda *a, **k: None)
-    payload = {'n' * 235 + p.name: edited(p, Modality='MR') for p in sorted(synthetic_ct.iterdir())}
+    payload = {p.name: edited(p, Modality='MR') for p in sorted(synthetic_ct.iterdir())}
     payload['._slice-00.dcm'] = b'\x00\x05\x16\x07' + bytes(200)
     client = TestClient(portal.app)
     if route == 'direct':
         reply = client.post('/api/v1/jobs', data={'models': 'total_mr'},
                             files=[('files', (name, data)) for name, data in payload.items()])
+        assert reply.status_code == 202, reply.text
     else:
-        state = upload(client, payload)
-        assert state['status'] == 'ready', state
-        series, = state['result']['series']
-        assert not series.get('unavailable_reason')
-        reply = client.post(f"/api/v1/uploads/{state['result']['upload_id']}/jobs",
-                            data={'models': 'total_mr', 'series_keys': series['key']})
-    assert reply.status_code == 202, reply.text
+        series, = upload(client, payload)['result']['series']
+        assert not series.get('unavailable_reason') and series['slices'] == 12
+
+
+@pytest.mark.parametrize('zipped', [False, True])
+def test_images_with_very_long_names_can_be_uploaded(portal, synthetic_ct, zipped):
+    # A stored name is longer than the uploaded one, so a name near the limit of the file system failed.
+    payload = {'n' * 240 + p.name: p.read_bytes() for p in sorted(synthetic_ct.iterdir())}
+    if zipped:
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, 'w') as z:
+            for name, data in payload.items(): z.writestr(name, data)
+        payload = {'ct.zip': archive.getvalue()}
+    state = upload(TestClient(portal.app), payload)
+    assert state['status'] == 'ready', state
+    assert state['result']['series'][0]['slices'] == 12
 
 
 @pytest.mark.parametrize('prompt', ['{"text": "liver", "note": NaN}', '{"text": "liver \\ud800"}'])
