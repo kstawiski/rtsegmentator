@@ -46,6 +46,15 @@ def upload(client, files):
     pytest.fail('Assessment did not finish')
 
 
+def edited(path, **changes):
+    """The bytes of a DICOM file with some attributes changed."""
+    ds = pydicom.dcmread(path)
+    for name, value in changes.items(): setattr(ds, name, value)
+    if 'SOPInstanceUID' in changes: ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+    stream = io.BytesIO(); ds.save_as(stream)
+    return stream.getvalue()
+
+
 @pytest.mark.parametrize('failure', [subprocess.TimeoutExpired('ssh', 30), FileNotFoundError('ssh')])
 def test_recovery_survives_an_unreachable_worker(portal, monkeypatch, failure):
     # Startup runs recovery. An exception here kept the whole portal from starting.
@@ -180,15 +189,6 @@ def test_empty_slice_thickness_does_not_stop_the_viewer(portal, synthetic_ct):
     from viewer import index_series
     series = index_series(sorted(synthetic_ct.iterdir()))
     assert series.info['slices'] == 12 and series.info['slice_spacing'] == 2
-
-
-def edited(path, **changes):
-    """The bytes of a DICOM file with some attributes changed."""
-    ds = pydicom.dcmread(path)
-    for name, value in changes.items(): setattr(ds, name, value)
-    if 'SOPInstanceUID' in changes: ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
-    stream = io.BytesIO(); ds.save_as(stream)
-    return stream.getvalue()
 
 
 def second_phase(files):
@@ -343,3 +343,24 @@ def test_client_stops_waiting_for_a_cancelled_job(monkeypatch):
     monkeypatch.setattr(client, 'job', lambda job_id: {'status': 'cancelled', 'detail': 'Cancelled'})
     with pytest.raises(rtseg_client.JobFailed, match='was cancelled'):
         client.wait('job-1')
+
+
+@pytest.mark.parametrize('route', ['direct', 'assessed'])
+def test_a_mac_folder_with_hidden_files_and_long_names_can_be_segmented(portal, synthetic_ct, monkeypatch, route):
+    # macOS adds an unreadable ._IMAGE.dcm beside an image; it made every MR series of the upload unavailable.
+    # A stored name is longer than the uploaded one, so a name near the limit of the file system failed.
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *a, **k: None)
+    payload = {'n' * 235 + p.name: edited(p, Modality='MR') for p in sorted(synthetic_ct.iterdir())}
+    payload['._slice-00.dcm'] = b'\x00\x05\x16\x07' + bytes(200)
+    client = TestClient(portal.app)
+    if route == 'direct':
+        reply = client.post('/api/v1/jobs', data={'models': 'total_mr'},
+                            files=[('files', (name, data)) for name, data in payload.items()])
+    else:
+        state = upload(client, payload)
+        assert state['status'] == 'ready', state
+        series, = state['result']['series']
+        assert not series.get('unavailable_reason')
+        reply = client.post(f"/api/v1/uploads/{state['result']['upload_id']}/jobs",
+                            data={'models': 'total_mr', 'series_keys': series['key']})
+    assert reply.status_code == 202, reply.text

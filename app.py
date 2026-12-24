@@ -1652,6 +1652,11 @@ def process_prostate_sbrt_crop(job: Path):
 def expanded_limit_error():
     return ValueError(f"The unpacked upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB; send fewer studies at a time")
 
+def staged_name(name: str, prefix: str = ""):
+    """The prefix keeps equal names apart. The end of a long name keeps the whole below the 255 bytes a file name can have."""
+    return f"{prefix or secrets.token_hex(4)}_{name[-60:]}"
+
+
 def safe_extract(archive: Path, destination: Path, budget: int):
     """Unpack within the budget that earlier files of the same upload left over; returns the expanded size."""
     with zipfile.ZipFile(archive) as z:
@@ -1661,7 +1666,7 @@ def safe_extract(archive: Path, destination: Path, budget: int):
             if info.is_dir(): continue
             name = Path(info.filename).name
             if not name or name.startswith("."): continue
-            target = destination / f"{secrets.token_hex(4)}_{name}"
+            target = destination / staged_name(name)
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
     return expanded
 
@@ -2414,7 +2419,8 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
     total=0; expanded=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
+            name=Path(upload.filename or "upload").name; target=job/staged_name(name)
+            if name.startswith("."): continue
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -2425,7 +2431,7 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
             else:
                 expanded+=target.stat().st_size
                 if expanded>MAX_BYTES: raise expanded_limit_error()
-                shutil.move(target, inp/(secrets.token_hex(4)+"_"+name))
+                shutil.move(target, inp/target.name)
         (job/"job.json").write_text(json.dumps({"id":jid,"status":"queued","detail":"Prostate SBRT crop queued on CPU",
             "input_manifest": job_input_manifest(job),
             "models":["prostate_sbrt_crop"],"created":time.time(),"error":None,"tool":"prostate_sbrt_crop",
@@ -2575,13 +2581,14 @@ def complete_session_files(session: Path, data: dict):
 def stage_session_files(session: Path, data: dict, stage: Path):
     inp = stage / "input"; expanded = 0
     for key, item in data["files"].items():
+        if item["name"].startswith("."): continue  # macOS keeps an unreadable ._NAME.dcm beside NAME.dcm.
         target = session / "files" / key
         if zipfile.is_zipfile(target):
             expanded += safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
         else:
             expanded += target.stat().st_size
             if expanded > MAX_BYTES: raise expanded_limit_error()
-            shutil.move(target, inp / (key + "_" + item["name"]))
+            shutil.move(target, inp / staged_name(item["name"], key))
 
 
 def finish_session_assessment(session: Path, data: dict):
@@ -2729,7 +2736,8 @@ def assess_upload(files: list[UploadFile]=File(...)):
     total=0; expanded=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=stage/(secrets.token_hex(4)+"_"+name)
+            name=Path(upload.filename or "upload").name; target=stage/staged_name(name)
+            if name.startswith("."): continue
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -2739,7 +2747,7 @@ def assess_upload(files: list[UploadFile]=File(...)):
             else:
                 expanded+=target.stat().st_size
                 if expanded>MAX_BYTES: raise expanded_limit_error()
-                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+                shutil.move(target,inp/target.name)
         report=inspect_upload(inp)
         if not report["series"]: raise ValueError("No valid CT/MR/PET DICOM image series were found")
         private={"id":uid,"created":time.time(),**report}; (stage/"upload.json").write_text(json.dumps(private,indent=2))
@@ -3262,7 +3270,8 @@ def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), p
     total=0; expanded=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
+            name=Path(upload.filename or "upload").name; target=job/staged_name(name)
+            if name.startswith("."): continue
             with target.open("wb") as dst:
                 while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
@@ -3272,7 +3281,7 @@ def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), p
             else:
                 expanded+=target.stat().st_size
                 if expanded>MAX_BYTES: raise expanded_limit_error()
-                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+                shutil.move(target,inp/target.name)
         _, modality=validate_series(inp)
         selected = inspect_upload(inp)["series"][0]
         validate_job_series(models, selected, items); keep_series_files(inp, selected)
