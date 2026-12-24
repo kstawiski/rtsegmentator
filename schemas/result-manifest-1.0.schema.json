@@ -84,6 +84,8 @@
           },
           "sidecars": {"type": "array", "items": {"type": "string"}},
           "requested": {"type": "boolean"},
+          "execution_backend": {"enum": ["local", "colab"]},
+          "finished": {"type": "boolean"},
           "description": {"type": "string"},
           "reference": {"type": "string"},
           "license": {"type": ["string", "object"]},

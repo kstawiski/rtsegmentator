@@ -48,6 +48,7 @@ from viewer import ViewerService
 from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
+from portal_compute import LICENSED_TASKS, NEW_TASKS, ComputeRefused, ComputeService, refused
 from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
                         resolve_roles, input_directories, input_identity, image_geometry, primary_volume_problem)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
@@ -62,9 +63,10 @@ BASE = Path(os.environ.get("PORTAL_DATA", Path(__file__).parent / "data"))
 # ssh takes an IPv6 address without brackets; worker_path() adds them for scp and rsync.
 WORKER = re.sub(r"[\[\]]", "", os.environ.get("SEGMENTATION_WORKER", "worker@rtsegmentator-worker"))
 WORKER_MODE = os.environ.get("WORKER_MODE", "local").lower()
-if WORKER_MODE not in {"local", "ssh", "colab", "auto"}:
-    raise RuntimeError("WORKER_MODE must be 'local', 'ssh', 'colab', or 'auto'")
+if WORKER_MODE not in {"local", "ssh", "colab", "auto", "desktop"}:
+    raise RuntimeError("WORKER_MODE must be 'local', 'ssh', 'colab', 'auto', or 'desktop'")
 REMOTE_GPU_TASKS = {name.strip() for name in os.environ.get("REMOTE_GPU_TASKS", "").split(",") if name.strip()}
+if WORKER_MODE == "desktop": REMOTE_GPU_TASKS = set()
 REMOTE_NV_REASON_CT_COVERAGE_MODE = os.environ.get("RTSEG_NV_REASON_CT_COVERAGE_MODE", "fast")
 REMOTE_BASE = os.environ.get("REMOTE_JOB_ROOT", "/home/worker/jobs")
 REMOTE_PYTHON = os.environ.get("REMOTE_PYTHON", "/opt/rtsegmentator/venv/bin/python")
@@ -154,6 +156,8 @@ metadata_lock = threading.Lock()
 job_workers = {}
 job_workers_lock = threading.Lock()
 watchdog_stop = threading.Event()
+job_stops = {}  # job name -> Event, set to stop a running job
+app_closing = threading.Event()
 
 
 def tracked_job_worker(function):
@@ -168,6 +172,7 @@ def tracked_job_worker(function):
             with job_workers_lock:
                 if job_workers.get(job.name) is current_thread():
                     job_workers.pop(job.name, None)
+            job_stops.pop(job.name, None)
     return tracked
 
 logger = logging.getLogger(__name__)
@@ -178,6 +183,10 @@ app.include_router(targets.router)
 llm = LLMService(BASE)
 app.include_router(llm.router)
 app.include_router(report_router(viewer, llm))
+compute = ComputeService(globals(), BASE) if WORKER_MODE == "desktop" else None
+if compute:
+    app.include_router(compute.router)
+    app.add_exception_handler(ComputeRefused, refused)
 
 FALLBACK_TASKS = ["total", "total_mr", "total_v3", "body", "body_mr", "vertebrae_mr", "lung_vessels", "lung_vessels_LEGACY", "cerebral_bleed", "hip_implant", "coronary_arteries", "coronary_arteries_LEGACY", "pleural_pericard_effusion", "head_glands_cavities", "head_muscles", "headneck_bones_vessels", "headneck_muscles", "liver_vessels", "liver_segments", "liver_segments_mr", "liver_lesions", "liver_lesions_mr", "oculomotor_muscles", "lung_nodules", "kidney_cysts", "breasts", "ventricle_parts", "tissue_types", "tissue_types_mr", "tissue_4_types", "brain_structures", "vertebrae_body", "face", "thigh_shoulder_muscles", "thigh_shoulder_muscles_mr", "appendicular_bones", "appendicular_bones_mr", "aortic_sinuses", "heartchambers_highres", "trunk_cavities", "brain_aneurysm"]
 EXTERNAL_TASKS = {
@@ -903,6 +912,32 @@ def remote_environment():
             f"RTSEG_NV_REASON_CT_COVERAGE_MODE={REMOTE_NV_REASON_CT_COVERAGE_MODE}"]
 
 
+class JobStopped(Exception):
+    """The user cancelled this job."""
+
+
+def job_stop(job):
+    return job_stops.setdefault(job.name, Event())
+
+
+def request_stop(job, reason=""):
+    save_metadata(job, cancel_requested=time.time(), cancel_reason=reason, detail="Cancelling")
+    job_stop(job).set()
+
+
+def check_stop(job):
+    """Leave a cancelled job. A closing desktop app also leaves, and the job continues at the next start."""
+    if app_closing.is_set():
+        save_metadata(job, app_closed=True)
+        raise SystemExit
+    if job_stop(job).is_set():
+        raise JobStopped("Cancelled")
+
+
+def require_compute(models):
+    if compute: compute.require(models)
+
+
 def task_uses_remote(task):
     return WORKER_MODE in {"local", "auto"} and task in REMOTE_GPU_TASKS
 
@@ -1071,6 +1106,7 @@ def run_remote_gpu_task(job, task, index, total):
 
 
 def execute_job_task(job, task, index, total, remote=None):
+    check_stop(job)
     data = metadata(job)
     if task in data.get("completed_models", []) and task_result(job, task).is_file():
         return
@@ -1176,6 +1212,7 @@ def run_monitored_task(job, task, index, total, command, *, environment=None, re
                         break
                     warned = idle  # Publish a warning for one monitor interval before stopping.
                     time.sleep(TASK_MONITOR_SECONDS)
+                    check_stop(job)
                 fields = activity.sample(log, time.time(), None if remote or not pid else process_cpu_times(pid))
                 save_metadata(job, **fields, detail=task_detail(task, index, total, fields))
             finally:
@@ -1236,6 +1273,9 @@ def model_environment():
 
 def run_local_task(job: Path, task: str, index: int, total: int):
     environment = model_environment()
+    if compute:
+        command, settings = compute.local_command(job, task)
+        return run_monitored_task(job, task, index, total, command, environment={**environment, **settings})
     worker_local = WORKER_MODE == "auto"
     runner = REMOTE_RUNNER if worker_local else LOCAL_RUNNER
     python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
@@ -1484,7 +1524,8 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
             [f"{model}: not present in the prediction: {', '.join(absent)}."
              for model, (_, absent) in sorted(notes.items()) if absent])
 
-def finalize_results(job: Path, empty=()):
+def finalize_results(job: Path, empty=(), unfinished=()):
+    """Package the results. unfinished: the models of a cancelled job that did not finish."""
     empty = list(empty)
     clear_staging(job)
     # Only the structure set and its export record go: an empty run's own lesion tables, maps and
@@ -1512,7 +1553,7 @@ def finalize_results(job: Path, empty=()):
     output = job / "output"
     nested = sorted(path for path in output.rglob("*") if path.is_file() and path.parent != output)
     sidecars = sorted(output.glob("*.dcm.orientation.json")) + sorted(output.glob("*.dcm.lesions.json"))
-    declared = [output / name for task in metadata(job).get("models", [])
+    declared = [output / name for task in metadata(job).get("models", []) if task not in unfinished
                 for name in (*prostate_artifact_names(task), *gtrc_artifact_names(task), *biomedparse_artifact_names(task))
                 if (output / name).is_file()]
     artifacts = sorted(path for path in set(results + sidecars + nested + declared) if include(path))
@@ -1532,8 +1573,10 @@ def finalize_results(job: Path, empty=()):
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
+    if unfinished:
+        manifest_notes.append("The job was cancelled before these models finished: " + ", ".join(unfinished))
     manifest = result_manifest.build_manifest(
-        record, members, version=__version__,
+        {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
         structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time())
     with zipfile.ZipFile(job/"rtstruct-results.zip","w",zipfile.ZIP_DEFLATED) as z:
@@ -1545,7 +1588,7 @@ def finalize_results(job: Path, empty=()):
         z.writestr(result_manifest.MANIFEST_NAME, result_manifest.dumps(manifest))
     # Retain the selected input for the viewer until job retention or explicit deletion.
     for name in input_directories(metadata(job)):
-        if name != 'input':
+        if name != 'input' and not unfinished:  # A cancelled job can be retried.
             shutil.rmtree(job / name, ignore_errors=True)
     if not results:
         detail = f"No structures found by {', '.join(empty)}; no RTSTRUCT was created"
@@ -1561,8 +1604,37 @@ def finalize_results(job: Path, empty=()):
         omissions = omissions + [conversion_note.read_text().strip()]
     notes = metadata(job).get("postprocess_notes", []) + omissions
     if notes: detail += "; " + "; ".join(notes)
+    if unfinished:
+        save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
+                      progress=None, no_structures_found=empty, conversion_notes=omissions + absent, partial_results=True)
+        return
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
                   conversion_notes=omissions + absent)
+
+def settle_cancelled(job: Path, remote=None):
+    """End a cancelled job. Finished models stay downloadable, and the input stays for a retry."""
+    data = metadata(job)
+    recorded_empty = data.get("empty_models", [])
+    if WORKER_MODE == "ssh" and remote:
+        finished = [task for task in data.get("completed_models", []) if task not in recorded_empty]
+        try:
+            if finished: recover_remote_results(job, remote, finished=finished)
+            else: remove_worker_job(job, remote)
+        except Exception:
+            save_metadata(job, remote_results_retained=True)
+    completed = [task for task in data.get("completed_models", []) if task in recorded_empty or task_result(job, task).is_file()]
+    unfinished = [task for task in data["models"] if task not in completed]
+    save_metadata(job, completed_models=completed, error=None,
+                  **({"report_status": "cancelled", "report_reason": ""} if REPORT_TASK in unfinished else {}))
+    problem = None
+    try:
+        for task in unfinished: reset_task_output(job, task)
+        if completed:
+            return finalize_results(job, [task for task in recorded_empty if task in completed], unfinished)
+    except Exception as exc:
+        problem = f"The finished results could not be packaged. {exc}"
+    save_metadata(job, status="cancelled", detail=" ".join(filter(None, ("Cancelled.", data.get("cancel_reason")))),
+                  progress=None, stall_warning=False, error=problem)
 
 def manifest_catalog(models) -> dict:
     """Descriptive model fields for the result manifest, from static metadata and the cached catalog.
@@ -1576,7 +1648,7 @@ def validate_postprocess(value: str, models: list[str]) -> list[str]:
     if not value: return []
     if value != "prostate_sbrt_crop": raise HTTPException(400, "Unknown postprocess value")
     if "total" not in models: raise HTTPException(400, "prostate_sbrt_crop postprocessing requires the total model")
-    if WORKER_MODE != "local" or task_uses_remote("total"):
+    if WORKER_MODE not in {"local", "desktop"} or task_uses_remote("total"):
         raise HTTPException(400, "Prostate SBRT postprocessing is available only with local total inference")
     return [value]
 
@@ -2053,11 +2125,15 @@ def process(job: Path):
     # Production callers execute through enqueue_jobs; task execution is unchanged.
     jid=job.name; remote=f"{REMOTE_BASE}/{jid}"
     try:
+        check_stop(job)
         data = metadata(job)
         if data.get('input_roles') and not input_manifest_complete(job, data):
             fail_input_preparation(job)
             return
         tasks_to_run = ordered_tasks(data["models"])
+        if compute:
+            finalize_results(job, compute.run_job(job, tasks_to_run))
+            return
         empty = []
 
         def run_completed_task(task, index, remote=None):
@@ -2071,8 +2147,9 @@ def process(job: Path):
                 if not is_empty_prediction(exc):
                     raise
                 empty.append(task)
-                done = metadata(job).get("completed_models", [])
-                save_metadata(job, completed_models=list(dict.fromkeys([*done, task])))
+                record = metadata(job)
+                save_metadata(job, completed_models=list(dict.fromkeys([*record.get("completed_models", []), task])),
+                              empty_models=list(dict.fromkeys([*record.get("empty_models", []), task])))
                 return False
             return True
 
@@ -2169,6 +2246,9 @@ def process(job: Path):
         recover_remote_results(job, remote, finished=[task for task in tasks_to_run if task not in empty])
         finalize_results(job, empty)
     except Exception as exc:
+        if job_stop(job).is_set():
+            settle_cancelled(job, remote)
+            return
         report_job = REPORT_TASK in metadata(job).get("models", [])
         if WORKER_MODE == "ssh" and report_job:
             try: recover_remote_results(job, remote)
@@ -2194,6 +2274,7 @@ def enabled_external_models():
     return names
 
 def enabled_models_mtime():
+    if compute: return compute.catalog_key()
     try: return ENABLED_MODELS_FILE.stat().st_mtime_ns
     except OSError: return None
 
@@ -2247,6 +2328,9 @@ def tasks():
             refresh_catalog(only_if_missing=True)
         except Exception as exc:
             raise HTTPException(503, "Model catalog is unavailable; retry after the refresh succeeds") from exc
+    elif compute and enabled_models_mtime() != catalog_state["enabled_mtime"]:
+        try: refresh_catalog()  # Quick without a worker preflight, so the page never offers the previous models.
+        except Exception: pass
     elif (time.time() - catalog_state["built"] > CATALOG_TTL_SECONDS
           or enabled_models_mtime() != catalog_state["enabled_mtime"]):
         refresh_catalog_in_background()
@@ -2263,6 +2347,7 @@ def remote_preflight():
 
 
 def apply_model_gates(item, check, enabled):
+    if compute: return  # compute.gate decides for the whole catalog.
     name = item["name"]
     blocked = item.pop("blocked_status", None)
     requires_preflight = item.pop("requires_preflight", False)
@@ -2308,12 +2393,14 @@ def build_catalog():
             cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True,**NO_WINDOW)
         elif WORKER_MODE in {"ssh", "colab"}:
             cp=subprocess.run(remote_command(REMOTE_PYTHON,"-c",code),capture_output=True,text=True,timeout=20,check=True)
+        elif compute:
+            cp=compute.run_python(code)
         else:
             raise RuntimeError("Colab runtimes are provisioned only while processing jobs")
         remote=json.loads(cp.stdout.strip().splitlines()[-1]); licensed=set(remote["licensed"])
         internal={"test","total_highres_test","total_v1","vertebrae_pp","vertebrae_pp_refined"}
         names=[n for n in remote["tasks"] if n not in internal and not n.endswith("_auxiliary")]
-    except Exception: names=FALLBACK_TASKS; licensed=set()
+    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute else (FALLBACK_TASKS,set())
     preflight = {}
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
@@ -2367,6 +2454,7 @@ def build_catalog():
         item={"name":name,"licensed":False,**details}
         apply_model_gates(item, preflight.get(name), enabled)
         catalog.append(item)
+    if compute: compute.gate(catalog)
     for item in catalog:
         nodal = NODAL_MODEL_DETAILS.get(item["name"])
         if nodal:
@@ -2720,6 +2808,7 @@ async def create_session_job(session_id: str, models: list[str]=Form(...), postp
     try: catalog = await asyncio.wait_for(run_in_threadpool(tasks), timeout=4)
     except asyncio.TimeoutError: raise HTTPException(503, "Model catalog is warming; retry")
     validate_job_selection(models, catalog)
+    await run_in_threadpool(require_compute, models)
     return await run_in_threadpool(queue_session_job, session_id,
         {"models":ordered_tasks(models),"report_status":"pending" if REPORT_TASK in models else None, "postprocess":postprocessing}, False)
 
@@ -3130,6 +3219,7 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
         if postprocess and not any(plan[4] for plan in plans):
             # Preserve the precise postprocess contract error.
             validate_postprocess(postprocess, models)
+        for plan in plans: require_compute(plan[1])
         # Check every source before allocating any job directories.
         fresh = {s["key"]: s for s in inspect_upload(stage / "input")["series"]}
         for series, _, companion, _, _, records, role_sources, _ in plans:
@@ -3261,6 +3351,7 @@ def queue_ready_job(job: Path, data: dict):
 def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
     postprocessing = validate_postprocess(postprocess, models)
     items = validate_job_selection(models, tasks())
+    await run_in_threadpool(require_compute, models)
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; out=job/"output"; inp.mkdir(parents=True); out.mkdir()
     total=0; expanded=0; files=visible_files(files)
     try:
@@ -3347,13 +3438,22 @@ def retry_job(jid: str):
     with submission_lock:
         if not re.fullmatch(r"[A-Za-z0-9-]+", jid): raise HTTPException(404)
         job=BASE/jid; data=metadata(job)
-        if data.get("status") != "failed": raise HTTPException(409,"Only failed jobs can be retried")
+        if data.get("status") not in {"failed", "cancelled"}: raise HTTPException(409,"Only failed or cancelled jobs can be retried")
         if not input_manifest_complete(job, data):
             raise HTTPException(409,"The retained input series is unavailable or incomplete; upload it again")
-        try: reset_job_output(job, data)
+        if not data.get("tool"): require_compute(data["models"])
+        settled = []
+        try:
+            if compute and not data.get("tool"): settled = compute.reset_for_retry(job, data)
+            else: reset_job_output(job, data)
         except ValueError as exc: raise HTTPException(409, str(exc)) from exc
+        (job / "rtstruct-results.zip").unlink(missing_ok=True)
+        completed = [task for task in data.get("completed_models", []) if task in settled or task_result(job, task).is_file()]
+        job_stops.pop(jid, None)
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
-                      recovery_count=int(data.get("recovery_count",0)), fallback_reason=None,
+                      completed_models=completed, empty_models=[task for task in data.get("empty_models", []) if task in settled],
+                      cancel_requested=None, cancel_reason="", partial_results=False,
+                      recovery_count=0 if compute else int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
         # Durations and automatic stall retries start again; models with a kept result keep their timing.
         save_metadata(job, stall_events=[], task_timings={name: timing for name, timing in data.get("task_timings", {}).items()
@@ -3366,12 +3466,43 @@ def retry_job(jid: str):
         return {"id":jid,"status":"queued"}
 
 
+@app.post("/api/v1/jobs/{jid}/cancel", status_code=202, tags=["automation"])
+@viewer.serialize_job_mutation
+def cancel_job(jid: str):
+    """Stop a queued or running segmentation job. Finished models are kept."""
+    if not re.fullmatch(r"[A-Za-z0-9-]+", jid): raise HTTPException(404)
+    job = BASE / jid
+    with submission_lock, queue_guard:
+        data = metadata(job)
+        if data.get("status") == "cancelled": return {"id": jid, "status": "cancelled"}
+        if data.get("status") not in ACTIVE_JOB_STATUSES: raise HTTPException(409, "Only queued and running jobs can be cancelled")
+        if data.get("tool"): raise HTTPException(409, "The crop ends on its own within minutes and cannot be cancelled")
+        if data["status"] == "staging": raise HTTPException(409, "The images are still being prepared. Try again in a few seconds")
+        waiting = [entry for entry in pending_jobs if entry[0] == job]
+        if not waiting and WORKER_MODE in {"auto", "colab"}:
+            raise HTTPException(409, "This server hands running jobs to a Google Colab orchestrator that cannot be stopped safely. "
+                                     "Only queued jobs can be cancelled")
+        request_stop(job)
+        for entry in waiting: pending_jobs.remove(entry)
+        if waiting: update_queue_details()
+        elif job_is_live(job, data): return {"id": jid, "status": "cancelling"}
+        else: recover_interrupted_jobs([job])  # Nobody runs it any more.
+    if waiting: settle_cancelled(job)
+    job_stops.pop(jid, None)
+    return {"id": jid, "status": metadata(job)["status"]}
+
+
+def has_results(job, data):
+    return ((data["status"] == "complete" or data["status"] == "cancelled" and bool(data.get("partial_results")))
+            and (job / "rtstruct-results.zip").exists())
+
+
 @app.get("/api/jobs/{jid}/download")
 @app.get("/api/v1/jobs/{jid}/result", tags=["automation"])
 def download(jid: str):
     if not re.fullmatch(r"[A-Za-z0-9-]+", jid): raise HTTPException(404)
     job=BASE/jid; data=metadata(job); result=job/"rtstruct-results.zip"
-    if data["status"]!="complete" or not result.exists(): raise HTTPException(409,"Result is not ready")
+    if not has_results(job, data): raise HTTPException(409,"Result is not ready")
     filename = f"{jid}-prostate-SBRT-crop.zip" if data.get("tool") else f"{jid}-RTSTRUCT.zip"
     return FileResponse(result,filename=filename,media_type="application/zip")
 
@@ -3380,7 +3511,7 @@ def get_result_manifest(jid: str):
     """The result manifest packaged in the job's ZIP (segmentation jobs only)."""
     if not re.fullmatch(r"[A-Za-z0-9-]+", jid): raise HTTPException(404)
     job = BASE / jid; data = metadata(job); result = job / "rtstruct-results.zip"
-    if data["status"] != "complete" or not result.exists(): raise HTTPException(409, "Result is not ready")
+    if not has_results(job, data): raise HTTPException(409, "Result is not ready")
     try:
         with zipfile.ZipFile(result) as archive:
             content = archive.read(result_manifest.MANIFEST_NAME)
@@ -3487,6 +3618,8 @@ def health():
     if WORKER_MODE == "auto":
         worker_ok = answers(["nvidia-smi", "-L"], 10) and answers(colab_command("sessions"), 20)
         detail = f"worker GPU first; Colab {COLAB_GPU} fallback on GPU OOM"
+    if compute:
+        worker_ok, detail = compute.health()
     if WORKER_MODE in {"local", "auto"}:
         free_mb, total_mb = gpu_memory_mb()
     remote_ok = remote_worker_status()[0] if REMOTE_GPU_TASKS and WORKER_MODE != "ssh" else (worker_ok if WORKER_MODE == "ssh" else None)
@@ -3662,6 +3795,11 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     save_metadata(job, status="failed", detail="Remote recovery needs inspection",
                                   error="Could not recover remote results; retained on worker")
                     continue
+            if data.get("cancel_requested") and not is_tool:
+                remote = f"{REMOTE_BASE}/{job.name}"
+                if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
+                settle_cancelled(job, remote)
+                continue
             if not is_tool and (WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker")):
                 remote = f"{REMOTE_BASE}/{job.name}"
                 # Cleanup is best effort: an unreachable worker must not keep the portal from starting.
@@ -3684,7 +3822,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 session = f"rtseg-{job.name[-12:]}"
                 answers(colab_command("stop", "-s", session), 60)
                 shutil.rmtree(job / "colab-stage", ignore_errors=True)
-            data = metadata(job); recovery_count = int(data.get("recovery_count",0)) + 1
+            data = metadata(job); recovery_count = int(data.get("recovery_count",0)) + (not data.get("app_closed"))
             has_input = input_manifest_complete(job, data)
             if not has_input:
                 fail_input_preparation(job)
@@ -3702,7 +3840,9 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                                   recovery_count=recovery_count, interrupted_status=previous_status)
                     continue
                 reason = "worker stopped unexpectedly" if orphaned else "service interruption"
-                save_metadata(job,status="queued",detail=f"Restarting after {reason} ({recovery_count}/3)",
+                detail = ("Continuing after the app was closed" if data.get("app_closed")
+                          else f"Restarting after {reason} ({recovery_count}/3)")
+                save_metadata(job,status="queued",detail=detail,app_closed=False,
                               error=None,progress=0,model_index=0,recovery_count=recovery_count,
                               interrupted_status=previous_status)
                 retry.append(job)
@@ -3773,6 +3913,7 @@ def watchdog_loop():
 @app.on_event("startup")
 def startup():
     targets.recover(BASE)
+    if compute: compute.startup()
     refresh_catalog_in_background()  # Warm the catalog; log and expose any initial failure.
     fail_interrupted_assessments()
     recover_interrupted_jobs()
@@ -3781,7 +3922,17 @@ def startup():
     threading.Thread(target=watchdog_loop,daemon=True).start()
 
 
+def leave_running_job(timeout=TASK_STOP_GRACE_SECONDS + 20):
+    """Stop the local model or release the Colab session before the desktop app ends."""
+    app_closing.set()
+    current = queue_current
+    if current:
+        job_stop(current[0]).set()
+        current[1].join(timeout)
+
+
 @app.on_event("shutdown")
 def stop_watchdog():
     watchdog_stop.set()
+    if compute: leave_running_job()
     targets.shutdown()

@@ -45,7 +45,7 @@ API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
 SUPPORTED_MANIFEST_MAJOR = "1"
-TERMINAL_STATES = {"complete", "failed"}
+TERMINAL_STATES = {"complete", "failed", "cancelled"}
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
 STREAM_BLOCK = 1024 * 1024
@@ -64,7 +64,7 @@ class ClientError(RuntimeError):
 
 
 class JobFailed(ClientError):
-    """A job reached the ``failed`` state."""
+    """A job failed or was cancelled."""
 
 
 class ManifestError(ClientError):
@@ -234,6 +234,10 @@ class RTsegClient:
     def job(self, job_id: str) -> dict:
         return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}")
 
+    def cancel(self, job_id: str) -> dict:
+        """Stop a queued or running job. Models that finished before stay available for download."""
+        return self._request("POST", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/cancel")
+
     def manifest(self, job_id: str) -> dict:
         return self._request("GET", f"{API_PREFIX}/jobs/{checked_job_id(job_id)}/manifest")
 
@@ -330,6 +334,8 @@ class RTsegClient:
             if record.get("status") == "failed":
                 raise JobFailed(f"Job {job_id} failed: {record.get('error') or record.get('detail')}",
                                 payload=record)
+            if record.get("status") == "cancelled":
+                raise JobFailed(f"Job {job_id} was cancelled: {record.get('detail')}", payload=record)
             if deadline is not None and time.monotonic() > deadline:
                 raise ClientError(f"Timed out waiting for job {job_id} (status {record.get('status')!r})")
             self.sleep(poll)
@@ -706,7 +712,8 @@ def _command_submit(args) -> int:
         except (ClientError, OSError, ValueError, zipfile.BadZipFile) as exc:
             # Report every job of the batch; one failure does not hide the others.
             failed = True
-            entry.update(status=entry.get("status") or "failed", error=str(exc))
+            stopped = exc.payload.get("status") if isinstance(exc, JobFailed) else None
+            entry.update(status=entry.get("status") or stopped or "failed", error=str(exc))
         print(file=stderr)
         results.append(entry)
     _print({"batch_id": batch.get("batch_id"), "jobs": results})
@@ -750,6 +757,8 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--job-timeout", type=float, default=None, help="Seconds to wait for each job")
     status = commands.add_parser("status", help="Show one job")
     status.add_argument("job_id")
+    cancel = commands.add_parser("cancel", help="Cancel a queued or running job")
+    cancel.add_argument("job_id")
     download = commands.add_parser("download", help="Download and verify a completed job's result")
     download.add_argument("job_id")
     download.add_argument("--out", default=".", help="Destination directory")
@@ -817,6 +826,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "status":
             _print(_client(args).job(args.job_id))
+            return 0
+        if args.command == "cancel":
+            _print(_client(args).cancel(args.job_id))
             return 0
         if args.command == "submit":
             return _command_submit(args)

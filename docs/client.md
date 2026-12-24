@@ -14,6 +14,7 @@ python rtseg_client.py models --enabled
 python rtseg_client.py submit ./patient01 --model total --model lung_nodules \
     --modality CT --out ./results
 python rtseg_client.py status JOB_ID
+python rtseg_client.py cancel JOB_ID
 python rtseg_client.py download JOB_ID --out ./results --extract
 python rtseg_client.py verify ./results/JOB_ID.zip
 ```
@@ -24,6 +25,9 @@ series. Select series with `--modality` (CT, MR or PT) or `--series-uid`; series
 portal marks unavailable are never selected. With `--out`, the client waits for each
 job, downloads its ZIP and verifies it against the packaged manifest. The output is a
 JSON summary with each job's models, outcomes and ROI counts.
+
+`cancel` stops a queued or running job. Models that finished before stay available for
+`download`. In Python, `client.cancel(job_id)` does the same.
 
 Prompted models take `--prompt-json`, multi-sequence MRI models take `--roles`, and
 the prostate SBRT crop takes `--postprocess prostate_sbrt_crop`; the formats are the

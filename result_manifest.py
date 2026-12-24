@@ -158,6 +158,11 @@ def build_manifest(job: Mapping, members: Iterable[tuple[str, bytes | Path]], *,
         present = [path for path in names if path.startswith(f"{name}{RTSTRUCT_SUFFIX}.")]
         if present:
             entry["sidecars"] = present
+        place = (job.get("task_backends") or {}).get(name)
+        if place:
+            entry["execution_backend"] = place
+        if name in (job.get("unfinished_models") or ()):
+            entry["finished"] = False
         models.append(entry)
     # An RTSTRUCT whose task is not in the job record is still a packaged output;
     # it is described rather than hidden, and marked as not requested.

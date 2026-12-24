@@ -152,7 +152,7 @@ Open a job from Jobs to follow its progress. A completed job shows the selected 
 
 Overlay controls group ROIs by model. Search, show/hide all, opacity and outline/filled display affect the preview only. “Jump to” selects an acquired slice in the middle of that ROI's available slices. Structures shows approximate volumes only when the report supplies them. The report retains coverage, withheld/partial findings and flags; Open full report includes the original provenance and raw output. The Markdown download is generated from report JSON; the original Markdown is in the result ZIP.
 
-Delete job asks for confirmation and removes the job's images, results and logs. It is disabled while a job is active; it cannot cancel inference. Missing retained images or unsupported geometry can prevent viewing while downloads remain available. The standalone prostate SBRT crop is under More tools. Local UI checks and synthetic previews do not establish clinical readiness.
+Delete job asks for confirmation and removes the job's images, results and logs. It is disabled while a job is active. Cancel job stops a queued or running job and keeps the models that finished; [the API reference](API.md#cancel-and-retry) lists what cannot be cancelled. Missing retained images or unsupported geometry can prevent viewing while downloads remain available. The standalone prostate SBRT crop is under More tools. Local UI checks and synthetic previews do not establish clinical readiness.
 
 ## NPC nodal CTV technical audit
 

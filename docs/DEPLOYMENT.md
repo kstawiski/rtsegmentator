@@ -59,7 +59,7 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 
 | Variable | Behavior |
 |---|---|
-| `WORKER_MODE` | Public default `local`; also accepts `ssh`, `colab`, `auto` |
+| `WORKER_MODE` | Public default `local`; also accepts `ssh`, `colab`, `auto`. The desktop app sets `desktop`, which is not meant for servers |
 | `PORTAL_DATA` | Job/upload root; default `data` beside `app.py`, container `/data` |
 | `PORTAL_BIND` | Host address on which `compose.yaml` publishes port 8080; default `127.0.0.1` |
 | `FORWARDED_ALLOW_IPS` | Addresses of proxies whose forwarded headers the portal accepts; default `127.0.0.1`. See [TLS proxy](#tls-proxy) |

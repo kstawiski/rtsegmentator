@@ -76,7 +76,7 @@ WORKER_MODE=local .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8080
 
 Build the documentation website with `pip install -r requirements-docs.txt` and `mkdocs build --strict`. Regenerate the model catalog page with `python scripts/build_model_docs.py`; a test fails when it is stale.
 
-Run the browser UI regression checks with `python3 tests/ui_browser_server.py`, open `http://127.0.0.1:18743/__qa`, and choose **Run checks**. The harness serves synthetic API responses and checks the real UI at 1024, 1280 and 1440 pixels. It does not run models. Run it in a foreground tab or a headless browser: background tabs pause the ResizeObserver that reserves space for the selection tray, so the tray checks fail there.
+Run the browser UI regression checks with `python3 tests/ui_browser_server.py`, open `http://127.0.0.1:18743/__qa`, and choose **Run checks**. The harness serves synthetic API responses and checks the real UI at 1024, 1280 and 1440 pixels. It does not run models. Add `?desktop` to the address for the checks of the desktop app. Run it in a foreground tab or a headless browser: background tabs pause the ResizeObserver that reserves space for the selection tray, so the tray checks fail there.
 
 CPU tests use synthetic images. Inference needs the separate model/runtime bundle and compatible GPU software. Colab and automatic fallback code are retained for compatibility; the documented deployment examples use local or SSH workers.
 

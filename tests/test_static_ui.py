@@ -48,9 +48,9 @@ def test_home_and_static_assets_are_served_from_any_working_directory(tmp_path, 
         assert 'id="catalogPicker" aria-label="All compatible models"' in page.text
         parser = PageParser()
         parser.feed(page.text)
-        assert set(parser.assets) == {"/static/app.js", "/static/report-draft.js", "/static/viewer.js", "/static/app.css"}
+        assert set(parser.assets) == {"/static/app.js", "/static/compute.js", "/static/report-draft.js", "/static/viewer.js", "/static/app.css"}
         for name, content_type in [("app.js", "javascript"), ("viewer.js", "javascript"),
-                                   ("report-draft.js", "javascript"), ("app.css", "text/css"),
+                                   ("report-draft.js", "javascript"), ("compute.js", "javascript"), ("app.css", "text/css"),
                                    ("ui-catalog.json", "application/json")]:
             response = client.get("/static/" + name)
             assert response.status_code == 200
@@ -129,10 +129,11 @@ def test_javascript_contract_checks():
     node = shutil.which("node")
     if not node:
         pytest.skip("Node is unavailable")
-    for source in ("static/app.js", "static/report-draft.js", "static/viewer.js", "tests/ui_fixture.js", "tests/ui_browser_checks.js"):
+    for source in ("static/app.js", "static/report-draft.js", "static/compute.js", "static/viewer.js", "tests/ui_fixture.js",
+                   "tests/ui_browser_checks.js", "tests/ui_desktop_fixture.js", "tests/ui_desktop_browser_checks.js"):
         check = subprocess.run([node, "--check", source], cwd=ROOT, capture_output=True, text=True)
         assert check.returncode == 0, check.stdout + check.stderr
-    result = subprocess.run([node, "--test", "tests/test_ui_logic.cjs"], cwd=ROOT,
+    result = subprocess.run([node, "--test", "tests/test_ui_logic.cjs", "tests/test_compute_ui.cjs"], cwd=ROOT,
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
 

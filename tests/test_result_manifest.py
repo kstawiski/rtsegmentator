@@ -281,6 +281,32 @@ def test_job_creation_is_not_replayed_after_an_ambiguous_failure(monkeypatch):
     assert calls == ["POST"]
 
 
+def test_client_cancels_a_job_and_stops_waiting_for_it(monkeypatch, tmp_path, capsys):
+    record = {"id": "job-1", "status": "processing"}
+    sent = []
+
+    def answer(self, method, path, **options):
+        sent.append((method, path))
+        if path.endswith("/cancel"): record.update(status="cancelled", detail="Cancelled.")
+        return record
+    monkeypatch.setattr(rtseg_client.RTsegClient, "_request", answer)
+    assert rtseg_client.main(["--url", "http://portal.test", "cancel", "job-1"]) == 0
+    assert sent == [("POST", "/api/v1/jobs/job-1/cancel")]
+    client = rtseg_client.RTsegClient("http://portal.test", sleep=lambda _: pytest.fail("a cancelled job never changes"))
+    with pytest.raises(rtseg_client.JobFailed, match="was cancelled") as error:
+        client.wait("job-1")
+    assert error.value.payload["status"] == "cancelled"
+    # The summary of a batch tells a cancelled job from a failed one.
+    source = tmp_path / "image.dcm"
+    source.write_bytes(b"x")
+    for name, value in {"upload_files": "session", "models": [], "submit": {"jobs": [{"id": "job-1"}]},
+                        "assess": {"upload_id": "u", "series": [{"key": "a", "series_uid": "1", "modality": "CT"}]}}.items():
+        monkeypatch.setattr(client.__class__, name, lambda *_, _value=value, **__: _value)
+    capsys.readouterr()
+    assert rtseg_client.main(["--url", "http://portal.test", "submit", str(source), "--model", "total", "--modality", "CT", "--wait"]) == 1
+    assert json.loads(capsys.readouterr().out)["jobs"][0]["status"] == "cancelled"
+
+
 def test_download_streams_to_disk_atomically(monkeypatch, tmp_path):
     payload = b"z" * (3 * rtseg_client.STREAM_BLOCK + 17)
     client = rtseg_client.RTsegClient("http://portal.test")

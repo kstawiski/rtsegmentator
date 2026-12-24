@@ -1,0 +1,692 @@
+"""The desktop app chooses between this computer and Google Colab. Both backends are fakes of their contract."""
+import importlib.util
+import json
+import sys
+import threading
+import time
+import types
+import zipfile
+from pathlib import Path
+
+import jsonschema
+import pytest
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).parents[1]
+RUNNER = '''
+import pathlib, sys, time
+job, task = pathlib.Path(sys.argv[1]), sys.argv[2]
+script = (job.parent.parent / "script.txt")
+action = dict(line.split("=", 1) for line in script.read_text().splitlines()).get(task, "done") if script.exists() else "done"
+print("running", task, flush=True)
+if action == "slow":
+    (job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(b"partial")
+    time.sleep(60)
+if action == "empty": sys.exit("empty prediction: no RTSTRUCT created")
+if action == "oom": sys.exit("torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB")
+if action == "broken": sys.exit("ValueError: synthetic defect")
+(job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(task.encode())
+'''
+
+
+class Runtime:
+    def __init__(self, root, app_root, uv=None):
+        self.root, self.app_root = root, app_root
+        self.state, self.capable, self.reason, self.calls = "ready", True, "", []
+
+    def hardware(self):
+        return {"os": "Linux", "arch": "x86_64", "ram_gb": 32, "disk_free_gb": 200, "device": "gpu",
+                "gpu": {"kind": "cuda", "name": "Synthetic GPU", "memory_mb": 12288},
+                "capable": self.capable, "reason": self.reason}
+
+    def status(self):
+        return {"state": self.state, "detail": "", "progress": None, "device": "gpu", "size_bytes": None, "error": None}
+
+    def install(self, device=None):
+        if self.state == "installing":
+            raise sys.modules["local_runtime"].RuntimeBusy("The setup is already running.")
+        self.calls.append(("install", device))
+        self.state = "installing"
+
+    def cancel(self): self.state = "absent"
+    def remove(self): self.state = "absent"
+    def python(self): return Path(sys.executable) if self.state == "ready" else None
+    def environment(self): return {"RTSEG_DEVICE": "gpu"}
+
+
+class ColabError(RuntimeError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+class Account:
+    def __init__(self, root):
+        self.root, self.connected = root, False
+
+    def status(self):
+        return {"connected": self.connected, "email": "user@example.org" if self.connected else None, "detail": ""}
+
+    def begin_sign_in(self): return {"url": "https://accounts.google.com/o/oauth2/auth?synthetic"}
+
+    def finish_sign_in(self, code):
+        if code != "good": raise ColabError("not_signed_in", "This code is wrong or has expired. Start the sign-in again.")
+        self.connected = True
+        return self.status()
+
+    def sign_out(self): self.connected = False
+    def usage(self): return {"balance": 12.5}
+
+
+class Colab:
+    """Runs a script of outcomes and records what the portal asked for."""
+    def __init__(self):
+        self.runs, self.released, self.outcomes, self.before = [], [], {}, None
+        self.supported = lambda task: task in {"total", "body", "lung_vessels"}
+
+    def run_tasks(self, job, tasks, *, account, app_root, gpu, report, on_result, stop):
+        self.runs.append((job.name, list(tasks), gpu))
+        report("Uploading the images", 10, status="transferring", total_bytes=100, transferred_bytes=10)
+        if self.before: self.before(job, stop)
+        if stop.is_set(): raise ColabError("cancelled", "The session was stopped.")
+        for task in tasks:
+            report(f"Running {task}", None, current_task=task, models=["never"], status="complete")
+            outcome = self.outcomes.get(task, "done")
+            if isinstance(outcome, BaseException): raise outcome
+            if outcome == "silent": continue
+            if outcome == "done": (job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(b"colab " + task.encode())
+            on_result(task, outcome, "synthetic message" if outcome == "failed" else "")
+
+
+@pytest.fixture
+def colab(monkeypatch):
+    fake = Colab()
+    module = types.ModuleType("colab_backend")
+    module.ColabError, module.ColabAccount = ColabError, Account
+    module.run_tasks = fake.run_tasks
+    module.release_stale = lambda account: fake.released.append(account) or 0
+    module.supported_tasks = lambda: fake.supported
+    runtime = types.ModuleType("local_runtime")
+    runtime.LocalRuntime, runtime.RuntimeBusy = Runtime, type("RuntimeBusy", (RuntimeError,), {})
+    monkeypatch.setitem(sys.modules, "colab_backend", module)
+    monkeypatch.setitem(sys.modules, "local_runtime", runtime)
+    return fake
+
+
+@pytest.fixture
+def start(tmp_path, monkeypatch, colab):
+    """Load the portal as the desktop app does. A second call is a restart with the same data."""
+    app_root = tmp_path / "app"
+    app_root.mkdir()
+    (app_root / "run_task.py").write_text(RUNNER)
+    monkeypatch.setenv("PORTAL_DATA", str(tmp_path / "jobs"))
+    monkeypatch.setenv("PORTAL_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.setenv("RTSEG_APP_ROOT", str(app_root))
+    monkeypatch.setenv("WORKER_MODE", "desktop")
+    def load():
+        spec = importlib.util.spec_from_file_location("desktop_portal", ROOT / "app.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.TASK_MONITOR_SECONDS = .02
+        return module
+    return load
+
+
+@pytest.fixture
+def desktop(start):
+    return start()
+
+
+@pytest.fixture
+def client(desktop):
+    return TestClient(desktop.app)
+
+
+def connect(portal):
+    portal.compute.account.connected = True
+    portal.compute.save(colab_consent={"version": 1, "accepted_at": "2000-01-01T00:00:00+00:00"})
+
+
+def script(portal, **actions):
+    (portal.BASE.parent / "script.txt").write_text("\n".join(f"{k}={v}" for k, v in actions.items()))
+
+
+def submit(client, synthetic_ct, *models, **extra):
+    return client.post("/api/v1/jobs", data={"models": models, **extra},
+                       files=[("files", (p.name, p.read_bytes())) for p in sorted(synthetic_ct.iterdir())])
+
+
+def wait_for(portal, jid, *states, timeout=20):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        data = portal.metadata(portal.BASE / jid)
+        if data["status"] in (states or ("complete", "failed", "cancelled")): return data
+        time.sleep(.02)
+    raise AssertionError(data)
+
+
+def run(portal, client, synthetic_ct, *models, **extra):
+    response = submit(client, synthetic_ct, *models, **extra)
+    assert response.status_code == 202, response.text
+    return wait_for(portal, response.json()["id"])
+
+
+def manifest_of(client, jid):
+    manifest = client.get(f"/api/v1/jobs/{jid}/manifest").json()
+    jsonschema.validate(manifest, json.loads((ROOT / "schemas/result-manifest-1.0.schema.json").read_text()))
+    return {model["name"]: model for model in manifest["models"]}, manifest
+
+
+# Choice ---------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("backend,state,capable,connected,expected", [
+    ("auto", "ready", True, True, "local"), ("auto", "ready", True, False, "local"),
+    ("auto", "ready", False, True, "colab"), ("auto", "absent", True, True, "colab"),
+    ("auto", "installing", True, True, "colab"), ("auto", "outdated", True, True, "colab"),
+    ("auto", "absent", True, False, None), ("auto", "ready", False, False, None),
+    ("local", "ready", True, True, "local"), ("local", "ready", False, True, "local"),
+    ("local", "failed", True, True, None), ("colab", "ready", True, True, "colab"), ("colab", "ready", True, False, None),
+])
+def test_effective_backend(desktop, backend, state, capable, connected, expected):
+    desktop.compute.save(backend=backend)
+    desktop.compute.runtime.state, desktop.compute.runtime.capable = state, capable
+    desktop.compute.runtime.reason = "" if capable else "This computer has no suitable graphics card."
+    if connected: connect(desktop)
+    effective = desktop.compute.effective()
+    assert effective["backend"] == expected
+    assert expected or effective["text"].endswith(("Google Colab.", "this computer.", "try it anyway."))
+    if not capable and expected != "local": assert "no suitable graphics card" in effective["text"]
+    if (backend, state, expected) == ("auto", "ready", None): assert "choose this computer to try it anyway" in effective["text"]
+
+
+def test_consent_is_required_besides_the_account(desktop):
+    desktop.compute.save(backend="colab")
+    desktop.compute.account.connected = True
+    assert "not accepted the conditions" in desktop.compute.effective()["text"]
+    desktop.compute.save(colab_consent={"version": 0, "accepted_at": "2000-01-01T00:00:00+00:00"})
+    assert desktop.compute.effective()["backend"] is None  # an older text was accepted
+
+
+def test_a_job_is_refused_before_its_files_are_stored(desktop, client, synthetic_ct):
+    desktop.compute.runtime.state = "absent"
+    response = submit(client, synthetic_ct, "total")
+    assert response.status_code == 409
+    assert response.json()["code"] == "compute" and response.json()["link"] == "/#compute"
+    assert "not set up" in response.json()["detail"] and "Compute page" in response.json()["detail"]
+    assert not [p for p in desktop.BASE.iterdir() if (p / "job.json").exists()]
+
+
+def test_an_assessed_upload_survives_a_refusal(desktop, client, synthetic_ct):
+    upload = client.post("/api/uploads", files=[("files", (p.name, p.read_bytes())) for p in synthetic_ct.iterdir()]).json()
+    form = {"series_keys": upload["series"][0]["key"], "models": "total"}
+    desktop.compute.runtime.state = "absent"
+    assert client.post(f"/api/v1/uploads/{upload['upload_id']}/jobs", data=form).status_code == 409
+    desktop.compute.runtime.state = "ready"
+    response = client.post(f"/api/v1/uploads/{upload['upload_id']}/jobs", data=form)
+    assert response.status_code == 202
+    assert wait_for(desktop, response.json()["ids"][0])["status"] == "complete"
+
+
+# Jobs -----------------------------------------------------------------------------------------------
+
+def test_local_job_records_where_each_model_ran(desktop, client, synthetic_ct, colab):
+    script(desktop, body="empty")
+    data = run(desktop, client, synthetic_ct, "total", "body")
+    assert data["status"] == "complete" and data["execution_backend"] == "local"
+    assert data["task_backends"] == {"total": "local", "body": "local"} and data["no_structures_found"] == ["body"]
+    models, _ = manifest_of(client, data["id"])
+    assert {name: model["execution_backend"] for name, model in models.items()} == {"total": "local", "body": "local"}
+    assert models["body"]["outcome"] == "no_structures_found" and not colab.runs
+
+
+def test_colab_runs_all_models_in_one_session(desktop, client, synthetic_ct, colab):
+    desktop.compute.runtime.state = "absent"
+    connect(desktop)
+    desktop.compute.save(gpu="L4")
+    colab.outcomes = {"body": "empty"}
+    data = run(desktop, client, synthetic_ct, "total", "body", "lung_vessels")
+    assert colab.runs == [(data["id"], ["total", "body", "lung_vessels"], "L4")]
+    assert data["status"] == "complete" and data["execution_backend"] == "colab"
+    assert data["models"] == ["total", "body", "lung_vessels"]  # a progress report cannot change the job
+    assert data["no_structures_found"] == ["body"] and data["task_timings"]["total"]["status"] == "done"
+    models, _ = manifest_of(client, data["id"])
+    assert {model["execution_backend"] for model in models.values()} == {"colab"}
+
+
+def test_one_failed_colab_model_keeps_the_others_for_the_retry(desktop, client, synthetic_ct, colab):
+    desktop.compute.save(backend="colab")
+    connect(desktop)
+    colab.outcomes = {"body": "failed", "lung_vessels": "silent"}
+    data = run(desktop, client, synthetic_ct, "total", "body", "lung_vessels")
+    assert data["status"] == "failed" and data["completed_models"] == ["total"]
+    assert "body failed on Google Colab. synthetic message" in data["error"]
+    assert "lung_vessels failed on Google Colab. Google Colab returned no result." in data["error"]
+    colab.outcomes = {"body": "empty"}
+    assert client.post(f"/api/v1/jobs/{data['id']}/retry").status_code == 202
+    data = wait_for(desktop, data["id"])
+    assert data["status"] == "complete" and data["no_structures_found"] == ["body"]
+    assert colab.runs[1][1] == ["body", "lung_vessels"]
+
+
+def test_out_of_memory_moves_the_remaining_models_to_colab(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    script(desktop, body="oom")
+    data = run(desktop, client, synthetic_ct, "total", "body", "lung_vessels")
+    assert data["status"] == "complete" and colab.runs[0][1] == ["body", "lung_vessels"]
+    assert data["task_backends"] == {"total": "local", "body": "colab", "lung_vessels": "colab"}
+    assert "ran out of memory during body" in data["compute_note"] and data["compute_note"] in data["detail"]
+    assert data["compute_note"] in manifest_of(client, data["id"])[1]["notes"]
+
+
+@pytest.mark.parametrize("setting,connected,expected", [
+    ("auto", False, "Google Colab is not connected"), ("local", True, "this computer only")])
+def test_out_of_memory_stays_local_without_permission_for_colab(desktop, client, synthetic_ct, colab, setting, connected, expected):
+    if connected: connect(desktop)
+    desktop.compute.save(backend=setting)
+    script(desktop, body="oom")
+    data = run(desktop, client, synthetic_ct, "total", "body")
+    assert data["status"] == "failed" and not colab.runs
+    assert "ran out of memory during body" in data["error"] and expected in data["error"]
+    assert data["completed_models"] == ["total"]
+
+
+def test_other_local_errors_do_not_reach_colab(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    script(desktop, total="broken")
+    data = run(desktop, client, synthetic_ct, "total")
+    assert data["status"] == "failed" and "synthetic defect" in data["error"] and not colab.runs
+
+
+@pytest.mark.parametrize("message", ["RuntimeError: MPS backend out of memory (MPS allocated: 18 GB)",
+    "RuntimeError: [enforce fail] DefaultCPUAllocator: can't allocate memory: you tried to allocate 9 bytes",
+    "RuntimeError: DefaultCPUAllocator: not enough memory: you tried to allocate 9 bytes.", "Traceback\nMemoryError"])
+def test_memory_errors_of_other_devices(desktop, message):
+    assert desktop.compute.out_of_memory(RuntimeError(message))
+    assert not desktop.compute.out_of_memory(RuntimeError("the memory layout is not supported"))
+
+
+def test_retry_runs_only_missing_local_models(desktop, client, synthetic_ct):
+    script(desktop, total="empty", body="broken")
+    data = run(desktop, client, synthetic_ct, "total", "lung_vessels", "body")
+    assert data["status"] == "failed" and data["completed_models"] == ["total", "lung_vessels"]
+    logs = {name: (desktop.BASE / data["id"] / f"{name}.log").stat().st_mtime_ns for name in ("total", "lung_vessels")}
+    script(desktop)
+    assert client.post(f"/api/v1/jobs/{data['id']}/retry").status_code == 202
+    data = wait_for(desktop, data["id"])
+    assert data["status"] == "complete" and data["no_structures_found"] == ["total"]
+    assert logs == {name: (desktop.BASE / data["id"] / f"{name}.log").stat().st_mtime_ns for name in logs}
+
+
+def test_prostate_crop_option_works_for_both_backends(desktop, client, synthetic_ct, colab, monkeypatch):
+    cropped = []
+    monkeypatch.setattr(desktop, "postprocess_prostate_crop", lambda job: cropped.append(job.name))
+    data = run(desktop, client, synthetic_ct, "total", postprocess="prostate_sbrt_crop")
+    connect(desktop)
+    desktop.compute.save(backend="colab")
+    other = run(desktop, client, synthetic_ct, "total", postprocess="prostate_sbrt_crop")
+    assert cropped == [data["id"], other["id"]] and other["status"] == "complete"
+
+
+# Cancel ---------------------------------------------------------------------------------------------
+
+def test_cancel_stops_a_local_model_and_keeps_finished_results(desktop, client, synthetic_ct):
+    script(desktop, body="slow")
+    jid = submit(client, synthetic_ct, "total", "body").json()["id"]
+    deadline = time.monotonic() + 20
+    while not (desktop.BASE / jid / "output/body_RTSTRUCT.dcm").exists():
+        assert time.monotonic() < deadline
+        time.sleep(.02)
+    pid = desktop.metadata(desktop.BASE / jid)["task_pid"]
+    assert client.post(f"/api/v1/jobs/{jid}/cancel").json() == {"id": jid, "status": "cancelling"}
+    data = wait_for(desktop, jid)
+    assert data["status"] == "cancelled" and data["error"] is None and not desktop.process_tree(pid)
+    assert "Cancelled before body finished" in data["detail"]
+    models, manifest = manifest_of(client, jid)
+    assert models["total"]["outcome"] == "rtstruct" and models["body"]["outcome"] == "no_rtstruct"
+    assert models["body"]["finished"] is False and "finished" not in models["total"]
+    assert any("cancelled before these models finished: body" in note for note in manifest["notes"])
+    result = desktop.BASE / jid / "rtstruct-results.zip"
+    assert client.get(f"/api/v1/jobs/{jid}/result").status_code == 200
+    assert not [name for name in zipfile.ZipFile(result).namelist() if name.startswith("body")]
+    assert client.post(f"/api/v1/jobs/{jid}/cancel").json()["status"] == "cancelled"
+    script(desktop)
+    assert client.post(f"/api/v1/jobs/{jid}/retry").status_code == 202
+    data = wait_for(desktop, jid)
+    assert data["status"] == "complete" and not data["partial_results"] and not data["cancel_requested"]
+    assert (desktop.BASE / jid / "body.log").read_text().count("running") == 1
+
+
+def test_cancel_releases_colab_and_the_next_job_runs(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    desktop.compute.save(backend="colab")
+    uploading = threading.Event()
+    def before(job, stop):
+        uploading.set()
+        assert stop.wait(20)
+    colab.before = before
+    jid, second = (submit(client, synthetic_ct, "total").json()["id"] for _ in range(2))
+    assert uploading.wait(20)
+    colab.before = None
+    assert client.post(f"/api/v1/jobs/{jid}/cancel").status_code == 202
+    data = wait_for(desktop, jid)
+    assert data["status"] == "cancelled" and not data.get("partial_results")
+    assert client.get(f"/api/v1/jobs/{jid}/result").status_code == 409
+    assert wait_for(desktop, second)["status"] == "complete"
+
+
+def test_cancelled_queued_job_never_starts(desktop, client, synthetic_ct, colab):
+    script(desktop, total="slow")
+    running = submit(client, synthetic_ct, "total").json()["id"]
+    waiting, last = (submit(client, synthetic_ct, "body").json()["id"] for _ in range(2))
+    wait_for(desktop, running, "processing")
+    assert desktop.metadata(desktop.BASE / last)["detail"] == "Queued behind 2 earlier jobs"
+    assert client.post(f"/api/v1/jobs/{waiting}/cancel").json() == {"id": waiting, "status": "cancelled"}
+    assert desktop.metadata(desktop.BASE / last)["detail"] == "Queued behind 1 earlier job"
+    assert client.post(f"/api/v1/jobs/{running}/cancel").json()["status"] == "cancelling"
+    assert wait_for(desktop, last)["status"] == "complete"
+    desktop.watchdog_once(now=time.time() + 10 * desktop.RTSEG_STALL_SECONDS)
+    desktop.recover_interrupted_jobs()
+    assert desktop.metadata(desktop.BASE / waiting)["status"] == "cancelled"
+    assert desktop.metadata(desktop.BASE / running)["status"] == "cancelled"
+    assert not (desktop.BASE / waiting / "body.log").exists()
+    assert client.post(f"/api/v1/jobs/{last}/cancel").status_code == 409
+
+
+def test_withdrawn_consent_stops_the_upload(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    desktop.compute.save(backend="colab")
+    uploading = threading.Event()
+    colab.before = lambda job, stop: (uploading.set(), stop.wait(20))
+    jid = submit(client, synthetic_ct, "total").json()["id"]
+    assert uploading.wait(20)
+    assert client.post("/api/v1/compute/colab/sign-out").status_code == 409
+    assert client.post("/api/v1/compute/colab/consent", json={"accepted": False}).json()["consent"]["accepted"] is False
+    data = wait_for(desktop, jid)
+    assert data["status"] == "cancelled" and "withdrew the consent" in data["detail"]
+
+
+def test_nothing_is_uploaded_after_the_consent_ended_in_the_queue(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    desktop.compute.save(backend="colab")
+    choose = desktop.compute.choose
+    def withdraw_after_the_choice(tasks=()):
+        result = choose(tasks)
+        if threading.current_thread() is desktop.queue_thread: desktop.compute.save(colab_consent=None)
+        return result
+    desktop.compute.choose = withdraw_after_the_choice
+    data = run(desktop, client, synthetic_ct, "total")
+    assert data["status"] == "failed" and "not accepted the conditions" in data["error"] and not colab.runs
+
+
+# Restart --------------------------------------------------------------------------------------------
+
+def interrupted(portal, client, synthetic_ct, colab):
+    """A job that died on Colab after its first two models."""
+    connect(portal)
+    portal.compute.save(backend="colab")
+    colab.outcomes = {"body": "empty", "lung_vessels": SystemExit()}
+    jid = submit(client, synthetic_ct, "total", "body", "lung_vessels").json()["id"]
+    deadline = time.monotonic() + 20
+    while portal.queue_thread.is_alive() and time.monotonic() < deadline: time.sleep(.02)
+    assert portal.metadata(portal.BASE / jid)["status"] == "processing"
+    colab.outcomes = {}
+    return jid
+
+
+def test_restart_releases_old_sessions_and_runs_only_missing_models(start, synthetic_ct, colab):
+    first = start()
+    jid = interrupted(first, TestClient(first.app), synthetic_ct, colab)
+    second = start()
+    second.compute.account.connected = True
+    with TestClient(second.app) as client:
+        data = wait_for(second, jid)
+        assert data["status"] == "complete" and data["recovery_count"] == 1
+        assert colab.runs[-1][1] == ["lung_vessels"] and len(colab.released) >= 1
+        assert data["no_structures_found"] == ["body"]
+        assert manifest_of(client, jid)[0]["total"]["outcome"] == "rtstruct"
+
+
+def test_restart_does_not_revive_a_cancelled_job(start, synthetic_ct, colab):
+    first = start()
+    jid = interrupted(first, TestClient(first.app), synthetic_ct, colab)
+    first.save_metadata(first.BASE / jid, cancel_requested=time.time())
+    second = start()
+    second.recover_interrupted_jobs()
+    data = second.metadata(second.BASE / jid)
+    assert data["status"] == "cancelled" and data["partial_results"] and len(colab.runs) == 1
+
+
+def test_after_out_of_memory_a_restart_stays_on_colab(start, synthetic_ct, colab):
+    first = start()
+    jid = interrupted(first, TestClient(first.app), synthetic_ct, colab)
+    first.compute.save(backend="auto")
+    first.save_metadata(first.BASE / jid, fallback_reason="gpu_oom", compute_note="Moved to Google Colab.")
+    second = start()
+    second.compute.account.connected = True
+    second.recover_interrupted_jobs()
+    data = wait_for(second, jid)
+    assert data["task_backends"]["lung_vessels"] == "colab" and "Moved to Google Colab." in data["detail"]
+
+
+@pytest.mark.parametrize("backend", ["local", "colab"])
+def test_closing_the_app_pauses_the_job(start, synthetic_ct, colab, backend):
+    first = start()
+    client = TestClient(first.app)
+    connect(first)
+    first.compute.save(backend=backend)
+    script(first, body="slow")
+    reached = threading.Event()
+    def upload(job, stop):
+        reached.set()
+        stop.wait(20)
+    colab.before = upload
+    jid, waiting = (submit(client, synthetic_ct, *models).json()["id"] for models in (("total", "body"), ("total",)))
+    if backend == "colab": assert reached.wait(20)
+    else: wait_for(first, jid, "processing"); time.sleep(.3)
+    first.leave_running_job()
+    assert not first.queue_thread.is_alive()
+    data = first.metadata(first.BASE / jid)
+    assert data["status"] in first.ACTIVE_JOB_STATUSES and data["app_closed"]
+    assert first.metadata(first.BASE / waiting)["status"] == "queued"
+    colab.before = None
+    script(first)
+    second = start()
+    second.compute.account.connected = True
+    second.recover_interrupted_jobs()
+    assert wait_for(second, waiting)["status"] == "complete"
+    data = second.metadata(second.BASE / jid)
+    assert data["status"] == "complete" and data["recovery_count"] == 0
+
+
+# Catalogue and routes -------------------------------------------------------------------------------
+
+def test_catalogue_follows_the_backend(desktop, client):
+    def models(): return {item["name"]: item for item in client.get("/api/v1/models").json()["tasks"]}
+    desktop.compute.runtime.state = "absent"
+    catalog = models()  # nothing is set up: the built-in list
+    assert catalog["total"]["enabled"] and catalog["vertebrae_body"]["enabled"]
+    assert catalog["face"]["status"] == "license_key_required" and not catalog["face"]["enabled"]
+    assert catalog["teeth"]["enabled"] and catalog["teeth"]["structure_kind"] == "fixed"
+    assert {name for name, item in catalog.items() if item["status"] == "license_key_required"} >= {"face_mr", "renal_arteries"}
+    assert catalog["nv_reason_ct_report"]["status"] == "server_installation_required"
+    assert "RTsegmentator server" in catalog["nv_reason_ct_report"]["status_note"]
+    assert catalog["segrap2023_gtv"]["status"] == "requires_paired_ct"
+    assert all("blocked_status" not in item and "requires_preflight" not in item for item in catalog.values())
+    connect(desktop)
+    catalog = models()
+    assert catalog["total"]["enabled"] and catalog["vertebrae_body"]["status"] == "local_models_required"
+    desktop.compute.save(backend="local")
+    desktop.compute.runtime.state = "ready"
+    assert models()["vertebrae_body"]["enabled"]
+
+
+def test_installed_runtime_supplies_the_tasks(desktop, client, monkeypatch):
+    listed = {"tasks": ["total", "body", "test", "face"], "licensed": ["face", "body"]}
+    monkeypatch.setattr(desktop.compute, "run_python", lambda code: types.SimpleNamespace(stdout=json.dumps(listed)))
+    catalog = {item["name"]: item for item in client.get("/api/v1/models").json()["tasks"]
+               if desktop.compute.totalsegmentator(item["name"])}
+    assert set(catalog) == {"total", "body", "face"}
+    assert catalog["total"]["enabled"] and catalog["body"]["status"] == "license_key_required"
+
+
+def test_a_colab_only_model_needs_colab(desktop, client, colab, synthetic_ct):
+    colab.supported = {"total", "lungmask_r231"}
+    def model(): return next(i for i in client.get("/api/v1/models").json()["tasks"] if i["name"] == "lungmask_r231")
+    assert model()["status"] == "google_colab_required"
+    connect(desktop)
+    assert model()["enabled"]
+    data = run(desktop, client, synthetic_ct, "total", "lungmask_r231")
+    assert data["status"] == "complete" and colab.runs[0][1] == ["total", "lungmask_r231"]
+
+
+def test_desktop_mode_never_asks_a_worker(desktop, client, monkeypatch):
+    def forbidden(command, *args, **kwargs):
+        raise AssertionError(command)
+    desktop.compute.runtime.state = "absent"
+    monkeypatch.setattr(desktop.subprocess, "run", forbidden)
+    monkeypatch.setattr(desktop.subprocess, "Popen", forbidden)
+    assert client.get("/api/v1/models").status_code == 200
+    health = client.get("/api/v1/health").json()
+    assert health["status"] == "degraded" and health["worker"] == "Models cannot run yet. Open Compute."
+    desktop.compute.runtime.state = "ready"
+    health = client.get("/api/v1/health").json()
+    assert health["worker_reachable"] and health["worker"] == "Next job: this computer (Synthetic GPU)"
+    assert client.get("/api/v1/config").json()["worker_mode"] == "desktop"
+
+
+def test_compute_routes(desktop, client):
+    runtime = desktop.compute.runtime
+    runtime.state = "absent"
+    state = client.get("/api/v1/compute").json()
+    assert state["effective"]["backend"] is None and state["settings"] == {"backend": "auto", "gpu": "T4"}
+    assert state["consent"]["accepted"] is False and len(state["consent"]["points"]) == 5
+    assert client.put("/api/v1/compute", json={"backend": "elsewhere"}).status_code == 422
+    assert client.put("/api/v1/compute", json={"gpu": "TPU"}).status_code == 400
+    assert client.put("/api/v1/compute", json={"gpu": "A100"}).json()["settings"] == {"backend": "auto", "gpu": "A100"}
+    assert client.post("/api/v1/compute/runtime").json()["runtime"]["state"] == "installing"
+    assert client.post("/api/v1/compute/runtime", json={"device": "cpu"}).status_code == 409
+    assert client.post("/api/v1/compute/runtime/cancel").json()["runtime"]["state"] == "absent"
+    assert client.delete("/api/v1/compute/runtime").status_code == 200
+    assert client.get("/api/v1/compute/colab/usage").status_code == 409
+    assert client.post("/api/v1/compute/colab/sign-in").json()["url"].startswith("https://accounts.google.com/")
+    wrong = client.post("/api/v1/compute/colab/sign-in/complete", json={"code": "bad"})
+    assert wrong.status_code == 400 and "expired" in wrong.json()["detail"]
+    assert client.post("/api/v1/compute/colab/sign-in/complete", json={"code": " good "}).json()["account"]["connected"]
+    assert client.get("/api/v1/compute/colab/usage").json() == {"usage": {"balance": 12.5}}
+    assert client.post("/api/v1/compute/colab/consent", json={"accepted": True, "version": 7}).status_code == 409
+    state = client.post("/api/v1/compute/colab/consent", json={"accepted": True, "version": 1}).json()
+    assert state["consent"]["accepted_at"] and state["effective"]["backend"] == "colab"
+    assert json.loads((desktop.compute.path).read_text())["colab_consent"]["version"] == 1
+    assert client.post("/api/v1/compute/colab/sign-out").json()["account"]["connected"] is False
+
+
+def test_another_web_site_cannot_change_the_setup(desktop, client):
+    for headers in ({"Origin": "https://example.org"}, {"Sec-Fetch-Site": "cross-site"}):
+        assert client.post("/api/v1/compute/colab/consent", json={"accepted": True}, headers=headers).status_code == 403
+        assert client.post("/api/v1/compute/runtime", headers=headers).status_code == 403
+    same = {"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"}
+    assert client.post("/api/v1/compute/colab/consent", json={"accepted": True}, headers=same).status_code == 200
+
+
+def test_the_local_models_are_not_removed_under_a_running_job(desktop, client, synthetic_ct):
+    script(desktop, total="slow")
+    jid = submit(client, synthetic_ct, "total").json()["id"]
+    deadline = time.monotonic() + 20
+    while "local" not in desktop.compute.active and time.monotonic() < deadline: time.sleep(.02)
+    assert client.delete("/api/v1/compute/runtime").status_code == 409
+    assert client.post("/api/v1/compute/runtime").status_code == 409
+    client.post(f"/api/v1/jobs/{jid}/cancel")
+    wait_for(desktop, jid)
+    deadline = time.monotonic() + 5
+    while "local" in desktop.compute.active and time.monotonic() < deadline: time.sleep(.02)
+    assert client.delete("/api/v1/compute/runtime").status_code == 200
+
+
+def test_damaged_settings_fall_back_to_the_defaults(desktop):
+    desktop.compute.path.parent.mkdir(parents=True, exist_ok=True)
+    for text in ("{", "[]", '{"backend":"moon","gpu":7}'):
+        desktop.compute.path.write_text(text)
+        assert desktop.compute.settings() == {"backend": "auto", "gpu": "T4", "colab_consent": None}
+
+
+# Server modes ---------------------------------------------------------------------------------------
+
+def test_server_modes_have_no_compute_routes(portal):
+    client = TestClient(portal.app)
+    assert portal.compute is None
+    assert client.get("/api/v1/compute").status_code == 404
+    assert client.post("/api/v1/compute/runtime").status_code in {404, 405}
+
+
+def server_job(portal, *models, **changes):
+    job = portal.BASE / portal.new_job_id()
+    (job / "input").mkdir(parents=True); (job / "output").mkdir()
+    (job / "input/a").write_bytes(b"x")
+    (job / "job.json").write_text(json.dumps({"id": job.name, "status": "queued", "created": time.time(), "models": list(models), **changes}))
+    portal.save_metadata(job, input_manifest=portal.job_input_manifest(job))
+    return job
+
+
+def test_local_server_job_can_be_cancelled_and_retried(portal, monkeypatch):
+    client = TestClient(portal.app)
+    job = server_job(portal, "total", "body")
+    runs = []
+    def local(job, task, *args):
+        runs.append(task)
+        (job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(b"x")
+        if runs == ["total"]: portal.request_stop(job)
+    monkeypatch.setattr(portal, "run_local_task", local)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert runs == ["total"] and data["status"] == "cancelled" and data["partial_results"]
+    assert client.get(f"/api/v1/jobs/{job.name}/result").status_code == 200
+    assert "execution_backend" not in manifest_of(client, job.name)[0]["total"]
+    assert client.post(f"/api/v1/jobs/{job.name}/retry").status_code == 202
+    assert wait_for(portal, job.name)["status"] == "complete" and runs == ["total", "total", "body"]
+
+
+@pytest.mark.parametrize("finished", [True, False])
+def test_cancelled_ssh_job_brings_finished_results_home(portal, monkeypatch, finished):
+    monkeypatch.setattr(portal, "WORKER_MODE", "ssh")
+    job, calls = server_job(portal, "total", "body"), []
+    monkeypatch.setattr(portal, "reset_task_output", lambda job, task, remote=None: None)
+    monkeypatch.setattr(portal, "prepare_worker_job", lambda *args: None if finished else portal.request_stop(job))
+    monkeypatch.setattr(portal, "remove_worker_job", lambda *args, **kw: calls.append("remove"))
+    monkeypatch.setattr(portal, "run_worker_task", lambda job, remote, task, *args: portal.request_stop(job))
+    def retrieve(job, remote, task=None):
+        calls.append("retrieve")
+        (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x")
+    monkeypatch.setattr(portal, "retrieve_worker_results", retrieve)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert data["status"] == "cancelled" and bool(data.get("partial_results")) is finished
+    assert calls == (["retrieve", "remove"] if finished else ["remove"])
+
+
+@pytest.mark.parametrize("mode", ["auto", "colab"])
+def test_orchestrated_colab_jobs_cannot_be_cancelled_once_they_run(portal, monkeypatch, mode):
+    monkeypatch.setattr(portal, "WORKER_MODE", mode)
+    client = TestClient(portal.app)
+    job = server_job(portal, "total", status="processing")
+    response = client.post(f"/api/v1/jobs/{job.name}/cancel")
+    assert response.status_code == 409 and "Colab orchestrator" in response.json()["detail"]
+    assert not portal.metadata(job).get("cancel_requested")
+
+
+@pytest.mark.parametrize("changes,status", [(dict(status="complete"), 409), (dict(status="failed"), 409),
+    (dict(status="staging"), 409), (dict(status="processing", tool="prostate_sbrt_crop"), 409), (dict(status="cancelled"), 202)])
+def test_cancel_answers_for_other_states(portal, changes, status):
+    job = server_job(portal, "total", **changes)
+    client = TestClient(portal.app)
+    assert client.post(f"/api/v1/jobs/{job.name}/cancel").status_code == status
+    assert client.post("/api/v1/jobs/missing/cancel").status_code == 404
+    assert portal.metadata(job)["status"] == changes["status"]
+
+
+def test_retry_forgets_models_whose_results_it_deleted(portal, monkeypatch):
+    """The old record made an unfinished model look finished, and auto mode then read it as an empty prediction."""
+    job = server_job(portal, "total", "body", status="failed", completed_models=["total"])
+    (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x")
+    monkeypatch.setattr(portal, "enqueue_jobs", lambda jobs: None)
+    assert TestClient(portal.app).post(f"/api/v1/jobs/{job.name}/retry").status_code == 202
+    assert portal.metadata(job)["completed_models"] == []
