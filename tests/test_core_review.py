@@ -66,3 +66,20 @@ def test_recovery_survives_a_missing_colab_cli(portal, monkeypatch, mode, orches
     monkeypatch.setattr(portal.subprocess, 'run', run)
     portal.recover_interrupted_jobs()
     assert queued == [job]
+
+
+def test_ssh_recovery_stops_the_abandoned_model_on_the_worker(portal, monkeypatch):
+    # The portal's SSH client died with the portal, the model did not: it kept the GPU while the job started again.
+    job = make_job(portal, 'interrupted-ssh', 1, 'processing', current_task='total')
+    commands = []
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda jobs, **kw: None)
+    def run(command, **kwargs):
+        commands.append(command[-1])
+        return subprocess.CompletedProcess(command, 0, '', '')
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    portal.recover_interrupted_jobs()
+    remote = f'{portal.REMOTE_BASE}/{job.name}'
+    assert len(commands) == 2
+    assert 'SIGTERM' in commands[0] and commands[0].endswith(f'{remote} total')
+    assert commands[1] == f'rm -rf -- {remote}'

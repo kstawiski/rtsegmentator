@@ -3624,6 +3624,8 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:
+                    # The model outlives the SSH client of a stopped portal and would keep the GPU.
+                    if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
                     answers(remote_command("rm", "-rf", "--", remote), 30)
             elif not active_remote and not is_tool and WORKER_MODE in {"auto", "colab"} and COLAB_ORCHESTRATOR == "nfs":
                 session = f"rtseg-{job.name[-12:]}"
