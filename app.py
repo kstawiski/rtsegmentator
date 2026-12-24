@@ -188,6 +188,7 @@ if compute:
     app.include_router(compute.router)
     app.add_exception_handler(ComputeRefused, refused)
 
+WHOLE_BODY_CT = ("total_v3", "total")  # TotalSegmentator's whole-body CT models, the newer one first.
 FALLBACK_TASKS = ["total", "total_mr", "total_v3", "body", "body_mr", "vertebrae_mr", "lung_vessels", "lung_vessels_LEGACY", "cerebral_bleed", "hip_implant", "coronary_arteries", "coronary_arteries_LEGACY", "pleural_pericard_effusion", "head_glands_cavities", "head_muscles", "headneck_bones_vessels", "headneck_muscles", "liver_vessels", "liver_segments", "liver_segments_mr", "liver_lesions", "liver_lesions_mr", "oculomotor_muscles", "lung_nodules", "kidney_cysts", "breasts", "ventricle_parts", "tissue_types", "tissue_types_mr", "tissue_4_types", "brain_structures", "vertebrae_body", "face", "thigh_shoulder_muscles", "thigh_shoulder_muscles_mr", "appendicular_bones", "appendicular_bones_mr", "aortic_sinuses", "heartchambers_highres", "trunk_cavities", "brain_aneurysm"]
 EXTERNAL_TASKS = {
     "nv_reason_ct_report": {
@@ -1131,7 +1132,7 @@ def reset_task_output(job, task, remote=None):
     if not re.fullmatch(r"[A-Za-z0-9_]+", task): raise ValueError("Invalid task")
     clear_staging(job)
     folders = [f"external/{task}", "output/report" if task == REPORT_TASK else f"output/{task}"]
-    if task == "total":  # the crop is derived from this task's structure set
+    if task == crop_model(metadata(job).get("models", [])):  # the crop is derived from this task's structure set
         folders.append("output/prostate_sbrt_crop")
     files = [p.relative_to(job).as_posix() for p in (job / "output").glob(f"{task}_RTSTRUCT.dcm*")]
     for name in folders + files:
@@ -1524,6 +1525,13 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
             [f"{model}: not present in the prediction: {', '.join(absent)}."
              for model, (_, absent) in sorted(notes.items()) if absent])
 
+def level_notes(manifest) -> list[str]:
+    """Ask for a check of the spine when the newer whole-body CT model drew a sixth lumbar vertebra."""
+    return ["Please check the vertebrae, because total_v3 drew a sixth lumbar vertebra (L6), most people have five, "
+            "and the levels above it may be counted wrongly."
+            for model in manifest["models"] if model["name"] == "total_v3"
+            and "vertebrae_L6" in model.get("rtstruct", {}).get("roi_names", [])]
+
 def finalize_results(job: Path, empty=(), unfinished=()):
     """Package the results. unfinished: the models of a cancelled job that did not finish."""
     empty = list(empty)
@@ -1579,6 +1587,8 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
         structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time())
+    levels = level_notes(manifest)
+    manifest["notes"] += levels
     with zipfile.ZipFile(job/"rtstruct-results.zip","w",zipfile.ZIP_DEFLATED) as z:
         for name, source in members:
             if isinstance(source, Path):
@@ -1602,7 +1612,7 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     conversion_note = job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if conversion_note.is_file():
         omissions = omissions + [conversion_note.read_text().strip()]
-    notes = metadata(job).get("postprocess_notes", []) + omissions
+    notes = metadata(job).get("postprocess_notes", []) + omissions + levels
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
         save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
@@ -1644,12 +1654,17 @@ def manifest_catalog(models) -> dict:
     return {name: {**model_details(name), **NODAL_MODEL_DETAILS.get(name, {}), **cached.get(name, {})}
             for name in models}
 
+def crop_model(models) -> str | None:
+    """The model whose prostate the crop uses: the newer whole-body CT model when a job has both."""
+    return next((task for task in WHOLE_BODY_CT if task in models), None)
+
 def validate_postprocess(value: str, models: list[str]) -> list[str]:
     if not value: return []
     if value != "prostate_sbrt_crop": raise HTTPException(400, "Unknown postprocess value")
-    if "total" not in models: raise HTTPException(400, "prostate_sbrt_crop postprocessing requires the total model")
-    if WORKER_MODE not in {"local", "desktop"} or task_uses_remote("total"):
-        raise HTTPException(400, "Prostate SBRT postprocessing is available only with local total inference")
+    if not crop_model(models):
+        raise HTTPException(400, "prostate_sbrt_crop postprocessing requires the total_v3 or total model")
+    if WORKER_MODE not in {"local", "desktop"} or task_uses_remote(crop_model(models)):
+        raise HTTPException(400, "Prostate SBRT postprocessing is available only with local total_v3 or total inference")
     return [value]
 
 def note_prostate_not_cropped(job: Path, reason: str):
@@ -1663,7 +1678,7 @@ def postprocess_prostate_crop(job: Path):
     shutil.rmtree(job / "output" / "prostate_sbrt_crop", ignore_errors=True)  # a retry reruns the crop
     ct_files, _ = discover_dicom(job / "input")
     try:
-        crop_ct_rtstruct(ct_files, [job / "output" / "total_RTSTRUCT.dcm"],
+        crop_ct_rtstruct(ct_files, [task_result(job, crop_model(metadata(job)["models"]))],
                          job / "output" / "prostate_sbrt_crop", roi_mode="prostate",
                          margin_mm=150, keep_uids=False)
     except (NoSelectedROIError, NonAxialCTError) as exc:
@@ -2223,13 +2238,13 @@ def process(job: Path):
         if WORKER_MODE == "local":
             data=metadata(job)
             save_metadata(job,status="processing",detail="Starting local GPU segmentation",progress=None,postprocess_notes=[])
+            crop = crop_model(tasks_to_run) if "prostate_sbrt_crop" in data.get("postprocess", []) else None
             for i,task in enumerate(tasks_to_run,1):
                 if not run_completed_task(task, i):
-                    if task == "total" and "prostate_sbrt_crop" in data.get("postprocess", []):
-                        note_prostate_not_cropped(job, "total found no structures; no prostate ROI with contours")
-                else:
-                    if task == "total" and "prostate_sbrt_crop" in data.get("postprocess", []):
-                        postprocess_prostate_crop(job)
+                    if task == crop:
+                        note_prostate_not_cropped(job, f"{task} found no structures; no prostate ROI with contours")
+                elif task == crop:
+                    postprocess_prostate_crop(job)
             finalize_results(job, empty)
             return
         if WORKER_MODE == "colab":
@@ -2861,8 +2876,9 @@ def validate_job_selection(models, catalog, *, assessed=False, batch=False):
                or name not in items or not items[name].get("enabled", True)]
     if invalid:
         raise HTTPException(400, "Unavailable or invalid models: " + ", ".join(invalid))
-    if not batch and "total" in models and "total_mr" in models:
-        raise HTTPException(400, "Select either total (CT) or total_mr (MR), not both")
+    whole_body = [name for name in WHOLE_BODY_CT if name in models]
+    if not batch and whole_body and "total_mr" in models:
+        raise HTTPException(400, f"Select either {whole_body[0]} (CT) or total_mr (MR), not both")
     if not assessed:
         if any(items[name].get("prompt") for name in models):
             raise HTTPException(400, "A valid prompt is required; use the assessed-upload start route with prompt_json")

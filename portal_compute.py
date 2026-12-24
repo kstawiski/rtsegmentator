@@ -348,9 +348,10 @@ class ComputeService:
                 self.run_colab(job, remaining)
         data = p["metadata"](job)
         empty = [task for task in tasks if task in data.get("empty_models", [])]
-        if "prostate_sbrt_crop" in data.get("postprocess", []) and "total" in tasks:
-            if "total" in empty:
-                p["note_prostate_not_cropped"](job, "total found no structures; no prostate ROI with contours")
+        source = p["crop_model"](tasks)
+        if "prostate_sbrt_crop" in data.get("postprocess", []) and source:
+            if source in empty:
+                p["note_prostate_not_cropped"](job, f"{source} found no structures; no prostate ROI with contours")
             else:
                 p["postprocess_prostate_crop"](job)
         return empty
