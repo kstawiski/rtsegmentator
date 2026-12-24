@@ -19,9 +19,10 @@ def write_program(path, code):
 
 
 def is_private(path):
-    """Whether other accounts are kept out of a file or folder that make_private closed."""
+    """Whether other accounts are kept out of a folder that make_private closed, or of a file in it."""
     if os.name != "nt":
         return stat.S_IMODE(path.stat().st_mode) == (0o700 if path.is_dir() else 0o600)
     listed = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True).stdout
-    # Owner, system and administrators; nothing inherited.
-    return len([line for line in listed.splitlines() if ":(" in line]) == 3 and "(I)" not in listed
+    entries = [line for line in listed.splitlines() if ":(" in line]
+    allowed = ("OWNER RIGHTS:", "NT AUTHORITY\\SYSTEM:", "BUILTIN\\Administrators:")
+    return bool(entries) and all(any(who in entry for who in allowed) for entry in entries)

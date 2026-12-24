@@ -3391,9 +3391,10 @@ def remote_worker_status():
         last, deadline = worker_probe["last"], worker_probe["started"] + WORKER_PROBE_LIMIT
     recent = last is not None and now - last[0] < WORKER_PROBE_KEEP
     remaining = max(0, deadline - now)
-    wait([future], min(WORKER_PROBE_WAIT, remaining) if recent else remaining)
+    waited = min(WORKER_PROBE_WAIT, remaining) if recent else remaining
+    wait([future], waited)
     if future.done(): return future.result()
-    return last[1] if recent and time.monotonic() < deadline else (False, None, None)
+    return last[1] if recent and waited < remaining else (False, None, None)
 
 
 @app.get("/api/config")
