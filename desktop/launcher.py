@@ -15,7 +15,8 @@ def options(argv):
     parser.add_argument("--data", type=Path, help="folder for jobs, settings and logs")
     parser.add_argument("--self-test", action="store_true", help="check the installed app without a window")
     parser.add_argument("--window-test", action="store_true", help="check the page in the window, then close")
-    parser.add_argument("--dialog-test", choices=("folder", "save", "quit"), help="open a native dialog, answer it with the keyboard, then close")
+    parser.add_argument("--dialog-test", choices=("folder", "files", "save", "print", "quit", "browser"),
+                        help="open a native dialog, answer it with the keyboard, then close")
     parser.add_argument("--report", type=Path, help="write the result of a test to this JSON file")
     parser.add_argument("--screenshots", type=Path, help="folder for the screenshots of --window-test")
     # macOS adds arguments of its own, for example -psn_0_12345.

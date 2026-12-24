@@ -19,7 +19,9 @@ import zipfile
 from pathlib import Path
 
 from desktop import settings
+from desktop import shell as shell_module
 from desktop.instance import local
+from desktop.shell import print_active
 
 SLICES = 60
 
@@ -326,14 +328,21 @@ class Checks:
         """Open a real dialog from the page, answer it with the keyboard and check the effect."""
         kind = self.choice.dialog_test
         self.shown("document.querySelector('#version').textContent")
-        if kind == "folder":
+        if kind == "files":  # A web page may open this dialog only after a key press or a click.
+            answer, enter = str(self.folder / "study.zip"), 2 if sys.platform == "darwin" else 1
+            self.js("document.getElementById('chooseFiles').focus()")
+            type_keys("", 1)
+        elif kind == "print":
+            answer, enter = None, 0
+            threading.Thread(target=print_active, daemon=True).start()
+        elif kind == "folder":
             answer, enter = str(self.folder / "study"), 2 if sys.platform == "darwin" else 1
             self.js("document.getElementById('chooseFolder').click()")
         elif kind == "save":
             saved = settings.Path.home() / "Downloads/rtsegmentator-dialog-test.zip"
             saved.unlink(missing_ok=True)
             answer, enter = "", 1
-            self.js("{const a = document.createElement('a'); a.href = 'data:application/zip,ok';"
+            self.js("{const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['ok']));"
                     f"a.download = '{saved.name}'; a.click();}}")
         else:
             answer, enter = "", 1
@@ -342,15 +351,27 @@ class Checks:
         time.sleep(5)
         self.screenshot("dialog-" + kind)
         type_keys(answer, enter)
-        if kind == "folder":
+        if kind == "print":
+            assert wait(lambda: self.js("1 + 1"), 30, "the page after printing") == 2
+        elif kind in ("folder", "files"):
             self.shown("!document.getElementById('seriesStep').hidden")
             return self.js("document.getElementById('assessment').textContent")
-        if kind == "save":
+        elif kind == "save":
             wait(saved.is_file, 30, f"the saved file in {saved.parent}: {[path.name for path in saved.parent.iterdir()]}")
             assert saved.read_text() == "ok"
             saved.unlink()
         else:
             wait(lambda: self.shell.leaving, 30, "the answer")
+
+    def browser(self):
+        """Without a web view the page opens in the web browser, next to a message that ends the app."""
+        guard = wait(lambda: self.shell.guard, 60, "the server")
+        allowed, asked = guard.signed_in, []
+        guard.signed_in = lambda headers: allowed(headers) and (asked.append(1) or True)
+        wait(lambda: len(asked) > 5, 60, "the page in the web browser")
+        time.sleep(5)
+        self.screenshot("dialog-browser")
+        type_keys("", 1)
 
     def close_by_hand(self):
         native = self.shell.window.native
@@ -362,20 +383,23 @@ class Checks:
 
 
 def type_keys(text, enter):
-    """Type into the dialog in front, as a person would."""
+    """Type into the dialog in front, as a person would. Without a text, None cancels the dialog."""
     if sys.platform == "win32":
-        import clr
-        clr.AddReference("System.Windows.Forms")
-        from System.Windows.Forms import SendKeys
-        SendKeys.SendWait(re.sub(r"([+^%~(){}\[\]])", r"{\1}", text) + "{ENTER}" * enter)
+        # From another process, because this one may be busy with the dialog.
+        keys = "{ESC}" if text is None else re.sub(r"([+^%~(){}\[\]])", r"{\1}", text) + "{ENTER}" * enter
+        command = ["powershell", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Windows.Forms;"
+                   "[System.Windows.Forms.SendKeys]::SendWait($env:RTSEG_KEYS)"]
+        run = subprocess.run(command, env={**os.environ, "RTSEG_KEYS": keys}, capture_output=True, text=True, timeout=60,
+                             creationflags=subprocess.CREATE_NO_WINDOW)
+        assert not run.stderr, run.stderr
         return
     lines = ['tell application "System Events"']
     if text:
         lines += ['keystroke "/"', "delay 2", f"keystroke {json.dumps(text[1:])}", "delay 2"]
-    lines += ["keystroke return", "delay 2"] * enter + ["end tell"]
+    lines += (["key code 53"] if text is None else ["keystroke return", "delay 2"] * enter) + ["end tell"]
     run = subprocess.run(["/usr/bin/osascript", *[part for line in lines for part in ("-e", line)]], capture_output=True,
                          text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
+    assert not run.stderr, run.stderr  # An answer that ends the app also ends this process.
 
 
 def run(shell, choice):
@@ -392,6 +416,17 @@ def run(shell, choice):
             for name in ("refusals", "page", "catalog", "viewer", "crop", "scripts", "bundle"):
                 checks.step(name, getattr(checks, name))
             return checks.finish()
+
+        with zipfile.ZipFile(folder / "study.zip", "w") as archive:
+            for path in (folder / "ct").iterdir():
+                archive.write(path, path.name)
+        if choice.dialog_test == "browser":
+            shell_module.has_web_view = lambda: False
+            thread = threading.Thread(target=checks.step, args=("dialog", checks.browser))
+            thread.start()
+            code = shell.run_window()
+            thread.join()
+            return code or checks.finish()
 
         def after(_):
             if choice.dialog_test:

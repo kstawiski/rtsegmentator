@@ -1,6 +1,6 @@
 """Check an installed app from outside: python packaging/check_artifact.py PROGRAM OUTPUT_FOLDER
 
-Runs the app's own tests, then looks for processes that outlived it. Uses only the standard library.
+Runs the app's own tests, then looks for processes that outlived it. Needs only the standard library.
 """
 import argparse
 import json
@@ -77,11 +77,40 @@ def main():
             test("self-test", "--self-test")
         test("window-test", "--window-test")
         if not options.quick:
-            for dialog in ("folder", "save", "quit"):
+            for dialog in ("folder", "files", "save", "print", "quit", "browser"):
                 test(f"dialog-{dialog}", "--dialog-test", dialog, seconds=240)
             crash(program, Path(temporary) / "crash", fail)
+            unusable(program, Path(temporary) / "unusable", output / "screenshots/start-failure.png", fail)
     if failures:
         sys.exit("\n".join(failures))
+
+
+def unusable(program, data, picture, fail):
+    """A start that cannot work shows a message until the person answers it."""
+    data.write_text("a file where the data folder should be")
+    app = subprocess.Popen([str(program), "--data", str(data)], stdin=subprocess.DEVNULL)
+    time.sleep(12)
+    if app.poll() is not None:
+        return fail(f"a failed start showed no message: exit {app.returncode}")
+    if WINDOWS:
+        try:
+            from PIL import ImageGrab
+            ImageGrab.grab().save(picture)
+        except ImportError:  # Only the build systems have this package.
+            pass
+        keys = ["powershell", "-NoProfile", "-Command", "(New-Object -ComObject WScript.Shell).SendKeys('{ENTER}')"]
+    else:
+        subprocess.run(["/usr/sbin/screencapture", "-x", str(picture)], check=True)
+        keys = ["/usr/bin/osascript", "-e", 'tell application "System Events" to keystroke return']
+    subprocess.run(keys, check=True)
+    try:
+        code = app.wait(30)
+    except subprocess.TimeoutExpired:
+        app.kill()
+        return fail("the message about a failed start could not be answered")
+    print(f"start failure: message shown, exit {code}", flush=True)
+    if code != 1 or none_left(program):
+        fail(f"a failed start ended with {code}")
 
 
 def crash(program, data, fail):
