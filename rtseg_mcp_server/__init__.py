@@ -174,7 +174,8 @@ class Tools:
             record["structures"] = [build_structure(row) for row in record["structures"]]
         plan = record["plan"]
         if entry is None or entry["id"] != plan["protocol_id"]:
-            entry = self.entry(plan["protocol_id"])
+            # The portal may no longer hold the protocol of an older build.
+            entry = next((e for e in self.client.protocols() if e["id"] == plan["protocol_id"]), dict(facts=[]))
         return dict(record, plan=compact_plan(plan, entry),
                     plan_token=token(job, record["facts"], plan.get("plan_sha256")))
 
