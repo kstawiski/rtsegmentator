@@ -473,6 +473,19 @@ def test_health_answers_while_a_probe_hangs(portal, monkeypatch, answered_before
         held.set()
 
 
+def test_a_probe_that_used_up_its_time_gives_no_answer(portal, monkeypatch):
+    """The Windows clock moves in steps of 16 ms, so it can still show the time before the wait."""
+    held = threading.Event()
+    worker_answers(portal, monkeypatch, (0, '1000, 2000'), held)
+    assert portal.health()['worker_reachable'] is True
+    monkeypatch.setattr(portal, 'WORKER_PROBE_TTL', -1)
+    monkeypatch.setattr(portal, 'WORKER_PROBE_LIMIT', .1)
+    now = time.monotonic()
+    monkeypatch.setattr(portal.time, 'monotonic', lambda: now)
+    try: assert portal.health()['worker_reachable'] is False
+    finally: held.set()
+
+
 def test_an_old_worker_answer_is_not_reported(portal, monkeypatch):
     worker_answers(portal, monkeypatch, (0, '1000, 2000'), (255, ''))
     portal.health()
