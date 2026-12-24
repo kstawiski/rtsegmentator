@@ -44,6 +44,8 @@ def test_parse_newest_stage_and_tqdm_noise():
                                     'stage_done': 43, 'stage_total': 117}
     assert parse_progress(text + '\rResampling images 12%\r')['stage_key'] == 'resampling'
     assert parse_progress('Saving output')['stage_key'] == 'saving'
+    assert parse_progress('RTSEG_PROGRESS {"stage":"inference"}\nDownloading model for Task 831 ...\n 12%|#  | 28M/237M')[
+        'stage'] == 'Downloading the model files'
     assert log_lines('\x1b[32mPredicting 0%\rPredicting 100%\x1b[0m\r\nSaved\n') == ['Predicting 100%', 'Saved']
     assert parse_progress('RTSEG_PROGRESS {"stage":"rtstruct_validation","done":null,"total":5}') == {
         'stage_key': 'rtstruct_validation', 'stage': 'Validating RTSTRUCT geometry'}

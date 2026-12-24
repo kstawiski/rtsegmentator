@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import colab_backend  # noqa: E402
 import compute_client  # noqa: E402
-from colab_backend import ColabError  # noqa: E402
+from colab_backend import ColabError, read_json  # noqa: E402
 from compute_client import ComputeServer, Server, normalise, private, run_tasks  # noqa: E402
 from compute_fakes import KEY, FakeServer  # noqa: E402
 from system_helpers import is_private  # noqa: E402
@@ -228,7 +228,7 @@ def test_results_come_back_with_the_identity_that_never_left(remote, server, job
     for secret in (*secrets_of(job / "input"), b"IMG0", job.name.encode(), str(tmp_path).encode()):
         assert secret not in remote.wire and secret not in opened, secret
     assert KEY not in caplog.text and not remote.jobs and len(remote.deleted) == 1
-    assert json.loads(server.path.read_text())["jobs"] == [] and not list(job.glob(".colab-*"))
+    assert read_json(server.path)["jobs"] == [] and not list(job.glob(".colab-*"))
 
     details = [detail for detail, _, _ in reports]
     assert details[:2] == ["Removing the patient identity from the images", "Connecting to your compute server"]
@@ -268,12 +268,12 @@ def test_jobs_that_could_not_be_deleted_go_later(remote, server, job):  # noqa: 
     remote.faults = [("DELETE", "jobs", 503)] * 3
     threading.Thread(target=lambda: (wait_until(lambda: any(j["state"] for j in remote.jobs.values())), stop.set()), daemon=True).start()
     assert failure(run, server, job, stop=stop).code == "cancelled"
-    left = json.loads(server.path.read_text())["jobs"]
+    left = read_json(server.path)["jobs"]
     assert left == list(remote.jobs) and len(left) == 1
     later = ComputeServer(server.path)
     later.refresh()
     wait_until(lambda: not remote.jobs)
-    wait_until(lambda: json.loads(server.path.read_text())["jobs"] == [])
+    wait_until(lambda: read_json(server.path)["jobs"] == [])
     assert remote.deleted == left
 
 

@@ -83,9 +83,12 @@ def private_folder(path):
 
 
 try:
-    from platform_support import make_private, replace_file
+    from platform_support import make_private, read_text, replace_file
 except ImportError:
     replace_file = os.replace
+
+    def read_text(path):
+        return Path(path).read_text(encoding="utf-8")
 
     def make_private(path):
         os.chmod(path, 0o700 if Path(path).is_dir() else 0o600)
@@ -106,7 +109,7 @@ def write_private(path, value):
 
 def read_json(path):
     try:
-        value = json.loads(Path(path).read_text())
+        value = json.loads(read_text(path))
     except (OSError, ValueError):
         return {}
     return value if isinstance(value, dict) else {}

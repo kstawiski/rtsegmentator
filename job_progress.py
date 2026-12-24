@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 STAGES = {
-    'staging': 'Preparing model input', 'conversion': 'Converting DICOM to NIfTI',
+    'staging': 'Preparing model input', 'download': 'Downloading the model files', 'conversion': 'Converting DICOM to NIfTI',
     'inference': 'Running model inference', 'postprocessing': 'Post-processing labels',
     'rtstruct_contours': 'Creating RTSTRUCT contours', 'rtstruct_writing': 'Writing RTSTRUCT',
     'rtstruct_validation': 'Validating RTSTRUCT geometry', 'export': 'Exporting results',
@@ -39,7 +39,7 @@ def parse_progress(text):
             except (ValueError, TypeError, AttributeError):
                 continue
         lowered = raw.lower()
-        for marker, stage in [('predicting', 'inference'), ('resampling', 'resampling'), ('saving', 'saving')]:
+        for marker, stage in [('downloading model', 'download'), ('predicting', 'inference'), ('resampling', 'resampling'), ('saving', 'saving')]:
             if marker in lowered:
                 return {'stage_key': stage, 'stage': STAGES[stage]}
     return {}

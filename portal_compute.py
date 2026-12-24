@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from platform_support import read_text
 from portal_llm import config_dir, write_private
 
 logger = logging.getLogger(__name__)
@@ -164,7 +165,7 @@ class ComputeService:
     # Settings -----------------------------------------------------------------------------
     def settings(self):
         try:
-            stored = json.loads(self.path.read_text(encoding="utf-8"))
+            stored = json.loads(read_text(self.path))
         except (OSError, ValueError):
             stored = {}
         settings = {**DEFAULTS, **{key: stored[key] for key in DEFAULTS if isinstance(stored, dict) and key in stored}}
@@ -285,7 +286,8 @@ class ComputeService:
         if server["checking"] and "server" in problems:
             return problems["server"]
         if setting == "server":
-            steps = ["try again later" if server["problem"] else None if server["connected"] else "connect a server", "choose another place"]
+            step = "connect it again with its new key" if "access key" in (server["problem"] or "") else "try again later"
+            steps = [step if server["problem"] else None if server["connected"] else "connect a server", "choose another place"]
         elif setting != "auto":
             steps = ["finish the setup", "choose another place"]
         else:
@@ -555,7 +557,10 @@ class ComputeService:
                 p["check_stop"](job)
                 failures.update(dict.fromkeys(missing, f"{capital(name)} returned no result."))
             if failures:
-                raise RuntimeError("\n".join(f"{task} failed on {name}. {message}" for task, message in failures.items()))
+                full = f"{capital(name)} ran out of memory. " + (
+                    "Close other programs there, or choose" if place == "server" else "Choose a larger GPU or") + " another place on the Compute page."
+                raise RuntimeError("\n".join(f"{task} failed on {name}. " + (f"{full}\n\n" if self.out_of_memory(message) else "")
+                                             + message for task, message in failures.items()))
 
     def release_stale(self):
         """End sessions that an earlier run of the app left behind. They use compute units until they end."""

@@ -194,6 +194,14 @@ docker volume rm rtseg-compute
 docker image rm ghcr.io/kstawiski/rtsegmentator:1.2
 ```
 
+## Licences
+
+RTsegmentator uses the Apache License 2.0. The image is built on NVIDIA's CUDA image and contains NVIDIA software. You
+receive and use that part under the
+[NVIDIA Deep Learning Container License](https://developer.download.nvidia.com/licenses/NVIDIA_Deep_Learning_Container_License.pdf).
+Do not use the image if you do not accept its terms. NVIDIA does not sponsor or endorse RTsegmentator. The model weights
+are not part of the image. They have their own licences, listed on the page [Model downloads](model-downloads.md).
+
 ## Messages
 
 | Message | What to do |

@@ -124,7 +124,7 @@ jobs:
             ${{ env.IMAGE }}:latest
           labels: |
             org.opencontainers.image.source=https://github.com/kstawiski/rtsegmentator
-            org.opencontainers.image.licenses=Apache-2.0
+            org.opencontainers.image.licenses=Apache-2.0 AND LicenseRef-NVIDIA-Deep-Learning-Container-License
             org.opencontainers.image.description=RTsegmentator compute server and web portal for the segmentation of CT and MR series
             org.opencontainers.image.version=${{ steps.version.outputs.full }}
       - uses: actions/attest-build-provenance@v4

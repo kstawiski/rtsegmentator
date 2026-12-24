@@ -123,7 +123,8 @@ class Colab:
             if isinstance(outcome, BaseException): raise outcome
             if outcome == "silent": continue
             if outcome == "done": (job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(b"colab " + task.encode())
-            on_result(task, outcome, "synthetic message" if outcome == "failed" else "")
+            if outcome == "oom": on_result(task, "failed", "torch.OutOfMemoryError: CUDA out of memory.")
+            else: on_result(task, outcome, "synthetic message" if outcome == "failed" else "")
 
 
 @pytest.fixture
@@ -255,6 +256,13 @@ def test_the_sentence_about_the_next_job_is_true_with_three_places(desktop, back
     assert compute.effective() == {"backend": expected, "text": text}
 
 
+def test_a_changed_key_is_not_a_reason_to_wait(desktop):
+    desktop.compute.save(backend="server")
+    server = desktop.compute.server
+    server.connected, server.problem = True, "Your compute server does not accept the access key."
+    assert desktop.compute.effective()["text"] == f"{server.problem} Connect it again with its new key, or choose another place."
+
+
 def test_a_weak_computer_does_not_make_the_server_look_weak(desktop):
     compute = desktop.compute
     compute.server.connected, compute.runtime.capable, compute.runtime.reason = True, False, "No NVIDIA graphics card was found."
@@ -383,6 +391,16 @@ def test_out_of_memory_moves_to_the_next_place_that_answers(desktop, client, syn
     data = run(desktop, client, synthetic_ct, "total", "body")
     assert data["status"] == "complete" and data["task_backends"] == {"total": "local", "body": place}
     assert data["compute_note"] == f"This computer ran out of memory during body. body moved to {name}."
+
+
+@pytest.mark.parametrize("place,advice", [("server", "Close other programs there"), ("colab", "Choose a larger GPU")])
+def test_a_full_graphics_card_elsewhere_is_named_first(desktop, client, synthetic_ct, colab, place, advice):
+    connect(desktop)
+    desktop.compute.server.connected = True
+    desktop.compute.save(backend=place)
+    colab.outcomes = {"total": "oom"}
+    first, _, rest = run(desktop, client, synthetic_ct, "total")["error"].partition("\n")
+    assert f"ran out of memory. {advice}" in first and "CUDA out of memory" in rest
 
 
 def test_a_user_of_the_server_never_gets_colab(desktop, client, synthetic_ct, colab):
