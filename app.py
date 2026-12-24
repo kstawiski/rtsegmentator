@@ -3363,6 +3363,9 @@ def retry_job(jid: str):
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
                       recovery_count=int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
+        # Durations and automatic stall retries start again; models with a kept result keep their timing.
+        save_metadata(job, stall_events=[], task_timings={name: timing for name, timing in data.get("task_timings", {}).items()
+                                                          if task_result(job, name).is_file()})
         target = process_prostate_sbrt_crop if data.get("tool") else process
         if data.get("tool"):
             threading.Thread(target=target,args=(job,),daemon=True).start()

@@ -412,3 +412,20 @@ def test_one_model_that_cannot_be_checked_does_not_disable_the_others(monkeypatc
     assert {name: after[name] for name in after.keys() - broken} == {name: before[name] for name in before.keys() - broken}
     for name in broken:
         assert not after[name]['ready'] and 'Permission denied' in after[name]['missing'][0]
+
+
+def test_a_manual_retry_does_not_count_from_the_failed_attempt(portal, monkeypatch):
+    # The time between failure and retry counted as model time, and the automatic retry after a stall was spent.
+    old = time.time() - 9000
+    job = make_job(portal, 'stalled', status='failed', task_timings={'total': {'started': old, 'attempts': 2, 'status': 'failed'}},
+                   stall_events=[{'task': 'total', 'action': 'retry', 'time': old}, {'task': 'total', 'action': 'failed', 'time': old}])
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *a, **k: None)
+    monkeypatch.setattr(portal, 'TASK_MONITOR_SECONDS', .02)
+    monkeypatch.setattr(portal, 'RTSEG_STALL_SECONDS', .1)
+    assert TestClient(portal.app).post('/api/v1/jobs/stalled/retry').status_code == 202
+    flag = job / 'second-attempt'
+    code = f"import pathlib,time; p=pathlib.Path({str(flag)!r}); seen=p.exists(); p.touch(); time.sleep(0 if seen else 60)"
+    portal.run_monitored_task(job, 'total', 1, 1, [sys.executable, '-c', code])
+    data = portal.metadata(job)
+    assert [event['action'] for event in data['stall_events']] == ['retry']
+    assert data['task_timings']['total']['attempts'] == 2 and data['task_timings']['total']['duration'] < 1000
