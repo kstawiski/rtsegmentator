@@ -63,7 +63,7 @@ class ClientError(RuntimeError):
 
 
 class JobFailed(ClientError):
-    """A job failed or was cancelled. ``payload`` is its record."""
+    """A job failed or was cancelled."""
 
 
 class ManifestError(ClientError):

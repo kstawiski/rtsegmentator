@@ -26,6 +26,9 @@ portal marks unavailable are never selected. With `--out`, the client waits for 
 job, downloads its ZIP and verifies it against the packaged manifest. The output is a
 JSON summary with each job's models, outcomes and ROI counts.
 
+`cancel` stops a queued or running job. Models that finished before stay available for
+`download`. In Python, `client.cancel(job_id)` does the same.
+
 Prompted models take `--prompt-json`, multi-sequence MRI models take `--roles`, and
 the prostate SBRT crop takes `--postprocess prostate_sbrt_crop`; the formats are the
 ones described in the [API reference](API.md).
@@ -68,5 +71,4 @@ for job in batch["jobs"]:
 ```
 
 Transient failures (HTTP 429, 502, 503, 504 and connection errors) are retried with
-exponential back-off. A failed or cancelled job raises `JobFailed`; its `payload` is
-the job record. `client.cancel(job_id)` stops a queued or running job.
+exponential back-off. A failed job raises `JobFailed` with the portal's error text.
