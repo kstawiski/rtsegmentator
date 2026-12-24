@@ -51,6 +51,10 @@ def expected(seconds):
     (HOUR, {'RadiopharmaceuticalStartDateTime': '20260104233000'}, {'SeriesTime': '003000', 'AcquisitionTime': '003000'}),
     (HOUR, {}, {'AcquisitionTime': '122000'}),  # a later bed position
     (0, {}, {'DecayCorrection': 'ADMIN'}),
+    # The injection time in another zone than the scan times, in the same zone, and without seconds.
+    (HOUR, {'RadiopharmaceuticalStartDateTime': '20260105120000+0200'}, {'TimezoneOffsetFromUTC': '+0100'}),
+    (HOUR, {'RadiopharmaceuticalStartDateTime': '20260105110000.00+0100'}, {'TimezoneOffsetFromUTC': '+0100'}),
+    (HOUR, {'RadiopharmaceuticalStartDateTime': '202601051100+0100'}, {'TimezoneOffsetFromUTC': '+0100'}),
     # A reconstruction made three hours after the scan; the frame times still give the scan start.
     (HOUR, {}, {'SeriesTime': '150000', 'FrameReferenceTime': 59937, 'ActualFrameDuration': 120000}),
 ])

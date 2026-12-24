@@ -4,13 +4,14 @@ import argparse
 import datetime as dt
 import math
 from pathlib import Path
+import re
 
 import nibabel as nib
 import numpy as np
 import pydicom
 
 from dicom_series import ordered_dicom_files
-from pet_to_suvbw import MIN_PLAUSIBLE_DOSE_BQ, compute_suvbw_from_datasets
+from pet_to_suvbw import MIN_PLAUSIBLE_DOSE_BQ, compute_suvbw_from_datasets, parse_dicom_tz_offset_seconds
 
 p = argparse.ArgumentParser()
 p.add_argument("input_nifti")
@@ -63,7 +64,12 @@ def decay_seconds() -> float:
                              f"Upload the original reconstruction. Details: {error}") from error
     start_dt_text = str(getattr(radio, "RadiopharmaceuticalStartDateTime", "") or "")
     if start_dt_text:
-        elapsed = (scan - parse_datetime(start_dt_text[:8], start_dt_text[8:])).total_seconds()
+        # The time may carry its own offset from UTC. The scan times have the offset of the series.
+        injected, offset = re.fullmatch(r"(.*?)([+-]\d{4})?", start_dt_text.strip()).groups()
+        elapsed = (scan - parse_datetime(injected[:8], injected[8:])).total_seconds()
+        series_offset = getattr(ds, "TimezoneOffsetFromUTC", None)
+        if offset and series_offset:
+            elapsed += parse_dicom_tz_offset_seconds(offset) - parse_dicom_tz_offset_seconds(series_offset)
         longest = max(86400, 10 * half_life_s)
     else:  # Only the time of day is known, so the injection may be on the evening before.
         injection = parse_datetime(str(ds.SeriesDate), str(radio.RadiopharmaceuticalStartTime))
