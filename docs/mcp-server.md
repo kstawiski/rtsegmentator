@@ -31,7 +31,7 @@ Set `RTSEG_MCP_ALLOW_SUBMIT=1` only to enable DICOM submission under a configure
 | Tool | Inputs and result |
 | --- | --- |
 | `rtseg_health` | Check the portal and worker. |
-| `rtseg_models` | List short records with model ID (`name`), title, modality and structures. Optional `query` matches all words across ID and title, ignoring case. Optional `modality` matches a catalog modality. |
+| `rtseg_models` | List short records with model ID (`name`), title, modality and structures. Optional `query` matches all words across ID and title, ignoring case. Optional `modality` matches a catalog modality. Models that this portal cannot run come last with `available` false. |
 | `rtseg_job_status` | Use `job_id` to check progress and completion. |
 | `rtseg_protocols` | List every protocol with its source, last check, stale flag, index attention, report completeness, currency status, newer source count, evidence verification and question count. |
 | `rtseg_target_sources` | Use `job_id` to see required and available contours for every protocol. A null availability means the portal did not report it, as for clinician-supplied contours. |

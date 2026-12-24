@@ -149,7 +149,7 @@ def models(catalog, query="", modality=""):
         if len(description) > 72:
             description = description[:72].rsplit(" ", 1)[0] + "..."
         yield dict(name=name, title=title, modality=modes[0] if len(modes) == 1 else modes,
-                   structures=description)
+                   structures=description, **({} if item.get("enabled", True) else dict(available=False)))
 
 
 def build_structure(record):

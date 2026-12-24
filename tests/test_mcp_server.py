@@ -1064,3 +1064,11 @@ def test_a_rejected_request_tells_the_reason(status, detail, expected):
     s = session()
     s.tools.client.failure = portal.ClientError("private", status, {"detail": detail})
     assert invoke(s, "builds", dict(job_id=JOB), True) == expected
+
+
+def test_models_that_cannot_run_are_marked_and_listed_last(monkeypatch):
+    s = session()
+    monkeypatch.setattr(s.tools.client, "models", lambda: [
+        dict(name="off", modality="CT", enabled=False), dict(name="on", modality="CT", enabled=True)])
+    models = invoke(s, "models")["models"]
+    assert [(m["name"], m.get("available")) for m in models] == [("on", None), ("off", False)]

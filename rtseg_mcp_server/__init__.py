@@ -184,7 +184,7 @@ class Tools:
         if action == "health":
             return client.health()
         if action == "models":
-            return dict(models=list(models(client.models(), **args)))
+            return dict(models=sorted(models(client.models(), **args), key=lambda item: "available" in item))
         if action == "job_status":
             record = client.job(job)
             return {k: record[k] for k in ("id", "status", "models", "completed_models", "current_task",
