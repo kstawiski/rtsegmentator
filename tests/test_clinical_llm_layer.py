@@ -1,6 +1,7 @@
 """Offline contract tests. All model responses originate in this process."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import sys
 import re
@@ -576,6 +577,23 @@ def test_new_words_are_listed():
             "suspected, HCC.\n") in draft(script, data)
 
 
+@pytest.mark.parametrize("technique, text, words, failure", [
+    ("Axial CT", "Axial CT of the pelvis.", None, None),
+    ("Axial CT", "There is a mass in the liver.", ["mass", "liver"], None),
+    ("Axial CT without contrast", "Axial CT without contrast.", None, None),
+    ("Axial CT without contrast", "Axial CT was performed.", ["performed"], None),
+    ("Axial CT without contrast", "Axial CT with contrast.", None, "lost negation")])
+def test_technique_is_compared_with_the_examination(technique, text, words, failure):
+    data = example_findings()
+    data["examination"]["technique"] = technique
+    script = client(lambda d: dict(technique=[sentence(text, "examination")], findings=[], impression=[]))
+    result = draft_record(script, data)
+    assert [row["reason"] for row in result["rejected"]] == ([failure] if failure else [])
+    if not failure:
+        assert result["sections"]["technique"][0].get("not_in_examination") == words
+        assert ("Not in the examination entered" in draft(script, data)) == bool(words)
+
+
 def test_report_cli(tmp_path, monkeypatch):
     data = example_findings()
     path, output = tmp_path/"findings", tmp_path/"draft"
@@ -594,6 +612,7 @@ def test_report_cli(tmp_path, monkeypatch):
     assert main(args, None) == 2
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
 def test_cli_files_are_readable_by_their_owner_only(tmp_path):
     out = tmp_path/"out"
     out.write_text("earlier")
@@ -913,7 +932,7 @@ def test_review(tmp_path, capsys, monkeypatch):
     assert second["context"] == "No\nnodal boost\tis planned\u202e.\n\nNow nodal boost is planned\x00?"
     proposal_path, note, output = (tmp_path / n for n in ("proposal", "note", "output"))
     proposal_path.write_text(json.dumps(data))
-    note.write_text(text)
+    note.write_bytes(text.encode())
     monkeypatch.setenv("RTSEG_LLM_TIMEOUT_SECONDS", "invalid")
     paths = ["--proposal", str(proposal_path), "--text", str(note)]
     assert main(["review-proposal", *paths], None) == 0

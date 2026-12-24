@@ -4306,6 +4306,7 @@
   "sct_rootlets": {
     "kind": "fixed",
     "names": [
+      "Rootlets_C1",
       "Rootlets_C2",
       "Rootlets_C3",
       "Rootlets_C4",
@@ -4313,8 +4314,7 @@
       "Rootlets_C6",
       "Rootlets_C7",
       "Rootlets_C8",
-      "Rootlets_T1",
-      "Rootlets_Other"
+      "Rootlets_T1"
     ],
     "count": 9,
     "source": "SCT exporter label map",
@@ -4820,7 +4820,7 @@
     ],
     "count": 117,
     "source": "TotalSegmentator task class map",
-    "note": "Only structures found in the scan are written to the RTSTRUCT."
+    "note": "Earlier version of the whole-body CT model. It draws the first sacral vertebra (vertebrae_S1) as its own structure."
   },
   "total_mr": {
     "kind": "fixed",
@@ -5003,7 +5003,7 @@
     ],
     "count": 117,
     "source": "TotalSegmentator task class map",
-    "note": "Only structures found in the scan are written to the RTSTRUCT."
+    "note": "Newer version of the whole-body CT model. The first sacral vertebra is part of its sacrum, so do not exchange the sacrum of the two models. It can draw a sixth lumbar vertebra (vertebrae_L6), which most people do not have."
   },
   "totalsegmentator2d_projection_ct": {
     "kind": "unresolved",

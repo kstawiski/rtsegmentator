@@ -28,7 +28,7 @@ LUNGS = ['lung_upper_lobe_left', 'lung_lower_lobe_left', 'lung_upper_lobe_right'
          'lung_middle_lobe_right', 'lung_lower_lobe_right']
 REGION_ORGANS = {'chest': [*LUNGS, 'heart'],
                  'abdomen': ['liver', 'spleen', 'kidney_left', 'kidney_right', 'pancreas']}
-MAPPING = json.loads((Path(__file__).parent / 'labels/nv-reason-ct-organs.json').read_text())
+MAPPING = json.loads((Path(__file__).parent / 'labels/nv-reason-ct-organs.json').read_text(encoding='utf-8'))
 
 
 def wait_for_free_memory(probe, timeout, required_gib=14, clock=time.monotonic, sleep=time.sleep):
@@ -220,11 +220,15 @@ def check_consistency(raw, coverage, region=None) -> dict:
                                                      if f['organ_status'] == 'unmapped'))}
 
 
+def area_vector(points):
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    if len(points) < 3: return np.zeros(3)
+    return np.cross(points, np.roll(points, -1, axis=0)).sum(axis=0) / 2
+
+
 def polygon_area(points) -> float:
     """Planar polygon area in mm², including oblique contours (Newell formula)."""
-    points = np.asarray(points, dtype=float).reshape(-1, 3)
-    if len(points) < 3: return 0.0
-    return float(np.linalg.norm(np.cross(points, np.roll(points, -1, axis=0)).sum(axis=0)) / 2)
+    return float(np.linalg.norm(area_vector(points)))
 
 
 def rtstruct_summary(path, slice_spacing=1.0, slice_positions=None, normal=(0, 0, 1)) -> dict:
@@ -238,22 +242,22 @@ def rtstruct_summary(path, slice_spacing=1.0, slice_positions=None, normal=(0, 0
                 unsupported = True; continue
             points = np.asarray(c.ContourData, dtype=float).reshape(-1, 3)
             z = round(float(points.mean(axis=0) @ np.asarray(normal)), 4)
-            planes[z] = planes.get(z, 0) + polygon_area(points)
+            planes[z] = planes.get(z, 0) + area_vector(points)  # the writer traces a hole in the opposite direction
         positions = sorted(planes)
         spacing = float(np.median(np.diff(positions))) if len(positions) > 1 else slice_spacing
         # Prefer source spacing: gaps between contoured slices are not slice thickness.
         if slice_positions is not None and len(slice_positions) > 1:
             spacing = float(np.median(np.diff(sorted(slice_positions))))
         rois.append({'name': names.get(int(roi.ReferencedROINumber), 'Unnamed ROI'),
-                     'approx_volume_ml': round(sum(planes.values()) * abs(spacing) / 1000, 3) if planes else None,
+                     'approx_volume_ml': round(sum(map(np.linalg.norm, planes.values())) * abs(spacing) / 1000, 3) if planes else None,
                      'slice_range_mm': [positions[0], positions[-1]] if positions else None,
                      'slice_range': [int(np.argmin(np.abs(np.asarray(sorted(slice_positions))-z)))
                                      for z in (positions[0], positions[-1])]
                                     if positions and slice_positions else None,
                      'unsupported_contours': unsupported})
     return {'model': Path(path).name.removesuffix('_RTSTRUCT.dcm'), 'rois': rois,
-            'method': 'Sum of absolute planar polygon areas × source slice spacing / 1000. '
-                      'Approximate: holes and overlapping contours are not subtracted; non-CLOSED_PLANAR contours omitted.'}
+            'method': 'Sum of planar polygon areas without their holes × source slice spacing / 1000. '
+                      'Approximate: overlapping contours are not subtracted; non-CLOSED_PLANAR contours omitted.'}
 
 
 def thumbnail(volume) -> str:

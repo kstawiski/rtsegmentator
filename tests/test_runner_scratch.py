@@ -10,6 +10,8 @@ import tempfile
 import pytest
 
 ROOT = Path(__file__).parents[1]
+pytestmark = pytest.mark.skipif(os.name == 'nt', reason='Windows has no Unix sockets, so the runner needs no short '
+                                'scratch path there; test_platform_support checks where it puts the files')
 
 
 @pytest.fixture
@@ -17,11 +19,15 @@ def short_temp(tmp_path, monkeypatch):
     # A short descriptor alias keeps all test files under pytest's authorized storage.
     fd = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
     alias = Path(f'/proc/self/fd/{fd}')
+    if not alias.exists():  # macOS
+        alias = Path(f'/tmp/rtseg-test-{os.getpid()}')
+        alias.symlink_to(tmp_path)
     monkeypatch.setattr(tempfile, 'tempdir', str(alias))
     try:
         yield alias, fd
     finally:
         os.close(fd)
+        if alias.is_symlink() and alias.parent == Path('/tmp'): alias.unlink()
 
 
 def runner_helpers(monkeypatch, tmp_path, short_temp, configured=None):

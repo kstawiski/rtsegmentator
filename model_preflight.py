@@ -256,7 +256,7 @@ REQUIREMENTS = {
     "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
     "hnlnl_2d3d": ["envs/nnunet-v1/bin/nnUNet_predict", "envs/nnunet-v1/bin/nnUNet_ensemble", "weights/hnlnl/model", "validation/hnlnl_2d3d.json"],
     "dbdmp_lnq": ["@run_dbdmp.py", "envs/lnq/bin/python", "sources/LNQ2023_training_code/nnUNet", "results/dbdmp/model"],
-    "compai_lnq": ["@run_compai_predict.py", "envs/lnq/bin/python", "sources/CompAI_MediastinalLymphNodeSegmentation/lnq_segmentation/nnunet", "weights/compai-model7"],
+    "compai_lnq": ["@run_compai_predict.py", "envs/lnq/bin/python", "sources/CompAI_MediastinalLymphNodeSegmentation/lnq_segmentation/nnunet/nnUNet_results/Dataset050_LNQ_Bouget_NSCLC/nnUNetTrainer__nnUNetPlans__3d_fullres"],
     # lnq-segmenter owns its versioned cache and downloads missing releases itself.
     "lnq_inguinal_v1": ["envs/lnq/bin/lnq-segmenter"],
     "lnq_abdominopelvic_v1": ["envs/lnq/bin/lnq-segmenter"],
@@ -514,6 +514,20 @@ for _task in CT_PADDING_TASKS & REQUIREMENTS.keys():  # TotalSegmentator tasks h
 
 
 def audit(tasks=None) -> dict[str, dict]:
+    try:
+        return audit_tasks(tasks)
+    except Exception:
+        report = {}
+    for task in REQUIREMENTS if tasks is None else tasks:  # Only the model that cannot be checked is unavailable.
+        try:
+            report.update(audit_tasks([task]))
+        except Exception as exc:
+            report[task] = {"ready": False, "missing": [f"The check of this model failed: {type(exc).__name__}: {exc}"],
+                            "orientation_ready": False, "acceptance_ready": False}
+    return report
+
+
+def audit_tasks(tasks=None) -> dict[str, dict]:
     report = {}
     cads_gpu = None
     cads_gpu_error = None

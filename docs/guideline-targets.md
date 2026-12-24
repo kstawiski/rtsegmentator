@@ -33,6 +33,18 @@ The plan names the model task and the structure behind each contour. Most copied
 organs only approximate the definition of the guideline, and the plan says how they
 differ.
 
+### Whole-body CT models
+
+The protocols take the bladder, bowel, femurs and iliac vessels from the
+TotalSegmentator model `total`. A job with the newer model `total_v3` can supply the
+same structures. When a job has both results, the portal uses `total_v3`. The inputs,
+the plan, the result and the manifest name the model that supplied each structure.
+
+Three spine names are never exchanged: `sacrum`, `vertebrae_S1` and `vertebrae_L6`.
+In `total_v3` the first sacral vertebra is part of `sacrum`. In `total` it is a
+structure of its own. A protocol that asks for one of these names from `total` needs a
+`total` result. No indexed protocol asks for them.
+
 ## Targets tab
 
 Open a completed segmentation job and choose **Targets**. The tab is unavailable
@@ -243,6 +255,7 @@ The CPU queue is independent of segmentation. A `queued` build has a one-based
 position among waiting builds across all jobs. A `running` build checks inputs, constructs
 structures and packages results. A `failed` build reports a reason and short
 detail. Restart marks unfinished builds as failed with reason `interrupted`.
+A build whose state could not be written, for example on a full data drive, is reported as failed with reason `not_saved`.
 
 A `complete` build can contain partial structures or no structures. When the
 planner produces no specification, the build completes immediately with an
@@ -285,7 +298,7 @@ environment that has them.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `TARGET_PYTHON` | `LOCAL_PYTHON` or the portal interpreter | Python executable for the builder and converter |
+| `TARGET_PYTHON` | `PORTAL_PYTHON`, else `LOCAL_PYTHON` or the portal interpreter | Python executable for the builder and converter |
 | `TARGET_MAX_RTSTRUCT_BYTES` | 52428800 | Maximum supplied RTSTRUCT size in bytes during upload |
 | `TARGET_MAX_FACTS_BYTES` | 262144 | Maximum JSON facts body or multipart facts part in bytes. Larger requests return 413. |
 | `TARGET_MAX_LOG_BYTES` | 1048576 | Keep the beginning and end of longer logs with a marker between them. |

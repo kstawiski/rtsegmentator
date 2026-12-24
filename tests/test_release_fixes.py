@@ -348,7 +348,8 @@ def test_explicit_viewer_retry_rebuilds_failed_index(portal, synthetic_ct, monke
     assert len(reads) == 2
 
 
-@pytest.mark.parametrize('reuse_during', ['initial_scan', 'shutdown_scan'])
+@pytest.mark.parametrize('reuse_during', ['initial_scan', pytest.param('shutdown_scan', marks=pytest.mark.skipif(
+    os.name == 'nt', reason='Windows cannot ask a task to stop, so there is no second scan after a grace period'))])
 def test_process_scan_reuse_never_adopts_unrelated_descendants(portal, monkeypatch, reuse_during):
     phase = {'reused': False, 'scans': 0}
     signals = []

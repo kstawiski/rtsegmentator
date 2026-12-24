@@ -1,0 +1,53 @@
+name: model-updates
+
+# TotalSegmentator brings newer models only with a newer version. The first check opens one issue when PyPI
+# has a newer version than the one that RTsegmentator pins. Nothing is updated without tests.
+# The second check opens or updates one issue when a publisher has removed or changed a file of another model.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  totalsegmentator:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the pinned version with PyPI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(sed -n 's/^TotalSegmentator==//p' requirements-worker.txt)
+          newest=$(curl -fsS https://pypi.org/pypi/TotalSegmentator/json | jq -r .info.version)
+          echo "Pinned: $pinned, newest: $newest"
+          test -n "$pinned" && test -n "$newest"
+          [ "$pinned" = "$newest" ] && exit 0
+          title="TotalSegmentator $newest is available"
+          [ "$(gh issue list --state all --search "\"$title\" in:title" --json title --jq length)" = 0 ] || exit 0
+          gh issue create --title "$title" --body "RTsegmentator uses TotalSegmentator $pinned.
+
+          1. Read the [changes](https://github.com/wasserth/TotalSegmentator/blob/master/CHANGELOG.md) and compare the task and weight tables.
+          2. Update \`requirements-worker.txt\` and \`requirements-local/requirements.in\`, then run \`scripts/lock_local_runtime.py\`.
+          3. Run the tests and one job for each changed model before a release."
+
+  model-files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask every address in catalog/downloads.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 model_download.py check --report report.md && exit 0
+          test -s report.md
+          title="Model files that are gone or changed"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi

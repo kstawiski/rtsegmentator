@@ -1,6 +1,7 @@
 """CPU equivalence and bounded-memory checks against the original validator."""
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -61,6 +62,7 @@ def test_cropped_reports_equal_full_reference(synthetic_ct, tmp_path, iop, spaci
             full_volume_reference(roi, image, mask, 0, source_slices=rt.series_data)
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='The benchmark measures memory with a Unix module')
 def test_memory_scales_with_one_roi_not_roi_count():
     output = subprocess.check_output([sys.executable, str(ROOT / 'scripts/benchmark-rtstruct-memory.py'),
                                       '--compare', '--shape', '128', '128', '160', '--rois', '24'], text=True)

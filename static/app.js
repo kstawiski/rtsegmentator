@@ -132,10 +132,12 @@ function validateGtrcOptions(selected, seriesList, allSeries = seriesList, value
   }
   return { error: '', taskOptions };
 }
+// Images that are not one volume cannot be segmented. MR images can still hold the diffusion volume of another series.
+function seriesProblem(series) { return series?.unavailable_reason || series?.volume_problem || ''; }
 function roleCandidates(primary, allSeries, role) {
   const options=[];
   for(const s of allSeries){
-    if(s.key===primary.key||!primary.study_uid||s.study_uid!==primary.study_uid||s.modality!==(role.modality||'MR')||s.metadata_consistent===false||s.unavailable_reason)continue;
+    if(s.key===primary.key||!primary.study_uid||s.study_uid!==primary.study_uid||s.modality!==(role.modality||'MR')||s.metadata_consistent===false||(role.role==='hbv'?s.unavailable_reason:seriesProblem(s)))continue;
     if(role.role==='hbv'){
       for(const volume of s.hbv_options||[])options.push({series:s,choice:{series_key:s.key,b_value:volume.b_value},score:volume.b_value,volume});
     }else{
@@ -153,7 +155,7 @@ function reviewedRole(primary, allSeries, role, choices={}) {
   const automatic=options[0]?.score>0&&(role.role!=='adc'||options[0].series.is_adc);
   if(!explicit)choice=automatic&&!ambiguous?options[0].choice:null;
   const selected=options.find(o=>o.choice.series_key===choice?.series_key&&(role.role!=='hbv'||o.choice.b_value===choice?.b_value));
-  const rejected=allSeries.find(s=>s.key===choice?.series_key)?.unavailable_reason;
+  const rejected=seriesProblem(allSeries.find(s=>s.key===choice?.series_key));
   const evidence=role.role==='adc'&&!explicit&&options[0]?.score===1?'ADC requires ImageType ADC evidence or an explicit user choice':'';
   const reason=selected||role.required===false?'':rejected||evidence||`${ambiguous?'Ambiguous':'Missing'} ${role.label||role.role}; select a series`;
   return {options,choice:selected?.choice||null,selected,reason};
@@ -172,9 +174,9 @@ function roleOptionLabel(option, primary) {
 }
 function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_report') {
   const reasons = [];
-  if (series?.unavailable_reason) reasons.push(series.unavailable_reason);
+  if (seriesProblem(series)) reasons.push(seriesProblem(series));
   if (task.enabled === false) {
-    reasons.push(task.status || 'unavailable');
+    reasons.push(task.status_note || task.status || 'unavailable');
     if (task.missing?.length) reasons.push(`Missing: ${Array.isArray(task.missing) ? task.missing.join('; ') : task.missing}`);
     if (task.remote_preflight_error) reasons.push(task.remote_preflight_error);
   }
@@ -183,16 +185,28 @@ function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_repor
   if (task.requires_ct && series && !pairedCT(series, allSeries)) reasons.push('Requires a CT series in the same Study and Frame of Reference');
   return reasons.join(' · ');
 }
-const DEFAULT_MODELS = {CT:['total','nv_segment_ctmr_ct_body'], MR:['total_mr','nv_segment_ctmr_mri_body']};
+const DEFAULT_MODELS = {CT:['total_v3','nv_segment_ctmr_ct_body'], MR:['total_mr','nv_segment_ctmr_mri_body']};
+const offered = (catalog, name) => catalog.some(t => t.name === name && t.enabled !== false);
+// A server without the newer whole-body CT model starts with the earlier one.
+function defaultModels(catalog, modality) {
+  return (DEFAULT_MODELS[modality] || []).map(name => name === 'total_v3' && !offered(catalog, name) && offered(catalog, 'total') ? 'total' : name);
+}
+// What to add when Targets names a model to run.
+function modelToRunNote(catalog, name) {
+  const task = catalog.find(t => t.name === name);
+  if (task?.status === 'server_installation_required') return task.status_note;
+  return name === 'total_v3' && !offered(catalog, name) && offered(catalog, 'total') ?
+    'This server offers only the earlier version, which works too.' : '';
+}
 function preselectSeries(series) {
-  series=series.filter(s=>!s.unavailable_reason);
+  series=series.filter(s=>!seriesProblem(s));
   if(series.length===1)return [series[0].key];
   return series.filter(s=>['CT','MR'].includes(s.modality)&&s.slices>=20&&
     !/locali[sz]er|scout|surview|topogram/i.test([s.description,...(s.image_type||[])].join(' '))).map(s=>s.key);
 }
 function defaultSelection(catalog, series, selected = new Set(), edited = false) {
   if(edited)return new Set(selected);
-  const names=new Set(series.flatMap(s=>DEFAULT_MODELS[s.modality]||[]));
+  const names=new Set(series.flatMap(s=>defaultModels(catalog,s.modality)));
   return new Set(catalog.filter(t=>names.has(t.name)&&t.enabled!==false&&series.some(s=>supports(t,s))).map(t=>t.name));
 }
 function batchBlockedReason(task, series, allSeries, reportName = 'nv_reason_ct_report') {
@@ -242,11 +256,17 @@ function groupBatchJobs(jobs) {
   return [...groups.values()].sort((a,b)=>Math.max(...b.map(j=>j.created||0))-Math.max(...a.map(j=>j.created||0)))
     .flatMap(group=>group.sort((a,b)=>(a.batch_index||0)-(b.batch_index||0)));
 }
+// Only the desktop app writes compute_note. A server that uses Colab calls it the worker.
+function ownRemote(job) { return job.compute_note===undefined?'':{server:'your compute server',colab:'Google Colab'}[job.execution_backend]||''; }
+function hasResults(job) { return job.status === 'complete' || (job.status === 'cancelled' && Boolean(job.partial_results)); }
+function canRetry(job) { return ['failed', 'cancelled'].includes(job.status); }
+function cancelling(job) { return Boolean(job.cancel_requested) && !TERMINAL.has(job.status); }
 function canDeleteJob(job) { return !!job && TERMINAL.has(job.status); }
 // Catalog flags describe separate licence requirements; descriptive text is not a flag.
 function licenceBadges(task) {
   return [task.licensed ? 'Licence key required' : '', task.noncommercial ? 'Non-commercial weights' : '',
-    task.weights_license_unresolved ? 'Checkpoint licence unresolved' : '', task.code_noncommercial ? 'Non-commercial code' : ''].filter(Boolean);
+    task.weights_license_unresolved ? 'Checkpoint licence unresolved' : '', task.code_noncommercial ? 'Non-commercial code' : '',
+    task.research_only ? 'Research use only' : ''].filter(Boolean);
 }
 function counted(count, noun, plural = noun + 's') { return `${count} ${Number(count) === 1 ? noun : plural}`; }
 function reportStatusText(job, reportName = 'nv_reason_ct_report') {
@@ -321,8 +341,10 @@ function executesRemotely(task, config, health) {
 function cropSupported(series, selected, catalog, config, health) {
   const mode = config?.worker_mode || health?.worker_mode;
   const remote = [...(config?.remote_gpu_tasks || []), ...(health?.remote_gpu_tasks || [])];
-  return series?.modality === 'CT' && selected.has('total') && mode === 'local' &&
-    catalog.find(t => t.name === 'total')?.execution_backend !== 'ssh' && !remote.includes('total');
+  // As on the server, the crop uses the newer whole-body CT model when both are selected.
+  const model = ['total_v3', 'total'].find(name => selected.has(name));
+  return series?.modality === 'CT' && model !== undefined && ['local', 'desktop'].includes(mode) &&
+    catalog.find(t => t.name === model)?.execution_backend !== 'ssh' && !remote.includes(model);
 }
 function validatePrompt(value, tasks, series) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return 'Prompt JSON must be an object.';
@@ -386,6 +408,7 @@ function jobProgress(job, now = Date.now()/1000, title = name => name) {
   const stageTime=runningStage&&job.stage_started?`stage ${duration(end-job.stage_started)}`:'';
   const last=runningStage&&age!==null?`last activity ${age} s ago`:'';
   const warning=runningStage&&(job.stall_warning||(age!==null&&age>=(job.stall_threshold||1200)))?
+    ownRemote(job)?`No answer from ${ownRemote(job)} for ${duration(age||0)}. The app keeps trying to reach it.`:
     `No ${job.task_remote?'worker log':'log or CPU'} activity for ${duration(age||0)}. Automatic recovery is pending.`:'';
   return {text,elapsed,stageTime,last,warning,activeStage:runningStage,
     percent:known?Math.max(0,Math.min(100,100*job.stage_done/job.stage_total)):
@@ -396,15 +419,16 @@ function modelChecklist(job, now = Date.now()/1000, title = name => name) {
     const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
-    const status=done?'done':running?'running':failed?'failed':'waiting';
+    const status=done?'done':running?'running':failed?'failed':job.status==='cancelled'?'not finished':'waiting';
+    const place=(job.task_backends||{})[name],where={local:'this computer',server:'your compute server',colab:'Google Colab'}[place];
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
-    return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}`};
+    return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}${where?' · '+where:''}`};
   });
 }
 function transferText(job) {
   if(!job.total_bytes)return '';
-  const sent=job.transferred_bytes||0;
-  return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to the worker`:`${formatBytes(job.total_bytes)} sent to the worker`;
+  const sent=job.transferred_bytes||0,to=ownRemote(job)||'the worker';
+  return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to ${to}`:`${formatBytes(job.total_bytes)} sent to ${to}`;
 }
 function jobCount(jobs) {
   const active=jobs.filter(j=>j.status&&!TERMINAL.has(j.status)).length;
@@ -412,6 +436,7 @@ function jobCount(jobs) {
 }
 // Green: the worker answers. Amber: something is limited. Red: no worker.
 function workerStatus(h) {
+  if(h.worker_mode==='desktop')return {text:[h.worker,h.catalog_error&&'Model list could not be refreshed'].filter(Boolean).join(' · '),level:h.status==='ok'?'good':'warning'};
   const known=h.gpu_total_mb>0,colab=h.worker_mode==='colab',gib=mb=>(mb/1024).toFixed(1),pieces=[];
   if(known)pieces.push(`${h.worker_mode==='ssh'?'Worker reachable · GPU memory':'GPU available ·'} ${gib(h.gpu_free_mb)} / ${gib(h.gpu_total_mb)} GiB free`);
   else if(h.worker_mode==='local')pieces.push('GPU unavailable / memory not reported');
@@ -429,7 +454,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 async function request(url, options={}) {
   const response=await fetch(url,options), text=await response.text(); let body;
   try { body=JSON.parse(text); } catch (_) { body={detail:text || `HTTP ${response.status}`}; }
-  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;error.detail=body.detail;throw error;}
+  if(!response.ok){const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail || body));error.status=response.status;error.detail=body.detail;error.code=body.code;throw error;}
   return body;
 }
 
@@ -471,6 +496,7 @@ const AdminSettings = (() => {
     let session;
     try { session = await request('/api/v1/admin/session'); }
     catch (error) { host.replaceChildren(el('p', error.message, 'error')); return; }
+    if (session.own_settings) return settings(host, '', false, true);
     if (!session.password_set) {
       host.replaceChildren(el('h2', 'No administrator password'),
         el('p', 'Set the first password on the portal server. Sign in there with the account that runs the portal, go to the portal program folder and run this command with the Python that runs the portal:'),
@@ -483,8 +509,10 @@ const AdminSettings = (() => {
     }
     return session.signed_in ? settings(host) : signIn(host);
   }
-  function signIn(host) {
-    const form = el('form'), message = el('p', null, 'error');
+  // With `status`, the session ended during a step: the form behind it stays and reports there.
+  function signIn(host, status = null) {
+    const kept = status && [...host.children];
+    const form = el('form'), message = el('p', kept && 'The session has ended. Sign in again. Your entries are kept.', 'error');
     message.setAttribute('role', 'alert');
     const password = labelled(form, 'Administrator password', input('password'));
     password.autocomplete = 'current-password';
@@ -499,7 +527,10 @@ const AdminSettings = (() => {
       try {
         await request('/api/v1/admin/login', json('POST', {password:password.value}));
         password.value = '';
-        await mount(host);
+        if (!kept) return await settings(host, '', true);
+        host.replaceChildren(...kept);
+        status.textContent = 'Signed in. Repeat the last step.';
+        focus(status);
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -508,7 +539,12 @@ const AdminSettings = (() => {
     };
     host.replaceChildren(el('h2', 'Sign in'), form);
   }
-  async function settings(host, notice = '') {
+  function focus(item) {
+    item.tabIndex = -1;
+    item.focus();
+  }
+  // `own`: the desktop app. Its only user needs no password, so there is nothing to sign out of.
+  async function settings(host, notice = '', opened = false, own = false) {
     let current;
     try { current = await request('/api/v1/admin/llm'); }
     catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
@@ -517,9 +553,9 @@ const AdminSettings = (() => {
     form.autocomplete = 'off';
     for (const warning of current.warnings || []) form.append(el('p', warning, 'notice'));
     if (current.source === 'environment')
-      form.append(el('p', 'The portal now uses the server environment settings. Saving here replaces them.', 'small muted'));
+      form.append(el('p', (own ? 'The app now uses the settings of its environment.' : 'The portal now uses the server environment settings.') + ' Saving here replaces them.', 'small muted'));
     const base = labelled(form, 'Endpoint address', input('url', current.base_url),
-      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this server.');
+      'An OpenAI-compatible address including its API prefix. For OpenAI, enter api.openai.com/v1 with https in front. Plain http is accepted only for a model on this ' + (own ? 'computer.' : 'server.'));
     const model = labelled(form, 'Model', input('text', current.model), 'The model name exactly as the endpoint lists it.');
     const list = el('button', 'List models'), found = el('div'), listed = el('p', null, 'small');
     list.type = 'button';
@@ -538,7 +574,7 @@ const AdminSettings = (() => {
     const chars = labelled(form, 'Maximum input length (characters)', input('number', current.max_input_chars));
     Object.assign(chars, {min:1, required:true});
     const approved = labelled(form, 'This endpoint is approved for patient data', input('checkbox'),
-      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the portal sends only text the user marks as invented.');
+      'Tick only if your institution approved this endpoint for identifiable patient data. Otherwise the ' + (own ? 'app sends only text that you mark' : 'portal sends only text the user marks') + ' as invented.');
     approved.checked = current.patient_data_approved;
     const withdrawn = el('p', null, 'small');
     withdrawn.setAttribute('role', 'status');
@@ -580,7 +616,7 @@ const AdminSettings = (() => {
           model.oninput();
         };
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, listed);
         listed.textContent = error.message;
       } finally {
         list.disabled = false;
@@ -590,7 +626,7 @@ const AdminSettings = (() => {
     save.type = 'submit';
     test.type = out.type = 'button';
     const row = el('div', null, 'button-row');
-    row.append(save, test, out);
+    row.append(save, test, ...(own ? [] : [out]));
     form.append(row, status);
     if (current.updated) form.append(el('p', 'Last saved ' + current.updated + '.', 'small muted'));
     form.onsubmit = async event => {
@@ -605,9 +641,9 @@ const AdminSettings = (() => {
       try {
         const saved = await request('/api/v1/admin/llm', json('PUT', body));
         key.value = '';
-        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
+        await settings(host, ['Saved.', ...(saved.notices || [])].join(' '), false, own);
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         save.disabled = false;
@@ -617,14 +653,18 @@ const AdminSettings = (() => {
       test.disabled = true;
       status.textContent = 'Sending an invented note to the saved endpoint…';
       try { status.textContent = testText(await request('/api/v1/admin/llm/test', json('POST'))); }
-      catch (error) { status.textContent = error.message; }
-      finally { test.disabled = false; }
+      catch (error) {
+        if (error.status === 401) return signIn(host, status);
+        status.textContent = error.message;
+      } finally { test.disabled = false; }
     };
     out.onclick = async () => {
       try { await request('/api/v1/admin/logout', json('POST')); } catch (_) { /* the session ends anyway */ }
       signIn(host);
     };
-    host.replaceChildren(el('h2', 'Language model'), form, el('h2', 'Administrator password'), passwordForm(host));
+    const title = el('h2', 'Language model');
+    host.replaceChildren(title, form, ...(own ? [] : [el('h2', 'Administrator password'), passwordForm(host)]));
+    if (notice || opened) focus(notice ? status : title);
   }
   function passwordForm(host) {
     const form = el('form'), status = el('p');
@@ -651,7 +691,7 @@ const AdminSettings = (() => {
         old.value = fresh.value = again.value = '';
         status.textContent = 'Password changed. Every other session has ended.';
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         change.disabled = false;
@@ -720,6 +760,7 @@ const GuidelineTargets = (() => {
     unsupported_transfer_syntax:'Unsupported transfer syntax. Use Implicit VR Little Endian or Explicit VR Little Endian.',
     empty_roi:'No voxel of this ROI lies in the image.',
     timeout:'The build timed out.', interrupted:'The portal restarted during the build.',
+    not_saved:'The portal could not save the build. Check the free space of its data drive, then build again.',
     input_failed:'An input could not be read.', no_series:'No retained series is available.',
     multiple_series:'More than one series is present.',
     ineligible:'The job is no longer available.', builder_failed:'Construction or export failed.',
@@ -777,7 +818,7 @@ const GuidelineTargets = (() => {
     }
     return text.trim();
   }
-  let modelTitle = name => name;
+  let modelTitle = name => name, modelNote = () => '';
   // The build takes the first source that has the contour. The plan cannot know which one that is.
   function copyText(model, organ) {
     const supplied = source => source?.kind === 'supplied_rtstruct';
@@ -834,9 +875,10 @@ const GuidelineTargets = (() => {
     const role = s => (s.alternative ? 'alternative for ' : '') + (s.required ? 'required input' : 'optional input');
     for (const s of p.model_sources) {
       const available = s.status === 'available';
-      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (!s.status ? 'Checking the contours of this job…' :
+      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (s.status === null ? 'Contours not checked. Model to run · ' + modelTitle(s.task) :
+        !s.status ? 'Checking the contours of this job…' :
         available ? 'Available from ' + modelTitle(s.task) :
-        humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
+        [humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task), modelNote(s.task)].filter(Boolean).join('. ')), s.status && !available);
     }
     for (const s of p.supplied_sources) {
       line(entry, 'Supplied ROI ' + s.roi + ' (' + role(s) + ')');
@@ -923,7 +965,17 @@ const GuidelineTargets = (() => {
       const card = node('article', null, 'target-card');
       card.append(node('h4', questionText(fact)));
       line(card, 'Proposed answer: ' + proposalValue(fact, row.value));
-      for (const excerpt of row.excerpts) card.append(node('blockquote', excerpt.text));
+      for (const excerpt of row.excerpts) {
+        if (!excerpt.places.length) card.append(node('blockquote', excerpt.text));
+        // The sentences around it show whom the words are about and whether they are denied.
+        for (const place of excerpt.places) {
+          const context = [...place.context], start = place.start - place.context_start, end = place.end - place.context_start;
+          const quote = node('blockquote');
+          quote.append(node('span', context.slice(0, start).join('')), node('mark', context.slice(start, end).join('')),
+            node('span', context.slice(end).join('')));
+          card.append(quote);
+        }
+      }
       const apply = button('Use this answer', () => {
         use(fact.key, row.value);
         apply.disabled = true;
@@ -1412,8 +1464,9 @@ const GuidelineTargets = (() => {
       token() { return accepted === revision ? accepted : null; }
     };
   }
-  function mount(host, jobId, reloadViewer, titleOf) {
+  function mount(host, jobId, reloadViewer, titleOf, noteOf) {
     if (titleOf) modelTitle = titleOf;
+    if (noteOf) modelNote = noteOf;
     const base = '/api/v1/jobs/' + encodeURIComponent(jobId) + '/targets';
     const controller = new AbortController();
     const {signal} = controller;
@@ -1427,7 +1480,7 @@ const GuidelineTargets = (() => {
       el.setAttribute('aria-live','polite');
     }
     const gate = planGate();
-    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {};
+    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {}, offerNote = () => {};
     const planButton = button('Review plan', review);
     const buildButton = button('Start build', build, 'primary');
     planButton.disabled = buildButton.disabled = true;
@@ -1450,22 +1503,38 @@ const GuidelineTargets = (() => {
       controls.replaceChildren();
       protocol = read = null;
       planButton.disabled = true;
-      const status = request('/api/v1/llm/status', {signal}).then(value => { llm = value; }, () => { llm = null; });
+      request('/api/v1/llm/status', {signal}).then(value => { llm = value; offerNote(); }, () => { llm = null; });
       // Checking the contours of a job can take many seconds. The guidelines appear before that.
       const checked = api('/protocols');
       const listed = request('/api/v1/guidelines/protocols', {signal}).catch(() => checked);
       try {
         items = await Promise.race([checked, listed]);
-        await status;
         catalog.replaceChildren();
         if (!items.length) return line(catalog, 'No guidelines available.');
         picker = select(catalog, 'Guideline', items.map(p => [p.id, p.title]), 'Choose a guideline');
-        const cards = node('div');
+        const cards = node('div'), contours = node('div');
         const showCards = () => {
           cards.replaceChildren();
           for (const p of protocol ? [protocol] : items) catalogEntry(cards, p);
         };
-        catalog.append(cards);
+        // The guideline and its answers stay when the contours cannot be checked.
+        const check = async pending => {
+          contours.replaceChildren();
+          try {
+            const complete = await pending;
+            for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
+          } catch (error) {
+            if (signal.aborted) return;
+            for (const p of items) for (const s of p.model_sources) s.status ??= null;
+            contours.append(node('p', error.message, 'target-warning'), button('Check the contours again', () => {
+              for (const p of items) for (const s of p.model_sources) s.status ??= undefined;
+              check(api('/protocols'));
+              showCards();
+            }));
+          }
+          showCards();
+        };
+        catalog.append(contours, cards);
         showCards();
         picker.onchange = () => {
           protocol = items.find(p => p.id === picker.value);
@@ -1480,7 +1549,8 @@ const GuidelineTargets = (() => {
             controls.append(button('Clear file', () => { file.value = ''; invalidate(); }));
           }
           accepted = {};
-          const noteBox = llm?.configured && protocol.facts.length ? details(controls, 'Propose answers from a clinical note') : null;
+          const current = protocol, note = node('div');
+          controls.append(note);
           controls.append(node('h3', 'Questions'));
           const questions = protocol.facts.map(f => [f.key, question(controls, f)]);
           const parameters = protocol.parameters.map(p => [p.name, parameter(controls, p)]);
@@ -1492,20 +1562,23 @@ const GuidelineTargets = (() => {
             if (Object.keys(basis).length) record.basis = basis;
             return record;
           };
-          if (noteBox) proposals(noteBox, protocol, questions);
+          offerNote = () => {
+            if (llm?.configured && current.facts.length && !note.childElementCount)
+              proposals(details(note, 'Propose answers from a clinical note'), current, questions);
+          };
+          offerNote();
         };
-        const complete = await checked;
-        for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
-        showCards();
+        await check(checked);
       } catch (error) {
         catalog.replaceChildren(node('p', error.message, 'target-warning'), button('Retry guidelines', load));
       }
     }
     const post = body => ({method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     function proposals(box, current, questions) {
+      const who = llm.own_settings ? 'You' : 'The administrator';
       line(box, 'Model: ' + (llm.model || 'configured by the administrator') + '.');
-      line(box, llm.patient_data_approved ? 'The administrator approved this model for patient data.' :
-        'The administrator has not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
+      line(box, llm.patient_data_approved ? who + ' approved this model for patient data.' :
+        who + (llm.own_settings ? ' have' : ' has') + ' not approved this model for patient data. Paste only an invented note.', !llm.patient_data_approved);
       const text = field(box, 'Clinical note', node('textarea'));
       text.rows = 6;
       let invented = null;
@@ -1694,27 +1767,36 @@ if (typeof document !== 'undefined') {
   const plan=()=>seriesPlan(selectedSeries(),state.selected,state.catalog,state.upload?.series||[],reportTask(),state.roles);
   const cropAvailable=()=>selectedSeries().some(s=>cropSupported(s,state.selected,state.catalog,state.config,state.health));
   function applyDefaults(){state.selected=defaultSelection(state.catalog,selectedSeries(),state.selected,state.modelsEdited);}
-  function showError(el,message){el.textContent=message;el.hidden=!message;}
+  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
+  function updateLinks(el,html){
+    const next=document.createElement('template');next.innerHTML=html;
+    if(next.innerHTML===el.innerHTML)return;
+    const focused=el.contains(document.activeElement)&&document.activeElement.getAttribute('href');
+    el.replaceChildren(next.content);
+    if(focused)[...el.querySelectorAll('a')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+  }
+  function showError(el,message){updateText(el,message);el.hidden=!message;}
   function setArea(area, focus=false){
     const match = /^jobs\/([A-Za-z0-9-]+)$/.exec(area);
     const id = match?.[1] || null;
     if(match) area='detail';
-    if(!['new','jobs','tools','detail','admin'].includes(area)) area='new';
+    if(!['new','jobs','tools','detail','admin','compute'].includes(area)) area='new';
     if(detailId !== id){
       hideTargets();
       detailId=id; ++detailToken; detailLoaded=false; detailLoading=false; detailInfo=null; detailReport=null;
       jobViewer?.destroy();jobViewer=null;$('jobResults').hidden=true;showError($('jobDetailError'),'');
       $('batchSiblings').replaceChildren();$('batchSiblings').hidden=true;
       $('deleteJob').disabled=true;$('jobDetailTitle').textContent='Job details';$('jobDetailMeta').textContent=id||'';
-      $('jobDetailModels').replaceChildren();$('jobDetailLog').textContent='';$('jobDetailStall').hidden=true;$('jobDetailLiveLog').hidden=true;$('jobDetailStatus').textContent='Loading…';$('jobDetailProgress').textContent='';$('jobDetailReportStatus').textContent='';$('jobDetailErrors').hidden=true;$('retryDetail').hidden=true;$('jobDetailBar').removeAttribute('value');
+      $('jobDetailModels').replaceChildren();$('jobDetailLog').textContent='';$('jobDetailStall').hidden=true;$('jobDetailLiveLog').hidden=true;$('jobDetailStatus').textContent='Loading…';$('jobDetailProgress').textContent='';$('jobDetailReportStatus').textContent='';$('jobDetailErrors').hidden=true;$('retryDetail').hidden=true;showError($('retryDetailError'),'');$('cancelJob').hidden=true;$('jobDetailCompute').hidden=true;$('jobDetailBar').removeAttribute('value');
       selectResultTab('report');
     }
-    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('adminPage').hidden=area!=='admin';$('jobDetailPage').hidden=area!=='detail';
+    $('newPage').hidden=area!=='new';$('jobsPage').hidden=area!=='jobs';$('toolsPage').hidden=area!=='tools';$('adminPage').hidden=area!=='admin';$('computePage').hidden=area!=='compute';$('jobDetailPage').hidden=area!=='detail';
     $('moreTools').open=false;
     document.querySelectorAll('[data-area]').forEach(a=>{if(a.dataset.area===(area==='detail'?'jobs':area))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(area==='detail')refreshDetail();
     if(area==='admin')AdminSettings.mount($('adminContent'));
-    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):area==='admin'?$('adminTitle'):$('toolsTitle')).focus();
+    Compute.show(area==='compute');
+    if(focus) (area==='new'?$ ('newTitle'):area==='jobs'?$('jobsTitle'):area==='detail'?$('jobDetailTitle'):area==='admin'?$('adminTitle'):area==='compute'?$('computeTitle'):$('toolsTitle')).focus();
   }
   window.addEventListener('hashchange',()=>setArea(location.hash.slice(1),true));
   function steps(){
@@ -1735,7 +1817,7 @@ if (typeof document !== 'undefined') {
   $('toSeries').onclick=()=>goStep(1);
   $('toModels').onclick=()=>{if(!state.seriesKeys.length){showError($('seriesError'),'Select at least one image series.');return;}goStep(2);};
   $('toReview').onclick=()=>{if(!state.selected.size){showError($('modelError'),'Choose segmentation, an AI draft report, or both.');return;}goStep(3);};
-  function uploadStatus(c,text){c.progress.hidden=false;c.text.textContent=text;}
+  function uploadStatus(c,text){c.progress.hidden=false;c.text.textContent=Compute.say(text);}
   function uploadBusy(c,busy){c.busy=busy;c.buttons.forEach(b=>b.disabled=busy);c.filesInput.disabled=busy;c.folderInput.disabled=busy;c.drop.setAttribute('aria-busy',String(busy));}
   async function entryFiles(entry){
     if(!entry)return[];
@@ -1743,8 +1825,8 @@ if (typeof document !== 'undefined') {
     if(entry.isDirectory){const reader=entry.createReader(),files=[];for(;;){const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));if(!batch.length)break;for(const item of batch)files.push(...await entryFiles(item));}return files;}
     return[];
   }
-  async function setFiles(c,files){
-    if(c.busy||!files.length)return;c.files=files;c.session=null;
+  async function setFiles(c,files,session=null){
+    if(c.busy||!files.length)return;c.files=files;c.session=session;
     c.selection.textContent=`${counted(files.length,'file')} · ${formatBytes(files.reduce((n,f)=>n+f.size,0))}`;
     showError(c.error,'');c.progress.hidden=true;
     if(c===uploads.seg){state.upload=null;state.series=null;state.seriesKeys=[];state.roles={};state.modelsEdited=false;state.selected.clear();seriesViewer?.destroy();seriesViewer=null;$('assessment').textContent='';$('toSeries').hidden=true;resetPrompt();goStep(0,false);await inspect();}
@@ -1757,6 +1839,8 @@ if (typeof document !== 'undefined') {
     c.drop.addEventListener('drop',async e=>{e.preventDefault();c.drop.classList.remove('dragging');if(c.busy)return;const items=[...(e.dataTransfer.items||[])],plain=[...e.dataTransfer.files],entries=items.map(i=>i.webkitGetAsEntry?.()).filter(Boolean);try{let files=[];for(const entry of entries)files.push(...await entryFiles(entry));await setFiles(c,files.length?files:plain);}catch(error){showError(c.error,`Could not read the dropped folder: ${error.message}`);}});
   });
   ['dragover','drop'].forEach(event=>window.addEventListener(event,e=>e.preventDefault()));
+  // The desktop app copies a chosen folder into an upload session itself.
+  window.addEventListener('desktop-folder',e=>setFiles(uploads[e.detail.area],e.detail.files,e.detail.session));
   async function uploadRequest(url,options={},keepGoing=()=>true){
     for(let attempt=0;;attempt++){
       if(!keepGoing())throw Error('Upload stopped');let res,body;
@@ -1809,7 +1893,7 @@ if (typeof document !== 'undefined') {
   $('resumeUpload').onclick=inspect;
   function previewURL(s,index){return `/api/uploads/${encodeURIComponent(state.upload.upload_id)}/preview?series_key=${encodeURIComponent(s.key)}&index=${index}`;}
   function seriesWarning(s){
-    if(s.unavailable_reason)return s.unavailable_reason;
+    if(seriesProblem(s))return seriesProblem(s).replace(/\.?$/,'.')+(!s.unavailable_reason&&s.hbv_options?.length?' You can still choose its diffusion images for a model that runs on another series.':'');
     if(s.cbct)return `AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`;
     if(s.modality!=='PT')return '';
     const ct=pairedCT(s,state.upload.series);
@@ -1819,7 +1903,7 @@ if (typeof document !== 'undefined') {
   function renderSeries(){
     const focused=document.activeElement,focusKey=focused?.name==='series_keys'?focused.value:null,focusPreview=focused?.dataset.preview;
     $('seriesCount').textContent=`${state.seriesKeys.length} of ${state.upload.series.length} series selected`;
-    $('series').innerHTML=state.upload.series.map((s,i)=>`<article class="series-card ${state.series?.key===s.key?'is-previewed':''}" data-series-index="${i}"><input type="checkbox" name="series_keys" value="${esc(s.key)}" aria-label="Select ${esc(s.description||s.modality+' series')}" ${state.seriesKeys.includes(s.key)?'checked':''} ${s.unavailable_reason?'disabled':''}><div class="series-info"><span class="pill">${esc(modalityName(s.modality))}</span>${s.cbct?' <span class="badge license">CBCT detected</span>':''}<strong>${esc(s.description||'No series description')}</strong><span>${counted(s.slices,'image')} · ${s.rows} × ${s.columns}</span><br><small class="muted">Study date ${esc(studyDate(s.study_date))}</small>${seriesWarning(s)?`<p class="small series-warning">${esc(seriesWarning(s))}</p>`:''}<button type="button" data-preview="${i}" aria-pressed="${state.series?.key===s.key}">${state.series?.key===s.key?'Previewing':'Preview'}</button></div></article>`).join('');
+    $('series').innerHTML=state.upload.series.map((s,i)=>`<article class="series-card ${state.series?.key===s.key?'is-previewed':''}" data-series-index="${i}"><input type="checkbox" name="series_keys" value="${esc(s.key)}" aria-label="Select ${esc(s.description||s.modality+' series')}" ${state.seriesKeys.includes(s.key)?'checked':''} ${seriesProblem(s)?'disabled':''}><div class="series-info"><span class="pill">${esc(modalityName(s.modality))}</span>${s.cbct?' <span class="badge license">CBCT detected</span>':''}<strong>${esc(s.description||'No series description')}</strong><span>${counted(s.slices,'image')} · ${s.rows} × ${s.columns}</span><br><small class="muted">Study date ${esc(studyDate(s.study_date))}</small>${seriesWarning(s)?`<p class="small series-warning">${esc(seriesWarning(s))}</p>`:''}<button type="button" data-preview="${i}" aria-pressed="${state.series?.key===s.key}">${state.series?.key===s.key?'Previewing':'Preview'}</button></div></article>`).join('');
     $('series').querySelectorAll('input').forEach(input=>input.onchange=()=>{
       state.seriesKeys=state.upload.series.filter(s=>s.key===input.value?input.checked:state.seriesKeys.includes(s.key)).map(s=>s.key);
       selectionChanged();
@@ -1837,7 +1921,7 @@ if (typeof document !== 'undefined') {
     applyDefaults();$('prostatePostprocess').checked=false;resetPrompt();
     showError($('seriesError'),'');renderSeries();renderSelection();
   }
-  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)).map(s=>s.key);selectionChanged();};
+  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)&&!seriesProblem(s)).map(s=>s.key);selectionChanged();};
   $('clearSeries').onclick=()=>{state.seriesKeys=[];selectionChanged();};
   function loadSeriesViewer(){
     if(!state.series||!state.upload)return;
@@ -1846,13 +1930,13 @@ if (typeof document !== 'undefined') {
     if(seriesViewer.base!==base)seriesViewer.load(base);
   }
   function selectSeries(s){
-    if(state.series?.key!==s.key){state.series=s;resetPrompt();$('promptSlice').max=s.slices-1;$('promptSlice').value=Math.floor(s.slices/2);$('promptColumn').max=s.columns-1;$('promptRow').max=s.rows-1;}
+    if(state.series?.key!==s.key){state.series=s;$('promptSlice').max=s.slices-1;$('promptSlice').value=Math.floor(s.slices/2);$('promptColumn').max=s.columns-1;$('promptRow').max=s.rows-1;}
     loadSeriesViewer();
   }
   function badges(t){
     const result=licenceBadges(t).map(text=>[text,'license']);if(t.prompt)result.push(['Interactive prompt needed','prompt']);if(t.output==='report')result.push(['Research AI draft','ai']);if(isRemote(t))result.push(['Runs on remote GPU','remote']);
     if(t.requires_ct)result.push(['Paired CT required','']);
-    if(Object.values(DEFAULT_MODELS).flat().includes(t.name))result.push(['Default','default']);
+    if(Object.keys(DEFAULT_MODELS).some(mod=>defaultModels(state.catalog,mod).includes(t.name)))result.push(['Default','default']);
     return result.map(([text,cls])=>`<span class="badge ${cls}">${text}</span>`).join('');
   }
   function availabilityNote(t, blocked){
@@ -1883,6 +1967,8 @@ if (typeof document !== 'undefined') {
     const visible=compatible.filter(t=>(show||t.enabled!==false)&&(!site||(t.clinical_tags||[]).some(x=>x.id===site))&&(!q||[t.name,meta(t).title,meta(t).purpose,t.description,t.structures,...(t.structure_names||[]),...(t.clinical_tags||[]).map(x=>x.label)].join(' ').toLowerCase().includes(q)));
     const closed=new Set([...$('modelGroups').querySelectorAll('details[data-group]:not([open])')].map(el=>el.dataset.group));
     const nodalCatalog=state.catalog.filter(t=>meta(t).nodalRegions.length&&(!site||(t.clinical_tags||[]).some(x=>x.id===site))&&(!q||[t.name,meta(t).title,meta(t).purpose,t.description,...(t.structure_names||[])].join(' ').toLowerCase().includes(q)));
+    // The desktop app has no nodal model of its own, so this long group waits behind Show unavailable models.
+    if(!show&&state.config?.worker_mode==='desktop'&&nodalCatalog.every(t=>t.enabled===false))nodalCatalog.length=0;
     const regionalTasks=nodalCatalog.filter(t=>meta(t).nodalRegions.includes(state.nodalRegion));
     const groups=GROUPS.map(([id,title])=>({id,title,tasks:id==='nodal'?regionalTasks:visible.filter(t=>meta(t).group===id)})).filter(g=>g.tasks.length||(g.id==='nodal'&&nodalCatalog.length));
     $('modelResults').textContent=state.catalogReady?`${counted(new Set([...visible,...regionalTasks].map(t=>t.name)).size,'model')} shown · ${available.length} available for selected series · ${compatible.length-available.length} unavailable`:'';
@@ -1915,9 +2001,9 @@ if (typeof document !== 'undefined') {
     const segmentReason=segments.length||defaults.length?'':state.catalogReady?'Choose an available segmentation model from the catalogue.':'Loading model catalog…';
     $('segmentAction').checked=segments.length>0;$('segmentAction').disabled=!!segmentReason;
     $('segmentCard').classList.toggle('selected',segments.length>0);
-    const defaultLabels={total:'total',total_mr:'total_mr',nv_segment_ctmr_ct_body:'NV-Segment-CTMR CT body',nv_segment_ctmr_mri_body:'NV-Segment-CTMR MRI body'};
+    const defaultLabels={total_v3:'total_v3',total:'total',total_mr:'total_mr',nv_segment_ctmr_ct_body:'NV-Segment-CTMR CT body',nv_segment_ctmr_mri_body:'NV-Segment-CTMR MRI body'};
     $('segmentDefault').textContent=[...new Set(selectedSeries().map(s=>s.modality))].map(mod=>{
-      const names=(DEFAULT_MODELS[mod]||[]).filter(name=>defaults.includes(name));
+      const names=defaultModels(state.catalog,mod).filter(name=>defaults.includes(name));
       return names.length?`${modalityName(mod)}: ${names.map(name=>defaultLabels[name]).join(' + ')}`:
         mod==='PT'?'PET: choose models below':`${modalityName(mod)}: no default models available`;
     }).join(' · ');
@@ -1945,7 +2031,7 @@ if (typeof document !== 'undefined') {
     steps();
   }
   async function loadCatalog(){
-    $('catalogStatus').textContent='Loading model catalog. Worker checks can take a few minutes…';$('reloadCatalog').hidden=true;
+    $('catalogStatus').textContent=Compute.say('Loading model catalog. Worker checks can take a few minutes…');$('reloadCatalog').hidden=true;
     try{const data=await request('/api/v1/models');state.catalog=data.tasks;state.catalogReady=true;
       const previous=$('clinicalFilter').value;$('clinicalFilter').innerHTML='<option value="">All tumour sites</option>'+(data.clinical_tags||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('');$('clinicalFilter').value=previous;
       applyDefaults();
@@ -1974,12 +2060,14 @@ if (typeof document !== 'undefined') {
     return `<fieldset class="sequence-roles"><legend>MRI inputs</legend><p class="small">Reference: ${esc(series.description||'Selected primary series')}. Choose companion volumes from this examination.</p>${roles.map(role=>{
       const review=reviewedRole(series,state.upload.series,role,state.roles[series.key]||{}),id=`role-${state.upload.series.indexOf(series)}-${role.role}`;
       const difference=review.selected&&review.selected.series.frame_uid!==series.frame_uid;
-      const unavailable=state.upload.series.filter(s=>s.modality==='MR'&&s.key!==series.key&&s.study_uid===series.study_uid&&(s.unavailable_reason||(role.role==='hbv'&&!review.options.length&&s.hbv_unavailable_reason))).map(s=>`${s.description}: ${s.unavailable_reason||s.hbv_unavailable_reason}`).join(' · ');
+      const unavailable=state.upload.series.filter(s=>s.modality==='MR'&&s.key!==series.key&&s.study_uid===series.study_uid&&(role.role==='hbv'?s.unavailable_reason||(!review.options.length&&s.hbv_unavailable_reason):seriesProblem(s))).map(s=>`${s.description}: ${s.unavailable_reason||(role.role==='hbv'?s.hbv_unavailable_reason:s.volume_problem)}`).join(' · ');
       return `<label for="${esc(id)}">${esc(role.label||role.role)}${role.required===false?' (optional)':''}</label><select id="${esc(id)}" data-role="${esc(role.role)}" data-primary="${esc(series.key)}"><option value="" ${!review.selected?'selected':''}>${esc(review.reason||'No companion selected')}</option>${review.options.map((o,i)=>`<option value="${i}" ${o===review.selected?'selected':''}>${esc(roleOptionLabel(o,series))}</option>`).join('')}</select>${review.selected?`<p class="small muted">${esc(roleOptionLabel(review.selected,series))}</p>`:''}${difference?'<p class="series-warning">Frame of Reference differs. Check the source images for alignment.</p>':''}${unavailable?`<p class="small">${esc(unavailable)}</p>`:''}`;
     }).join('')}</fieldset>`;
   }
+  let promptOwner=null;
   function renderReview(){
     if(state.seriesKeys.length===1)selectSeries(selectedSeries()[0]);
+    if(promptOwner!==state.series?.key){promptOwner=state.series?.key;resetPrompt();}
     const tasks=chosen().sort((a,b)=>Number(a.output==='report')-Number(b.output==='report')),plans=plan();
     const invalid=tasks.filter(t=>reason(t));
     $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p><ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
@@ -2013,6 +2101,7 @@ if (typeof document !== 'undefined') {
     const warnings=[];if(tasks.some(t=>t.output==='report'))warnings.push('AI output is a research draft requiring radiologist review. Diagnostic chest/abdomen CT only; coverage, HU or resource checks can refuse generation. Reports run after segmentation.');
     if(tasks.some(t=>t.licensed))warnings.push('Selected models require a licence key. See the licence terms in model details.');
     if(tasks.some(t=>t.noncommercial))warnings.push('Selected models have non-commercial weights. See the licence terms in model details.');
+    if(tasks.some(t=>t.research_only))warnings.push('The publishers of selected models allow research use only.');
     if(tasks.some(t=>t.weights_license_unresolved))warnings.push('Selected models have unresolved checkpoint terms; see model details.');
     if(tasks.some(t=>t.requires_ct))warnings.push('The matching CT is paired by Study and Frame of Reference. This does not establish registration.');
     $('reviewWarnings').textContent=warnings.join(' ');$('reviewWarnings').hidden=!warnings.length;
@@ -2063,9 +2152,9 @@ if (typeof document !== 'undefined') {
     if(promptSeriesKey!==`${state.upload?.upload_id}/${s.key}`)return;
     const display=DicomUI.displayOrientation(promptSeries,$('promptStandard').checked);
     const width=$('promptCanvas').getBoundingClientRect().width;if(!width)return;
-    const height=width*(Math.abs(display.b)*s.columns+Math.abs(display.d)*s.rows)/(Math.abs(display.a)*s.columns+Math.abs(display.c)*s.rows);
+    const spacing=promptSeries.pixel_spacing,[across,down]=DicomUI.displaySize(s.columns,s.rows,display,spacing),height=width*down/across;
     $('promptCanvas').style.height=`${height}px`;
-    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display);
+    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display,spacing);
     Object.assign($('promptImage').style,{position:'absolute',left:'0',top:'0',width:`${s.columns}px`,height:`${s.rows}px`,transformOrigin:'0 0',
       transform:`matrix(${t.a},${t.b},${t.c},${t.d},${t.x-.5*(t.a+t.c)},${t.y-.5*(t.b+t.d)})`});
     if($('promptImage').complete&&$('promptImage').naturalWidth)$('promptImage').style.visibility='visible';
@@ -2100,7 +2189,11 @@ if (typeof document !== 'undefined') {
   $('gtrcPsmaThreshold').oninput=()=>{state.psmaEdited=true;showError($('gtrcOptionsError'),'');};
   $('gtrcCtCompanion').onchange=()=>showError($('gtrcOptionsError'),'');
   function routeStartError(message){
-    if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
+    if(message==='Upload not found or expired'){
+      uploads.seg.session=null;goStep(0);$('resumeUpload').hidden=false;
+      showError(uploads.seg.error,'The server no longer has this upload. If you have already started it, look in Jobs. Otherwise send the same files again with Retry upload / inspection.');
+    }
+    else if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
     else if(/SUV|threshold|companion CT|gtrc/i.test(message)&&!$('gtrcOptionsPanel').hidden){showError($('gtrcOptionsError'),message);$('gtrcOptionsError').scrollIntoView({block:'center'});}
     else if(/prompt|point|corner|coordinate|VoxTell|MedSAM|PAM|SAT3D/i.test(message)&&prompted().length){showError($('promptError'),message);$('promptError').scrollIntoView({block:'center'});}
     else if(/series|paired|same Study|CBCT/i.test(message)){goStep(1);showError($('seriesError'),message);}
@@ -2124,8 +2217,8 @@ if (typeof document !== 'undefined') {
       result.ids.forEach(id=>{rememberJob(id);newJobs.add(id);});$('jobNotice').textContent=result.ids.length===1?'Job queued. Follow progress and download results here.':`${result.ids.length} jobs queued from one upload; they run one after another`;$('jobNotice').hidden=false;
       state.upload=null;state.series=null;state.seriesKeys=[];state.roles={};state.modelsEdited=false;state.psmaEdited=false;state.selected.clear();$('gtrcFdgThreshold').value='';$('gtrcPsmaThreshold').value='3.0';$('gtrcCtCompanion').value='';seriesViewer?.destroy();seriesViewer=null;uploads.seg.files=[];uploads.seg.session=null;uploads.seg.selection.textContent='No files selected';uploads.seg.progress.hidden=true;$('assessment').textContent='';$('toSeries').hidden=true;resetPrompt();
       location.hash=result.ids.length===1?'jobs/'+encodeURIComponent(result.ids[0]):'jobs';pollJobs();
-    }catch(error){failure=error.message;}
-    finally{state.starting=false;$('startJob').disabled=false;steps();if(!state.upload)goStep(0,false);else renderReview();if(failure)routeStartError(failure);}
+    }catch(error){failure=error;}
+    finally{state.starting=false;$('startJob').disabled=false;steps();if(!state.upload)goStep(0,false);else renderReview();if(failure&&!(failure.code==='compute'&&Compute.explain($('startError'),failure)))routeStartError(failure.message);}
   };
   $('cropForm').onsubmit=async e=>{
     e.preventDefault();const c=uploads.crop;if(c.busy)return;showError(c.error,'');
@@ -2139,8 +2232,7 @@ if (typeof document !== 'undefined') {
   };
   let remembered=[];try{const saved=JSON.parse(localStorage.getItem('dicomJobs')||'[]');if(Array.isArray(saved))remembered=saved.filter(x=>typeof x==='string'&&/^[A-Za-z0-9-]+$/.test(x));}catch(_){}
   function rememberJob(id){remembered=[id,...remembered.filter(x=>x!==id)].slice(0,100);try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){} }
-  const jobRows=new Map(),jobData=new Map(),newJobs=new Set();let polling=false;
-  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
+  const jobRows=new Map(),jobData=new Map(),newJobs=new Set(),deletedJobs=new Set();let polling=false;
   function updateJob(j){
     let row=jobRows.get(j.id);if(!row){row=$('jobTemplate').content.firstElementChild.cloneNode(true);row.dataset.job=j.id;jobRows.set(j.id,row);row.querySelector('[data-field=retry]').onclick=()=>retryJob(j.id,row);}
     const field=name=>row.querySelector(`[data-field="${name}"]`),busy=!TERMINAL.has(j.status),models=j.models||[],total=j.model_total||models.length,pct=jobProgress(j).percent;
@@ -2148,7 +2240,7 @@ if (typeof document !== 'undefined') {
     field('title').href=field('open').href='#jobs/'+encodeURIComponent(j.id);
     const elapsed=(busy?Date.now()/1000:(j.finished||j.completed||j.updated||j.created))-j.created;
     updateText(field('meta'),`${new Date(j.created*1000).toLocaleString()} · ${busy?'Elapsed':'Duration'} ${duration(elapsed)} · ${j.batch_size>1?`Series ${j.batch_index} of ${j.batch_size} · `:''}${j.id}`);
-    updateText(field('status'),humanize(j.status));field('status').className='pill '+(TERMINAL.has(j.status)||['processing','transferring','retrieving','queued'].includes(j.status)?j.status:'');
+    updateText(field('status'),humanize(cancelling(j)?'cancelling':j.status));field('status').className='pill '+(TERMINAL.has(j.status)||['processing','transferring','retrieving','queued'].includes(j.status)?j.status:'');
     const stage=jobProgress(j,undefined,modelTitle),hasStage=stage.activeStage;updateText(field('stage'),hasStage?[stage.text,stage.stageTime,stage.warning||stage.last].filter(Boolean).join(' · '):'');field('stage').classList.toggle('stall-warning',Boolean(stage.warning));field('detail').hidden=hasStage;
     updateText(field('models'),models.map(modelTitle).join(' · '));updateText(field('detail'),titledDetail(j,modelTitle));
     field('progressWrap').hidden=!busy&&pct===null;if(pct===null)field('progress').removeAttribute('value');else field('progress').value=pct;
@@ -2157,27 +2249,27 @@ if (typeof document !== 'undefined') {
     if(pct!==null)progress.push(`${Math.round(pct)}%`);updateText(field('progressText'),progress.join(' · '));
     field('report').hidden=!j.report_status;updateText(field('report'),reportStatusText(j,reportTask()));
     field('errors').hidden=!j.error;updateText(field('error'),j.error||'');
-    field('download').hidden=j.status!=='complete';field('download').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/result`;
+    field('download').hidden=!hasResults(j);field('download').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/result`;
     const hasReport=j.status==='complete'&&['generated','not_generated'].includes(j.report_status);
     field('viewReport').hidden=!hasReport;field('viewReport').href=`/jobs/${encodeURIComponent(j.id)}/report`;
     field('reportJson').hidden=!hasReport;field('reportJson').href=`/api/v1/jobs/${encodeURIComponent(j.id)}/report`;
-    field('retry').hidden=j.status!=='failed';return row;
+    field('retry').hidden=!canRetry(j);return row;
   }
   async function pollJobs(){
     if(polling)return;polling=true;let summaries=[],listSucceeded=false;
     try{try{const result=await request('/api/v1/jobs');summaries=result.jobs;listSucceeded=true;showError($('jobsError'),'');}catch(error){showError($('jobsError'),'Could not refresh jobs: '+error.message);summaries=remembered.map(id=>({id}));}
       let next=0,failed=0;const jobs=[];
-      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));jobData.set(j.id,j);jobs.push(j);}catch(_){failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
-      const grouped=groupBatchJobs(jobs);jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
+      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));if(!deletedJobs.has(j.id))jobData.set(j.id,j);jobs.push(j);}catch(error){if(error.status===404)continue;failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
+      const grouped=groupBatchJobs(jobs.filter(j=>!deletedJobs.has(j.id)));jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
       if(listSucceeded){for(const [id,row] of jobRows){if(!present.has(id)){row.remove();jobRows.delete(id);jobData.delete(id);}}}
       if(failed)showError($('jobsError'),`${failed} job detail request${failed===1?'':'s'} failed. Retained rows may be out of date; the next refresh will retry.`);
       if(jobs.length){$('jobs').querySelector('.empty')?.remove();jobs.forEach((j,i)=>{const row=updateJob(j),current=$('jobs').children[i];if(current!==row)$('jobs').insertBefore(row,current||null);});}
       else if(listSucceeded&&!failed&&!jobRows.size)$('jobs').innerHTML='<p class="empty panel">No jobs yet. Start with a study in New job.</p>';
-      const count=jobCount(listSucceeded?summaries:jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
+      const count=jobCount(listSucceeded?summaries.filter(j=>!deletedJobs.has(j.id)):jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
       if(detailId)refreshDetail();
     }finally{polling=false;}
   }
-  async function retryJob(id,row){const button=row.querySelector('[data-field=retry]'),error=row.querySelector('[data-field=retryError]');button.disabled=true;showError(error,'');try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});await pollJobs();}catch(e){showError(error,e.message);}finally{button.disabled=false;}}
+  async function retryJob(id,row){const button=row.querySelector('[data-field=retry]'),error=row.querySelector('[data-field=retryError]');button.disabled=true;showError(error,'');try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});await pollJobs();}catch(e){Compute.explain(error,e);}finally{button.disabled=false;}}
   $('refreshJobs').onclick=pollJobs;
   let clearTargets;
   function hideTargets(){
@@ -2193,9 +2285,12 @@ if (typeof document !== 'undefined') {
         if (id !== detailId || !jobViewer) return;
         detailInfo = null;
         $('structuresContent').textContent = 'Loading structures…';
-        jobViewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId);
+        const viewer = jobViewer;
+        viewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId).then(() => {
+          if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
+        });
         if (buildId) selectResultTab('structures', true);
-      }, name => meta({name}).title);
+      }, name => meta({name}).title, name => modelToRunNote(state.catalog, name));
     }
     document.querySelectorAll('[data-result-tab]').forEach(button=>{
       const selected=button.dataset.resultTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
@@ -2221,8 +2316,8 @@ if (typeof document !== 'undefined') {
       if(token!==detailToken||serial!==detailRequest)return;
       jobData.set(id,job);showError($('jobDetailError'),'');
       const models=job.models||[];
-      $('jobDetailTitle').textContent=jobTitle(job,reportTask(),true);
-      $('jobDetailMeta').textContent=`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`;
+      updateText($('jobDetailTitle'),jobTitle(job,reportTask(),true));
+      updateText($('jobDetailMeta'),`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`);
       let siblings=job.batch_size>1?groupBatchJobs([...jobData.values()].filter(j=>j.batch_id===job.batch_id)):[];
       if(job.batch_size>1&&siblings.length<job.batch_size){
         try{
@@ -2232,29 +2327,33 @@ if (typeof document !== 'undefined') {
         if(token!==detailToken||serial!==detailRequest)return;
       }
       $('batchSiblings').hidden=!siblings.length;
-      $('batchSiblings').innerHTML=siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join('');
-      $('jobDetailStatus').textContent=humanize(job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
+      updateLinks($('batchSiblings'),siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join(''));
+      updateText($('jobDetailStatus'),humanize(cancelling(job)?'cancelling':job.status));$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
       const progress=jobProgress(job,undefined,modelTitle);
       $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,transferText(job)].filter(Boolean).join(' · ');
       if(progress.percent!==null)$('jobDetailBar').value=progress.percent;else $('jobDetailBar').removeAttribute('value');
       $('jobDetailBar').hidden=TERMINAL.has(job.status);
-      $('jobDetailStall').hidden=!progress.warning;$('jobDetailStall').textContent=progress.warning;
+      $('jobDetailStall').hidden=!progress.warning;updateText($('jobDetailStall'),progress.warning||'');
       $('jobDetailModels').replaceChildren(...modelChecklist(job,undefined,modelTitle).map(item=>{
         const li=document.createElement('li');li.textContent=item.text;li.title=item.name;li.dataset.status=item.status;return li;
       }));
+      const place=[TERMINAL.has(job.status)?'':Compute.placeText(job),(job.detail||'').includes(job.compute_note)?'':titledDetail({...job,detail:job.compute_note},modelTitle)].filter(Boolean).join(' ');
+      $('jobDetailCompute').textContent=place;$('jobDetailCompute').hidden=!place;
+      $('cancelJob').hidden=TERMINAL.has(job.status)||job.status==='staging'||Boolean(job.tool);$('cancelJob').disabled=cancelling(job);
+      if($('cancelDialog').open&&TERMINAL.has(job.status))$('cancelDialog').close();
       $('jobDetailLiveLog').hidden=!job.current_task;
       if($('jobDetailLiveLog').open)refreshLiveLog(job,token);
-      $('jobDetailReportStatus').textContent=reportStatusText(job,reportTask());
-      $('jobDetailErrors').hidden=!job.error;$('jobDetailFailure').textContent=job.error||'';
-      $('retryDetail').hidden=job.status!=='failed';$('deleteJob').disabled=deleting||!canDeleteJob(job);
+      updateText($('jobDetailReportStatus'),reportStatusText(job,reportTask()));
+      $('jobDetailErrors').hidden=!job.error;updateText($('jobDetailFailure'),job.error||'');
+      $('retryDetail').hidden=!canRetry(job);$('deleteJob').disabled=deleting||!canDeleteJob(job);
       $('deleteJob').title=canDeleteJob(job)?'Delete job and its files':'Deletion is available after the job stops running';
       if($('deleteDialog').open)$('confirmDelete').disabled=deleting||!canDeleteJob(job);
-      $('jobResults').hidden=job.status!=='complete';
+      $('jobResults').hidden=!hasResults(job);
       if (job.status === 'complete' && !job.tool) $('targetsTab').hidden = false;
       else hideTargets();
       ReportDraft.show($('reportDraft'), job, request);
-      if(job.status==='complete'&&!detailLoaded&&!detailLoading)loadResults(job,token);
-      if(job.status!=='complete'&&detailLoaded){detailLoaded=false;jobViewer?.destroy();jobViewer=null;}
+      if(hasResults(job)&&!detailLoaded&&!detailLoading)loadResults(job,token);
+      if(!hasResults(job)&&detailLoaded){detailLoaded=false;jobViewer?.destroy();jobViewer=null;}
     }catch(error){if(token===detailToken&&serial===detailRequest){showError($('jobDetailError'),`Could not load this job: ${error.message}`);$('deleteJob').disabled=true;}}
   }
   let logRequest=0;
@@ -2337,15 +2436,21 @@ if (typeof document !== 'undefined') {
   }
   $('refreshDetail').onclick=()=>{detailLoaded=false;refreshDetail();};
   $('retryDetail').onclick=async()=>{
-    const id=detailId,token=detailToken;$('retryDetail').disabled=true;
+    const id=detailId,token=detailToken;$('retryDetail').disabled=true;showError($('retryDetailError'),'');
     try{await request(`/api/v1/jobs/${encodeURIComponent(id)}/retry`,{method:'POST'});if(token===detailToken){detailLoaded=false;refreshDetail();}pollJobs();}
-    catch(error){if(token===detailToken)showError($('jobDetailError'),error.message);}
+    catch(error){if(token===detailToken)Compute.explain($('retryDetailError'),error);}
     finally{$('retryDetail').disabled=false;}
   };
   $('markdownDownload').onclick=()=>{
     if(!detailReport)return;
     const url=URL.createObjectURL(new Blob([reportMarkdown(detailReport)],{type:'text/markdown;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download=`${detailId}-report.md`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  $('cancelJob').onclick=()=>{showError($('cancelError'),'');$('cancelDialog').dataset.job=detailId;$('confirmCancel').disabled=false;$('cancelDialog').showModal();};
+  $('confirmCancel').onclick=async()=>{
+    $('confirmCancel').disabled=true;
+    try{await request(`/api/v1/jobs/${encodeURIComponent($('cancelDialog').dataset.job)}/cancel`,{method:'POST'});$('cancelDialog').close();await refreshDetail();pollJobs();$('jobDetailTitle').focus();}
+    catch(error){showError($('cancelError'),error.message);$('confirmCancel').disabled=false;}
   };
   $('deleteJob').onclick=()=>{
     if(!canDeleteJob(jobData.get(detailId)))return;
@@ -2357,7 +2462,7 @@ if (typeof document !== 'undefined') {
     deleting=true;$('confirmDelete').disabled=true;$('cancelDelete').disabled=true;$('deleteJob').disabled=true;
     try{
       await request(`/api/v1/jobs/${encodeURIComponent(id)}`,{method:'DELETE'});
-      jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
+      deletedJobs.add(id);jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
       try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){}
       $('deleteDialog').close();$('jobNotice').textContent=`Deleted job ${id} and its files.`;$('jobNotice').hidden=false;location.hash='jobs';pollJobs();
     }catch(error){showError($('deleteError'),error.message);}
@@ -2365,14 +2470,15 @@ if (typeof document !== 'undefined') {
   };
   async function refreshHealth(){
     try{const h=await request('/api/v1/health'),worker=workerStatus(h);state.health=h;
-      $('health').textContent=worker.text;$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
+      updateText($('health'),worker.text);$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
       if(state.step===3){const crop=cropAvailable();$('postprocessPanel').hidden=!crop;if(!crop)$('prostatePostprocess').checked=false;}
-    }catch(error){$('health').textContent='Worker status unavailable';$('health').className='health pill bad';}
+    }catch(error){$('health').textContent=Compute.say('Worker status unavailable');$('health').className='health pill bad';}
   }
   async function loadConfig(){
     try{state.config=await request('/api/v1/config');const c=state.config;if(Number.isFinite(c.retention_hours))$('retention').textContent=`Uploads and results are deleted automatically after ${c.retention_hours} hours.`;
       if(Number.isFinite(c.max_upload_bytes))$('uploadLimit').textContent=`Maximum upload: ${formatBytes(c.max_upload_bytes)}. Transfers resume after interrupted chunks.`;
       if(c.version)$('version').textContent=c.version;
+      Compute.init(c,{request,changed:()=>{refreshHealth();loadCatalog();}});
     }catch(_){/* Older servers keep the explicit configured-retention fallback. */}
   }
   async function initialize(){
@@ -2382,4 +2488,4 @@ if (typeof document !== 'undefined') {
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,DEFAULT_MODELS,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};

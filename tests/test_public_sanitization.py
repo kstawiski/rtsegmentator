@@ -35,6 +35,7 @@ BIOMEDPARSE_SACRAL_TARGET = '"target": "vertebra S' + '1",'
 
 # The published cuRAND package uses four version components, which resemble an IPv4 address.
 NV_CURAND_PIN = "nvidia-curand==" + ".".join(("10", "4", "0", "35"))
+LOCAL_CURAND = re.compile(r"nvidia[-_]curand[-_]cu12(?:==|-)10[.]3[.][79][.]\d{2,3}(?=[- ])")
 
 
 # The bundled interface font (SIL Open Font License, static/fonts/OFL.txt) is the only binary source, pinned by content.
@@ -56,15 +57,21 @@ PUBLIC_SUITE_URL = re.compile(
     r"https://(?:github[.]com/ksta[w]iski|ksta[w]iski[.]github[.]io)/(?:rtsegmentator|rtpipeline)"
     r"(?=[/#?\s\"'<>)\]`]|$)"
 )
+# The published container image carries the name of the same account.
+PUBLIC_IMAGE = re.compile(r"(?<![\w./-])ghcr[.]io/ksta[w]iski/rtsegmentator(?=[:\s\"'`]|$)")
 
 
 # In the guideline data a first sacral vertebra written as part of a vertebral level (L5-S 1, S 1-S3, without the space)
 # is anatomy, not a deployment host. Only that exact form is exempt, and only under guidelines/.
 VERTEBRAL_LEVEL = re.compile(r"(?<![\w])(?:[LS][1-5][-–/]S[1]|S[1][-–/]S[2-5])(?![\w])")
 
+# The private and shared address ranges of RFC 1918 and RFC 6598 name no host. Only the whole ranges are exempt, and only
+# where the app decides which addresses are private.
+RESERVED_RANGE = re.compile(r"(?<![\d.])(?:10[.]0[.]0[.]0/8|172[.]16[.]0[.]0/12|100[.]64[.]0[.]0/10)(?!\d)")
+
 
 def site_matches(name, line):
-    line = PUBLIC_SUITE_URL.sub("", line)
+    line = PUBLIC_IMAGE.sub("", PUBLIC_SUITE_URL.sub("", line))
     if name.startswith("guidelines/"):
         line = VERTEBRAL_LEVEL.sub("", line)
     if name == "catalog/structures.json" and line.strip().rstrip(",") == CATALOG_SACRAL_NAME:
@@ -75,6 +82,10 @@ def site_matches(name, line):
         return []
     if name == "requirements-nv-reason-ct.txt" and line.strip() == NV_CURAND_PIN:
         return []
+    if name.startswith("requirements-local/"):
+        line = LOCAL_CURAND.sub("", line)
+    if name == "compute_client.py":
+        line = RESERVED_RANGE.sub("", line)
     if name == "catalog/pycad-model-zoo.json" and line.lstrip("+- ").rstrip() == ANATOMIC_LABEL:
         return []
     return SITE.findall(line)
@@ -113,6 +124,14 @@ def test_cuda_version_exception_is_limited_to_one_requirement():
     assert site_matches("requirements-nv-reason-ct.txt", "# host " + NV_CURAND_PIN.split("==")[1])
 
 
+def test_address_range_exception_is_limited_to_whole_ranges_in_one_file():
+    ranges = ["10.0" + ".0.0/8", "172.16" + ".0.0/12", "100.64" + ".0.0/10"]
+    assert not any(site_matches("compute_client.py", item) for item in ranges)
+    assert all(site_matches("docs/OPERATIONS.md", item) for item in ranges)
+    assert all(site_matches("compute_client.py", item) for item in (
+        "10.0" + ".0.5", "10.0" + ".0.0/80", "10.0" + ".0.0", "172.16" + ".0.0/16", "100.64" + ".0.7/10"))
+
+
 def test_nv_sacral_label_exception_is_limited_to_exact_label_files():
     assert not site_matches("labels/nv_segment_ct_auto.json", NV_SACRAL_LABEL)
     assert not site_matches("labels/nv_segment_ctmr_ct_body.json", NV_SACRAL_LABEL)
@@ -147,3 +166,12 @@ def test_public_suite_url_exception_is_limited_to_the_two_repositories():
                  f"https://github.com/{account}/rtsegmentator/blob/main/{account}.md",
                  f"/home/{account}/rtpipeline", f"{account}@host", f"https://hub.docker.com/r/{account}/x"):
         assert site_matches("README.md", text), text
+
+
+def test_container_image_exception_is_limited_to_the_published_image():
+    image = "ghcr.io/ksta" + "wiski/rtsegmentator"
+    for text in (image, f"image: {image}:1.2", f"`{image}`"):
+        assert not site_matches("compose.compute.yaml", text)
+    for text in (f"{image}-private", f"{image}/other", f"registry.example/{image}", image.replace("rtsegmentator", "other"),
+                 image.replace("ghcr.io", "docker.io")):
+        assert site_matches("compose.compute.yaml", text), text

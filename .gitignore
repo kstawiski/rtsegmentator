@@ -74,3 +74,7 @@ SHA256SUMS
 models/orientation-validation/*
 !models/orientation-validation/*.json
 site/
+
+# Desktop app builds
+/build/
+/dist/

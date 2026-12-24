@@ -11,7 +11,6 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -23,6 +22,7 @@ from PIL import Image
 import pydicom
 from pydicom.uid import RTStructureSetStorage
 
+from platform_support import WINDOWS, read_text, remove_folder
 from target_engine.contours import plane_pixels
 
 
@@ -214,13 +214,15 @@ def index_series(paths):
         gaps = np.diff([item.position for item in slices])
         if len({item.uid for item in slices}) != len(slices) or np.any(gaps < 1e-4):
             raise ValueError("Duplicate image UIDs or coincident slice planes are not supported")
-        nominal = abs(float(getattr(first, "SpacingBetweenSlices", getattr(first, "SliceThickness", 1))))
+        # Both attributes can be present without a value.
+        between = getattr(first, "SpacingBetweenSlices", None)
+        nominal = abs(float(between if between is not None else getattr(first, "SliceThickness", None) or 1))
         if not math.isfinite(nominal) or nominal <= 0:
             nominal = 1.0
         slice_spacing = float(np.median(gaps)) if len(gaps) else nominal
         # Do not stretch matching tolerance across missing slices. No interpolation.
         matching_spacing = float(gaps.min()) if len(gaps) else nominal
-        if hasattr(first, "SpacingBetweenSlices"):
+        if between is not None:
             matching_spacing = min(matching_spacing, nominal)
         tolerance = matching_spacing / 2
         dominant = int(np.argmax(np.abs(reference_normal)))
@@ -467,7 +469,7 @@ class ViewerService:
         path = contained(root, root / identifier)
         try:
             meta = contained(path, path / ("upload.json" if upload else "job.json"))
-            data = json.loads(meta.read_text())
+            data = json.loads(read_text(meta))
             if not allow_expired and float(data.get("created", path.stat().st_mtime)) < time.time() - self.portal["RETENTION_HOURS"] * 3600:
                 raise HTTPException(404, "Data not found or expired")
             return path, data
@@ -582,9 +584,12 @@ class ViewerService:
             try:
                 with portal["targets"].lock:
                     portal["targets"].cancel(root)
-                    shutil.rmtree(root)
+                    remove_folder(root, root.parent / portal["EXPIRED_DIR"] / root.name)
             except FileNotFoundError as exc:
                 raise HTTPException(404, "Job not found or expired") from exc
+            except PermissionError as exc:
+                if not WINDOWS: raise
+                raise HTTPException(409, "A file of this job is in use. Wait for downloads to finish, then delete it again") from exc
             # Cancel entries before clearing the raw caches. A finishing build
             # cannot publish itself again after deletion.
             for cache in (self.overlay_cache, self.rt_cache, self.series_cache):

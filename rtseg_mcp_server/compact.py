@@ -89,6 +89,8 @@ def structure(record, organ=False):
 
 def open_question(item, fact):
     result = dict(item)
+    if fact is None:  # The protocol has changed since the plan was made.
+        return result
     result.update(type=fact["type"], kind=fact.get("kind"),
                   values=[True, False] if fact["type"] == "boolean" else fact["values"])
     labels = fact.get("labels")
@@ -103,10 +105,10 @@ def open_question(item, fact):
 def compact_plan(plan, entry):
     result = dict(plan)
     questions = {q["key"]: q for q in entry["facts"]}
-    result["unknown_facts"] = {key: open_question(item, questions[key])
+    result["unknown_facts"] = {key: open_question(item, questions.get(key))
                                for key, item in plan.get("unknown_facts", {}).items()}
     if "unanswered_not_needed" in plan:
-        result["unanswered_not_needed"] = {key: open_question(item, questions[key])
+        result["unanswered_not_needed"] = {key: open_question(item, questions.get(key))
                                            for key, item in plan["unanswered_not_needed"].items()}
     result["volumes"] = [structure(v) for v in plan["volumes"]]
     result["organs_at_risk"] = {k: structure(v, True) for k, v in plan.get("organs_at_risk", {}).items()}
@@ -149,7 +151,7 @@ def models(catalog, query="", modality=""):
         if len(description) > 72:
             description = description[:72].rsplit(" ", 1)[0] + "..."
         yield dict(name=name, title=title, modality=modes[0] if len(modes) == 1 else modes,
-                   structures=description)
+                   structures=description, **({} if item.get("enabled", True) else dict(available=False)))
 
 
 def build_structure(record):

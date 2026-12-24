@@ -133,14 +133,14 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
             return 0
 
     monkeypatch.setattr('subprocess.Popen', Process)
-    fd = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    # A short scratch path inside this fixture, even when its parent path is long. Windows needs none.
+    fd = None if os.name == 'nt' else os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        # A short scratch path inside this fixture, even when its parent path is long.
-        monkeypatch.setattr(tempfile, 'tempdir', f'/proc/self/fd/{fd}')
+        if fd is not None: monkeypatch.setattr(tempfile, 'tempdir', f'/proc/self/fd/{fd}')
         with pytest.raises(ModelReached):
             runpy.run_path(str(ROOT / 'run_task.py'), run_name='__main__')
     finally:
-        os.close(fd)
+        if fd is not None: os.close(fd)
     records = [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.startswith('{"task":')]
     assert records == [{'task': task, 'ct_padding_replaced_voxels': int(exterior.sum()) if padded else 0,
                         'ct_padding_residual_low_voxels': 0, 'ct_padding_fill_hu': -1024}]

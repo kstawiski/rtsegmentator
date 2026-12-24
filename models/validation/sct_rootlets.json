@@ -12,6 +12,7 @@
   "inference": "official SCT rootlets task on CUDA",
   "rtstruct_rois": 4,
   "roi_names": ["Rootlets_C4", "Rootlets_C5", "Rootlets_C6", "Rootlets_C7"],
+  "roi_names_note": "Exported with the label map used before RTsegmentator 1.2.0, which named each level one too low. These are C3 to C6.",
   "referenced_images": 41,
   "geometry_bbox_max_delta_mm": 0.0,
   "rtstruct_bytes": 47180,

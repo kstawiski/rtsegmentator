@@ -353,7 +353,7 @@ def test_preflight_runtime_fallback_and_marker(tmp_path, monkeypatch):
     fallback = tmp_path / 'runtime-envs/nv-reason-ct/bin/python'; fallback.parent.mkdir(parents=True); fallback.touch()
     assert m.nv_reason_python() == fallback
     monkeypatch.setenv('RTSEG_NV_REASON_CT_PYTHON', '/explicit/python')
-    assert str(m.nv_reason_python()) == '/explicit/python'
+    assert m.nv_reason_python() == Path('/explicit/python')
     marker = tmp_path / 'validation/nv_reason_ct_report.json'; marker.parent.mkdir()
     marker.write_text('{}'); assert not m.report_acceptance_ready()
     marker.write_text(json.dumps({'status': 'passed', 'revision': REVISION, 'checks': ['chest','abdomen','pelvis','cbct'], 'coverage_mode':'fast'}))
@@ -507,10 +507,10 @@ def test_coverage_mode_command_and_offline_weights(tmp_path, monkeypatch, mode, 
     monkeypatch.setenv('TOTALSEG_WEIGHTS_PATH',str(weights))
     work=tmp_path/'work'; work.mkdir(); masks=work/'masks'; masks.mkdir()
     calls=[]
-    def run(command, **kwargs): calls.append((command,kwargs)); return SimpleNamespace(stdout='2.17.0')
+    def run(command, **kwargs): calls.append((command,kwargs)); return SimpleNamespace(stdout='2.18.0')
     monkeypatch.setattr(worker.subprocess,'run',run)
     coverage,version=worker.coverage_segmentation(tmp_path/'input.nii.gz',masks,work,tmp_path/'bin/python',mode)
-    assert version == '2.17.0' and coverage == {}
+    assert version == '2.18.0' and coverage == {}
     command,options=calls[-1]
     assert ('--fast' in command) is fast
     assert '--roi_subset' not in command

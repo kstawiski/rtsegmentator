@@ -10,8 +10,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.10 is the interpreter of the Ubuntu 22.04 portal image; 3.11 is the development baseline.
-        python-version: ["3.10", "3.11"]
+        # 3.10 is the interpreter of the Ubuntu 22.04 portal image; 3.11 is the development baseline;
+        # 3.12 ships inside the desktop apps.
+        python-version: ["3.10", "3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +22,26 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m py_compile *.py scripts/*.py
       - run: python -c "import guideline_registry, target_engine"
-      - run: pytest -q
+      - run: pytest -q -n auto --dist loadfile --durations=15
+
+  desktop-systems:
+    # The desktop apps run the portal on these systems. tests/conftest.py names the tests that need Linux.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q -n auto --dist loadfile --durations=15 -W ignore
 
   page:
     runs-on: ubuntu-24.04
@@ -46,9 +66,41 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          push: false
+      - name: Make room for the image
+        run: |
+          # Runners have disks of different sizes. The image needs about 20 GB while it is built.
+          if [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -lt 45 ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          fi
+          df -h /
+      - run: docker build --tag rtsegmentator:test . && df -h /
+      - name: Start the compute server without a GPU
+        run: |
+          docker run -d --name compute --init --shm-size 2g -p 127.0.0.1:8090:8090 rtsegmentator:test compute
+          timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8090/healthz; do sleep 1; done'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/compute/v1)" = 401
+          key="$(docker exec compute rtseg-compute-key)"
+          for _ in $(seq 30); do
+            curl -fsS -H "Authorization: Bearer $key" http://127.0.0.1:8090/compute/v1 | tee answer.json
+            jq -e '.problem | contains("starting")' answer.json || break
+            sleep 1
+          done
+          jq -e '.ready == false and .gpu == null and (.problem | contains("--gpus"))' answer.json
+          test "$(docker exec compute stat -c '%U %a' /data/access-key)" = "worker 600"
+          docker logs compute > compute.log 2>&1
+          if grep -qF "$key" compute.log; then echo "The key is in the log"; exit 1; fi
+          # compute_job.py compares the stored weights with this table of TotalSegmentator.
+          docker exec compute /opt/rtsegmentator/venv/bin/python -c "
+          from totalsegmentator.map_tasks_config import TASK_ID_WEIGHTS_CONFIGS as table
+          assert len(table) > 30 and all(entry['foldername'] for entry in table.values())"
+      - name: List the models that can be downloaded
+        run: |
+          docker run --rm rtsegmentator:test rtseg-models list > models.txt
+          grep -q '^lungmask_r231 .*downloadable' models.txt
+          docker run --rm rtsegmentator:test 7z i > /dev/null
+      - name: Start the portal
+        run: |
+          docker run -d --name portal -p 127.0.0.1:8080:8080 rtsegmentator:test
+          timeout 60 sh -c 'until curl -fsS http://127.0.0.1:8080/api/v1/health; do sleep 1; done'
+      - if: failure()
+        run: docker logs compute; docker logs portal

@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from nv_reason_ct_report import TASK, write_report
+from system_helpers import write_program
 
 ROOT = Path(__file__).parents[1]
 
@@ -472,6 +473,19 @@ def test_health_answers_while_a_probe_hangs(portal, monkeypatch, answered_before
         held.set()
 
 
+def test_a_probe_that_used_up_its_time_gives_no_answer(portal, monkeypatch):
+    """The Windows clock moves in steps of 16 ms, so it can still show the time before the wait."""
+    held = threading.Event()
+    worker_answers(portal, monkeypatch, (0, '1000, 2000'), held)
+    assert portal.health()['worker_reachable'] is True
+    monkeypatch.setattr(portal, 'WORKER_PROBE_TTL', -1)
+    monkeypatch.setattr(portal, 'WORKER_PROBE_LIMIT', .1)
+    now = time.monotonic()
+    monkeypatch.setattr(portal.time, 'monotonic', lambda: now)
+    try: assert portal.health()['worker_reachable'] is False
+    finally: held.set()
+
+
 def test_an_old_worker_answer_is_not_reported(portal, monkeypatch):
     worker_answers(portal, monkeypatch, (0, '1000, 2000'), (255, ''))
     portal.health()
@@ -482,13 +496,17 @@ def test_an_old_worker_answer_is_not_reported(portal, monkeypatch):
 
 @pytest.mark.parametrize('devices,expected', [(None, (1000, 24000)), ('', (1000, 24000)), ('1,0', (30000, 80000)), ('7', (None, None))])
 def test_local_gpu_memory_is_that_of_the_gpu_a_job_uses(portal, monkeypatch, tmp_path, devices, expected):
-    tool = tmp_path / 'bin/nvidia-smi'
-    tool.parent.mkdir()
-    tool.write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -i ] && gpu=$2; shift; done\n'
-                    '[ "${gpu:-0}" = 0 ] && echo "1000, 24000"\n[ "${gpu:-1}" = 1 ] && echo "30000, 80000"\n'
-                    '[ "${gpu:-0}" -le 1 ]\n')
-    tool.chmod(0o755)
+    (tmp_path / 'bin').mkdir()
+    tool = write_program(tmp_path / 'bin/nvidia-smi', """import sys
+memory = {'0': '1000, 24000', '1': '30000, 80000'}
+gpu = sys.argv[sys.argv.index('-i') + 1] if '-i' in sys.argv else None
+print('\\n'.join(memory.values()) if gpu is None else memory.get(gpu, ''))
+sys.exit(gpu not in (None, *memory))
+""")
     monkeypatch.setenv('PATH', str(tool.parent), prepend=portal.os.pathsep)
+    if portal.WINDOWS:  # It looks only for nvidia-smi.exe in PATH.
+        run = subprocess.run
+        monkeypatch.setattr(portal.subprocess, 'run', lambda command, **options: run([str(tool), *command[1:]], **options))
     if devices is None: monkeypatch.delenv('CUDA_VISIBLE_DEVICES', raising=False)
     else: monkeypatch.setenv('CUDA_VISIBLE_DEVICES', devices)
     monkeypatch.setattr(portal, 'WORKER_MODE', 'local')
@@ -562,9 +580,11 @@ def test_colab_orchestrator_packs_the_subset_without_changing_the_job(portal, tm
     (tmp_path / 'app').mkdir()
     for path in [ROOT / 'catalog', ROOT / 'models', *ROOT.glob('*.json')]:
         (tmp_path / 'app' / path.name).symlink_to(path)
-    colab = tmp_path / 'colab'
-    colab.write_text(f'#!/bin/sh\ncase "$*" in *rtseg-job.tar.gz) cp "$5" "{tmp_path}/sent.tar.gz";; *exec*) exit 1;; esac\n')
-    colab.chmod(0o755)
+    colab = write_program(tmp_path / 'colab', """import shutil, sys
+from pathlib import Path
+if sys.argv[-1].endswith('rtseg-job.tar.gz'): shutil.copy(sys.argv[5], Path(__file__).with_name('sent.tar.gz'))
+sys.exit('exec' in ' '.join(sys.argv))
+""")
     subprocess.run([sys.executable, str(ROOT / 'run_colab_remote.py'), str(job), '--session', 's', '--tasks', 'body',
                     '--app-root', str(tmp_path / 'app'), '--model-root', str(tmp_path), '--runtime-root', str(tmp_path),
                     '--colab', str(colab)], capture_output=True, timeout=60)

@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 import numpy as np
 import pytest
+import SimpleITK as sitk
 from run_lnq_atlas import (average_probabilities, probability_threshold, verify_bundle,
-                           required_files, validate_manifest, SOURCE_REVISION)
+                           required_files, straight_lps, validate_manifest, SOURCE_REVISION)
 
 
 def test_upstream_probability_threshold_and_mean_softmax():
@@ -16,6 +17,15 @@ def test_upstream_probability_threshold_and_mean_softmax():
     with pytest.raises(ValueError,match='shapes'):average_probabilities(folds[:4]+[np.ones(3)])
     with pytest.raises(ValueError,match='probability'):average_probabilities([np.array([np.nan])]*5)
     with pytest.raises(ValueError,match='Degenerate'):probability_threshold(np.ones(5))
+
+
+def test_a_tilted_ct_is_refused_with_the_next_step():
+    image=sitk.Image(8,8,4,sitk.sitkInt16)
+    image.SetDirection([-1,0,0,0,-1,0,0,0,1])
+    assert straight_lps(image).GetDirection()==(1,0,0,0,1,0,0,0,1)
+    c,s=np.cos(.1),np.sin(.1)
+    image.SetDirection([1,0,0,0,c,-s,0,s,c])
+    with pytest.raises(SystemExit,match='tilted or rotated. Upload a straight axial reconstruction'):straight_lps(image)
 
 
 def test_missing_or_unpinned_weights_fail_before_inference(tmp_path):

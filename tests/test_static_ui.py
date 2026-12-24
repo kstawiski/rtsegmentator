@@ -48,9 +48,9 @@ def test_home_and_static_assets_are_served_from_any_working_directory(tmp_path, 
         assert 'id="catalogPicker" aria-label="All compatible models"' in page.text
         parser = PageParser()
         parser.feed(page.text)
-        assert set(parser.assets) == {"/static/app.js", "/static/report-draft.js", "/static/viewer.js", "/static/app.css"}
+        assert set(parser.assets) == {"/static/app.js", "/static/compute.js", "/static/report-draft.js", "/static/viewer.js", "/static/app.css"}
         for name, content_type in [("app.js", "javascript"), ("viewer.js", "javascript"),
-                                   ("report-draft.js", "javascript"), ("app.css", "text/css"),
+                                   ("report-draft.js", "javascript"), ("compute.js", "javascript"), ("app.css", "text/css"),
                                    ("ui-catalog.json", "application/json")]:
             response = client.get("/static/" + name)
             assert response.status_code == 200
@@ -129,10 +129,11 @@ def test_javascript_contract_checks():
     node = shutil.which("node")
     if not node:
         pytest.skip("Node is unavailable")
-    for source in ("static/app.js", "static/report-draft.js", "static/viewer.js", "tests/ui_fixture.js", "tests/ui_browser_checks.js"):
+    for source in ("static/app.js", "static/report-draft.js", "static/compute.js", "static/viewer.js", "tests/ui_fixture.js",
+                   "tests/ui_browser_checks.js", "tests/ui_desktop_fixture.js", "tests/ui_desktop_browser_checks.js"):
         check = subprocess.run([node, "--check", source], cwd=ROOT, capture_output=True, text=True)
         assert check.returncode == 0, check.stdout + check.stderr
-    result = subprocess.run([node, "--test", "tests/test_ui_logic.cjs"], cwd=ROOT,
+    result = subprocess.run([node, "--test", "tests/test_ui_logic.cjs", "tests/test_compute_ui.cjs"], cwd=ROOT,
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
 
@@ -188,6 +189,12 @@ def test_catalog_licence_badges_have_separate_key_and_noncommercial_flags(tmp_pa
     assert ct["license_note"] == "NVIDIA Open Model License."
     # Research-draft presentation wording is not itself a weight licence restriction.
     assert not entries["nv_reason_ct_report"].get("noncommercial")
+    # The page shows the restrictions that catalog/downloads.json records for the files of a model.
+    for name in ("monai_multi_organ_ct", "nnunetv1_lung_tumor", "biomedparse_prompted", "voxtell_v1_1_text_prompted"):
+        assert entries[name]["noncommercial"] is True, name
+    assert entries["universal_model_unet_ct"]["code_noncommercial"] is True
+    assert entries["cerr_mr_prostate_deeplab"]["research_only"] is True
+    assert not entries["lungmask_r231"].keys() & {"noncommercial", "code_noncommercial", "research_only"}
     for name, item in entries.items():
         notes = " ".join(str(item.get(key, "")) for key in ("license", "license_note", "description"))
         if re.search(r"non[ -]?commercial|CC BY-NC|research(?:/education)? use only", notes, re.I):

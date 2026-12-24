@@ -23,11 +23,17 @@ import pydicom
 from pydicom.sequence import Sequence
 from pydicom.uid import generate_uid
 
+from platform_support import replace_file
+
 TOL_MM = 1e-3
 
 
 class NoSelectedROIError(ValueError):
-    """No selected ROI has contour data (the only skippable postprocess error)."""
+    """No selected ROI has contour data. After a segmentation this leaves a note, not a failed job."""
+
+
+class NonAxialCTError(ValueError):
+    """The crop cannot use this CT. After a segmentation this leaves a note, not a failed job."""
 
 
 def discover_dicom(input_dir):
@@ -306,11 +312,12 @@ def crop_ct_rtstruct(ct_files, rtstruct_files, out_dir, roi_mode="ptvctv",
                      np.isfinite(orientation).all() and np.isfinite(position).all() and
                      np.isclose(np.linalg.norm(normal), 1, atol=1e-3) and
                      abs(float(normal[2])) / np.linalg.norm(normal) >= math.cos(math.radians(1)))
-        except (AttributeError, TypeError, ValueError):
+        except (AttributeError, IndexError, TypeError, ValueError):
             valid = False
         if not valid:
-            raise ValueError("Non-axial CT or invalid geometry: slice normal must be parallel to patient z within 1 degree")
-        if int(ds.get("NumberOfFrames", 1)) != 1:
+            raise NonAxialCTError("The crop needs an axial CT. The slices of this series are tilted by more than 1 degree, "
+                                  "or an image has no valid position and orientation")
+        if int(ds.get("NumberOfFrames") or 1) != 1:
             raise ValueError("Enhanced/multiframe CT is not supported; provide single-frame axial CT")
         if (str(ds.get("FrameOfReferenceUID", "")) != frame_uid or
                 str(ds.get("StudyInstanceUID", "")) != study_uid):
@@ -437,7 +444,7 @@ def crop_ct_rtstruct(ct_files, rtstruct_files, out_dir, roi_mode="ptvctv",
         (output / "crop_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         if out_dir.exists():
             out_dir.rmdir()
-        output.replace(out_dir)
+        replace_file(output, out_dir)
     return report
 
 

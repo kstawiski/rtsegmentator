@@ -56,6 +56,11 @@ extra_javascript:
 
 nav:
   - Home: index.md
+  - Desktop app:
+    - Install and use the app: desktop.md
+    - Local models: local-inference.md
+    - Your own compute server: compute-server.md
+    - Google Colab: colab.md
   - Using the portal:
     - Operations and safety: OPERATIONS.md
     - Automation API: API.md
@@ -71,6 +76,7 @@ nav:
     - Target construction from the command line: target-construction.md
   - Models:
     - Model catalog: models.md
+    - Model downloads: model-downloads.md
     - Model ledger: external-models.md
     - Prostate models: PROSTATE_MODELS.md
     - GTRC-Net PET/CT: GTRC_NET.md

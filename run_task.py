@@ -45,6 +45,7 @@ from gtrc_models import TASKS as GTRC_TASKS, run_task as run_gtrc_task
 from structure_labels import spec_labels, repo_label_path, INLINE_LABELS, sct_matched_name, sct_output_name
 from monai_bundle import compatible_config, bundle_command
 from task_progress import Progress, command_stage
+from platform_support import WINDOWS, replace_file, stop_group
 from ct_padding import CT_PADDING_TASKS, CT_AIR_HU, acquired_ct_model_input
 progress = Progress()
 
@@ -64,9 +65,11 @@ child = None
 APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent))
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
-_venv_totalsegmentator = Path(sys.executable).parent / "TotalSegmentator"
+_venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
 TOTAL_SEGMENTATOR = (str(_venv_totalsegmentator) if _venv_totalsegmentator.is_file()
                      else shutil.which("TotalSegmentator") or str(_venv_totalsegmentator))
+DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"  # Used by the TotalSegmentator tasks.
+if DEVICE not in {"gpu", "mps", "cpu"}: raise SystemExit("RTSEG_DEVICE must be gpu, mps or cpu")
 logger = logging.getLogger(__name__)
 _owned_scratch = []
 
@@ -78,6 +81,13 @@ def cleanup_scratch():
 
 
 def short_job_temp():
+    if WINDOWS:
+        # Stopping a task there kills this process before it can clean up. In the job's work folder the rest is
+        # removed by the next attempt or with the job.
+        path = job.absolute() / "external" / task / "tmp"
+        path.mkdir(parents=True, exist_ok=True)
+        _owned_scratch.append(path)
+        return path
     # Leave room for multiprocessing's pymp-*/listener-* Unix socket names.
     for base in dict.fromkeys([tempfile.gettempdir(), "/tmp", "/var/tmp"]):
         if len(os.fsencode(str(Path(base).absolute()))) + len("/rtseg-") + 8 > 60:
@@ -106,7 +116,7 @@ def scratch_directories():
         logger.warning("RTSEG_SCRATCH_ROOT is not writable; using a short per-job temporary directory")
         path = short_job_temp()
         return path, path
-    if len(os.fsencode(str(root))) > 60:
+    if not WINDOWS and len(os.fsencode(str(root))) > 60:
         logger.warning("RTSEG_SCRATCH_ROOT exceeds 60 bytes; using a short per-job TMPDIR/TEMP/TMP")
         return root, short_job_temp()
     return root, root
@@ -114,20 +124,20 @@ def scratch_directories():
 
 atexit.register(cleanup_scratch)
 SCRATCH_ROOT, TEMP_ROOT = scratch_directories()
-NNUNET_V2_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v2.json").read_text())
-MULTITALENT_V1_TASKS = json.loads((APP_ROOT / "catalog/multitalent-v1.json").read_text())
-NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text())
-MONAI_BUNDLE_TASKS = json.loads((APP_ROOT / "catalog/monai-bundles.json").read_text())
-CADS_OPEN_TASKS = json.loads((APP_ROOT / "catalog/cads-open.json").read_text())
-CADS_RESEARCH_TASKS = json.loads((APP_ROOT / "catalog/cads-research.json").read_text())
-UNIVERSAL_MODEL_TASKS = json.loads((APP_ROOT / "catalog/universal-model.json").read_text())
-MRANNOTATOR_TASKS = json.loads((APP_ROOT / "catalog/mrannotator.json").read_text())
-PYCAD_TASKS = json.loads((APP_ROOT / "catalog/pycad-model-zoo.json").read_text())
-ANTSPYNET_TASKS = json.loads((APP_ROOT / "catalog/antspynet.json").read_text())
-SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
-GOUHFI_TASKS = json.loads((APP_ROOT / "catalog/gouhfi.json").read_text())
-FASTSURFER_TASKS = json.loads((APP_ROOT / "catalog/fastsurfer.json").read_text())
-CERR_TASKS = json.loads((APP_ROOT / "catalog/cerr.json").read_text())
+NNUNET_V2_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v2.json").read_text(encoding="utf-8"))
+MULTITALENT_V1_TASKS = json.loads((APP_ROOT / "catalog/multitalent-v1.json").read_text(encoding="utf-8"))
+NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text(encoding="utf-8"))
+MONAI_BUNDLE_TASKS = json.loads((APP_ROOT / "catalog/monai-bundles.json").read_text(encoding="utf-8"))
+CADS_OPEN_TASKS = json.loads((APP_ROOT / "catalog/cads-open.json").read_text(encoding="utf-8"))
+CADS_RESEARCH_TASKS = json.loads((APP_ROOT / "catalog/cads-research.json").read_text(encoding="utf-8"))
+UNIVERSAL_MODEL_TASKS = json.loads((APP_ROOT / "catalog/universal-model.json").read_text(encoding="utf-8"))
+MRANNOTATOR_TASKS = json.loads((APP_ROOT / "catalog/mrannotator.json").read_text(encoding="utf-8"))
+PYCAD_TASKS = json.loads((APP_ROOT / "catalog/pycad-model-zoo.json").read_text(encoding="utf-8"))
+ANTSPYNET_TASKS = json.loads((APP_ROOT / "catalog/antspynet.json").read_text(encoding="utf-8"))
+SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text(encoding="utf-8"))
+GOUHFI_TASKS = json.loads((APP_ROOT / "catalog/gouhfi.json").read_text(encoding="utf-8"))
+FASTSURFER_TASKS = json.loads((APP_ROOT / "catalog/fastsurfer.json").read_text(encoding="utf-8"))
+CERR_TASKS = json.loads((APP_ROOT / "catalog/cerr.json").read_text(encoding="utf-8"))
 
 def run(cmd, env=None, cwd=None):
     global child
@@ -162,12 +172,7 @@ def run(cmd, env=None, cwd=None):
 
 def stop_child(*_):
     if child is not None and child.poll() is None:
-        try: os.killpg(child.pid, signal.SIGTERM)
-        except ProcessLookupError: pass
-        try: child.wait(timeout=20)
-        except subprocess.TimeoutExpired:
-            try: os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError: pass
+        stop_group(child, 20)
     raise SystemExit(143)
 
 def writable_mirror(source: Path, target: Path) -> Path:
@@ -221,7 +226,7 @@ def identify_rtstruct(path: Path, model_name: str):
     with tempfile.TemporaryDirectory(prefix=".rtstruct-partial-", dir=root) as work:
         partial = Path(work) / "partial.dcm"
         ds.save_as(partial, enforce_file_format=True)
-        os.replace(partial, path)
+        replace_file(partial, path)
 
 signal.signal(signal.SIGTERM, stop_child)
 signal.signal(signal.SIGINT, stop_child)
@@ -1541,6 +1546,7 @@ test_time_augmentation_iteration=0
             for fold in range(1, 4):
                 checkpoint_link.unlink(missing_ok=True)
                 checkpoint_link.symlink_to(root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
+                shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
                 run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                      f"--config_file={config}"], cwd=str(source))
                 generated = bundle / "prediction_f1" / "case.nii.gz"
@@ -1581,7 +1587,7 @@ test_time_augmentation_iteration=0
              str(job / "input"), str(nifti)])
         run([TOTAL_SEGMENTATOR,
              "-i", str(nifti), "-o", str(prediction), "--task", task,
-             "--ml", "--device", "gpu", "--nr_thr_saving", "1"])
+             "--ml", "--device", DEVICE, "--nr_thr_saving", "1"])
         # TotalSegmentator strips auxiliary training labels only for tasks with a "<task>_auxiliary" class map;
         # appendicular_bones_mr has none, so keep exactly the labels this task's class map defines.
         run([sys.executable, str(APP_ROOT / "keep_labels.py"), str(prediction), str(labels)])
@@ -1603,6 +1609,5 @@ test_time_augmentation_iteration=0
     progress.emit("export", 1, 1, force=True)
 finally:
     if child is not None and child.poll() is None:
-        try: os.killpg(child.pid, signal.SIGKILL)
-        except ProcessLookupError: pass
+        stop_group(child, 0)
     cleanup_scratch()

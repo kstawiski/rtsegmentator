@@ -2,7 +2,7 @@
 """Zero every label that is not listed in a label map, rewriting the multilabel NIfTI in place.
 
 TotalSegmentator removes a task's auxiliary training labels only when its class_map has "<task>_auxiliary".
-appendicular_bones_mr (TotalSegmentator 2.17.0, Dataset855) has none, so its humerus/femur/liver/spleen helper labels
+appendicular_bones_mr (TotalSegmentator 2.18.0, Dataset855) has none, so its humerus/femur/liver/spleen helper labels
 reach the prediction and the RTSTRUCT converter rightly rejects them as unmapped.
 Usage: keep_labels.py <prediction.nii.gz> <labels.json>
 """

@@ -1,7 +1,7 @@
 services:
   worker:
     build: .
-    image: rtsegmentator:1.1
+    image: rtsegmentator:1.2
     command: ["worker-ssh"]
     ports:
       - "2222:2222"

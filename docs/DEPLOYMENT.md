@@ -2,9 +2,11 @@
 
 The supported examples are a single GPU container and a portal connected to an SSH GPU worker. Keep uploads and outputs on controlled storage. Put the portal behind authenticated TLS; the code has no user authentication or API-key enforcement. Only the settings on the Admin page need a password.
 
+To give the desktop app a GPU on another computer, use [your own compute server](compute-server.md). It needs no portal, model bundle or SSH, and it checks an access key.
+
 ## Single host with local GPU
 
-Use `compose.yaml`. Supply a compatible NVIDIA driver/container runtime, a model bundle and isolated runtime environments. Mount models at `/models`, runtimes at `/runtimes`, persistent jobs at `/data`, and writable temporary files at `/scratch`. Model and runtime mounts are read-only. Preserve bundle symlinks and interpreter dependencies when transferring runtimes; copying a virtual environment alone may not make it relocatable.
+Use `compose.yaml`. Supply a compatible NVIDIA driver/container runtime, a model bundle and isolated runtime environments. Mount models at `/models`, runtimes at `/runtimes`, persistent jobs at `/data`, and writable temporary files at `/scratch`. Model and runtime mounts are read-only. Preserve bundle symlinks and interpreter dependencies when transferring runtimes; copying a virtual environment alone may not make it relocatable. The command `rtseg-models` downloads the model files from their publishers, see [Model downloads](model-downloads.md).
 
 ```bash
 cp .env.example .env
@@ -59,7 +61,7 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 
 | Variable | Behavior |
 |---|---|
-| `WORKER_MODE` | Public default `local`; also accepts `ssh`, `colab`, `auto` |
+| `WORKER_MODE` | Public default `local`; also accepts `ssh`, `colab`, `auto`. The desktop app sets `desktop`, which is not meant for servers |
 | `PORTAL_DATA` | Job/upload root; default `data` beside `app.py`, container `/data` |
 | `PORTAL_BIND` | Host address on which `compose.yaml` publishes port 8080; default `127.0.0.1` |
 | `FORWARDED_ALLOW_IPS` | Addresses of proxies whose forwarded headers the portal accepts; default `127.0.0.1`. See [TLS proxy](#tls-proxy) |
@@ -70,13 +72,16 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 | `RTSEG_MODEL_ROOT` | Model assets; default `/models` |
 | `RTSEG_RUNTIME_ROOT` | Isolated runtimes; runner fallback is the model root, examples explicitly `/runtimes` |
 | `RTSEG_SCRATCH_ROOT` | Optional runner scratch; unset creates a per-job `rtseg-*` directory under system temp and removes it at exit. An unwritable setting falls back to short system temp. A writable path over 60 bytes retains scratch/cache placement but uses short system temp for `TMPDIR`/`TEMP`/`TMP`. Examples use `/scratch` |
+| `RTSEG_DEVICE` | Device for the TotalSegmentator tasks: `gpu` (default), `mps` on an Apple silicon Mac, or `cpu` |
+| `LOCAL_PYTHON` | Python interpreter that runs the models in local mode; default the portal's own |
+| `PORTAL_PYTHON` | Python interpreter for the portal's own CPU scripts, such as the guideline target builder; default `LOCAL_PYTHON` |
 | `ENABLED_EXTERNAL_MODELS` | Comma-separated external tasks allowed in local mode |
 | `ENABLED_MODELS_FILE` | Additional task names, one per line; default `<PORTAL_DATA>/enabled-models.txt`; blank/comment lines ignored |
 | `CATALOG_TTL_SECONDS` | Cache lifetime, default 600; enabled-file changes also trigger refresh |
 | `PREFLIGHT_TIMEOUT_SECONDS` | Model preflight timeout, default 900 |
 | `TASK_TIME_LIMIT_SECONDS` | Local/SSH task time limit, default 43200 |
-| `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45 |
-| `MAX_UPLOAD_BYTES` | Upload limit, default 8589934592 bytes |
+| `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45. Windows ends a stopped task at once |
+| `MAX_UPLOAD_BYTES` | Limit for one upload, both as sent and with all its ZIP archives unpacked, default 8589934592 bytes |
 | `RETENTION_HOURS` | Job/upload retention, default 24. Retention leaves other folders in `PORTAL_DATA` alone |
 | `RTSEG_ORIENTATION_VALIDATION` | Portal fallback marker directory; default `<RTSEG_MODEL_ROOT>/orientation-validation` |
 | `RTSEG_CERR_MODERN_PYTHON` | Optional override of `<RTSEG_RUNTIME_ROOT>/envs/segmentation-modern/bin/python` |
@@ -105,6 +110,16 @@ The command asks for the password twice. The password needs at least 12 characte
 ## Updates and rollback
 
 Keep the preceding image and configuration until the replacement passes import, health, upload and synthetic geometry checks. Wait for active jobs and uploads to finish before recreation. Retain model/runtime checksums separately. If startup or verification fails, restore the previous image/configuration and inspect retained job state. Do not overwrite the model bundle while a job is using it.
+
+### From 1.1.0 to 1.2.0
+
+- Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri` and `umambamtl_cspca_bpmri` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again.
+- Copy the new program files to the SSH worker together with the portal. The conversion and the ISRT models run there.
+- Install TotalSegmentator 2.18.0 and nnU-Net from `requirements-worker.txt` on each GPU worker. The page now preselects `total_v3`, and TotalSegmentator downloads its weights before the first job that uses it. On a worker without internet access, install them before the update with `totalseg_download_weights -t total_v3`.
+- The portal now refuses a series that is not one volume, for example with two phases at the same slice positions. Scripts that sent such series get an error. Send each phase as its own series.
+- `MAX_UPLOAD_BYTES` now also limits the unpacked size of all ZIP archives of one upload. Raise it if your users send larger archives.
+- Keep `WORKER_MODE` as it is. The new value `desktop` is only for the [desktop app](desktop.md).
+- The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists the earlier results to repeat.
 
 ### From 1.0.0 to 1.1.0
 

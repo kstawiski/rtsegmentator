@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import secrets
 import shutil
-import signal
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import RLock, Thread, get_ident
@@ -17,12 +16,13 @@ import time
 import warnings
 
 from guideline_registry import DATA
+from platform_support import WINDOWS, group_options, remove_folder, replace_file, stop_group
 from target_engine import __version__
 from guideline_registry.protocol_schema import read_json
 from result_manifest import dumps, utc_iso
 from target_package import RT, counts, package, summaries
 from target_planning import (JobBusy, inspect_model, inventory, model_sources, plan, protocols,
-                             public, registry, required_failure, retained, supplied_sources)
+                             public, registry, required_failure, retained, supplied_sources, use_job_models)
 
 
 ACTIVE = {"queued", "running"}
@@ -32,7 +32,7 @@ BUILDER = Path(__file__).resolve().with_name("build_targets.py")
 def write_state(root, state):
     tmp = root / ".state"
     tmp.write_bytes(dumps(state))
-    tmp.replace(root / "build.json")
+    replace_file(tmp, root / "build.json")
 
 
 def fail(root, state, reason, detail):
@@ -42,11 +42,18 @@ def fail(root, state, reason, detail):
 
 def stop(process):
     # The converter inherits the builder's private process group.
+    stop_group(process, 0)
+
+
+def discard(root):
+    """Delete a build. recover() removes what an interruption leaves under the hidden name."""
+    from fastapi import HTTPException
     try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    process.wait()
+        remove_folder(root, root.with_name(".stage-" + secrets.token_hex(4)))
+    except PermissionError:
+        if not WINDOWS:
+            raise
+        raise HTTPException(409, "A file of this build is in use. Wait for downloads to finish, then try again.") from None
 
 
 def bounded_log(stream, log, limit):
@@ -208,6 +215,13 @@ class TargetService:
             raise HTTPException(409, "Targets require a completed segmentation job")
         return job, meta
 
+    def state(self, root):
+        """A build that waits or runs on disk but not here has lost its last state, for example on a full disk."""
+        state = read_state(root)
+        if state["state"] in ACTIVE and root not in self.pending and root not in self.running:
+            state.update(state="failed", reason="not_saved", detail="The state of the build could not be saved")
+        return state
+
     def entries(self, job):
         targets = job / "targets"
         entries = []
@@ -224,7 +238,7 @@ class TargetService:
                 return []
             for root in roots:
                 try:
-                    entries.append((root, read_state(root)))
+                    entries.append((root, self.state(root)))
                 except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                     logging.warning("Skipping invalid target build")
         return sorted(entries, key=lambda pair: (pair[1]["created"], pair[0].name), reverse=True)
@@ -238,7 +252,7 @@ class TargetService:
         if re.fullmatch("[a-f0-9]{32}", bid):
             root = job / "targets" / bid
             try:
-                return root, read_state(root), meta
+                return root, self.state(root), meta
             except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                 logging.warning("Skipping invalid target build")
         raise HTTPException(404, "Build not found")
@@ -260,12 +274,28 @@ class TargetService:
                     if not path.is_symlink():
                         shutil.rmtree(path, ignore_errors=True)
                 for root, state in self.entries(job):
-                    if state["state"] in ACTIVE:
+                    if read_state(root)["state"] in ACTIVE:
                         shutil.rmtree(root / ".work", ignore_errors=True)
                         try:
                             fail(root, state, "interrupted", "Portal restarted during build")
                         except OSError:
                             logging.warning("Could not recover target build")
+
+    def warm(self, base):
+        """Read the guidelines and the contours of finished jobs, newest first, before somebody opens Targets."""
+        try:
+            sources = [s for p in protocols(self.data) for s in p["model_sources"]]
+            jobs = sorted((p for p in base.iterdir() if (p / "job.json").is_file()), key=lambda p: p.name, reverse=True)
+        except Exception:
+            logging.warning("Could not read the guidelines in advance")
+            return
+        for path in jobs:
+            try:
+                job, wanted = self.job(path.name)[0], [dict(s) for s in sources]
+                use_job_models(job, wanted)
+                inventory(job, wanted)
+            except Exception:
+                continue  # Unfinished, deleted or unreadable. A request reports the reason.
 
     def finish_process(self, root):
         """Reap the group and its log writer once, serialized with deletion."""
@@ -362,8 +392,8 @@ class TargetService:
                     package(stage, state, meta, self.show_quotes)
                 write_state(stage, state)
                 for victim in victims[:remove]:
-                    shutil.rmtree(victim)
-                stage.rename(root)
+                    discard(victim)
+                replace_file(stage, root)
             if spec:
                 self.pending[root] = self.executor.submit(self.run, root)
             return dict(id=root.name, state=state["state"])
@@ -403,7 +433,7 @@ class TargetService:
                     self.job(job.name)
                     work.mkdir(mode=0o700)
                     output = subprocess.DEVNULL if "supplied_rtstruct" in state else subprocess.PIPE
-                    process = subprocess.Popen(args, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+                    process = subprocess.Popen(args, stdout=output, stderr=subprocess.STDOUT, **group_options(),
                                                env=self.viewer.portal["model_environment"]())
                     self.running[root] = process
                     if process.stdout:
@@ -428,7 +458,7 @@ class TargetService:
                     return
                 for name in ("target_result.json", RT, RT + ".orientation.json"):
                     if (work / name).exists():
-                        (work / name).replace(root / name)
+                        replace_file(work / name, root / name)
                 package(root, state, meta, self.show_quotes)
                 state["state"] = "complete"
         except (subprocess.TimeoutExpired, JobBusy):
@@ -443,7 +473,7 @@ class TargetService:
                 if root in self.running:
                     self.running.pop(root)
                     if (work / "build.log").exists():
-                        (work / "build.log").replace(root / "build.log")
+                        replace_file(work / "build.log", root / "build.log")
                     shutil.rmtree(work, ignore_errors=True)
                     write_state(root, state)
 
@@ -466,7 +496,9 @@ class TargetService:
         def available(jid: str):
             job, _ = self.job(jid)
             items = catalog()
-            available_inputs(job, (s for p in items for s in p["model_sources"]))
+            sources = [s for p in items for s in p["model_sources"]]
+            use_job_models(job, sources)
+            available_inputs(job, sources)
             return items
 
         def resolve_case(jid, case, include_steps=False):
@@ -540,7 +572,7 @@ class TargetService:
                 root, state, _ = self.locate(jid, bid)
                 if state["state"] in ACTIVE:
                     raise HTTPException(409, "Build is queued or running")
-                shutil.rmtree(root)
+                discard(root)
                 return {"deleted": bid}
 
     def overlays(self, job):

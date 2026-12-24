@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 import pytest
+import platform_support
 from job_progress import LOG_BYTE_CAP, TaskActivity, log_lines, parse_progress, tail_log
 from task_progress import Progress, command_stage
 
@@ -43,6 +44,8 @@ def test_parse_newest_stage_and_tqdm_noise():
                                     'stage_done': 43, 'stage_total': 117}
     assert parse_progress(text + '\rResampling images 12%\r')['stage_key'] == 'resampling'
     assert parse_progress('Saving output')['stage_key'] == 'saving'
+    assert parse_progress('RTSEG_PROGRESS {"stage":"inference"}\nDownloading model for Task 831 ...\n 12%|#  | 28M/237M')[
+        'stage'] == 'Downloading the model files'
     assert log_lines('\x1b[32mPredicting 0%\rPredicting 100%\x1b[0m\r\nSaved\n') == ['Predicting 100%', 'Saved']
     assert parse_progress('RTSEG_PROGRESS {"stage":"rtstruct_validation","done":null,"total":5}') == {
         'stage_key': 'rtstruct_validation', 'stage': 'Validating RTSTRUCT geometry'}
@@ -161,6 +164,7 @@ def test_remote_stall_stops_remote_and_local_process_and_clears_only_task(portal
     assert remote_stops == [('/jobs/synthetic', 'total')] * 2 and cleanup == ['total']
 
 
+@pytest.mark.skipif(not platform_support.PROC, reason='Only Linux has /proc; test_platform_support samples real processes')
 def test_proc_cpu_sampling_counts_children_and_checks_start_time(portal, monkeypatch):
     monkeypatch.setattr(portal, 'process_tree', lambda root: {11: '123', 12: '456', 13: 'old'})
     original = Path.read_text

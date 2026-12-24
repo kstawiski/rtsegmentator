@@ -2,6 +2,7 @@
 import zipfile
 
 from guideline_registry.protocol_schema import read_json
+from platform_support import replace_file
 from result_manifest import (MANIFEST_NAME, _source_series, dumps, sha256_bytes,
                              sha256_file, utc_iso)
 from rtseg_version import __version__
@@ -121,7 +122,7 @@ def package(directory, state, job, show_quotes):
         if "supplied_rtstruct" in state:
             manifest["supplied_rtstruct"] = state["supplied_rtstruct"]
         archive.writestr(MANIFEST_NAME, dumps(manifest))
-    (directory / ".package").replace(directory / "targets.zip")
+    replace_file(directory / ".package", directory / "targets.zip")
     state["rois"] = {s["name"]: [s["dicom_type"], bool(partial_causes(s))]
                      for s in result["structures"] if s["mask"]}
     state["show_quotes"] = show_quotes

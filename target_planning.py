@@ -19,6 +19,7 @@ from guideline_registry.quotations import QuotationError, quotes_path, without_f
 from guideline_registry.source_sections import clinician_locator
 from plan_targets import load_protocol
 from guideline_registry.resolver import resolve_validated, step_refs
+from target_engine.models import model_for
 from target_engine.spec import spec_hash
 
 
@@ -68,6 +69,21 @@ def normalized(value):
     return value
 
 
+def protocol_models(record):
+    """The model sources of a protocol or a plan."""
+    return [s for group in ("anatomy", "organs_at_risk") for entry in record.get(group, {}).values()
+            for s in (entry.get("source", {}), *entry.get("alternatives", [])) if s.get("kind") == "model"]
+
+
+def use_job_models(job, sources):
+    """Name the whole-body CT model this job has. Without a result of either, name the newer one to run."""
+    from viewer import contained
+    present = {task for task in ("total", "total_v3")
+               if contained(job, job / "output" / f"{task}_RTSTRUCT.dcm").is_file()}
+    for source in sources:
+        source["task"] = model_for(source, present or {"total_v3"})
+
+
 def model_input_digests(job, tasks):
     """SHA-256 of each model RTSTRUCT file the build reads, taken from disk bytes."""
     if not tasks:
@@ -84,9 +100,7 @@ def model_input_digests(job, tasks):
 
 
 def plan_digest(record, protocol_sha256, job, job_meta):
-    tasks = {s["task"] for group in ("anatomy", "organs_at_risk")
-             for entry in record.get(group, {}).values()
-             for s in (entry.get("source", {}), *entry.get("alternatives", [])) if s.get("kind") == "model"}
+    tasks = {s["task"] for s in protocol_models(record)}
     series = job_meta.get("series")
     content = normalized(dict(plan=record, protocol_sha256=protocol_sha256,
                               job_id=job_meta.get("id") or job.name,
@@ -104,6 +118,8 @@ def plan(data, case, *, include_steps=False, job=None, job_meta=None):
         raise ValueError("Expected protocol and basis identifiers")
     _, entries, sources, currency = registry(data)
     protocol, report = deepcopy(entries[case["protocol_id"]])
+    if job is not None:
+        use_job_models(job, protocol_models(protocol))
     spec, record = resolve_validated(protocol, case, sources, currency, report)
     if spec:
         # The exact executable specification travels with the package even
@@ -163,6 +179,9 @@ def identity(path):
     return str(path), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino
 
 
+_loading = Lock()
+
+
 @lru_cache(maxsize=256)
 def _digest(path, version):
     return sha256(path.read_bytes()).digest()
@@ -191,7 +210,8 @@ def registry(data):
                     raise
                 digest = None
             fingerprint.append((path, version, digest))
-        return _registry(data, date.today(), tuple(fingerprint))
+        with _loading:  # The first request after a start joins the background load.
+            return _registry(data, date.today(), tuple(fingerprint))
     except QuotationError as exc:
         raise RegistryError(str(exc)) from None  # Names the private file in the server log.
     except Exception:

@@ -9,7 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LOCAL_RUNNER=/app/run_task.py
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 python3-venv python3-pip python3-dev build-essential openssh-server rsync ca-certificates git \
+      python3 python3-venv python3-pip python3-dev build-essential openssh-server rsync ca-certificates git p7zip-full \
       libgl1 \
       libglib2.0-0 \
       libxcb1 \
@@ -29,11 +29,12 @@ RUN python3 -m venv /opt/rtsegmentator/venv && \
     /opt/rtsegmentator/venv/bin/python -c "import cv2; import rt_utils"
 
 COPY . /app
-RUN chmod +x /app/docker/entrypoint.sh && \
+RUN chmod +x /app/docker/entrypoint.sh /app/docker/rtseg-compute-key /app/docker/rtseg-models && \
+    ln -s /app/docker/rtseg-compute-key /app/docker/rtseg-models /usr/local/bin/ && \
     useradd -m -s /bin/bash worker && mkdir -p /home/worker/jobs /home/worker/.ssh && \
     chown -R worker:worker /home/worker
 
-EXPOSE 8080 2222
+EXPOSE 8080 2222 8090
 VOLUME ["/data", "/models", "/runtimes"]
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
 CMD ["portal"]

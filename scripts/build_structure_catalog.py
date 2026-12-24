@@ -28,6 +28,13 @@ from prostate_models import TASKS as PROSTATE_TASKS, model_folder, validate_umu_
 from gtrc_models import TASKS as GTRC_TASKS, validate_gtrc_dataset
 
 INTERNAL_TOTAL = {"test", "total_highres_test", "total_v1", "vertebrae_pp", "vertebrae_pp_refined"}
+WHOLE_BODY_NOTES = {
+    "total": "Earlier version of the whole-body CT model. It draws the first sacral vertebra (vertebrae_S1) "
+             "as its own structure.",
+    "total_v3": "Newer version of the whole-body CT model. The first sacral vertebra is part of its sacrum, so do not "
+                "exchange the sacrum of the two models. It can draw a sixth lumbar vertebra (vertebrae_L6), which "
+                "most people do not have.",
+}
 
 
 def registries(root=ROOT):
@@ -276,7 +283,7 @@ def resolve(task, details, ns, bundle, maps, map_path, root=ROOT):
     if task in ns["LNCTVSEG_TASKS"]:
         raise ValueError("No export label map: the additional checkpoint class and architecture-specific inference contract are undocumented; the nnU-Net omission policy is not assigned to this architecture.")
     if task in maps:
-        return fixed(maps[task], "TotalSegmentator task class map"), [str(map_path), "class_map[" + task + "]", "keep_labels.py", "structure_labels.final_roi_names"]
+        return fixed(maps[task], "TotalSegmentator task class map", WHOLE_BODY_NOTES.get(task, "")), [str(map_path), "class_map[" + task + "]", "keep_labels.py", "structure_labels.final_roi_names"]
     raise ValueError("No RTSTRUCT exporter label contract is configured; model status: " + details.get("status", "not integrated").replace("_", " ") + ".")
 
 

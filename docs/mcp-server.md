@@ -31,10 +31,10 @@ Set `RTSEG_MCP_ALLOW_SUBMIT=1` only to enable DICOM submission under a configure
 | Tool | Inputs and result |
 | --- | --- |
 | `rtseg_health` | Check the portal and worker. |
-| `rtseg_models` | List short records with model ID (`name`), title, modality and structures. Optional `query` matches all words across ID and title, ignoring case. Optional `modality` matches a catalog modality. |
+| `rtseg_models` | List short records with model ID (`name`), title, modality and structures. Optional `query` matches all words across ID and title, ignoring case. Optional `modality` matches a catalog modality. Models that this portal cannot run come last with `available` false. |
 | `rtseg_job_status` | Use `job_id` to check progress and completion. |
 | `rtseg_protocols` | List every protocol with its source, last check, stale flag, index attention, report completeness, currency status, newer source count, evidence verification and question count. |
-| `rtseg_target_sources` | Use `job_id` to see required and available contours for every protocol. A null availability means the portal did not report it, as for clinician-supplied contours. |
+| `rtseg_target_sources` | Use `job_id` to see required and available contours for every protocol. A null availability means the portal did not report it, as for clinician-supplied contours. The whole-body CT model is `total_v3` or `total`, whichever the job has. |
 | `rtseg_protocol_questions` | Use `protocol_id` to read questions, notes, allowed answers, parameter choices, contour requirements and full source records. |
 | `rtseg_plan_targets` | Supply `job_id`, `protocol_id`, `answers` and `selected_values` to preview the plan and get a token. Use empty objects for omitted selections. |
 | `rtseg_plan_structure` | Repeat the preview inputs with the exact `structure_name` of one volume or organ to read its full portal record. |
@@ -81,7 +81,7 @@ The tool requires `confirmed_by` on one line of at most 200 printable characters
 
 Send newline-delimited JSON over standard input. The server rejects lines over 1 MiB including the line ending. It ignores blank lines and client responses. It accepts `ping` before initialization. It accepts batches only after negotiating `2024-11-05` or `2025-03-26`.
 
-Each tool reply contains one JSON text item. Version `2025-06-18` also returns the object in `structuredContent`. Read `review` when present before interpreting structure results. Tool failures set `isError` to true.
+Each tool reply contains one JSON text item. Version `2025-06-18` also returns the object in `structuredContent`. Read `review` when present before interpreting structure results. Tool failures set `isError` to true. When the portal rejects a request, `error` repeats the portal's own sentence if it is one of a fixed list, for example that the job was not found. Otherwise `reason` gives the portal's code, with the `task` or `roi` it concerns.
 
 `RTSEG_MCP_MAX_RESULT_CHARS` limits the JSON text to 60,000 characters by default (minimum 64). Protocol lists contain every short record or return an error. A compact plan always travels with its token.
 

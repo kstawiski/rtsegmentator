@@ -38,6 +38,35 @@ def slice_geometry(ds):
     return origin, column * spacing[1], row * spacing[0]
 
 
+# An RTSTRUCT is of no use without these. The export reads them from every image.
+NEEDED_ATTRIBUTES = {
+    "SOPInstanceUID": "SOP Instance UID", "SOPClassUID": "SOP Class UID", "StudyInstanceUID": "Study Instance UID",
+    "SeriesInstanceUID": "Series Instance UID", "FrameOfReferenceUID": "Frame of Reference UID",
+    "ImagePositionPatient": "Image Position (Patient)", "ImageOrientationPatient": "Image Orientation (Patient)",
+    "PixelSpacing": "Pixel Spacing"}
+
+
+def image_problem(ds, alone=False):
+    """Why no contour can be saved for this image, or an empty string. A header is enough to know it before a model runs."""
+    if int(ds.get("NumberOfFrames") or 1) != 1 or "PerFrameFunctionalGroupsSequence" in ds:
+        return ("The series is stored as multi-frame DICOM, which is not supported. "
+                "Export it with one image per file and upload it again")
+    try:
+        problem = next((f"no {label}" for name, label in NEEDED_ATTRIBUTES.items() if not ds.get(name)), "")
+        if not problem:
+            slice_geometry(ds)
+            if ds.get("SpacingBetweenSlices") is not None and float(ds.SpacingBetweenSlices) == 0:  # ITK refuses it.
+                problem = "a spacing between slices of 0"
+    except (TypeError, ValueError):
+        problem = "an invalid position, orientation or pixel spacing"
+    if problem:
+        return (f"An image of the series has {problem}, so contours cannot be saved for it. "
+                "Export the original images of the scanner again, not screenshots or converted copies")
+    if alone and single_plane_step(ds) is None:
+        return "The only image of the series has no slice thickness. Upload the whole series, or export the image with it"
+    return ""
+
+
 def dicom_grid(source, reference):
     """Return the original GDCM grid and acquired planes without reading pixels."""
     from dicom_series import ordered_dicom_files
@@ -47,7 +76,10 @@ def dicom_grid(source, reference):
 
 
 def single_plane_step(ds):
-    step = abs(float(getattr(ds, "SpacingBetweenSlices", None) or getattr(ds, "SliceThickness", 0) or 0))
+    try:
+        step = abs(float(getattr(ds, "SpacingBetweenSlices", None) or getattr(ds, "SliceThickness", 0) or 0))
+    except ValueError:
+        return None
     return step if np.isfinite(step) and step > 0 else None
 
 
@@ -58,7 +90,7 @@ def acquired_grid(slices):
     if len(set(uids)) != len(uids):
         raise ValueError("Duplicate source SOP Instance UIDs")
     for ds in slices:
-        if (int(getattr(ds, "NumberOfFrames", 1)) != 1
+        if (int(getattr(ds, "NumberOfFrames", None) or 1) != 1
                 or hasattr(ds, "PerFrameFunctionalGroupsSequence")
                 or (int(ds.Columns), int(ds.Rows)) != shape[:2]
                 or ds.FrameOfReferenceUID != first.FrameOfReferenceUID):
@@ -88,6 +120,20 @@ def acquired_grid(slices):
     return shape, affine, slices
 
 
+# rt_utils.ds_helper copies these from the first image. An RTSTRUCT may have them empty.
+COPIED_ATTRIBUTES = ("StudyDate", "SeriesDate", "StudyTime", "SeriesTime", "StudyDescription", "SeriesDescription",
+                     "StudyID", "PatientName", "PatientID", "PatientBirthDate", "PatientSex", "PatientAge",
+                     "PatientSize", "PatientWeight")
+
+
+def copy_optional(target, source, name):
+    """Copy a value that an RTSTRUCT may have empty. A missing or unreadable one, as a weight of "80,5", becomes empty."""
+    try:
+        setattr(target, name, getattr(source, name, ""))
+    except (TypeError, ValueError):
+        setattr(target, name, "")
+
+
 def create_rtstruct(source, model_input):
     shape, affine, slices = dicom_grid(source, model_input)
     if model_input.shape != shape:
@@ -95,14 +141,14 @@ def create_rtstruct(source, model_input):
     if not np.allclose(model_input.affine, affine, atol=1e-3, rtol=0):
         raise ValueError("model input affine does not match the DICOM/GDCM source grid")
 
-    uids = [str(ds.SOPInstanceUID) for ds in slices]
-    from rt_utils import RTStructBuilder
-    rt = RTStructBuilder.create_new(dicom_series_path=str(source))
-    if {str(ds.SOPInstanceUID) for ds in rt.series_data} != set(uids):
-        raise ValueError("rt-utils did not load every DICOM source image")
-    # Do not depend on rt-utils sorting: use the exact reader used for inference.
-    rt.series_data = slices
-    return rt
+    from rt_utils import ds_helper
+    from rt_utils.rtstruct import RTStruct
+    # The headers are enough. The reader of rt-utils also decodes the pixels and drops an image that it cannot decode,
+    # although the model has already read it.
+    header = Dataset()
+    for name in (*NEEDED_ATTRIBUTES, *COPIED_ATTRIBUTES):
+        copy_optional(header, slices[0], name)
+    return RTStruct(slices, ds_helper.create_rtstruct_dataset([header, *slices[1:]]))
 
 
 RTSTRUCT_STAGING_PREFIX = ".rtstruct-partial-"
@@ -205,8 +251,51 @@ def validate_roi_completeness(rois, contours, expected_names):
 
 
 
+def _runs(row):
+    return np.flatnonzero(np.diff(row, prepend=0, append=0)).reshape(-1, 2)
+
+
+def _areas(plane):
+    """Cut the outlined area between pixel rows into simple polygons without holes.
+
+    Between two rows the area lies beside each run of pixels set in both of them.
+    Strips that continue each other form one polygon. Returns the pixels covered.
+    """
+    pieces, above = [], []
+    covered = np.zeros_like(plane)
+    for y in range(len(plane) - 1):
+        rows = plane[y:y+2]
+        current = []
+        for x, stop in _runs(rows[0] & rows[1]):
+            left = [x - (x > 0 and row[x-1]) for row in rows]
+            right = [stop - 1 + (stop < len(row) and row[stop]) for row in rows]
+            if left == right:
+                continue
+            for k in (0, 1):
+                covered[y+k, left[k]:right[k]+1] = 1
+            i = next((i for i, (a, b) in enumerate(above)
+                      if max(a[-1][0], left[0]) < min(b[-1][0], right[0])), None)
+            if i is None:
+                piece = [], []
+                pieces.append(piece)
+            else:
+                piece = above.pop(i)
+            for side, ends in zip(piece, (left, right)):
+                side.extend([(ends[0], y), (ends[1], y+1)])
+            current.append(piece)
+        above = current
+    polygons = []
+    for left, right in pieces:
+        points = np.array(left + right[::-1], dtype=np.int32)
+        points = points[np.any(points != np.roll(points, 1, axis=0), axis=1)]
+        before, after = (np.sign(step) for step in (points - np.roll(points, 1, axis=0),
+                                                    np.roll(points, -1, axis=0) - points))
+        polygons.append(points[np.any(before != after, axis=1)][:, None, :])
+    return polygons, covered
+
+
 def _simple_pieces(plane, polygons):
-    """Split pinches and shared walls into disjoint pixel-centre boxes.
+    """Split pinches and shared walls into simple pieces that enclose the same area.
 
     OpenCV may visit a boundary pixel twice, even on a straight segment
     compressed by CHAIN_APPROX_SIMPLE. Such outlines are ambiguous under
@@ -230,12 +319,13 @@ def _simple_pieces(plane, polygons):
     points = np.concatenate(points)
     if len(np.unique(points[:, 1] * plane.shape[1] + points[:, 0])) == len(points):
         return polygons
+    pieces, covered = _areas(plane)
+    # The other pixels enclose nothing. They remain points and straight lines.
     boxes = []
     previous = {}
-    for y, row in enumerate(plane):
-        runs = np.flatnonzero(np.diff(row, prepend=0, append=0)).reshape(-1, 2)
+    for y, row in enumerate(plane & ~covered & 1):
         current = {}
-        for x, stop in runs:
+        for x, stop in _runs(row):
             key = (x, stop)
             if key in previous:
                 box = previous[key]
@@ -245,8 +335,8 @@ def _simple_pieces(plane, polygons):
                 boxes.append(box)
             current[key] = box
         previous = current
-    return [np.array(list(dict.fromkeys([(x, y), (u, y), (u, v), (x, v)])), dtype=np.int32)[:, None, :]
-            for x, y, u, v in boxes]
+    return pieces + [np.array(list(dict.fromkeys([(x, y), (u, y), (u, v), (x, v)])), dtype=np.int32)[:, None, :]
+                     for x, y, u, v in boxes]
 
 
 def add_roi(rt, mask, name, color, *, offset=(0, 0, 0), bounds_out=None, plane_geometry=None,

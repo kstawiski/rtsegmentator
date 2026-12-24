@@ -1047,3 +1047,39 @@ def test_running_build_has_no_outcome_count():
     for state in ("queued", "running"):
         assert check_build(dict(state=state, counts=counts))["outcome"] == "The build has not finished."
     assert check_build(dict(state="complete", counts=counts))["outcome"] == "No contour was built. 3 structures need manual work."
+
+
+@pytest.mark.parametrize("status,detail,expected", [
+    (404, "Job not found", dict(error="Job not found")),
+    (404, "Data not found or expired", dict(error="Data not found or expired")),
+    (409, "Targets require a completed segmentation job", dict(error="Targets require a completed segmentation job")),
+    (429, "Target queue full", dict(error="Target queue full")),
+    (400, "unsupported_transfer_syntax",
+     dict(error="The portal rejected the request.", reason="unsupported_transfer_syntax")),
+    (409, dict(kind="model_rtstruct", task="total", reason="missing_rtstruct"),
+     dict(error="The portal rejected the request.", kind="model_rtstruct", task="total", reason="missing_rtstruct")),
+    (400, "Path /private/x.dcm", dict(error="The portal rejected the request.")),
+    (400, dict(reason="Path /private/x.dcm", task="/private"), dict(error="The portal rejected the request."))])
+def test_a_rejected_request_tells_the_reason(status, detail, expected):
+    s = session()
+    s.tools.client.failure = portal.ClientError("private", status, {"detail": detail})
+    assert invoke(s, "builds", dict(job_id=JOB), True) == expected
+
+
+def test_models_that_cannot_run_are_marked_and_listed_last(monkeypatch):
+    s = session()
+    monkeypatch.setattr(s.tools.client, "models", lambda: [
+        dict(name="off", modality="CT", enabled=False), dict(name="on", modality="CT", enabled=True)])
+    models = invoke(s, "models")["models"]
+    assert [(m["name"], m.get("available")) for m in models] == [("on", None), ("off", False)]
+
+
+@pytest.mark.parametrize("change", ["protocol", "question"])
+def test_a_build_stays_readable_after_its_protocol_changed(monkeypatch, change):
+    s = session()
+    plan = dict(PLAN, unknown_facts={"dropped": dict(question="Dropped?", blocks=["A"])})
+    monkeypatch.setattr(s.tools.client, "target_status", lambda *a: dict(DETAIL, plan=plan))
+    if change == "protocol":
+        monkeypatch.setattr(s.tools.client, "protocols", lambda *a: [])
+    result = invoke(s, "build_status", dict(job_id=JOB, build_id=BID))
+    assert result["counts"] == COUNTS and result["plan"]["unknown_facts"] == plan["unknown_facts"]

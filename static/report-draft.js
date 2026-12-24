@@ -19,8 +19,8 @@ const ReportDraft = (() => {
     'unsupported number':'It gives a number that the findings it cites do not contain.',
     'measurement of the other side':'It gives a measurement that the findings it cites state for the other side.',
     'unsupported dimensions':'It gives dimensions that no single finding it cites contains.',
-    'lost negation':'The findings it cites only say what is absent, but the sentence does not.',
-    'added negation':'It denies something that the findings it cites state.'
+    'lost negation':'The items it cites only say what is absent, but the sentence does not.',
+    'added negation':'It denies something that the items it cites state.'
   };
   const reasonText = code => Object.hasOwn(reasons, code) ? reasons[code] : code;
 
@@ -64,7 +64,8 @@ const ReportDraft = (() => {
     (id === 'examination' ? examinationText(data.examination) : findingText(data.findings.find(f => f.id === id)));
 
   const newWords = sentence => sentence.not_in_findings ?
-    'Not in the cited findings: ' + sentence.not_in_findings.join(', ') + '.' : '';
+    'Not in the cited findings: ' + sentence.not_in_findings.join(', ') + '.' : sentence.not_in_examination ?
+    'Not in the examination entered: ' + sentence.not_in_examination.join(', ') + '.' : '';
 
   function plainText(draft) {
     return ['DRAFT. ' + NOTICE, ...Object.entries(sections).filter(([key]) => draft.sections[key].length)
@@ -217,7 +218,7 @@ const ReportDraft = (() => {
       try {
         const llm = await request('/api/v1/llm/status');
         if (llm.configured) form(llm);
-        else body.replaceChildren(node('p', 'No language model is configured. The administrator can set one on the Admin page.', 'notice'), button('Check again', load));
+        else body.replaceChildren(node('p', 'No language model is configured. ' + (llm.own_settings ? 'Set one' : 'The administrator can set one') + ' on the Admin page.', 'notice'), button('Check again', load));
       } catch (error) {
         body.replaceChildren(node('p', error.message, 'target-warning'), button('Try again', load));
       }
@@ -234,9 +235,10 @@ const ReportDraft = (() => {
         if (result.childElementCount) stale.textContent = 'The findings changed after this draft. Draft the report again.';
       };
       el.oninput = el.onchange = changed;
+      const who = llm.own_settings ? 'You' : 'The administrator';
       el.append(node('p', 'Model: ' + (llm.model || 'configured by the administrator') + '. ' + (llm.patient_data_approved ?
-        'The administrator approved this model for patient data.' :
-        'The administrator has not approved this model for patient data. Enter only invented findings.'), llm.patient_data_approved ? '' : 'target-warning'),
+        who + ' approved this model for patient data.' :
+        who + (llm.own_settings ? ' have' : ' has') + ' not approved this model for patient data. Enter only invented findings.'), llm.patient_data_approved ? '' : 'target-warning'),
       node('p', 'The portal sends only what you enter here. It does not store or log findings or drafts. Reloading the page clears them.', 'small muted'));
       const examination = node('fieldset');
       examination.append(node('legend', 'Examination'));

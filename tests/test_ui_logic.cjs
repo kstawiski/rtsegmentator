@@ -57,6 +57,12 @@ test('SBRT post-processing is only exposed for local CT total inference',()=>{
   assert(!ui.cropSupported(ct,selected,[task('total',{execution_backend:'ssh'})],{worker_mode:'local'},null));
   assert(!ui.cropSupported(ct,selected,catalog,{worker_mode:'local',remote_gpu_tasks:['total']},null));
   assert(!ui.cropSupported(ct,selected,catalog,null,null));
+  const newer=task('total_v3'),both=new Set(['total','total_v3']);
+  assert(ui.cropSupported(ct,new Set(['total_v3']),[newer],{worker_mode:'local'},null));
+  assert(ui.cropSupported(ct,new Set(['total_v3']),[newer],{worker_mode:'desktop'},null));
+  assert(ui.cropSupported(ct,both,[...catalog,newer],{worker_mode:'local',remote_gpu_tasks:['total']},null));
+  // The crop would use total_v3, which does not run on this server.
+  assert(!ui.cropSupported(ct,both,[...catalog,newer],{worker_mode:'local',remote_gpu_tasks:['total_v3']},null));
 });
 
 test('point, box and text validation follows each model input contract',()=>{
@@ -129,6 +135,37 @@ test('viewer fits the stored pixel grid, with contours at pixel centres and no i
   const panned = viewer.imageTransform(100,50,400,300,{zoom:2,x:35,y:-20});
   assert.deepEqual(viewer.pixelToScreen([0,0],panned),[-161,-66]);
   assert.deepEqual(viewer.pixelToScreen([10,12],panned),[-81,30]);
+});
+
+test('pixels of unequal height and width are drawn in their real proportions, with even contour lines',()=>{
+  // Row spacing 4 mm and column spacing 2 mm: 128 columns and 64 rows cover a square.
+  for(const swap of [false,true]) {
+    const display=swap?{a:0,b:-1,c:1,d:0}:{a:1,b:0,c:0,d:1},spacing=[4,2];
+    const t=viewer.imageTransform(128,64,400,300,undefined,display,spacing);
+    const [a,b]=[[-.5,-.5],[127.5,63.5]].map(p=>viewer.pixelToScreen(p,t));
+    near(Math.abs(b[0]-a[0]),300);near(Math.abs(b[1]-a[1]),300);
+    near((a[0]+b[0])/2,200);near((a[1]+b[1])/2,150);
+    const back=viewer.screenToPixel(viewer.pixelToScreen([31,7],t),t);near(back[0],31);near(back[1],7);
+    const g={columns:128,rows:64,width:400,height:300,display,pixel_spacing:spacing},anchor=[210,90];
+    const pixel=viewer.screenToPixel(anchor,t),view=viewer.zoomAt({zoom:1,x:0,y:0},2,anchor,g);
+    const moved=viewer.pixelToScreen(pixel,viewer.imageTransform(128,64,400,300,view,display,spacing));
+    near(moved[0],anchor[0]);near(moved[1],anchor[1]);
+  }
+  for(const spacing of [[1,1],[],[0,2],[NaN,1],undefined,null])
+    assert.deepEqual(viewer.imageTransform(100,50,400,300,undefined,undefined,spacing),viewer.imageTransform(100,50,400,300));
+  const priorWindow=global.window;global.window={devicePixelRatio:2};
+  try {
+    const series={columns:128,rows:64,slices:3,modality:'MR',orientation:'coronal',pixel_spacing:[4,2],window_presets:[]};
+    const elements=Object.fromEntries(['canvas','top','bottom','left','right','readout','opacity','mode'].map(k=>[k,{style:{},setAttribute(){}}]));
+    elements.opacity.value='80';elements.mode.value='outline';
+    let matrix;const strokes=[];
+    const ctx={setTransform(...m){matrix=m;},drawImage(){},beginPath(){},rect(){},clip(){},moveTo(){},lineTo(){},closePath(){},
+      stroke(){strokes.push([ctx.lineWidth*Math.hypot(matrix[0],matrix[1]),ctx.lineWidth*Math.hypot(matrix[2],matrix[3])]);}};
+    viewer.Viewer.prototype.draw.call({el:k=>elements[k],geometry:()=>({...series,width:400,height:300,display:{a:1,b:0,c:0,d:1}}),info:{series},
+      window:'auto',index:1,view:{zoom:1,x:0,y:0},ctx,image:{},paths:['a','b'].map(key=>({key,paths:[[[2,1],[4,1],[4,3]]]})),
+      visible:new Set(['a','b']),rois:[]});
+    assert.deepEqual(strokes,[[3.2,3.2],[3.2,3.2]]);
+  } finally {global.window=priorWindow;}
 });
 
 test('viewer inverse transform and zoom preserve the image point under the chosen anchor',()=>{
@@ -249,6 +286,7 @@ test('licence badges use explicit catalog flags independently of descriptions',(
   assert.deepEqual(ui.licenceBadges({licensed:true}),['Licence key required']);
   assert.deepEqual(ui.licenceBadges({licensed:false,noncommercial:true}),['Non-commercial weights']);
   assert.deepEqual(ui.licenceBadges({licensed:true,noncommercial:true}),['Licence key required','Non-commercial weights']);
+  assert.deepEqual(ui.licenceBadges({code_noncommercial:true,research_only:true}),['Non-commercial code','Research use only']);
   assert.deepEqual(ui.licenceBadges({licensed:false,license_note:'NVIDIA Open Model License.'}),[]);
   assert.deepEqual(ui.licenceBadges({description:'Research-only UI; requires review.',license:'OpenMDW-1.1'}),[]);
 });
@@ -422,6 +460,38 @@ test('defaults follow CT/MR mix, availability, and user edits until restored',()
   assert.deepEqual(ui.defaultSelection(defaultsCatalog,[ct,mr],edited,true),edited);
   assert.equal(ui.defaultSelection(defaultsCatalog,[ct,mr],edited,false).size,4);
   assert.equal(ui.defaultSelection(defaultsCatalog,[mr],new Set(),true).size,0);
+});
+
+test('CT starts with the newer whole-body model and falls back to the earlier one',()=>{
+  const newer=[...defaultsCatalog,task('total_v3')];
+  assert.deepEqual([...ui.defaultSelection(newer,[ct])].sort(),['nv_segment_ctmr_ct_body','total_v3']);
+  assert.deepEqual(ui.defaultModels(newer,'CT'),['total_v3','nv_segment_ctmr_ct_body']);
+  const disabled=[...defaultsCatalog,task('total_v3',{enabled:false,status:'not_enabled_on_this_server'})];
+  for(const catalog of [defaultsCatalog,disabled]){
+    assert.deepEqual([...ui.defaultSelection(catalog,[ct])],['total','nv_segment_ctmr_ct_body']);
+    assert.deepEqual(ui.defaultModels(catalog,'CT'),['total','nv_segment_ctmr_ct_body']);
+  }
+  // Before the setup no model runs. The newer one is still the default.
+  assert.equal(ui.defaultModels([task('total',{enabled:false}),task('total_v3',{enabled:false})],'CT')[0],'total_v3');
+  assert.deepEqual(ui.defaultModels(newer,'MR'),['total_mr','nv_segment_ctmr_mri_body']);
+  assert.deepEqual(ui.defaultModels(newer,'PT'),[]);
+  // Someone who chose the earlier version keeps it.
+  assert.deepEqual([...ui.defaultSelection(newer,[ct],new Set(['total']),true)],['total']);
+});
+
+test('Targets says when a server has only the earlier whole-body model',()=>{
+  assert.match(ui.modelToRunNote(defaultsCatalog,'total_v3'),/only the earlier version, which works too/);
+  assert.equal(ui.modelToRunNote([...defaultsCatalog,task('total_v3')],'total_v3'),'');
+  assert.equal(ui.modelToRunNote([],'total_v3'),'');
+  assert.equal(ui.modelToRunNote(defaultsCatalog,'body'),'');
+  const install=task('total_v3',{enabled:false,status:'server_installation_required',status_note:'Install it on a server.'});
+  assert.equal(ui.modelToRunNote([install],'total_v3'),'Install it on a server.');
+});
+
+test('the model list says which whole-body CT model is newer',()=>{
+  const purpose=name=>ui.presentation(task(name),metadata).purpose;
+  assert.match(purpose('total'),/^Earlier version/);
+  assert.match(purpose('total_v3'),/^Default CT starting model.*Newer/);
 });
 
 test('segmentation action restores modality defaults and removes all segmentation models',()=>{
@@ -817,9 +887,10 @@ targetTest('a 409 build refusal clears the preview until the plan is reviewed ag
     return {ok:true,text:async () => JSON.stringify(route === '/abc' ? record : [])};
   };
   const settle = () => new Promise(resolve => setImmediate(resolve));
-  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name);
+  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name,
+    name => name === 'test_task' ? 'Needs an RTsegmentator server.' : '');
   await settle();
-  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model/);
+  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model\. Needs an RTsegmentator server\./);
   const [form] = host.find('form');
   const [picker] = host.find('select');
   picker.value = 'example';
@@ -1499,6 +1570,17 @@ targetTest('a note proposal sets an answer only when the clinician accepts it', 
   clear();
 });
 
+targetTest('a proposed answer shows its excerpt inside the sentences around it', host => {
+  // Offsets count characters, not the UTF-16 units of a JavaScript string.
+  const before = '𝟙. Family history: the father had ', found = 'nodal metastases', after = '. The patient has none.';
+  const start = 100 + [...before].length;
+  targets.renderProposal(host,{semantic_limit:'Check.',facts:{nodes:{status:'proposed',value:true,excerpts:[
+    {text:found,places:[{start,end:start + found.length,context:before + found + after,context_start:100}]}]}}},
+  [{key:'nodes',type:'boolean',question:'Nodes?'}],() => {});
+  const [quote] = host.find('blockquote');
+  assert.deepEqual(quote.children.map(part => [part.tag,part.label]),[['span',before],['mark',found],['span',after]]);
+});
+
 targetTest('no note box without a configured model, and an approved model needs no confirmation', async (host, t) => {
   const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
   const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
@@ -1511,7 +1593,8 @@ targetTest('no note box without a configured model, and an approved model needs 
     url.endsWith('/protocols') ? [protocol] : [])});
   const settle = () => new Promise(resolve => setImmediate(resolve));
   for (const [state, box, confirm] of [[status,false,false],
-    [{configured:true,model:'m',patient_data_approved:true},true,false]]) {
+    [{configured:true,model:'m',patient_data_approved:true},true,false],
+    [{configured:true,model:'m',patient_data_approved:false,own_settings:true},true,true]]) {
     status = state;
     const clear = targets.mount(host,'example',() => {});
     await settle();
@@ -1520,7 +1603,7 @@ targetTest('no note box without a configured model, and an approved model needs 
     picker.onchange();
     assert.equal(/Propose answers from a clinical note/.test(host.textContent),box);
     assert.equal(/The note is invented/.test(host.textContent),confirm);
-    if (box) assert.match(host.textContent,/approved this model for patient data/);
+    if (box) assert.match(host.textContent,state.own_settings ? /You have not approved this model/ : /The administrator approved this model for patient data/);
     clear();
   }
 });
@@ -1549,6 +1632,71 @@ targetTest('guidelines appear before the contours of the job are checked', async
   assert.doesNotMatch(host.textContent,/Checking the contours of this job/);
   assert.match(host.textContent,/Available from total/);
   assert.equal(host.find('select')[0].value,'example');
+  clear();
+});
+
+targetTest('guidelines do not wait for the language model, whose note box follows when it answers', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = {id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},model_sources:[],supplied_sources:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],parameters:[]};
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  let answer;
+  const reply = data => ({ok:true,text:async () => JSON.stringify(data)});
+  global.fetch = url => url === '/api/v1/llm/status' ? new Promise(resolve => { answer = resolve; }) :
+    Promise.resolve(reply(url.endsWith('/protocols') ? [protocol] : []));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [picker] = host.find('select');
+  assert.ok(picker,'the list is shown');
+  picker.value = 'example';
+  picker.onchange();
+  const answered = host.find('select')[1];
+  answered.value = 'yes';
+  answer(reply({configured:true,model:'m',patient_data_approved:true}));
+  await settle();
+  assert.match(host.textContent,/Propose answers from a clinical note/);
+  assert.equal(host.find('select')[1],answered);
+  assert.equal(answered.value,'yes');
+  clear();
+});
+
+targetTest('a failed contour check keeps the chosen guideline and its answers', async (host, t) => {
+  const source = {title:'Synthetic',issuing_body:'Test',year:2001,document_type:'guideline'};
+  const protocol = status => ({id:'example',title:'Sample',source,currency:{newer_current_sources:[]},
+    evidence_verification:{status:'verified'},supplied_sources:[],parameters:[],
+    facts:[{key:'flag',type:'boolean',kind:'clinical',question:'Flag?'}],
+    model_sources:[{roi:'bladder',task:'total',required:true,...(status ? {status} : {})}]});
+  const previous = global.fetch;
+  t.after(() => { global.fetch = previous; });
+  let answer;
+  const reply = (data, ok = true) => ({ok,status:ok ? 200 : 409,text:async () => JSON.stringify(data)});
+  global.fetch = url => url === '/api/v1/jobs/example/targets/protocols' ? new Promise(resolve => { answer = resolve; }) :
+    Promise.resolve(reply(url === '/api/v1/guidelines/protocols' ? [protocol()] : url === '/api/v1/llm/status' ? {configured:false} : []));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const clear = targets.mount(host,'example',() => {});
+  await settle();
+  const [picker] = host.find('select');
+  picker.value = 'example';
+  picker.onchange();
+  const answered = host.find('select')[1];
+  answered.value = 'yes';
+  answer(reply({detail:'The contours of this job are still being read. Try again in a minute.'}, false));
+  await settle();
+  assert.match(host.textContent,/still being read/);
+  assert.doesNotMatch(host.textContent,/Checking the contours of this job/);
+  assert.equal(host.find('select')[0].value,'example');
+  assert.equal(host.find('select')[1],answered);
+  assert.equal(host.find('button').find(b => b.label === 'Review plan').disabled,false);
+  host.find('button').find(b => b.label === 'Check the contours again').onclick();
+  assert.match(host.textContent,/Checking the contours of this job/);
+  answer(reply([protocol('available')]));
+  await settle();
+  assert.match(host.textContent,/Available from total/);
+  assert.doesNotMatch(host.textContent,/still being read/);
+  assert.equal(host.find('select')[1].value,'yes');
   clear();
 });
 
@@ -1637,6 +1785,23 @@ test('admin · without a password the page explains how to set one', async t => 
     'docker compose exec rtsegmentator /opt/rtsegmentator/venv/bin/python portal_llm.py set-admin-password']);
   assert.match(host.textContent,/PORTAL_DATA.*PORTAL_CONFIG_DIR.*--config-dir/);
   assert.doesNotMatch(host.textContent,/--data PORTAL_DATA/);
+});
+
+test('admin · the desktop app opens the settings without a password', async t => {
+  const {host,requests,button,event} = await adminPage(t,{
+    'GET /api/v1/admin/session':() => [{password_set:false,signed_in:true,own_settings:true}],
+    'PUT /api/v1/admin/llm':() => [{notices:[]}]},{source:'environment'});
+  const check = () => {
+    assert.equal(button('Sign out'),undefined);
+    assert.deepEqual(host.find('h2').map(h => h.label),['Language model']);
+    assert.doesNotMatch(host.textContent,/dministrator|portal|server/);
+    assert.match(host.textContent,/only for a model on this computer\./);
+  };
+  check();
+  await host.find('form')[0].onsubmit(event);
+  assert.match(host.textContent,/Saved\./);
+  check();
+  assert.deepEqual(requests.map(r => r.url),['/api/v1/admin/session',...Array(3).fill('/api/v1/admin/llm')]);
 });
 
 async function adminPage(t, routes, change = {}) {
@@ -1743,6 +1908,45 @@ test('admin · change the password', async t => {
   assert.deepEqual([old.value,fresh.value,again.value],['','','']);
 });
 
+test('admin · keyboard focus follows a page that is drawn again', async t => {
+  let signedIn = false;
+  const {host,event} = await adminPage(t,{'GET /api/v1/admin/session':() => [{password_set:true,signed_in:signedIn}],
+    'POST /api/v1/admin/login':() => { signedIn = true; return [{signed_in:true}]; },
+    'PUT /api/v1/admin/llm':() => [{notices:[]}]});
+  const focused = () => ['h2','p'].flatMap(tag => host.find(tag)).filter(item => item.focused).map(item => item.label);
+  await host.find('form')[0].onsubmit(event);
+  assert.deepEqual(focused(),['Language model']);
+  await host.find('form')[0].onsubmit(event);
+  assert.deepEqual(focused(),['Saved.']);
+});
+
+test('admin · an ended session asks for the password and keeps the entries', async t => {
+  let ended = false;
+  const refuse = answer => () => ended ? [{detail:'Sign in as administrator.'},401] : [answer];
+  const {host,requests,button,event} = await adminPage(t,{
+    'POST /api/v1/admin/login':() => { ended = false; return [{signed_in:true}]; },
+    'POST /api/v1/admin/llm/test':refuse({ok:true,model:'m',seconds:1,statuses:{not_found:1}}),
+    'POST /api/v1/admin/llm/models':refuse({ok:true,models:[]}),
+    'PUT /api/v1/admin/password':refuse({signed_in:true}),
+    'PUT /api/v1/admin/llm':refuse({notices:[]})});
+  const model = host.find('input')[1], [settings, password] = host.find('form');
+  model.value = 'typed-model';
+  for (const act of [() => settings.onsubmit(event),() => button('Test connection').onclick(),() => button('List models').onclick(),
+    () => { for (const field of password.find('input')) field.value = 'new passphrase'; return password.onsubmit(event); }]) {
+    ended = true;
+    await act();
+    assert.match(host.textContent,/The session has ended\. Sign in again\. Your entries are kept\./);
+    assert.equal(host.find('input').length,1);
+    host.find('input')[0].value = 'right password';
+    await host.find('form')[0].onsubmit(event);
+    assert.equal(host.find('input')[1],model);
+    assert.equal(model.value,'typed-model');
+    assert.match(settings.textContent + password.textContent,/Signed in\. Repeat the last step\./);
+  }
+  await settings.onsubmit(event);
+  assert.equal(requests.filter(r => r.method === 'PUT').at(-1).body.model,'typed-model');
+});
+
 const reportDraft = require('../static/report-draft.js');
 const settled = () => new Promise(resolve => setImmediate(resolve));
 function reportPage(t, status, replies) {
@@ -1773,9 +1977,13 @@ test('report draft · without a model the page says so and offers no form', asyn
   await settled();
   assert.match(host.textContent,/No language model is configured\. The administrator can set one on the Admin page\./);
   assert.equal(host.find('form').length,0);
+  Object.assign(status,{own_settings:true});
+  await press('Check again');
+  assert.match(host.textContent,/No language model is configured\. Set one on the Admin page\./);
   Object.assign(status,{configured:true,model:'m'});
   await press('Check again');
   assert.equal(host.find('form').length,1);
+  assert.match(host.textContent,/You have not approved this model for patient data\./);
 });
 
 test('report draft · sends the entered items, shows sources, rejections and unused findings', async t => {
@@ -1864,6 +2072,8 @@ test('report draft · copy leaves out rejected sentences and Markdown keeps ever
     '## Findings not used in the draft\n\n- Finding 2: Two &lt;b&gt;.','- Clinical question: Why?','## Limits of the checks\n\nLimits.'])
     assert.ok(markdown.includes(part),part);
   assert.doesNotMatch(markdown,/## Technique/);
+  draft.sections.technique = [{text:'A liver mass.',ids:['examination'],not_in_examination:['liver','mass']}];
+  assert.ok(reportDraft.markdown(draft,data).includes('- A liver mass. [Examination]\n  - Not in the examination entered: liver, mass.\n'));
 });
 
 test('report draft · nothing is stored and model text never becomes HTML', () => {

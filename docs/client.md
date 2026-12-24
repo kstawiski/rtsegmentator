@@ -11,9 +11,10 @@ export RTSEG_URL=https://rtseg.example.org
 
 python rtseg_client.py health
 python rtseg_client.py models --enabled
-python rtseg_client.py submit ./patient01 --model total --model lung_nodules \
+python rtseg_client.py submit ./patient01 --model total_v3 --model lung_nodules \
     --modality CT --out ./results
 python rtseg_client.py status JOB_ID
+python rtseg_client.py cancel JOB_ID
 python rtseg_client.py download JOB_ID --out ./results --extract
 python rtseg_client.py verify ./results/JOB_ID.zip
 ```
@@ -24,6 +25,9 @@ series. Select series with `--modality` (CT, MR or PT) or `--series-uid`; series
 portal marks unavailable are never selected. With `--out`, the client waits for each
 job, downloads its ZIP and verifies it against the packaged manifest. The output is a
 JSON summary with each job's models, outcomes and ROI counts.
+
+`cancel` stops a queued or running job. Models that finished before stay available for
+`download`. In Python, `client.cancel(job_id)` does the same.
 
 Prompted models take `--prompt-json`, multi-sequence MRI models take `--roles`, and
 the prostate SBRT crop takes `--postprocess prostate_sbrt_crop`; the formats are the
@@ -57,7 +61,7 @@ client = rc.RTsegClient("https://rtseg.example.org", headers={"Authorization": "
 session = client.upload_files(rc.collect_files([Path("patient01")]))
 upload = client.assess(session)
 series = rc.select_series(upload["series"], modalities=["CT"])
-batch = client.submit(upload["upload_id"], [s["key"] for s in series], ["total"])
+batch = client.submit(upload["upload_id"], [s["key"] for s in series], ["total_v3"])
 for job in batch["jobs"]:
     client.wait(job["id"], poll=10)
     package = client.download(job["id"], Path("results") / f"{job['id']}.zip")
@@ -65,6 +69,10 @@ for job in batch["jobs"]:
     for model in manifest["models"]:
         print(model["name"], model["outcome"], (model.get("rtstruct") or {}).get("roi_names"))
 ```
+
+Job creation is sent again only after HTTP 429. After any other failure check the
+portal's job list before you submit again, because the jobs may already exist. A download
+that ends early starts again.
 
 Transient failures (HTTP 429, 502, 503, 504 and connection errors) are retried with
 exponential back-off. A failed job raises `JobFailed` with the portal's error text.

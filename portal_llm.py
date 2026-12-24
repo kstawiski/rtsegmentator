@@ -6,6 +6,8 @@ hash in admin.json beside it, protects every settings route. Set the first one o
 
     python portal_llm.py set-admin-password --data PORTAL_DATA
 
+The desktop app needs no password, because only its own window reaches the service.
+
 Clinicians can ask the configured model to propose answers from a clinical note. The portal
 neither stores nor logs the note. Without the administrator's patient-data approval, the
 portal sends only notes the user marks as invented (synthetic).
@@ -30,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinical_llm import facts as llm_facts
 from clinical_llm.transport import Client, endpoint
 from clinical_llm.transport import post as transport_post
+from platform_support import WINDOWS, make_private, read_text, replace_file
 from target_http import PrivateRoute
 
 COOKIE = "rtseg_admin"
@@ -79,14 +82,14 @@ def check_password(password, record):
 
 def write_private(path, data):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
+    make_private(path.parent)
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
     fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        with os.fdopen(fd, "w") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(data, handle, indent=1)
             handle.write("\n")
-        os.replace(temporary, path)
+        replace_file(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -129,7 +132,10 @@ class Proposal(BaseModel):
 
 
 class LLMService:
-    def __init__(self, data, transport=transport_post):
+    def __init__(self, data, transport=transport_post, *, password=True):
+        """password=False: only the user of this computer reaches the service, as in the desktop app."""
+        self.password = password
+        self.own = {} if password else {"own_settings": True}  # The page then speaks to that user.
         self.root = config_dir(data)
         self.settings_path = self.root / "llm.json"
         self.admin_path = self.root / "admin.json"
@@ -138,12 +144,14 @@ class LLMService:
         self.lock = threading.Lock()
         self.protect()
         self.router = APIRouter(prefix="/api/v1", tags=["automation"], route_class=PrivateRoute)
+        if password:
+            self.password_routes()
         self.routes()
 
     # Stored state -------------------------------------------------------------------------
     def read(self, path):
         try:
-            return json.loads(path.read_text())
+            return json.loads(read_text(path))
         except (OSError, ValueError):
             return None
 
@@ -160,7 +168,7 @@ class LLMService:
                 info = path.stat()
             except OSError:
                 continue
-            if info.st_mode & 0o077:
+            if info.st_mode & 0o077 and not WINDOWS:  # Windows has no such mode; make_private closes the folder.
                 closed = False
                 if info.st_uid == os.geteuid():
                     try:
@@ -188,7 +196,7 @@ class LLMService:
                     patient_data_approved=s["patient_data_approved"], api_key_set=bool(key),
                     api_key_hint=("…" + key[-4:]) if len(key) >= 12 else ("set" if key else None),
                     updated=s.get("updated"), source="portal" if self.settings_path.is_file() else
-                    ("environment" if Client.configured() else None))
+                    ("environment" if self.environment()[0] else None))
 
     def key_for(self, base, typed):
         """The typed key, or the saved one if it was saved for this address."""
@@ -199,6 +207,13 @@ class LLMService:
         saved = self.settings()
         return (saved.get("api_key") or "") if origin(base) == origin(saved["base_url"]) else ""
 
+    def environment(self, synthetic=False):
+        """The client that the server environment describes, or the reason why it cannot be used."""
+        try:
+            return Client.configured(self.transport, synthetic=synthetic), None
+        except ValueError as exc:
+            return None, f"The portal cannot use the RTSEG_LLM settings of the server environment. {exc}"
+
     def client(self, synthetic):
         """The configured client, from the portal settings or else the environment."""
         if self.settings_path.is_file():
@@ -208,8 +223,17 @@ class LLMService:
             return Client(s["base_url"].rstrip("/"), s["model"], s.get("api_key") or "", s["timeout_seconds"],
                           s["max_input_chars"], self.transport, synthetic, s["max_output_tokens"],
                           approved=s["patient_data_approved"] is True)
-        configured = Client.configured(self.transport, synthetic=synthetic)
-        return configured
+        return self.environment(synthetic)[0]
+
+    def require_client(self, synthetic, only):
+        client = self.client(synthetic=synthetic)
+        if client is None:
+            raise HTTPException(409, "No language model is configured. " +
+                                ("Ask the administrator." if self.password else "Set one on the Admin page."))
+        if not synthetic and not self.approved():
+            raise HTTPException(403, ("The administrator has" if self.password else "You have") +
+                                f" not approved this model for patient data. Use only {only}.")
+        return client
 
     def approved(self):
         if self.settings_path.is_file():
@@ -228,6 +252,8 @@ class LLMService:
 
     def signed_in(self, request):
         """A session belongs to the password it was opened with, so a new password ends it."""
+        if not self.password:
+            return True
         record = self.read(self.admin_path)
         current = record.get("hash") if isinstance(record, dict) else None
         with self.lock:
@@ -262,19 +288,16 @@ class LLMService:
         return dict(signed_in=True)
 
     def require_admin(self, request):
-        self.admin_record()
+        if self.password:
+            self.admin_record()
         if not self.signed_in(request):
             raise HTTPException(401, "Sign in as administrator.")
         # Cross-site forms cannot send JSON; require it for every change.
         if request.method != "GET" and request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
             raise HTTPException(415, "Send JSON.")
 
-    def routes(self):
+    def password_routes(self):
         r = self.router
-
-        @r.get("/admin/session")
-        def session(request: Request):
-            return dict(password_set=self.admin_path.is_file(), signed_in=self.signed_in(request))
 
         @r.post("/admin/login")
         def login(body: Login, request: Request, response: Response):
@@ -298,10 +321,18 @@ class LLMService:
             response.delete_cookie(COOKIE, path="/api/v1")
             return dict(signed_in=False)
 
+    def routes(self):
+        r = self.router
+
+        @r.get("/admin/session")
+        def session(request: Request):
+            return dict(password_set=self.admin_path.is_file(), signed_in=self.signed_in(request), **self.own)
+
         @r.get("/admin/llm")
         def get_settings(request: Request):
             self.require_admin(request)
-            return dict(self.public(), warnings=self.protect())
+            unusable = None if self.settings_path.is_file() else self.environment()[1]
+            return dict(self.public(), warnings=self.protect() + ([unusable] if unusable else []))
 
         @r.put("/admin/llm")
         def put_settings(body: Settings, request: Request):
@@ -379,7 +410,7 @@ class LLMService:
             return dict(configured=self.client(synthetic=True) is not None,
                         model=s["model"] or None if s["source"] == "portal" else
                         (os.environ.get("RTSEG_LLM_MODEL") or None),
-                        patient_data_approved=self.approved())
+                        patient_data_approved=self.approved(), **self.own)
 
         @r.post("/guidelines/protocols/{pid}/propose-facts")
         def propose(pid: str, body: Proposal):
@@ -387,12 +418,7 @@ class LLMService:
                 raise HTTPException(404, "Unknown guideline.")
             if not body.text.strip():
                 raise HTTPException(400, "Paste the clinical note first.")
-            client = self.client(synthetic=body.synthetic)
-            if client is None:
-                raise HTTPException(409, "No language model is configured. Ask the administrator.")
-            if not body.synthetic and not self.approved():
-                raise HTTPException(403, "The administrator has not approved this model for patient data. "
-                                         "Use only an invented note and tick “The note is invented”.")
+            client = self.require_client(body.synthetic, "an invented note and tick “The note is invented”")
             try:
                 return llm_facts.propose(client, pid, body.text)
             except ValueError as exc:
@@ -425,7 +451,7 @@ def main(argv=None):
         parser.exit(2, f"The password needs at least {MIN_PASSWORD} characters, not only spaces.\n")
     write_private(path, hash_password(password))
     print(f"Administrator password set in {path}. Earlier sessions have ended.")
-    if path.stat().st_mode & 0o077:
+    if path.stat().st_mode & 0o077 and not WINDOWS:
         print("Warning: " + UNPROTECTED.format(path.name))
 
 

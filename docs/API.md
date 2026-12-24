@@ -8,10 +8,14 @@ Submit one DICOM image series as repeated multipart `files` fields. Repeat `mode
 
 ```bash
 curl -fsS -X POST http://localhost:8080/api/v1/jobs \
-  -F 'models=total' \
+  -F 'models=total_v3' \
   -F 'files=@CT.1.dcm' \
   -F 'files=@CT.2.dcm'
 ```
+
+`total_v3` is the whole-body CT model that the page preselects. A request for the earlier version `total` still runs `total`.
+
+One request can carry at most 1000 files. Send a longer series as one ZIP archive or through a [resumable upload](#resumable-uploads).
 
 The response contains the job `id`. Poll it and download the result after `status` becomes `complete`:
 
@@ -21,11 +25,11 @@ curl -fLo rtstruct.zip http://localhost:8080/api/v1/jobs/JOB_ID/result
 curl -fsS http://localhost:8080/api/v1/jobs/JOB_ID/manifest
 ```
 
-Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned alone by the `manifest` route: the source series, each model's outcome and exact ROI names, the catalog's licence and limitation text where recorded, and the size and SHA-256 of every packaged file. See [result manifest](result-manifest.md). The route returns HTTP `409` until the job completes and `404` for packages without a manifest, such as the prostate SBRT crop tool. [`rtseg_client.py`](client.md) wraps these routes and verifies packages.
+Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned alone by the `manifest` route: the source series, each model's outcome and exact ROI names, the catalog's licence and limitation text where recorded, and the size and SHA-256 of every packaged file. See [result manifest](result-manifest.md). The route returns HTTP `409` until the job has results and `404` for packages without a manifest, such as the prostate SBRT crop tool. [`rtseg_client.py`](client.md) wraps these routes and verifies packages.
 
 Other routes:
 
-- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.1.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
+- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.2.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
 - `GET /api/v1/health` — portal mode, worker reachability, `catalog_built_at` (Unix timestamp of the last successful build, or `null`), `catalog_refreshing` (boolean), and `catalog_error` (`null` or a short failure summary). A refresh error makes health `degraded`; the last good catalog remains available. Errors clear after a successful refresh. The models endpoint returns HTTP `503` if the first build fails. `gpu_free_mb` and `gpu_total_mb` give GPU memory in MiB, or `null` if it is not known. They describe the one GPU that jobs use, on the SSH worker or in local mode on the portal host: the first one in `CUDA_VISIBLE_DEVICES`, otherwise GPU 0. In SSH mode the portal asks the worker at most every 20 seconds. If a check takes longer than 1.5 seconds, health returns the previous answer when that is less than 2 minutes old. After 8 seconds without a result, health reports the worker as not reachable.
 - `GET /api/v1/models` — model catalog, modalities, outputs, availability, and curated `clinical_tags` for tumor-site discovery. Tags mean a model may be useful in that planning workflow; they do not imply tumor-segmentation capability or a clinical indication.
   Each task includes `structure_kind` (`fixed`, `variable`, `prompted`, `report`, or `unresolved`),
@@ -106,11 +110,11 @@ Geometry and prompt contract:
 
 Missing, expired or already deleted data return 404, including completed jobs from before input retention was introduced. Unsupported/malformed geometry, multiframe images, colour images, decoding failures and invalid windows return 422. Compressed transfer syntaxes require an appropriate installed pydicom decoder. The selected series must have consistent dimensions, in-plane spacing, orientation and Frame of Reference, with distinct slice planes and SOP Instance UIDs. No resampling is performed. The separate prostate crop tool still has its own output package and input cleanup; it does not retain a selected viewer series.
 
-Deletion returns 409 for queued, transferring, processing, retrieving or unknown/nonterminal states. SSH jobs, routed SSH tasks and worker-orchestrated Colab jobs use the existing remote cleanup helper before local removal. Remote failure returns 502 and keeps local data for a deletion retry. Delete and retry requests share a process-local lock; this does not add distributed job coordination. Retention still uses the existing cleanup schedule. Deletion cannot cancel a running job.
+Deletion returns 409 for queued, transferring, processing, retrieving or unknown/nonterminal states. SSH jobs, routed SSH tasks and worker-orchestrated Colab jobs use the existing remote cleanup helper before local removal. Remote failure returns 502 and keeps local data for a deletion retry. Delete and retry requests share a process-local lock; this does not add distributed job coordination. Retention still uses the existing cleanup schedule. Deletion cannot stop a running job; [cancel](#cancel-and-retry) it first.
 
 Series headers and mapped overlays use bounded in-process caches. File paths, modification times, sizes and inode changes invalidate cached entries; RTSTRUCT parsing is reused across metadata and contour requests. PNG requests decode one slice. Cache eviction, deletion and application restart can require rebuilding an index.
 
-HTTP `202` means accepted. HTTP `409` from the result endpoint means the job is not complete. Validation failures use `400`/`422`.
+HTTP `202` means accepted. HTTP `409` from the result endpoint means the job has no results yet. Validation failures use `400`/`422`.
 
 ## Security
 
@@ -127,13 +131,26 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 ## Prostate SBRT crop
 
-`POST /api/v1/tools/prostate-sbrt-crop` accepts repeated multipart `files`, `margin_mm` (default 150) and `keep_uids` (default false). Upload axial CT with matching RTSTRUCTs. It returns a job ID and runs on CPU.
+`POST /api/v1/tools/prostate-sbrt-crop` accepts repeated multipart `files`, `margin_mm` (default 150) and `keep_uids` (default false). Upload axial CT with matching RTSTRUCTs, at most 1000 files or a ZIP archive. It returns a job ID and runs on CPU.
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
-Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or an explicit no-selected-ROI note.
+Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total_v3` or `total` inference. A job with both models uses the prostate of `total_v3`. This retains the full RTSTRUCT and adds a crop package or a note that says why there is none: no prostate contours, or a CT tilted by more than 1 degree.
 
-`POST /api/v1/jobs/{id}/retry` retries a failed job using retained input. Retention and cleanup can remove those inputs. There is no public cancellation endpoint.
+## Cancel and retry
+
+`POST /api/v1/jobs/{id}/cancel` stops a queued or running segmentation job. It takes no body and returns HTTP `202` with `{"id": "JOB_ID", "status": "cancelled"}`, or `"status": "cancelling"` while a running model still stops. Poll the job until `status` is `cancelled`. Cancelling a cancelled job again changes nothing.
+
+HTTP `409` with a reason in `detail` means that the job cannot be cancelled:
+
+- it has already ended
+- its images are still being prepared (`staging`), so try again in a few seconds
+- it is a prostate SBRT crop, which ends on its own
+- it is running under `WORKER_MODE=colab` or `auto`, where only queued jobs can be cancelled
+
+`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
+
+`POST /api/v1/jobs/{id}/retry` queues a failed or cancelled job again with its retained input. Retention and cleanup can remove those inputs. A server runs every model again, except that a job with the CT report model keeps its finished contours. The desktop app keeps every model that finished.
 
 ## MRI sequence roles
 
@@ -187,10 +204,12 @@ Study/Frame identifiers, orientation, spacing, dimensions, `instances`, `b_value
 `b_value_sources`, `hbv_options` and `hbv_unavailable_reason`. Dimensions are
 `[columns, rows, frames]`; an HBV option reports only the selected volume's frames.
 Each instance records its SOP UID and per-frame diffusion values/geometry. Public
-assessment omits source filenames. `b_value_source` is `(0018,9087)`;
-`b_value_path` distinguishes top-level, shared and per-frame functional groups.
-No vendor private tags or b-values inferred from descriptions are accepted.
-If any instance/frame lacks a standard b-value, the series cannot supply HBV.
+assessment omits source filenames. `b_value_source` is `(0018,9087)`, or
+`(0019,100C); creator (0019,0010)=SIEMENS MR HEADER` for the private B_value of a
+single-frame Siemens image without the standard tag. No other private tag is read, and
+no b-value is inferred from a description. `b_value_path` distinguishes top-level,
+shared and per-frame functional groups.
+If any instance/frame lacks a b-value, the series cannot supply HBV.
 Enhanced MR containing several b-values inside one instance is assessed but cannot
 be selected as HBV: frame extraction is not implemented. Separate single-b Enhanced
 MR instances are supported. Known repeated slice positions and inconsistent volume
@@ -201,6 +220,18 @@ including the reference. `assessment_errors` and `unavailable_reason` explain th
 block. An unreadable DICOM whose series cannot be recovered blocks MR selection
 for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
+
+A model needs one image for each slice position. A series with several phases, echoes
+or b-values, with mixed orientations, image sizes or studies, or with enhanced multi-frame images
+gets a `volume_problem` that names the cause, and no job can use it as its main series.
+The same applies to a series without the values that contours need: image position,
+image orientation, pixel spacing, SOP Class UID, Study Instance UID, Frame of Reference UID,
+and the slice thickness if the series has only one image.
+Study date, study time, study ID and patient data may be missing. They stay empty in the RTSTRUCT.
+A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
+it can still supply the high-b-value images for another series. An image that was
+uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
+left out of the job.
 
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
 series and b-value/source in `input_roles`. For mixed-b series, only whole instances
@@ -227,7 +258,7 @@ Select `nv_reason_ct_report` alone or with segmentation tasks. It runs last and 
 - `GET /api/v1/jobs/{jid}/report/html` and `GET /jobs/{jid}/report` return self-contained HTML.
 - The existing result route returns a ZIP with `report/nv_reason_ct_report.{json,md,html}` and any RTSTRUCTs. Report-only jobs have no RTSTRUCT.
 
-Job metadata includes `report_status` (`pending`, `running`, `generated`, `not_generated`, `failed`) and `report_reason`. Expected input/resource refusals produce a downloadable `not_generated` report. Worker crashes fail the job but retain completed contours for retry. Failed SSH retrieval retains the remote copy. Report routes return HTTP 409 until the job completes.
+Job metadata includes `report_status` (`pending`, `running`, `generated`, `not_generated`, `failed`, `cancelled`) and `report_reason`. Expected input/resource refusals produce a downloadable `not_generated` report. Worker crashes fail the job but retain completed contours for retry. Failed SSH retrieval retains the remote copy. Report routes return HTTP 409 until the job completes.
 
 Inspection adds `cbct` and `cbct_reason` to each series. Single-series MR, PET and detected CBCT submissions with a report model are rejected with HTTP 400 through direct/legacy assessed routes. Batch submission applies the report only to non-CBCT CT series and rejects models applying to no selected series. Resumable direct-job submissions are accepted asynchronously; incompatible inputs then fail during staging before inference. HU and coverage refusals are recorded in the report.
 
@@ -275,7 +306,8 @@ character limit on the Admin page. The portal sends only the document and stores
 ```
 
 A kept sentence of the findings or the impression can also have `not_in_findings`, the list of its words
-that the cited findings do not contain.
+that the cited findings do not contain. A kept sentence of the technique can have `not_in_examination`, the words
+that the examination does not contain.
 
 `ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
 
@@ -291,7 +323,7 @@ kept with the job until the job is deleted. Unfinished jobs and tool jobs return
 After assessment, submit repeated `series_keys` and `models` form fields to
 `POST /api/v1/uploads/{uid}/jobs`. Optional fields are `prompt_json` and `postprocess`.
 Models form one selection: each job receives the subset supporting its series modality.
-For example, select `total`, `nv_segment_ctmr_ct_body`, `total_mr` and
+For example, select `total_v3`, `nv_segment_ctmr_ct_body`, `total_mr` and
 `nv_segment_ctmr_mri_body` for a CT/MR upload. The report model runs only on non-CBCT CT.
 PET models requiring CT use a copy of a series with matching, present Study and Frame of
 Reference identifiers. The matching CT can also be selected for its own job.
@@ -300,7 +332,7 @@ The response is HTTP 202:
 
 ```json
 {"batch_id":"batch-example","ids":["JOB_CT","JOB_MR"],"jobs":[
-  {"id":"JOB_CT","series_key":"CT_KEY","models":["total","nv_segment_ctmr_ct_body"]},
+  {"id":"JOB_CT","series_key":"CT_KEY","models":["total_v3","nv_segment_ctmr_ct_body"]},
   {"id":"JOB_MR","series_key":"MR_KEY","models":["total_mr","nv_segment_ctmr_mri_body"]}
 ]}
 ```
@@ -309,7 +341,7 @@ All selection validation precedes job creation. HTTP 400 identifies duplicate/un
 series keys, unavailable models, models applying to no selected series, a series with
 nothing to run, missing paired CT, or invalid prompts/postprocessing. Interactive models
 require exactly one selected series because prompt coordinates refer to that series.
-`postprocess=prostate_sbrt_crop` applies only to jobs supporting local `total` inference;
+`postprocess=prostate_sbrt_crop` applies only to jobs supporting local `total_v3` or `total` inference;
 requesting it when no job qualifies returns 400. A rejected selection leaves the staged
 upload available for correction. Successful submission moves the selected series into
 separate jobs and removes the staged upload, including unselected series.
@@ -367,12 +399,61 @@ slice count, when present).
 | `stall_events` | Event array with `task`, human-readable `stage`, Unix `time` and `action` (`retry`, `failed`, `orphan_recovery`). |
 | `task_pid`, `task_pid_started` | Internal local runner/SSH-client process identity for liveness checks; cleared after the attempt. |
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
+| `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
+| `partial_results` | True when a cancelled job has downloadable results. |
+| `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |
+| `task_backends` | Desktop app only. Object that gives `local`, `server` or `colab` for each finished task. |
+| `empty_models` | Desktop app only. Finished tasks that found no structures. |
+| `compute_note` | Desktop app only. Why the job moved from this computer to another place, or an empty string. |
 
 `detail` remains available and names the actual task, stage and structure count when known. `updated` records metadata writes, including monitor polls; use the activity fields for liveness. Older jobs can lack these fields.
 
 `GET /api/v1/jobs/{id}/log?task=total&lines=40` returns `{"task":"total","lines":["..."]}`. Omitting `task` selects `current_task`. Only a task in the job's `models` list is accepted. Invalid job/task identifiers, unknown jobs/tasks and symlinked task logs return 404. A task without a log returns an empty `lines` array. `lines` is clamped to 1–200 and the file read is capped at 256 KiB; the response can contain fewer lines. ANSI escape sequences are removed and carriage-return progress updates collapse to their latest rendition. The endpoint reads the log only and accepts no file paths.
 
 `RTSEG_STALL_SECONDS` (default 1200) and `RTSEG_STALL_RETRIES` (default 1) configure automatic task recovery. A monitor publishes a warning for one polling interval before stopping a stalled task. A silent local task with increasing process-tree CPU time remains active. SSH monitoring currently relies on log growth. See [Operations](OPERATIONS.md#task-progress-and-stall-recovery) for retry and orphan-watchdog behavior.
+
+## Desktop app
+
+The desktop app runs the same portal with `WORKER_MODE=desktop`. Each job runs on this computer, on the user's compute server or in the user's own Google Colab account. The page `/#compute` and the routes below exist only in this mode. They answer requests from the app's own pages and from programs on the computer. A request that a browser sends from another site gets HTTP `403`.
+
+| Route | Result |
+| --- | --- |
+| `GET /api/v1/compute` | The state described below. |
+| `PUT /api/v1/compute` | Changes `backend` (`auto`, `local`, `server` or `colab`), `gpu` (`T4`, `L4` or `A100`) or both. |
+| `POST /api/v1/compute/runtime` | Starts the setup or update of the local models. The optional field `device` is `gpu`, `mps` or `cpu`. |
+| `POST /api/v1/compute/runtime/cancel` | Stops the setup. |
+| `DELETE /api/v1/compute/runtime` | Removes the local models. |
+| `PUT /api/v1/compute/server` | `{"url": "https://gpu.example.org", "key": "..."}` asks this compute server for its state and saves the address and the access key if it answers. |
+| `DELETE /api/v1/compute/server` | Disconnects the compute server and deletes the saved address and key. |
+| `POST /api/v1/compute/colab/consent` | `{"accepted": true, "version": 1}` accepts the conditions with this version. `{"accepted": false}` withdraws the consent and stops a job that is running on Google Colab. |
+| `POST /api/v1/compute/colab/sign-in` | Returns `{"url": "..."}`, the page of Google that shows a sign-in code. |
+| `POST /api/v1/compute/colab/sign-in/complete` | `{"code": "..."}` finishes the sign-in. |
+| `POST /api/v1/compute/colab/sign-out` | Disconnects the Google account. |
+| `GET /api/v1/compute/colab/usage` | Asks Google for the compute units. Returns `{"usage": {"balance": 87.4}}`, possibly with more fields, or `{"usage": null}`. |
+
+Every changing route except `sign-in` returns the new state. HTTP `409` means that a job is using this place or that a setup is already running. A wrong address or access key and an error of Google Colab return HTTP `400`. HTTP `502` means that the compute server or Google could not be reached.
+
+The state has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `hardware` | Graphics card, memory, free disk space, and `capable` with a `reason`. |
+| `runtime` | Local models. `state` is `absent`, `installing`, `ready`, `failed` or `outdated`, with `detail`, `progress` in percent, `size_bytes` and `error`. |
+| `server` | Compute server: `connected`, `url`, `version`, `gpu` with `name` and `memory_mb`, `queue` with `running` and `waiting`, `encrypted`, `problem`, a sentence that says why it takes no jobs now, and `guide`, the address of the instructions. `checking` is true until the server first answers after a start of the app. No route returns the access key. |
+| `account` | Google account: `connected`, `email` and `detail`. No route returns a token. |
+| `settings`, `gpus` | The chosen `backend` and `gpu`, and the GPU types to choose from. |
+| `consent` | `version` and `points` of the conditions, `accepted` and `accepted_at`. |
+| `effective` | `backend` is where the next job runs (`local`, `server`, `colab` or null), and `text` says so in words. |
+| `active` | The job that is using each place now. |
+
+With `auto`, a job runs in the first place that can take it: this computer if the local models are ready and the hardware is sufficient, the compute server if it is connected and ready, Google Colab if the account is connected and the conditions are accepted. The app decides when the job starts, and asks the compute server for its state at that moment. If a model runs out of memory on this computer, the app moves it and the models after it to the next place in this order, and `compute_note` says so. With `local` no images leave this computer. With `server` none go to Google.
+
+The app checks the choice at submission too. If no place can run the models, the job and retry routes return HTTP `409` with `{"detail": "...", "code": "compute", "link": "/#compute"}` and keep the upload.
+
+Before images go to a compute server or to Google Colab, the app removes the DICOM attributes that identify the patient. It puts them back into the RTSTRUCT on this computer. All models of a job share one Colab session or one job on the server. When the app closes during a job, it stops the model and ends the session or deletes the job on the server. The job continues with the missing models at the next start.
+
+Health has `worker_mode: "desktop"`, `worker` with the text of the page header, and status `degraded` while no job can run. In the model catalog, `status_note` explains a disabled model in words. The added `status` values are `license_key_required`, `google_colab_required`, `local_models_required` and `server_installation_required`.
+
 ## Viewer loading and contour batches
 
 Job viewer metadata returns series geometry without waiting for the overlay index.
@@ -417,7 +498,7 @@ an overlay index to disk.
 These routes create [research drafts for review](guideline-targets.md) on a
 completed segmentation job. Job detail adds only the `target_builds` count.
 Use the synthetic registry for these examples. Set `JOB` to a completed test
-job with a retained series and a `total` model RTSTRUCT containing `liver`.
+job with a retained series and a `total_v3` or `total` model RTSTRUCT containing `liver`.
 
 ```bash
 api=http://localhost:8080/api/v1
@@ -518,6 +599,13 @@ rasterize at least one voxel. Reasons distinguish `no_series`, `multiple_series`
 `missing_roi`, `frame_mismatch`, `series_mismatch`, `image_mismatch`,
 `invalid_rtstruct`, `empty_roi` and `invalid_roi`. A later input error reports
 `input_failed`, `input_kind` and `task` on the failed build.
+
+The job routes name the whole-body CT model that the job has. A protocol source
+from `total` is listed with task `total_v3` when the job has a `total_v3` result,
+and with `total` when only that result exists. Without either, `total_v3` is named
+as the model to run, and a `total` result works too. `GET /guidelines/protocols` has
+no job and keeps the task `total` of the protocol file. See
+[whole-body CT models](guideline-targets.md#whole-body-ct-models).
 
 Preview accepts JSON only. Add `?steps=true` to the plan URL to receive
 `{ "plan": …, "steps": … }`. The plan is unchanged. The steps object maps

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import collections
 import difflib
+import json
 import os
 import sys
 import tempfile
@@ -39,7 +40,14 @@ def cell(value) -> str:
     return " ".join(str(value).split()).replace("|", "\\|")
 
 
-def licence(details: dict, totalsegmentator: bool) -> str:
+def published(task: str) -> str:
+    """The licences on the page Model downloads. They come from the publishers."""
+    book = json.loads((ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
+    names = [book["files"][file]["licence"]["name"] for file in book["models"].get(task, {}).get("files", ())]
+    return "; ".join(dict.fromkeys(names))
+
+
+def licence(name: str, details: dict, totalsegmentator: bool) -> str:
     raw = details.get("license")
     if isinstance(raw, dict):
         text = "; ".join(f"{key}: {raw[key]}" for key in ("code", "weights") if raw.get(key))
@@ -52,7 +60,7 @@ def licence(details: dict, totalsegmentator: bool) -> str:
     elif totalsegmentator:
         text = "TotalSegmentator terms; some tasks need a licence key"
     else:
-        text = "Not recorded in the catalog; see the reference"
+        text = published(name) or "Not recorded in the catalog; see the reference"
     if details.get("noncommercial") and "non-commercial" not in text.lower() and "noncommercial" not in text.lower():
         text += " (non-commercial)"
     return text
@@ -82,7 +90,7 @@ def build(app) -> str:
         modalities[modality] += 1
         reference = details.get("reference") or (TOTALSEGMENTATOR if totalsegmentator else "")
         link = f"[link]({reference})" if str(reference).startswith("http") else cell(reference)
-        rows.append(f"| `{name}` | {cell(modality)} | {cell(structures)} | {cell(licence(details, totalsegmentator))} "
+        rows.append(f"| `{name}` | {cell(modality)} | {cell(structures)} | {cell(licence(name, details, totalsegmentator))} "
                     f"| {link} | {cell(role)} |")
     lines = [
         "# Model catalog",
@@ -98,6 +106,10 @@ def build(app) -> str:
         "only structures found in a scan are written), *variable* tasks name ROIs from the input, *prompted*",
         "tasks segment the target given by points, a box or text, and *report* tasks produce a document instead",
         "of contours. *Unresolved* entries have no exporter label contract and cannot be run.",
+        "",
+        "`total_v3` is the newer whole-body CT model of TotalSegmentator, and the page preselects it. `total` is the",
+        "earlier version. `total` draws the first sacral vertebra as its own structure (`vertebrae_S1`). In `total_v3`",
+        "it is part of `sacrum`, so do not exchange the `sacrum` of the two models.",
         "",
         "| Role | Tasks |",
         "| --- | ---: |",

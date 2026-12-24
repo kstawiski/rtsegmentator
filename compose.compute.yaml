@@ -1,0 +1,47 @@
+# RTsegmentator compute server: runs the models for the RTsegmentator desktop app on a Linux computer with an NVIDIA GPU.
+# Guide: https://kstawiski.github.io/rtsegmentator/compute-server/
+# This file is all you need. Start the server and show the access key:
+#
+#   docker compose -f compose.compute.yaml up -d
+#   docker exec rtseg-compute rtseg-compute-key
+name: rtsegmentator-compute
+
+services:
+  compute:
+    image: ghcr.io/kstawiski/rtsegmentator:1.2
+    container_name: rtseg-compute
+    command: ["compute"]
+    init: true
+    # At a stop the server ends its jobs and deletes their images.
+    stop_grace_period: 1m
+    ports:
+      # Only this computer reaches the server until you set COMPUTE_BIND to its address in your private network.
+      # The connection is not encrypted. Never open this port to the internet. The guide describes HTTPS.
+      - "${COMPUTE_BIND:-127.0.0.1}:8090:8090"
+    environment:
+      # Leave it unset, and the first start makes a random key. Your own key needs at least 20 characters.
+      RTSEG_COMPUTE_KEY:
+    volumes:
+      # The access key, the model weights and, until a job ends, its images without patient identity.
+      - rtseg-compute:/data
+    # The models pass images between their processes through shared memory. Docker's 64 MB are not enough.
+    shm_size: 8gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            # One GPU. To choose it, replace the count with device_ids: ["1"] and the number from nvidia-smi.
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "/opt/rtsegmentator/venv/bin/python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  rtseg-compute:
+    name: rtseg-compute

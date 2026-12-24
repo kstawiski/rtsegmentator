@@ -5,7 +5,7 @@
     "total": {
       "title": "Whole-body organs · TotalSegmentator",
       "group": "whole",
-      "purpose": "Default CT starting model for organs, vessels, bones and muscles. Coverage depends on the scan."
+      "purpose": "Earlier version of the whole-body CT model. Draws the first sacral vertebra as its own structure. Coverage depends on the scan."
     },
     "total_mr": {
       "title": "Whole-body organs · TotalSegmentator MR",
@@ -15,7 +15,7 @@
     "total_v3": {
       "title": "Whole-body organs · TotalSegmentator v3",
       "group": "whole",
-      "purpose": "Version-specific whole-body CT anatomy; inspect the runtime structure list."
+      "purpose": "Default CT starting model for organs, vessels, bones and muscles. Newer than the version without v3. Draws the first sacral vertebra as part of the sacrum. Coverage depends on the scan."
     },
     "nv_reason_ct_report": {
       "title": "CT draft report · NV-Reason-CT",

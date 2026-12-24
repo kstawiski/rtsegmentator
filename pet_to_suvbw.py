@@ -37,7 +37,7 @@ import numpy as np
 import pydicom
 import SimpleITK as sitk
 
-from dicom_series import ordered_dicom_files
+from dicom_series import ordered_dicom_files, series_reader
 from orientation_contract import input_sidecar_path, normalize_file, sidecar_path
 
 QIBA_CITATION = (
@@ -1426,9 +1426,7 @@ def convert_dicom_series_to_suvbw_nifti(
         require_pixel_data=True,
     )
 
-    reader = sitk.ImageSeriesReader()
-    reader.SetFileNames(files)
-    image = reader.Execute()
+    image = series_reader(files).Execute()
     arr = sitk.GetArrayFromImage(image).astype(np.float64)
     if not np.isfinite(arr).all():
         raise ValueError(f"PET DICOM series {source} contains non-finite voxel values")
