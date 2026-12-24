@@ -1850,6 +1850,18 @@ test('admin · change the password', async t => {
   assert.deepEqual([old.value,fresh.value,again.value],['','','']);
 });
 
+test('admin · keyboard focus follows a page that is drawn again', async t => {
+  let signedIn = false;
+  const {host,event} = await adminPage(t,{'GET /api/v1/admin/session':() => [{password_set:true,signed_in:signedIn}],
+    'POST /api/v1/admin/login':() => { signedIn = true; return [{signed_in:true}]; },
+    'PUT /api/v1/admin/llm':() => [{notices:[]}]});
+  const focused = () => ['h2','p'].flatMap(tag => host.find(tag)).filter(item => item.focused).map(item => item.label);
+  await host.find('form')[0].onsubmit(event);
+  assert.deepEqual(focused(),['Language model']);
+  await host.find('form')[0].onsubmit(event);
+  assert.deepEqual(focused(),['Saved.']);
+});
+
 test('admin · an ended session asks for the password and keeps the entries', async t => {
   let ended = false;
   const refuse = answer => () => ended ? [{detail:'Sign in as administrator.'},401] : [answer];

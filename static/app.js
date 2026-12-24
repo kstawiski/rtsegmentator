@@ -501,9 +501,10 @@ const AdminSettings = (() => {
       try {
         await request('/api/v1/admin/login', json('POST', {password:password.value}));
         password.value = '';
-        if (!kept) return await mount(host);
+        if (!kept) return await settings(host, '', true);
         host.replaceChildren(...kept);
         status.textContent = 'Signed in. Repeat the last step.';
+        focus(status);
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -512,7 +513,11 @@ const AdminSettings = (() => {
     };
     host.replaceChildren(el('h2', 'Sign in'), form);
   }
-  async function settings(host, notice = '') {
+  function focus(item) {
+    item.tabIndex = -1;
+    item.focus();
+  }
+  async function settings(host, notice = '', opened = false) {
     let current;
     try { current = await request('/api/v1/admin/llm'); }
     catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
@@ -630,7 +635,9 @@ const AdminSettings = (() => {
       try { await request('/api/v1/admin/logout', json('POST')); } catch (_) { /* the session ends anyway */ }
       signIn(host);
     };
-    host.replaceChildren(el('h2', 'Language model'), form, el('h2', 'Administrator password'), passwordForm(host));
+    const title = el('h2', 'Language model');
+    host.replaceChildren(title, form, el('h2', 'Administrator password'), passwordForm(host));
+    if (notice || opened) focus(notice ? status : title);
   }
   function passwordForm(host) {
     const form = el('form'), status = el('p');
