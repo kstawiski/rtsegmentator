@@ -4,3 +4,4 @@ python-multipart==0.0.20
 pydicom==3.0.1
 numpy>=1.26,<3
 Pillow>=10,<12
+truststore==0.10.5; sys_platform == "win32" or sys_platform == "darwin"

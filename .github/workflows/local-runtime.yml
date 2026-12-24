@@ -1,0 +1,131 @@
+name: local-runtime
+
+# Installs the desktop app's model environment for real and segments a small public CT with it.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: TotalSegmentator task to segment
+        default: body
+  push:
+    paths:
+      - local_runtime.py
+      - requirements-local/**
+      - scripts/check_local_runtime.py
+      - tests/test_local_runtime.py
+      - .github/workflows/local-runtime.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.6"
+  TASK: ${{ github.event.inputs.task || 'body' }}
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  install:
+    name: ${{ matrix.system }}, ${{ matrix.network }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-2025, macos-15, ubuntu-24.04]
+        # "inspected" sends everything through a proxy that replaces the certificates, as many hospital networks do.
+        network: [direct, inspected]
+        include:
+          - {system: windows-2025, root: "~/AppData/Local/RTsegmentator Łódź/runtime"}
+          - {system: macos-15, root: "~/Library/Application Support/RTsegmentator/runtime"}
+          - {system: ubuntu-24.04, root: "~/.local/share/RTsegmentator/runtime"}
+    env:
+      ROOT: ${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest "uv==$UV_VERSION"
+      - name: Switch off long path support, as on most Windows computers
+        if: runner.os == 'Windows'
+        run: reg add 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem' //v LongPathsEnabled //t REG_DWORD //d 0 //f
+      - run: python -m pytest -q tests/test_local_runtime.py
+        if: matrix.network == 'direct'
+
+      - name: Start the inspecting proxy
+        if: matrix.network == 'inspected'
+        run: |
+          python -m venv "$RUNNER_TEMP/proxy"
+          bin="$RUNNER_TEMP/proxy/bin"; [ "$RUNNER_OS" = Windows ] && bin="$RUNNER_TEMP/proxy/Scripts"
+          "$bin/python" -m pip install -q mitmproxy
+          nohup "$bin/mitmdump" -q -p 8899 --set stream_large_bodies=1m > "$RUNNER_TEMP/proxy.log" 2>&1 &
+          for i in $(seq 60); do [ -f ~/.mitmproxy/mitmproxy-ca-cert.pem ] && break; sleep 1; done
+          ls ~/.mitmproxy
+      - name: Without its certificate the installation must fail with advice
+        if: matrix.network == 'inspected'
+        env: {HTTPS_PROXY: "http://127.0.0.1:8899"}
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --expect-failure "certificate to this computer"
+      - name: Trust the proxy's certificate
+        if: matrix.network == 'inspected'
+        run: |
+          case "$RUNNER_OS" in
+            Windows) certutil -addstore -f Root "$(cygpath -w ~/.mitmproxy/mitmproxy-ca-cert.cer)" ;;
+            macOS) sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ~/.mitmproxy/mitmproxy-ca-cert.pem ;;
+            Linux) sudo cp ~/.mitmproxy/mitmproxy-ca-cert.pem /usr/local/share/ca-certificates/inspection.crt; sudo update-ca-certificates ;;
+          esac
+      - name: Install and segment through the inspecting proxy
+        if: matrix.network == 'inspected'
+        env: {HTTPS_PROXY: "http://127.0.0.1:8899"}
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --task "$TASK"
+
+      - name: Install with one interruption, segment and remove
+        if: matrix.network == 'direct'
+        run: python scripts/check_local_runtime.py --root "$ROOT" --device cpu --cancel-at 30 --task "$TASK"
+      - name: Segment on the Apple GPU of the runner, which may be unusable
+        if: matrix.network == 'direct' && runner.os == 'macOS'
+        continue-on-error: true
+        run: python scripts/check_local_runtime.py --root "$ROOT-mps" --device mps --task "$TASK"
+      - name: Remove everything
+        if: matrix.network == 'direct'
+        run: python scripts/check_local_runtime.py --root "$ROOT" --remove
+      - if: failure()
+        run: cat "${ROOT/#\~/$HOME}/install.log" "$RUNNER_TEMP/proxy.log" | tail -100 || true
+
+  # The runners have no graphics card, so these installations must stop at the test of the card, with every
+  # package downloaded, unpacked and imported before.
+  nvidia-packages:
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-2025, ubuntu-24.04]
+        build: [cu128, cu126]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt "uv==$UV_VERSION"
+      - run: python scripts/check_local_runtime.py --root ~/runtime --fake-card ${{ matrix.build }} --expect-failure "PyTorch cannot use this graphics card"
+
+  windows-arm:
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - run: pip install -r requirements.txt "uv==$UV_VERSION"
+      - run: python scripts/check_local_runtime.py --root ~/runtime --device cpu --emulated --task "$TASK"

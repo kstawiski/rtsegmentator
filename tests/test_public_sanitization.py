@@ -35,6 +35,7 @@ BIOMEDPARSE_SACRAL_TARGET = '"target": "vertebra S' + '1",'
 
 # The published cuRAND package uses four version components, which resemble an IPv4 address.
 NV_CURAND_PIN = "nvidia-curand==" + ".".join(("10", "4", "0", "35"))
+LOCAL_CURAND = re.compile(r"nvidia[-_]curand[-_]cu12(?:==|-)10[.]3[.][79][.]\d{2,3}(?=[- ])")
 
 
 # The bundled interface font (SIL Open Font License, static/fonts/OFL.txt) is the only binary source, pinned by content.
@@ -75,6 +76,8 @@ def site_matches(name, line):
         return []
     if name == "requirements-nv-reason-ct.txt" and line.strip() == NV_CURAND_PIN:
         return []
+    if name.startswith("requirements-local/"):
+        line = LOCAL_CURAND.sub("", line)
     if name == "catalog/pycad-model-zoo.json" and line.lstrip("+- ").rstrip() == ANATOMIC_LABEL:
         return []
     return SITE.findall(line)
