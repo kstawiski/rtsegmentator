@@ -5,6 +5,7 @@ const desktopRequests=window.desktopRequests=[];
 const desktop=window.desktopState={
   hardware:{os:'windows',arch:'x64',ram_gb:31.8,disk_free_gb:212.4,gpu:{kind:'cuda',name:'Synthetic RTX 4070',memory_mb:12282},device:'gpu',capable:true,installable:true,reason:'Synthetic RTX 4070 with 12 GB of graphics memory.'},
   runtime:{state:'absent',detail:'Not installed. The download is 3.1 GB. The installation needs 12 GB of free disk space.',progress:null,device:null,size_bytes:null,error:null},
+  server:{guide:'https://example.org/compute-server/',connected:false,checking:false,url:null,encrypted:null,version:null,gpu:null,queue:null,problem:null},
   account:{connected:false,email:null,detail:'Not signed in to Google Colab.'},settings:{backend:'auto',gpu:'T4'},gpus:['T4','L4','A100'],
   consent:{version:1,accepted:false,accepted_at:null,points:[
     'The images of every job that runs on Google Colab are uploaded to Google. The app first removes the DICOM attributes that identify the patient.',
@@ -19,11 +20,13 @@ const desktopJobs=window.desktopJobs=[
   desktopJob('desk-cancelled',{status:'cancelled',detail:'Cancelled before lung_vessels finished. RTSTRUCT files ready for download',partial_results:true,finished:Date.now()/1000,task_backends:{total:'local'}}),
   desktopJob('desk-stopped',{status:'cancelled',detail:'Cancelled.',completed_models:[],task_timings:{},finished:Date.now()/1000})];
 function desktopEffective(){
-  const {settings,runtime,account,consent,hardware}=desktop;
-  if(settings.backend!=='colab'&&runtime.state==='ready')return {backend:'local',text:`The next job runs on this computer with ${hardware.gpu.name}.`};
-  if(settings.backend!=='local'&&account.connected&&consent.accepted)return {backend:'colab',text:`The next job runs on Google Colab with ${settings.gpu==='T4'?'a':'an'} ${settings.gpu} GPU.`};
-  return {backend:null,text:settings.backend==='colab'?'Google Colab is not connected. Finish the setup or choose this computer.':
-    'The local models are not set up. Set up the local models or connect Google Colab.'};
+  const {settings,runtime,account,consent,hardware,server}=desktop,may=place=>['auto',place].includes(settings.backend);
+  if(may('local')&&runtime.state==='ready')return {backend:'local',text:`The next job runs on this computer with ${hardware.gpu.name}.`};
+  if(may('server')&&server.connected&&!server.problem)return {backend:'server',text:`The next job runs on your compute server with ${server.gpu.name}.`};
+  if(may('colab')&&account.connected&&consent.accepted)return {backend:'colab',text:`The next job runs on Google Colab with ${settings.gpu==='T4'?'a':'an'} ${settings.gpu} GPU.`};
+  return {backend:null,text:{colab:'Google Colab is not connected. Finish the setup, or choose another place.',
+    server:server.problem?server.problem+' Try again later, or choose another place.':'No compute server is connected. Connect a server, or choose another place.'}[settings.backend]||
+    'The local models are not set up. Set up the local models, or connect a compute server or Google Colab.'};
 }
 const desktopRefusal=()=>({detail:desktopEffective().text.replace(/\.$/,' on the Compute page.'),code:'compute',link:'/#compute'});
 const serverFetch=window.fetch;
@@ -35,7 +38,7 @@ window.fetch=async(input,options={})=>{
   if(path==='/api/v1/config')return answer({worker_mode:'desktop',report_task:reportName,max_upload_bytes:21474836480,retention_hours:720,version:'1.2.0'});
   if(path==='/api/v1/health'){
     const {backend}=desktopEffective();
-    return answer({status:backend?'ok':'degraded',worker_mode:'desktop',worker:backend?`Next job: ${backend==='local'?'this computer ('+desktop.hardware.gpu.name:'Google Colab ('+desktop.settings.gpu})`:'Models cannot run yet. Open Compute.',version:'1.2.0'});
+    return answer({status:backend?'ok':'degraded',worker_mode:'desktop',worker:backend?`Next job: ${{local:'this computer ('+desktop.hardware.gpu.name,server:'your compute server ('+desktop.server.gpu?.name,colab:'Google Colab ('+desktop.settings.gpu}[backend]})`:'Models cannot run yet. Open Compute.',version:'1.2.0'});
   }
   if(path==='/api/v1/jobs')return answer({jobs:desktopJobs});
   const job=desktopJobs.find(j=>path.startsWith('/api/v1/jobs/'+j.id));
@@ -52,6 +55,11 @@ window.fetch=async(input,options={})=>{
   else if(action==='POST /runtime')Object.assign(desktop.runtime,{state:'installing',progress:37,detail:'Downloading the model software, 1.1 of 2.9 GB'});
   else if(action==='POST /runtime/cancel')Object.assign(desktop.runtime,{state:'absent',progress:null,detail:'Not installed.'});
   else if(action==='DELETE /runtime')Object.assign(desktop.runtime,{state:'absent',detail:'Not installed.',size_bytes:null});
+  else if(action==='PUT /server'){
+    if(sent.key!=='good-key')return answer({detail:'The compute server did not accept the access key. Copy the key again from the computer that runs the server.'},400);
+    Object.assign(desktop.server,{connected:true,url:sent.url,encrypted:sent.url.startsWith('https:'),version:'1.2.0',gpu:{name:'Synthetic RTX A5000',memory_mb:24564},queue:{running:1,waiting:1}});
+  }
+  else if(action==='DELETE /server')Object.assign(desktop.server,{connected:false,url:null,encrypted:null,version:null,gpu:null,queue:null,problem:null});
   else if(action==='POST /colab/consent')Object.assign(desktop.consent,{accepted:sent.accepted,accepted_at:sent.accepted?'2026-01-02T10:00:00+00:00':null});
   else if(action==='POST /colab/sign-in')return answer({url:'https://accounts.google.com/synthetic'});
   else if(action==='POST /colab/sign-in/complete'){

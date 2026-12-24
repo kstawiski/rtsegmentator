@@ -91,7 +91,7 @@ class Server:
     def status(self, fresh=False):
         self.fresh += fresh
         problem = "The app is checking your compute server." if self.checking else self.problem
-        return {"connected": self.connected, "checking": self.checking, "url": "http://10.0.0.5:8000" if self.connected else None,
+        return {"connected": self.connected, "checking": self.checking, "url": "http://192.168.1.20:8090" if self.connected else None,
                 "encrypted": False, "version": "1.2.0", "gpu": {"name": "Synthetic A6000", "memory_mb": 49152} if self.connected else None,
                 "queue": {"running": 0, "waiting": 0}, "tasks": self.tasks, "problem": problem if self.connected else None}
 
@@ -718,12 +718,12 @@ def test_the_catalogue_names_the_places_that_have_a_model(desktop, client):
 
 def test_the_server_is_connected_and_disconnected(desktop, client, synthetic_ct, colab):
     state = client.get("/api/v1/compute").json()["server"]
-    assert state["connected"] is False and "tasks" not in state
-    wrong = client.put("/api/v1/compute/server", json={"url": "http://10.0.0.5:8000", "key": "wrong-key"})
+    assert state["connected"] is False and "tasks" not in state and state["guide"].endswith("/compute-server/")
+    wrong = client.put("/api/v1/compute/server", json={"url": "http://192.168.1.20:8090", "key": "wrong-key"})
     assert wrong.status_code == 400 and "does not accept the access key" in wrong.json()["detail"] and "wrong-key" not in wrong.text
     missing = client.put("/api/v1/compute/server", json={"key": "a-secret-key"})
     assert missing.status_code == 400 and "a-secret-key" not in missing.text
-    assert client.put("/api/v1/compute/server", json={"url": "http://10.0.0.5:8000", "key": "right"}).json()["server"]["connected"]
+    assert client.put("/api/v1/compute/server", json={"url": "http://192.168.1.20:8090", "key": "right"}).json()["server"]["connected"]
     assert client.put("/api/v1/compute", json={"backend": "server"}).json()["effective"]["backend"] == "server"
     reached = threading.Event()
     colab.before = lambda job, stop: (reached.set(), stop.wait(20))
@@ -731,7 +731,7 @@ def test_the_server_is_connected_and_disconnected(desktop, client, synthetic_ct,
     assert reached.wait(20)
     refused = client.delete("/api/v1/compute/server")
     assert refused.status_code == 409 and "A job is running on your compute server." in refused.json()["detail"]
-    assert client.put("/api/v1/compute/server", json={"url": "http://10.0.0.6", "key": "right"}).status_code == 409
+    assert client.put("/api/v1/compute/server", json={"url": "http://192.168.1.21", "key": "right"}).status_code == 409
     client.post(f"/api/v1/jobs/{jid}/cancel")
     assert wait_for(desktop, jid)["status"] == "cancelled"
     deadline = time.monotonic() + 5

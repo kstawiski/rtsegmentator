@@ -28,6 +28,7 @@ DEFAULTS = {"backend": "auto", "gpu": "T4", "colab_consent": None}
 GPUS = ("T4", "L4", "A100")
 PLACES = {"local": "this computer", "server": "your compute server", "colab": "Google Colab"}  # in the automatic order
 PAGE = "/#compute"
+SERVER_GUIDE = "https://kstawiski.github.io/rtsegmentator/compute-server/"
 # TotalSegmentator 2.17 tasks whose weights need a licence key. The installed runtime replaces this list.
 LICENSED_TASKS = frozenset({
     "heartchambers_highres", "appendicular_bones", "appendicular_bones_mr", "tissue_types", "tissue_types_mr",
@@ -579,7 +580,7 @@ class ComputeService:
         with self.guard:
             active = {backend: job.name for backend, job in self.active.items()}
         return {"hardware": self.runtime.hardware(), "runtime": self.runtime.status(), "account": self.account.status(),
-                "server": {key: value for key, value in self.server.status().items() if key != "tasks"},
+                "server": {"guide": SERVER_GUIDE, **{key: value for key, value in self.server.status().items() if key != "tasks"}},
                 "settings": {"backend": settings["backend"], "gpu": settings["gpu"]}, "gpus": list(GPUS),
                 "consent": {**CONSENT, "accepted": consent is not None, "accepted_at": (consent or {}).get("accepted_at")},
                 "effective": self.effective(), "active": active}

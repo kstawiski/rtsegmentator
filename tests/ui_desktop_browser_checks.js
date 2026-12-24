@@ -9,7 +9,7 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
   const last=()=>win.desktopRequests.at(-1);
   const calm=()=>waitFor(()=>!doc.querySelector('#computePage button[disabled]:not(#consentAccept):not(#accountConnect)'),'the request to finish');
   async function widths(name){
-    for(const width of [1024,1280,1440]){
+    for(const width of [780,1024,1280,1440]){
       frame.style.width=width+'px';await settle();
       const page=doc.documentElement;
       assert(page.scrollWidth<=width,`${name}: no sideways scrolling at ${width} px`);
@@ -23,8 +23,8 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
   await waitFor(()=>$('catalogStatus').textContent===''&&!$('computeSetup').hidden,'the start page');
   assert(shown('computeNav'),'The desktop app shows Compute in the navigation');
   assert($('health').textContent==='Models cannot run yet. Open Compute.'&&$('health').classList.contains('warning'),'Header says that no job can run yet');
-  assert($('computeSetupText').textContent.includes('Set up the local models or connect Google Colab'),'The first start points to the Compute page');
-  assert(!/upload|server|portal/i.test($('newPage').innerText.replace('Upload','')),'The start page does not speak of a server or an upload');
+  assert($('computeSetupText').textContent.includes('Set up the local models, or connect a compute server or Google Colab'),'The first start points to the Compute page');
+  assert(!/upload|server|portal/i.test($('newPage').innerText.replace('Upload','').replaceAll('compute server','')),'The start page speaks of no server but the compute server and of no upload');
   assert($('retention').textContent==='Image copies and results are deleted after 30 days. Your original files stay.','Retention describes the copy in the app');
   await widths('start');
 
@@ -68,6 +68,36 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
 
   await waitFor(()=>$('health').textContent==='Next job: this computer (Synthetic RTX 4070)','the header');
   results.push('Header follows the Compute page');
+
+  const field=(id,value)=>{$(id).value=value;};
+  doc.querySelector('[name=computeBackend][value=server]').click();
+  await waitFor(()=>$('computeEffect').textContent.startsWith('No compute server is connected.'),'the choice of the server');
+  assert(shown('serverForm')&&!shown('serverDisconnect')&&!shown('serverFacts')&&$('serverKey').type==='password'&&$('serverState').textContent==='Not connected'&&$('serverGuide').href.endsWith('/compute-server/'),'The server panel asks for an address and a hidden key');
+  field('serverUrl',' http://192.168.1.20:8090 ');field('serverKey','wrong');$('serverConnect').click();
+  await waitFor(()=>shown('serverError'),'the refused key');await calm();
+  assert($('serverUrl').value.trim()&&$('serverKey').value==='wrong'&&shown('serverForm'),'A refused key keeps the form');
+  await widths('compute-server-refused');
+  field('serverKey',' good-key ');$('serverConnect').click();
+  await waitFor(()=>shown('serverDisconnect'),'the server');await calm();
+  assert(doc.activeElement===$('serverDisconnect')&&!$('serverKey').value&&!shown('serverError'),'After the connection the key is gone and Disconnect has the focus');
+  assert(last().body.url==='http://192.168.1.20:8090'&&last().body.key==='good-key','Address and key are sent without spaces around them');
+  assert(['Synthetic RTX A5000, 24 GB','1.2.0','2 jobs','http://192.168.1.20:8090'].every(value=>$('serverFacts').innerText.includes(value))&&shown('serverPlain'),'The panel shows the server and that the connection is not encrypted');
+  assert($('computeEffect').textContent==='The next job runs on your compute server with Synthetic RTX A5000.','The effect names the server');
+  await waitFor(()=>$('health').textContent==='Next job: your compute server (Synthetic RTX A5000)','the header with the server');
+  assert($('reviewCompute').textContent.endsWith('The images are sent without the attributes that identify the patient.'),'The review says what is sent');
+  await widths('compute-server');
+  desktop.server.problem='Your compute server does not answer. Check that it runs and that this computer can reach it.';
+  doc.querySelector('[name=computeBackend][value=server]').dispatchEvent(new win.Event('change'));
+  await waitFor(()=>shown('serverProblem'),'the problem');await calm();
+  assert($('serverState').textContent==='Not available'&&!$('serverFacts').innerText.includes('Queue'),'A silent server is not available and shows no queue');
+  await widths('compute-server-silent');
+  $('serverDisconnect').focus();$('serverDisconnect').click();await waitFor(()=>shown('serverForm'),'the disconnected server');await calm();
+  assert(doc.activeElement===$('serverUrl')&&!shown('serverProblem')&&!shown('serverPlain'),'After Disconnect the address has the focus');
+  field('serverUrl','https://gpu.example.org');field('serverKey','good-key');$('serverConnect').click();
+  await waitFor(()=>shown('serverDisconnect'),'the encrypted server');await calm();
+  assert(!shown('serverPlain'),'An encrypted connection has no note');
+  $('serverDisconnect').click();await waitFor(()=>shown('serverForm'),'the end of the server');await calm();
+  doc.querySelector('[name=computeBackend][value=auto]').click();await waitFor(()=>desktop.settings.backend==='auto','Automatic');
 
   $('consentRead').click();assert(!$('consentAccept').disabled,'The checkbox enables the consent button');
   $('consentAccept').click();await waitFor(()=>!$('consentGiven').hidden,'the consent');await calm();

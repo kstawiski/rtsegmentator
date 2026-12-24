@@ -69,7 +69,7 @@ def normalise(url):
         parts = host = None
     if not host or parts.scheme not in ("http", "https") or re.search(r"[\s\\\x00-\x1f\x7f]", url):
         raise ColabError("input", "Enter the full address of the server, for example https://gpu.example.org or "
-                                  "http://192.168.1.20:8000.")
+                                  "http://192.168.1.20:8090.")
     if "@" in parts.netloc or "?" in url or "#" in url:
         raise ColabError("input", "Enter the address without a user name, a question mark or a number sign. The access "
                                   "key has its own field.")

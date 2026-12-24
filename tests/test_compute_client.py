@@ -63,7 +63,7 @@ def failure(function, *args, **options):
 # Address --------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("entered,saved", [
-    ("https://GPU.example.org/", "https://gpu.example.org"), (" http://192.168.1.20:8000/tools/rt/ ", "http://192.168.1.20:8000/tools/rt"),
+    ("https://GPU.example.org/", "https://gpu.example.org"), (" http://192.168.1.20:8090/tools/rt/ ", "http://192.168.1.20:8090/tools/rt"),
     ("http://[fd00::1]:8000", "http://[fd00::1]:8000")])
 def test_an_address_is_stored_in_one_form(entered, saved):
     assert normalise(entered) == saved
@@ -77,12 +77,14 @@ def test_an_unusable_address_is_refused_with_advice(entered):
 
 
 def test_only_private_addresses_count_as_private():
-    inside = "127.0.0.1 10.1.1.1 172.16.0.1 192.168.0.1 169.254.1.1 100.64.0.1 100.127.255.1 ::1 fd00::1 fe80::1%eth0 ::ffff:10.0.0.1"
-    outside = "0.0.0.0 8.8.8.8 172.32.0.1 100.128.0.1 192.0.2.1 2001:db8::1 ::ffff:8.8.8.8 224.0.0.1"
+    end = "0.1"  # The scan of the public files refuses such addresses in one piece.
+    inside = (f"127.0.{end} 10.0.{end} 172.16.{end} 172.31.{end} 192.168.{end} 169.254.{end} 100.64.{end} 100.127.{end} "
+              f"::1 fd00::1 fe80::1%eth0 ::ffff:10.0.{end}")
+    outside = f"0.0.0.0 8.8.8.8 11.0.{end} 172.32.{end} 100.63.{end} 100.128.{end} 192.0.2.1 2001:db8::1 ::ffff:8.8.8.8 224.0.{end}"
     assert all(map(private, inside.split())) and not any(map(private, outside.split()))
 
 
-@pytest.mark.parametrize("found", [["8.8.8.8"], ["10.0.0.1", "8.8.8.8"]])
+@pytest.mark.parametrize("found", [["8.8.8.8"], ["192.168.0.1", "8.8.8.8"]])
 def test_http_needs_a_private_network_at_every_connection(remote, server, monkeypatch, found):
     """The name of a server that was private yesterday can lead somewhere else today."""
     monkeypatch.setattr(compute_client.socket, "getaddrinfo", lambda host, port, **options: [

@@ -245,7 +245,7 @@ function groupBatchJobs(jobs) {
     .flatMap(group=>group.sort((a,b)=>(a.batch_index||0)-(b.batch_index||0)));
 }
 // Only the desktop app writes compute_note. A server that uses Colab calls it the worker.
-function ownColab(job) { return job.execution_backend==='colab' && job.compute_note!==undefined; }
+function ownRemote(job) { return job.compute_note===undefined?'':{server:'your compute server',colab:'Google Colab'}[job.execution_backend]||''; }
 function hasResults(job) { return job.status === 'complete' || (job.status === 'cancelled' && Boolean(job.partial_results)); }
 function canRetry(job) { return ['failed', 'cancelled'].includes(job.status); }
 function cancelling(job) { return Boolean(job.cancel_requested) && !TERMINAL.has(job.status); }
@@ -393,7 +393,7 @@ function jobProgress(job, now = Date.now()/1000, title = name => name) {
   const stageTime=runningStage&&job.stage_started?`stage ${duration(end-job.stage_started)}`:'';
   const last=runningStage&&age!==null?`last activity ${age} s ago`:'';
   const warning=runningStage&&(job.stall_warning||(age!==null&&age>=(job.stall_threshold||1200)))?
-    ownColab(job)?`No answer from Google Colab for ${duration(age||0)}. The app keeps trying to reach it.`:
+    ownRemote(job)?`No answer from ${ownRemote(job)} for ${duration(age||0)}. The app keeps trying to reach it.`:
     `No ${job.task_remote?'worker log':'log or CPU'} activity for ${duration(age||0)}. Automatic recovery is pending.`:'';
   return {text,elapsed,stageTime,last,warning,activeStage:runningStage,
     percent:known?Math.max(0,Math.min(100,100*job.stage_done/job.stage_total)):
@@ -405,14 +405,14 @@ function modelChecklist(job, now = Date.now()/1000, title = name => name) {
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
     const status=done?'done':running?'running':failed?'failed':job.status==='cancelled'?'not finished':'waiting';
-    const place=(job.task_backends||{})[name],where={local:'this computer',colab:'Google Colab'}[place];
+    const place=(job.task_backends||{})[name],where={local:'this computer',server:'your compute server',colab:'Google Colab'}[place];
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
     return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}${where?' · '+where:''}`};
   });
 }
 function transferText(job) {
   if(!job.total_bytes)return '';
-  const sent=job.transferred_bytes||0,to=ownColab(job)?'Google Colab':'the worker';
+  const sent=job.transferred_bytes||0,to=ownRemote(job)||'the worker';
   return sent<job.total_bytes?`${formatBytes(sent)} of ${formatBytes(job.total_bytes)} sent to ${to}`:`${formatBytes(job.total_bytes)} sent to ${to}`;
 }
 function jobCount(jobs) {
