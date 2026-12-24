@@ -339,3 +339,51 @@ def test_the_page_is_current():
 def test_no_acceptance_record_is_ever_a_target():
     paths = [path for entry in CATALOG["files"].values() for path in (*entry["targets"], *entry.get("write", ()))]
     assert not [path for path in paths if "validation/" in path]
+
+
+def test_a_chain_of_links_cannot_leave_the_folder(tmp_path):
+    archive = tmp_path / "a.tar"
+    with tarfile.open(archive, "w") as target:
+        for name, goal in (("p/a/b/s1", ".."), ("p/a/b/s2", "s1/.."), ("p/a/b/s3", "s2/.."), ("p/a/b/s4", "s3/.."), ("p/a/b/s5", "s4/..")):
+            link = tarfile.TarInfo(name)
+            link.type, link.linkname = tarfile.SYMTYPE, goal
+            target.addfile(link)
+        target.addfile(tarfile.TarInfo("p/a/b/s5/escaped.txt"), io.BytesIO())
+    staged = tmp_path / "work/staged"
+    with pytest.raises(md.DownloadError, match="outside"):
+        md.unpack_tar(archive, staged, {"p": "weights/p"}, strip=False)
+    assert not list(tmp_path.rglob("escaped.txt"))
+
+
+def test_a_damaged_archive_is_downloaded_again(site):
+    data = make_zip({"model/plans.json": b"{}"})
+    book = archive_book(site, data)
+    part = book["files"]["a"]["parts"][0]
+    del part["sha256"]
+    part["contents"] = {"weights/a/plans.json": sha256(b"{}")}
+    site.files["/a.zip"] = b"x" * len(data)
+    assert get(book, "a") == 1
+    site.files["/a.zip"] = data
+    assert get(book, "a") == 0 and (md.MODEL_ROOT / "weights/a/plans.json").read_bytes() == b"{}"
+
+
+@pytest.mark.parametrize("report, said", [
+    ({"ready": True, "missing": [], "orientation_ready": True}, "ready."),
+    ({"ready": True, "missing": [], "orientation_ready": False}, "a valid record of the test"),
+    ({"ready": True, "missing": [], "orientation_ready": True, "acceptance_ready": False}, "a valid record of the test"),
+    ({"ready": False, "missing": ["weights/x"], "orientation_ready": True}, "weights/x")])
+def test_a_model_is_ready_only_when_the_portal_offers_it(monkeypatch, capsys, report, said):
+    import model_preflight
+    monkeypatch.setattr(model_preflight, "REQUIREMENTS", {"a": []})
+    monkeypatch.setattr(model_preflight, "audit", lambda tasks: {"a": report})
+    md.readiness(["a"], {"models": {"a": {}}, "runtimes": {}})
+    assert said in capsys.readouterr().out
+
+
+def test_the_report_model_needs_no_test_of_the_orientation(monkeypatch, capsys):
+    import model_preflight
+    task = "nv_reason_ct_report"
+    monkeypatch.setattr(model_preflight, "audit", lambda tasks: {task: {
+        "ready": True, "missing": [], "orientation_ready": False, "acceptance_ready": True}})
+    md.readiness([task], {"models": {task: {}}, "runtimes": {}})
+    assert f"{task}: ready." in capsys.readouterr().out

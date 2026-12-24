@@ -30,6 +30,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
@@ -166,8 +167,15 @@ def destination(name: str, place: dict[str, str | None]) -> str | None:
     return None
 
 
+def inside(folder: Path, path: Path) -> bool:
+    """A chain of links can lead out of the folder although each link alone looks harmless."""
+    return path.resolve().is_relative_to(folder.resolve())
+
+
 def write_member(stream, staged: Path, target: str) -> None:
     path = staged / target
+    if not inside(staged, path):
+        raise DownloadError(f"The archive has a file outside its folder: {target!r}")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("xb") as out:
         shutil.copyfileobj(stream, out, BLOCK)
@@ -203,6 +211,8 @@ def unpack_tar(archive: Path, staged: Path, place: dict, strip: bool) -> None:
                     raise DownloadError(f"The archive has a link to a place outside it: {name!r}")
                 (staged / target).parent.mkdir(parents=True, exist_ok=True)
                 (staged / target).symlink_to(member.linkname)
+                if not inside(staged, staged / target):
+                    raise DownloadError(f"The archive has a link to a place outside it: {name!r}")
             elif member.isfile() or member.islnk():
                 write_member(source.extractfile(member), staged, target)
                 if member.mode & 0o100:
@@ -220,10 +230,12 @@ def unpack_7z(archive: Path, staged: Path, place: dict) -> None:
     for line in listing.stdout.splitlines():
         if line.startswith("Path = "):
             safe_name(line[7:])
+    if listing.returncode:
+        raise DownloadError(f"7z cannot read {archive.name}: {(listing.stderr or listing.stdout).strip()[-300:]}")
     folder = archive.parent / "unpacked"
     shutil.rmtree(folder, ignore_errors=True)
     done = subprocess.run([program, "x", "-y", f"-o{folder}", str(archive)], capture_output=True, text=True)
-    if listing.returncode or done.returncode:
+    if done.returncode:
         raise DownloadError(f"7z cannot unpack {archive.name}: {(done.stderr or done.stdout).strip()[-300:]}")
     for path in sorted(folder.rglob("*")):
         name = path.relative_to(folder).as_posix()
@@ -347,17 +359,23 @@ def install(name: str, entry: dict) -> None:
     try:
         build(entry, work, staged)
         absent = [target for target in entry["targets"] if not (staged / target).exists()]
-    except (OSError, EOFError, KeyError, zipfile.BadZipFile, tarfile.TarError, pickle.UnpicklingError) as error:
+    except (EOFError, zlib.error, zipfile.BadZipFile, tarfile.TarError) as error:
+        shutil.rmtree(work)  # Otherwise the next run would take the damaged archive for a complete download.
+        raise DownloadError(f"Cannot unpack {name}: {type(error).__name__}: {error}. The download was deleted.") from None
+    except (OSError, KeyError, pickle.UnpicklingError) as error:
         raise DownloadError(f"Cannot unpack {name}: {type(error).__name__}: {error}") from None
     if absent:
         raise DownloadError(f"The archive does not contain what the catalog promises: {', '.join(absent)}")
     for target in entry["targets"]:
         final = MODEL_ROOT / target
-        if final.exists():
+        if final.exists() or final.is_symlink():
             print(f"  {final} exists already and stays unchanged.")
             continue
-        final.parent.mkdir(parents=True, exist_ok=True)
-        (staged / target).replace(final)
+        try:
+            final.parent.mkdir(parents=True, exist_ok=True)
+            (staged / target).replace(final)
+        except OSError as error:
+            raise DownloadError(f"Cannot write {final}: {error.strerror}.") from None
     shutil.rmtree(work)
 
 
@@ -405,13 +423,15 @@ def readiness(tasks: list[str], catalog: dict) -> None:
     report = model_preflight.audit(known) if known else {}
     for task in tasks:
         model = catalog["models"][task]
+        # As in the portal, the report model needs no test of the orientation, because it draws nothing.
+        gates = ("ready", "acceptance_ready") if task == "nv_reason_ct_report" else ("ready", "acceptance_ready", "orientation_ready")
         if task not in report:
             print(f"{task}: the files are stored. The portal has no runner for this model.")
-        elif report[task]["ready"]:
+        elif all(report[task].get(gate, True) for gate in gates):
             print(f"{task}: ready.")
         else:
             print(f"{task}: still missing")
-            for item in report[task]["missing"]:
+            for item in report[task]["missing"] or ["a valid record of the test on this computer"]:
                 print(f"    {item}")
         if model.get("note"):
             print(f"    Note: {model['note']}")
@@ -474,6 +494,8 @@ def command_get(tasks: list[str], everything: bool, accept: bool, catalog: dict)
                           if any(inner.startswith(target + "/") for inner in files[name]["targets"])), None)
             if outer:  # Its folder would block the later download of the outer one.
                 raise DownloadError(f"It belongs into {files[outer]['title']}, which failed.")
+            if shutil.disk_usage(existing).free < download_size(files[name]) + disk_size(files[name]) + RESERVE:
+                raise DownloadError("There is not enough free space. An earlier download that failed may still use some.")
             install(name, files[name])
         except DownloadError as error:
             broken[name] = str(error)
@@ -482,9 +504,10 @@ def command_get(tasks: list[str], everything: bool, accept: bool, catalog: dict)
         problems = [broken[name] for name in models[task]["files"] if name in broken]
         if problems:
             failed[task] = problems[0]
-    if chosen:
+    stored = [task for task in chosen if task not in failed]
+    if stored:
         print("\nReadiness check")
-        readiness(chosen, catalog)
+        readiness(stored, catalog)
     for task, problem in failed.items():
         print(f"FAILED {task}: {problem}", file=sys.stderr)
     return 1 if failed else 0

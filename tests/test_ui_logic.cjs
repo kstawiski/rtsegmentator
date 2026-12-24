@@ -470,6 +470,8 @@ test('CT starts with the newer whole-body model and falls back to the earlier on
     assert.deepEqual([...ui.defaultSelection(catalog,[ct])],['total','nv_segment_ctmr_ct_body']);
     assert.deepEqual(ui.defaultModels(catalog,'CT'),['total','nv_segment_ctmr_ct_body']);
   }
+  // Before the setup no model runs. The newer one is still the default.
+  assert.equal(ui.defaultModels([task('total',{enabled:false}),task('total_v3',{enabled:false})],'CT')[0],'total_v3');
   assert.deepEqual(ui.defaultModels(newer,'MR'),['total_mr','nv_segment_ctmr_mri_body']);
   assert.deepEqual(ui.defaultModels(newer,'PT'),[]);
   // Someone who chose the earlier version keeps it.

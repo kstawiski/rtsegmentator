@@ -179,7 +179,8 @@ class MaskLoader:
         if source["kind"] != "model":
             return source
         drawn = {task for task, rois in self.mapping.items() if source["roi"] in rois}
-        return dict(source, task=model_for(source, drawn | self.models.keys()))
+        drawn |= {task for task, model in self.models.items() if source["roi"] in model.names}
+        return dict(source, task=model_for(source, drawn))
 
     def _check_values(self, path, image):
         data = np.asanyarray(image.dataobj)

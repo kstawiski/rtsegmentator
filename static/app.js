@@ -189,7 +189,7 @@ const DEFAULT_MODELS = {CT:['total_v3','nv_segment_ctmr_ct_body'], MR:['total_mr
 const offered = (catalog, name) => catalog.some(t => t.name === name && t.enabled !== false);
 // A server without the newer whole-body CT model starts with the earlier one.
 function defaultModels(catalog, modality) {
-  return (DEFAULT_MODELS[modality] || []).map(name => name === 'total_v3' && !offered(catalog, name) ? 'total' : name);
+  return (DEFAULT_MODELS[modality] || []).map(name => name === 'total_v3' && !offered(catalog, name) && offered(catalog, 'total') ? 'total' : name);
 }
 // What to add when Targets names a model to run.
 function modelToRunNote(catalog, name) {

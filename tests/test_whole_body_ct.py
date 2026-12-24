@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import shutil
 import time
+from types import SimpleNamespace
 import zipfile
 
 from fastapi import HTTPException
@@ -147,6 +148,9 @@ def test_mapped_masks_are_chosen_structure_by_structure(tmp_path):
     loader = MaskLoader(mapping, tmp_path, None, None, None)
     for roi, used in (("liver", "total_v3"), ("spleen", "total")):
         assert loader.current(dict(kind="model", task="total", roi=roi)) == dict(kind="model", task=used, roi=roi)
+    # A structure that only the earlier model found comes from there.
+    loader.mapping, loader.models = {}, {"total": SimpleNamespace(names={"liver", "spleen"}), "total_v3": SimpleNamespace(names={"liver"})}
+    assert [loader.current(dict(kind="model", task="total", roi=roi))["task"] for roi in ("liver", "spleen")] == ["total_v3", "total"]
     supplied = dict(kind="supplied_rtstruct", roi="liver")
     assert loader.current(supplied) == supplied
 
