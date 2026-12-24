@@ -398,7 +398,7 @@ def comparable(path):
                  "StructureSetDate", "StructureSetTime"):
         assert ds[name].value
         del ds[name]
-    del ds.file_meta.MediaStorageSOPInstanceUID
+    del ds.file_meta.MediaStorageSOPInstanceUID, ds.file_meta.FileMetaInformationGroupLength  # The length of the UID varies.
     return ds.to_json_dict(), ds.file_meta.to_json_dict()
 
 
@@ -501,8 +501,9 @@ def test_a_model_shows_as_running_only_when_the_results_before_it_are_here(job, 
     answers = [{"state": {"phase": "running", "tasks": {"total": done, "body": running}}, "logs": {"total": rest}},
                {"state": {"phase": "running", "tasks": {"total": done, "body": running}}},
                {"state": {"phase": "finished", "tasks": {"total": done, "body": done}}}]
-    machine = SimpleNamespace(stop=threading.Event(), keep_alive=lambda: None, persistent=lambda function, *args: function(*args),
-                              call=lambda *_: {"now": 0, "alive": True, **answers.pop(0)})
+    machine = Machine(None, threading.Event())
+    machine.keep_alive, machine.persistent = lambda: None, lambda function, *args: function(*args)
+    machine.call = lambda *_: {"now": 0, "alive": True, **answers.pop(0)}
     monkeypatch.setattr(colab_backend, "fetch_results", lambda *_: None)
     seen = []
     colab_backend.follow(machine, "", job, ["total", "body"], SimpleNamespace(restore_text=str), tmp_path,

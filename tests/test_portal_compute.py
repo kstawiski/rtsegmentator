@@ -1,4 +1,4 @@
-"""The desktop app chooses between this computer and Google Colab. Both backends are fakes of their contract."""
+"""The desktop app chooses between this computer, the user's server and Google Colab. All three are fakes of their contract."""
 import importlib.util
 import json
 import sys
@@ -83,11 +83,34 @@ class Account:
     def usage(self): return {"balance": 12.5}
 
 
+class Server:
+    """The user's own compute server, as compute_client.ComputeServer describes it."""
+    def __init__(self, path):
+        self.connected, self.checking, self.problem, self.tasks, self.fresh = False, False, None, [], 0
+
+    def status(self, fresh=False):
+        self.fresh += fresh
+        problem = "The app is checking your compute server." if self.checking else self.problem
+        return {"connected": self.connected, "checking": self.checking, "url": "http://192.168.1.20:8090" if self.connected else None,
+                "encrypted": False, "version": "1.2.0", "gpu": {"name": "Synthetic A6000", "memory_mb": 49152} if self.connected else None,
+                "queue": {"running": 0, "waiting": 0}, "tasks": self.tasks, "problem": problem if self.connected else None}
+
+    def connect(self, url, key):
+        if key != "right": raise ColabError("not_signed_in", "Your compute server does not accept the access key.")
+        self.connected = True
+
+    def disconnect(self): self.connected = False
+    def refresh(self): pass
+
+
 class Colab:
-    """Runs a script of outcomes and records what the portal asked for."""
+    """Runs a script of outcomes and records what the portal asked for. The compute server plays the same script."""
     def __init__(self):
         self.runs, self.released, self.outcomes, self.before = [], [], {}, None
         self.supported = lambda task: task in {"total", "body", "lung_vessels"}
+
+    def run_on_server(self, job, tasks, *, server, report, on_result, stop):
+        self.run_tasks(job, tasks, account=None, app_root=None, gpu="server", report=report, on_result=on_result, stop=stop)
 
     def run_tasks(self, job, tasks, *, account, app_root, gpu, report, on_result, stop):
         self.runs.append((job.name, list(tasks), gpu))
@@ -113,7 +136,10 @@ def colab(monkeypatch):
     module.supported_tasks = lambda: fake.supported
     runtime = types.ModuleType("local_runtime")
     runtime.LocalRuntime, runtime.RuntimeBusy = Runtime, type("RuntimeBusy", (RuntimeError,), {})
+    client = types.ModuleType("compute_client")
+    client.ComputeServer, client.run_tasks = Server, fake.run_on_server
     monkeypatch.setitem(sys.modules, "colab_backend", module)
+    monkeypatch.setitem(sys.modules, "compute_client", client)
     monkeypatch.setitem(sys.modules, "local_runtime", runtime)
     return fake
 
@@ -199,9 +225,63 @@ def test_effective_backend(desktop, backend, state, capable, connected, expected
     if connected: connect(desktop)
     effective = desktop.compute.effective()
     assert effective["backend"] == expected
-    assert expected or effective["text"].endswith(("Google Colab.", "this computer.", "try it anyway."))
+    assert expected or effective["text"].endswith(("Google Colab.", "another place.", "try it anyway."))
     if not capable and expected != "local": assert "no suitable graphics card" in effective["text"]
     if (backend, state, expected) == ("auto", "ready", None): assert "choose this computer to try it anyway" in effective["text"]
+
+
+@pytest.mark.parametrize("backend,local,server,google,expected,text", [
+    ("auto", True, True, True, "local", "The next job runs on this computer with Synthetic GPU."),
+    ("auto", False, True, True, "server", "The next job runs on your compute server with Synthetic A6000. The local models are not "
+     "set up. If the server does not answer, the job runs on Google Colab."),
+    ("auto", False, True, False, "server", "The next job runs on your compute server with Synthetic A6000. The local models are not set up."),
+    ("auto", False, "silent", True, "colab", "The next job runs on Google Colab with a T4 GPU. The local models are not set up. It does not answer."),
+    ("auto", False, "silent", False, None, "The local models are not set up. It does not answer. Google Colab is not connected. "
+     "Set up the local models, or connect Google Colab."),
+    ("auto", False, False, False, None, "The local models are not set up. Google Colab is not connected. Set up the local models, "
+     "or connect a compute server or Google Colab."),
+    ("server", True, True, True, "server", "The next job runs on your compute server with Synthetic A6000."),
+    ("server", True, "silent", True, None, "It does not answer. Try again later, or choose another place."),
+    ("server", True, False, True, None, "No compute server is connected. Connect a server, or choose another place."),
+    ("local", False, True, True, None, "The local models are not set up. Finish the setup, or choose another place."),
+    ("colab", True, True, False, None, "Google Colab is not connected. Finish the setup, or choose another place."),
+])
+def test_the_sentence_about_the_next_job_is_true_with_three_places(desktop, backend, local, server, google, expected, text):
+    compute = desktop.compute
+    compute.save(backend=backend)
+    compute.runtime.state = "ready" if local else "absent"
+    compute.server.connected, compute.server.problem = bool(server), "It does not answer." if server == "silent" else None
+    if google: connect(desktop)
+    assert compute.effective() == {"backend": expected, "text": text}
+
+
+def test_a_weak_computer_does_not_make_the_server_look_weak(desktop):
+    compute = desktop.compute
+    compute.server.connected, compute.runtime.capable, compute.runtime.reason = True, False, "No NVIDIA graphics card was found."
+    assert compute.effective()["text"] == ("The next job runs on your compute server with Synthetic A6000. "
+                                           "This computer cannot run the models.")
+    assert compute.health() == (True, "Next job: your compute server (Synthetic A6000)")
+
+
+def test_nothing_is_claimed_before_the_server_answered(desktop, client):
+    connect(desktop)
+    desktop.compute.runtime.state = "absent"
+    desktop.compute.server.connected = desktop.compute.server.checking = True
+    assert desktop.compute.effective() == {"backend": None, "text": "The app is checking your compute server."}
+    assert client.get("/api/v1/health").json()["worker"] == "Checking your compute server…"
+    desktop.compute.save(backend="colab")
+    assert desktop.compute.effective()["backend"] == "colab"
+
+
+def test_only_the_start_of_a_job_waits_for_the_server(desktop, client, synthetic_ct):
+    server = desktop.compute.server
+    desktop.compute.save(backend="server")
+    server.connected = True
+    for path in ("compute", "health", "models", "config"): assert client.get("/api/v1/" + path).status_code == 200
+    assert server.fresh == 0
+    data = run(desktop, client, synthetic_ct, "total")
+    assert data["status"] == "complete" and data["task_backends"] == {"total": "server"} and server.fresh >= 2
+    assert manifest_of(client, data["id"])[0]["total"]["execution_backend"] == "server"
 
 
 def test_consent_is_required_besides_the_account(desktop):
@@ -293,6 +373,40 @@ def test_out_of_memory_stays_local_without_permission_for_colab(desktop, client,
     assert data["status"] == "failed" and not colab.runs
     assert "ran out of memory during body" in data["error"] and expected in data["error"]
     assert data["completed_models"] == ["total"]
+
+
+@pytest.mark.parametrize("problem,place,name", [(None, "server", "your compute server"), ("It does not answer.", "colab", "Google Colab")])
+def test_out_of_memory_moves_to_the_next_place_that_answers(desktop, client, synthetic_ct, colab, problem, place, name):
+    connect(desktop)
+    desktop.compute.server.connected, desktop.compute.server.problem = True, problem
+    script(desktop, body="oom")
+    data = run(desktop, client, synthetic_ct, "total", "body")
+    assert data["status"] == "complete" and data["task_backends"] == {"total": "local", "body": place}
+    assert data["compute_note"] == f"This computer ran out of memory during body. body moved to {name}."
+
+
+def test_a_user_of_the_server_never_gets_colab(desktop, client, synthetic_ct, colab):
+    connect(desktop)
+    desktop.compute.save(backend="server")
+    server = desktop.compute.server
+    assert submit(client, synthetic_ct, "total").status_code == 409
+    server.connected = True
+    fresh = server.status
+    def lost_in_the_queue(fresh_check=False, **options):
+        if threading.current_thread() is desktop.queue_thread: server.problem = "It does not answer."
+        return fresh(**options)
+    server.status = lost_in_the_queue
+    data = run(desktop, client, synthetic_ct, "total")
+    assert data["status"] == "failed" and "It does not answer. Try again later" in data["error"] and not colab.runs
+    server.status, server.problem = fresh, None
+    colab.outcomes = {"total": ColabError("session_lost", "The job is gone.")}
+    assert client.post(f"/api/v1/jobs/{data['id']}/retry").status_code == 202
+    data = wait_for(desktop, data["id"])
+    assert data["status"] == "failed" and data["error"].count("Your compute server: The job is gone.")
+    colab.outcomes = {"total": ColabError("session_lost", "Your compute server no longer has this job.")}
+    client.post(f"/api/v1/jobs/{data['id']}/retry")
+    assert wait_for(desktop, data["id"])["error"].startswith("Your compute server no longer has this job.")
+    assert [run[2] for run in colab.runs] == ["server", "server"]
 
 
 def test_other_local_errors_do_not_reach_colab(desktop, client, synthetic_ct, colab):
@@ -414,8 +528,8 @@ def test_nothing_is_uploaded_after_the_consent_ended_in_the_queue(desktop, clien
     connect(desktop)
     desktop.compute.save(backend="colab")
     choose = desktop.compute.choose
-    def withdraw_after_the_choice(tasks=()):
-        result = choose(tasks)
+    def withdraw_after_the_choice(tasks=(), **options):
+        result = choose(tasks, **options)
         if threading.current_thread() is desktop.queue_thread: desktop.compute.save(colab_consent=None)
         return result
     desktop.compute.choose = withdraw_after_the_choice
@@ -471,6 +585,22 @@ def test_after_out_of_memory_a_restart_stays_on_colab(start, synthetic_ct, colab
     second.recover_interrupted_jobs()
     data = wait_for(second, jid)
     assert data["task_backends"]["lung_vessels"] == "colab" and "Moved to Google Colab." in data["detail"]
+
+
+@pytest.mark.parametrize("setting,connected,place,note", [
+    ("auto", True, "server", "Moved to Google Colab. lung_vessels moved to your compute server."),
+    ("auto", False, "local", ""), ("local", True, "local", "")])
+def test_after_out_of_memory_a_restart_respects_the_present_choice(start, synthetic_ct, colab, setting, connected, place, note):
+    """The job moved to Colab earlier. Meanwhile the account is gone, or the user wants this computer only."""
+    first = start()
+    jid = interrupted(first, TestClient(first.app), synthetic_ct, colab)
+    first.compute.save(backend=setting, colab_consent=None if setting == "auto" else first.compute.settings()["colab_consent"])
+    first.save_metadata(first.BASE / jid, fallback_reason="gpu_oom", compute_note="Moved to Google Colab.")
+    second = start()
+    second.compute.account.connected, second.compute.server.connected = True, connected
+    second.recover_interrupted_jobs()
+    data = wait_for(second, jid)
+    assert data["status"] == "complete" and data["task_backends"]["lung_vessels"] == place and data["compute_note"] == note
 
 
 @pytest.mark.parametrize("backend", ["local", "colab"])
@@ -576,6 +706,42 @@ def test_a_colab_only_model_needs_colab(desktop, client, colab, synthetic_ct):
     assert data["status"] == "complete" and colab.runs[0][1] == ["total", "lungmask_r231"]
 
 
+def test_the_catalogue_names_the_places_that_have_a_model(desktop, client):
+    def model(): return next(i for i in client.get("/api/v1/models").json()["tasks"] if i["name"] == "body")
+    desktop.compute.save(backend="server")
+    desktop.compute.server.connected = True
+    assert model()["enabled"]
+    desktop.compute.server.tasks = ["total"]
+    assert model()["status_note"] == "Runs on this computer or Google Colab only. Set it up on the Compute page."
+    refused = desktop.compute.effective
+    with pytest.raises(desktop.ComputeRefused, match="body cannot run on your compute server. Choose another place on the Compute page"):
+        desktop.compute.require(["body"])
+    assert refused()["backend"] == "server"
+
+
+def test_the_server_is_connected_and_disconnected(desktop, client, synthetic_ct, colab):
+    state = client.get("/api/v1/compute").json()["server"]
+    assert state["connected"] is False and "tasks" not in state and state["guide"].endswith("/compute-server/")
+    wrong = client.put("/api/v1/compute/server", json={"url": "http://192.168.1.20:8090", "key": "wrong-key"})
+    assert wrong.status_code == 400 and "does not accept the access key" in wrong.json()["detail"] and "wrong-key" not in wrong.text
+    missing = client.put("/api/v1/compute/server", json={"key": "a-secret-key"})
+    assert missing.status_code == 400 and "a-secret-key" not in missing.text
+    assert client.put("/api/v1/compute/server", json={"url": "http://192.168.1.20:8090", "key": "right"}).json()["server"]["connected"]
+    assert client.put("/api/v1/compute", json={"backend": "server"}).json()["effective"]["backend"] == "server"
+    reached = threading.Event()
+    colab.before = lambda job, stop: (reached.set(), stop.wait(20))
+    jid = submit(client, synthetic_ct, "total").json()["id"]
+    assert reached.wait(20)
+    refused = client.delete("/api/v1/compute/server")
+    assert refused.status_code == 409 and "A job is running on your compute server." in refused.json()["detail"]
+    assert client.put("/api/v1/compute/server", json={"url": "http://192.168.1.21", "key": "right"}).status_code == 409
+    client.post(f"/api/v1/jobs/{jid}/cancel")
+    assert wait_for(desktop, jid)["status"] == "cancelled"
+    deadline = time.monotonic() + 5
+    while "server" in desktop.compute.active and time.monotonic() < deadline: time.sleep(.02)
+    assert client.delete("/api/v1/compute/server").json()["server"]["connected"] is False
+
+
 def test_desktop_mode_never_asks_a_worker(desktop, client, monkeypatch):
     def forbidden(command, *args, **kwargs):
         raise AssertionError(command)
@@ -644,11 +810,11 @@ def test_a_connected_account_without_consent_needs_only_the_conditions(desktop):
     connect(desktop)
     desktop.compute.save(colab_consent=None)
     runtime.state = "absent"
-    assert desktop.compute.effective()["text"].endswith("Set up the local models or accept the conditions.")
+    assert desktop.compute.effective()["text"].endswith("Set up the local models, or connect a compute server, or accept the conditions for Google Colab.")
     runtime.capable, runtime.reason = False, "No graphics card."
-    assert desktop.compute.effective()["text"].endswith("for Google Colab. Accept the conditions.")
+    assert desktop.compute.effective()["text"].endswith("for Google Colab. Connect a compute server, or accept the conditions for Google Colab.")
     desktop.compute.account.connected = False
-    assert desktop.compute.effective()["text"].endswith("is not connected. Connect Google Colab.")
+    assert desktop.compute.effective()["text"].endswith("is not connected. Connect a compute server or Google Colab.")
 
 
 def test_damaged_settings_fall_back_to_the_defaults(desktop):

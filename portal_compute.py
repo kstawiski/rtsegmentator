@@ -1,6 +1,6 @@
-"""Where the desktop app runs its models: on this computer or on the user's own Google Colab GPU.
+"""Where the desktop app runs its models: on this computer, on the user's own compute server or on Google Colab.
 
-The server modes do not use this module. local_runtime and colab_backend are imported on first use.
+The server modes do not use this module. local_runtime, compute_client and colab_backend are imported on first use.
 """
 from __future__ import annotations
 
@@ -26,8 +26,9 @@ logger = logging.getLogger(__name__)
 
 DEFAULTS = {"backend": "auto", "gpu": "T4", "colab_consent": None}
 GPUS = ("T4", "L4", "A100")
-PLACES = {"local": "this computer", "colab": "Google Colab"}
+PLACES = {"local": "this computer", "server": "your compute server", "colab": "Google Colab"}  # in the automatic order
 PAGE = "/#compute"
+SERVER_GUIDE = "https://kstawiski.github.io/rtsegmentator/compute-server/"
 # TotalSegmentator 2.17 tasks whose weights need a licence key. The installed runtime replaces this list.
 LICENSED_TASKS = frozenset({
     "heartchambers_highres", "appendicular_bones", "appendicular_bones_mr", "tissue_types", "tissue_types_mr",
@@ -55,7 +56,7 @@ CONSENT = {
 MEMORY_MARKERS = ("mps backend out of memory", "defaultcpuallocator: can't allocate memory",
                   "defaultcpuallocator: not enough memory", "numpy.core._exceptions._arraymemoryerror",
                   "numpy._core._exceptions._arraymemoryerror", "\nmemoryerror")
-# Fields of job.json that belong to the job lifecycle. Progress reports from Colab never change them.
+# Fields of job.json that belong to the job lifecycle. Progress reports from other places never change them.
 PROTECTED = frozenset({"id", "created", "models", "completed_models", "empty_models", "task_backends", "input_manifest",
                        "series", "error", "execution_backend", "cancel_requested", "queue_sequence", "task_timings"})
 
@@ -71,7 +72,7 @@ class ComputeRefused(HTTPException):
 
 class Choice(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    backend: Literal["auto", "local", "colab"] | None = None
+    backend: Literal["auto", "local", "server", "colab"] | None = None
     gpu: str | None = Field(None, max_length=20)
 
 
@@ -91,6 +92,12 @@ class Consent(BaseModel):
     version: int | None = None
 
 
+class Address(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = ""  # An error of the validation would quote the key, so connect() checks both.
+    key: str = ""
+
+
 def same_site(request: Request):
     """A web page open in the browser must not install, sign in or accept anything for the user."""
     origin = request.headers.get("origin")
@@ -103,9 +110,13 @@ async def refused(request, exc):
     return JSONResponse({"detail": exc.detail, "code": "compute", "link": PAGE}, status_code=exc.status_code)
 
 
-def joined(names):
+def joined(names, word="and"):
     names = list(names)
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" {word} " + names[-1]
+
+
+def capital(text):
+    return text[0].upper() + text[1:]
 
 
 class ComputeService:
@@ -122,7 +133,7 @@ class ComputeService:
         self.active = {}  # the backend in use now, mapped to its job
         self.removing = False
         self.generation = 0
-        self._runtime = self._account = None
+        self._runtime = self._account = self._server = None
         self.router = APIRouter(prefix="/api/v1/compute", tags=["compute"], dependencies=[Depends(same_site)])
         self.routes()
 
@@ -141,6 +152,14 @@ class ComputeService:
                 from colab_backend import ColabAccount
                 self._account = ColabAccount(self.root / "colab")
             return self._account
+
+    @property
+    def server(self):
+        with self.guard:
+            if self._server is None:
+                from compute_client import ComputeServer
+                self._server = ComputeServer(self.root / "compute-server.json")
+            return self._server
 
     # Settings -----------------------------------------------------------------------------
     def settings(self):
@@ -176,7 +195,11 @@ class ComputeService:
         return bool(supported(task)) if callable(supported) else task in supported
 
     def supports(self, backend, task):
-        return self.totalsegmentator(task) if backend == "local" else self.colab_supports(task)
+        if backend == "local":
+            return self.totalsegmentator(task)
+        if backend == "server" and (offered := self.server.status()["tasks"]):
+            return task in offered
+        return self.colab_supports(task)  # A server that has not answered yet should run the same models.
 
     def unsupported(self, backend, tasks):
         missing = [task for task in tasks if not self.supports(backend, task)]
@@ -204,33 +227,82 @@ class ComputeService:
                     else "You have not accepted the conditions for Google Colab.")
         return self.unsupported("colab", tasks)
 
-    def choose(self, tasks=(), where=" on the Compute page"):
-        """(backend, sentence) for the next job, or NoBackend with what to do."""
+    def server_problem(self, tasks=(), *, fresh=False):
+        """fresh: ask the server now. Otherwise the last answer counts, so that no page waits for it."""
+        state = self.server.status(fresh=fresh)
+        if not state["connected"]:
+            return "No compute server is connected."
+        return state["problem"] or self.unsupported("server", tasks)
+
+    def problem(self, place, tasks=(), *, fresh=False):
+        """Why this place cannot take a job, or None."""
+        if place == "local":
+            return self.local_problem(tasks, insist=self.settings()["backend"] == "local")
+        return self.server_problem(tasks, fresh=fresh) if place == "server" else self.colab_problem(tasks)
+
+    def places(self):
+        """The places that the user allows, in the order in which the app tries them."""
         setting = self.settings()["backend"]
-        local = None if setting == "colab" else self.local_problem(tasks, insist=setting == "local")
-        if setting != "colab" and local is None:
+        return list(PLACES) if setting == "auto" else [setting]
+
+    def choose(self, tasks=(), where=" on the Compute page", fresh=False):
+        """(place, sentence) for the next job, or NoBackend with what to do."""
+        problems = {}
+        for place in self.places():
+            problems[place] = self.problem(place, tasks, fresh=fresh)
+            if problems[place] is None:
+                return place, self.announce(place, tasks, problems)
+            if place == "server" and self.server.status()["checking"]:
+                break  # Its answer decides, and it comes in a moment.
+        raise NoBackend(self.advise(problems, where))
+
+    def announce(self, place, tasks, problems):
+        """Where the next job runs, why not in an earlier place, and where it can go instead."""
+        text = [f"The next job runs on {PLACES[place]}"]
+        if place == "local":
             hardware = self.runtime.hardware()
             device = self.runtime.status().get("device") or hardware["device"]
             name = (hardware.get("gpu") or {}).get("name") if device != "cpu" else None
-            text = f"The next job runs on this computer{f' with {name}' if name else ''}."
-            return "local", text + (" It uses the processor, which is slow." if device == "cpu" else "")
-        colab = None if setting == "local" else self.colab_problem(tasks)
-        if setting != "local" and colab is None:
+            slow = " It uses the processor, which is slow." if device == "cpu" else ""
+            return f"{text[0]}{f' with {name}' if name else ''}.{slow}"
+        local = problems.get("local")
+        if place == "server":
+            name = (self.server.status()["gpu"] or {}).get("name")
+            text[0] += f" with {name}." if name else "."
+            # "No NVIDIA graphics card was found" would sound as if it were about the server.
+            text.append(local if not local or self.runtime.hardware()["capable"] else "This computer cannot run the models.")
+            if "colab" in self.places() and self.colab_problem(tasks) is None:
+                text.append("If the server does not answer, the job runs on Google Colab.")
+        else:
             gpu = self.settings()["gpu"]
-            text = f"The next job runs on Google Colab with {'a' if gpu == 'T4' else 'an'} {gpu} GPU."
-            return "colab", text + (f" {local}" if local else "")
-        connect = "accept the conditions" if self.account.status()["connected"] and not self.consented() else "connect Google Colab"
-        advice = {"local": "Finish the setup or choose Google Colab", "colab": "Finish the setup or choose this computer",
-                  "auto": f"Set up the local models or {connect}"}[setting]
-        if setting == "auto" and not self.runtime.hardware()["capable"]:
-            advice = connect[0].upper() + connect[1:] + (" or choose this computer to try it anyway"
-                                                         if self.runtime.status()["state"] == "ready" else "")
-        raise NoBackend(" ".join([*dict.fromkeys(filter(None, (local, colab))), f"{advice}{where}."]))
+            text[0] += f" with {'a' if gpu == 'T4' else 'an'} {gpu} GPU."
+            text += [local, problems.get("server") if self.server.status()["connected"] else None]
+        return " ".join(filter(None, text))
+
+    def advise(self, problems, where):
+        """What is missing and what the user can do."""
+        setting, server, connected = self.settings()["backend"], self.server.status(), self.account.status()["connected"]
+        if server["checking"] and "server" in problems:
+            return problems["server"]
+        if setting == "server":
+            steps = ["try again later" if server["problem"] else None if server["connected"] else "connect a server", "choose another place"]
+        elif setting != "auto":
+            steps = ["finish the setup", "choose another place"]
+        else:
+            capable = self.runtime.hardware()["capable"]
+            missing = [name for name, there in (("a compute server", server["connected"]), ("Google Colab", connected)) if not there]
+            steps = ["set up the local models" if capable else None, f"connect {joined(missing, 'or')}" if missing else None,
+                     "accept the conditions for Google Colab" if connected and not self.consented() else None,
+                     "choose this computer to try it anyway" if not capable and self.runtime.status()["state"] == "ready" else None]
+            if not server["connected"]:
+                del problems["server"]
+        steps = ", or ".join(filter(None, steps))
+        return " ".join([*dict.fromkeys(problems.values()), f"{capital(steps)}{where}." if steps else "Try again later."])
 
     def require(self, tasks):
         """Refuse a job that could not run, before any of its files are moved."""
         try:
-            return self.choose(tasks)[0]
+            return self.choose(tasks, fresh=True)[0]
         except NoBackend as exc:
             raise ComputeRefused(exc) from None
 
@@ -245,16 +317,20 @@ class ComputeService:
         """(a job can run now, header text)."""
         backend = self.effective()["backend"]
         if backend is None:
-            return False, "Models cannot run yet. Open Compute."
-        name = (self.runtime.hardware().get("gpu") or {}).get("name") if backend == "local" else self.settings()["gpu"]
+            checking = "server" in self.places() and self.server.status()["checking"]
+            return False, "Checking your compute server…" if checking else "Models cannot run yet. Open Compute."
+        name = self.settings()["gpu"] if backend == "colab" else (
+            (self.runtime.hardware() if backend == "local" else self.server.status()).get("gpu") or {}).get("name")
         return True, f"Next job: {PLACES[backend]}{f' ({name})' if name else ''}"
 
     # Catalogue ----------------------------------------------------------------------------
     def catalog_key(self):
         """Changes whenever another set of models becomes available."""
         try:
+            server = self.server.status()
             return (self.generation, self.settings()["backend"], self.runtime.status()["state"],
-                    self.account.status()["connected"], self.consented())
+                    self.account.status()["connected"], self.consented(), server["connected"], server["problem"] is None,
+                    tuple(server["tasks"]))
         except Exception:
             logger.exception("Could not read the compute state")
             return None
@@ -270,10 +346,8 @@ class ComputeService:
 
     def gate(self, catalog):
         """Keep every model visible and say why one cannot be selected."""
-        setting = self.settings()["backend"]
-        allowed = [setting] if setting in PLACES else list(PLACES)
-        usable = [backend for backend in allowed if (
-            self.local_problem(insist=setting == "local") if backend == "local" else self.colab_problem()) is None]
+        allowed = self.places()
+        usable = [place for place in allowed if self.problem(place) is None]
         for item in catalog:
             blocked = item.pop("blocked_status", None)
             item.pop("requires_preflight", None)
@@ -286,10 +360,9 @@ class ComputeService:
                 continue
             if item.get("licensed"):
                 status, note = "license_key_required", "Needs a TotalSegmentator licence key. The desktop app cannot use one."
-            elif self.colab_supports(name):
-                status, note = "google_colab_required", "Runs on Google Colab only. Set it up on the Compute page."
-            elif anatomy:
-                status, note = "local_models_required", "Runs on this computer only. Set it up on the Compute page."
+            elif able := [place for place in PLACES if self.supports(place, name)]:
+                status = "local_models_required" if anatomy else "google_colab_required"
+                note = f"Runs on {joined((PLACES[place] for place in able), 'or')} only. Set it up on the Compute page."
             else:
                 status, note = "server_installation_required", "Needs an RTsegmentator server. The desktop app does not include it."
             item.update(enabled=False, status=status, status_note=note)
@@ -336,16 +409,23 @@ class ComputeService:
         data = p["metadata"](job)
         settled = self.settled(job, data)
         remaining = [task for task in tasks if task not in settled]
-        # After a restart the rest of this job goes back to Colab without running out of memory again.
-        moved = data.get("fallback_reason") == "gpu_oom" and self.colab_problem(remaining) is None
-        note = data.get("compute_note", "") if moved else ""
+        place, note = None, ""
+        if remaining and data.get("fallback_reason") == "gpu_oom":
+            # After a restart the rest of this job goes elsewhere without running out of memory here again.
+            before = data.get("execution_backend")
+            place, _ = self.elsewhere(remaining, before)
+            note = data.get("compute_note", "") if place else ""
+            if place and place != before:
+                note += f" {joined(remaining)} moved to {PLACES[place]}."
+        elif data.get("fallback_reason") == "gpu_oom":
+            note = data.get("compute_note", "")
         p["save_metadata"](job, postprocess_notes=[note] if note else [], compute_note=note)
         if remaining:
-            backend = "colab" if moved else self.choose(remaining)[0]
-            if backend == "local":
-                remaining = self.run_local(job, tasks, remaining)
+            place = place or self.choose(remaining, fresh=True)[0]
+            if place == "local":
+                remaining, place = self.run_local(job, tasks, remaining)
             if remaining:
-                self.run_colab(job, remaining)
+                self.run_remote(place, job, remaining)
         data = p["metadata"](job)
         empty = [task for task in tasks if task in data.get("empty_models", [])]
         if "prostate_sbrt_crop" in data.get("postprocess", []) and "total" in tasks:
@@ -362,8 +442,20 @@ class ComputeService:
         environment = {"RTSEG_APP_ROOT": str(self.app_root), **self.runtime.environment()}
         return [str(python), str(self.app_root / "run_task.py"), str(job), task], environment
 
+    def elsewhere(self, tasks, first=None):
+        """(place, None) for tasks that do not fit into the memory of this computer, or (None, why not)."""
+        problems = []
+        for place in sorted(self.places(), key=lambda place: place != first):
+            if place == "local":
+                continue
+            problem = self.problem(place, tasks, fresh=True)
+            if problem is None:
+                return place, None
+            problems.append(problem)
+        return None, " ".join(problems) or "The Compute page is set to this computer only."
+
     def run_local(self, job, tasks, remaining):
-        """Run on this computer. Returns the tasks left for Colab after an out-of-memory error."""
+        """Run on this computer. After an out-of-memory error, returns the tasks that are left and their new place."""
         p = self.portal
         with self.using("local", job):
             p["save_metadata"](job, status="processing", detail="Starting on this computer", progress=None,
@@ -381,37 +473,39 @@ class ComputeService:
                     if not self.out_of_memory(exc):
                         raise
                     left = remaining[position:]
-                    problem = ("The Compute page is set to this computer only." if self.settings()["backend"] != "auto"
-                               else self.colab_problem(left))
+                    place, problem = self.elsewhere(left)
                     if problem:
-                        raise RuntimeError(f"This computer ran out of memory during {task}. {problem} Close other "
-                                           "programs and retry, or run the job on Google Colab.\n\n" + str(exc)) from exc
+                        raise RuntimeError(f"This computer ran out of memory during {task}. {problem} Close other programs "
+                                           "and retry, or choose another place on the Compute page.\n\n" + str(exc)) from exc
                     note = (f"This computer ran out of memory during {task}. "
-                            f"{joined(left)} moved to Google Colab.")
-                    p["save_metadata"](job, fallback_reason="gpu_oom", compute_note=note, postprocess_notes=[note])
-                    return left
+                            f"{joined(left)} moved to {PLACES[place]}.")
+                    p["save_metadata"](job, fallback_reason="gpu_oom", execution_backend=place, compute_note=note,
+                                       postprocess_notes=[note])
+                    return left, place
                 self.record(job, task, "local")
-        return []
+        return [], None
 
     def out_of_memory(self, exc):
         return self.portal["is_gpu_oom"](exc) or any(marker in str(exc).lower() for marker in MEMORY_MARKERS)
 
-    def run_colab(self, job, tasks):
-        """Run all tasks in one Colab session."""
+    def run_remote(self, place, job, tasks):
+        """Run all tasks in one Colab session or as one job of the compute server."""
         import colab_backend
-        p = self.portal
+        p, name = self.portal, PLACES[place]
         stop = p["job_stop"](job)
-        self.release_stale()
-        with self.using("colab", job):
+        if place == "colab":
+            self.release_stale()
+        with self.using(place, job):
             # withdraw() reads self.active, so a consent withdrawn after this check stops the job.
-            problem = self.colab_problem(tasks)
+            problem = self.problem(place, tasks, fresh=True)
             if problem:
                 raise NoBackend(f"{problem} Open the Compute page, then retry the job.")
             p["check_stop"](job)
             for task in tasks:
                 p["reset_task_output"](job, task)
-            p["save_metadata"](job, status="transferring", detail="Starting a Google Colab session", progress=None,
-                               execution_backend="colab", current_task=None, task_remote=True, stage=None,
+            p["save_metadata"](job, status="transferring", detail="Starting a Google Colab session" if place == "colab" else
+                               f"Connecting to {name}", progress=None,
+                               execution_backend=place, current_task=None, task_remote=True, stage=None,
                                stage_key=None, stage_done=None, stage_total=None, stall_warning=False,
                                total_bytes=None, transferred_bytes=None, last_activity=time.time())
             reported, failures = set(), {}
@@ -441,21 +535,26 @@ class ComputeService:
                     p["reset_task_output"](job, task)
                 else:
                     failures.pop(task, None)
-                    self.record(job, task, "colab", empty=outcome == "empty")
+                    self.record(job, task, place, empty=outcome == "empty")
 
             try:
-                colab_backend.run_tasks(job, list(tasks), account=self.account, app_root=self.app_root,
-                                        gpu=self.settings()["gpu"], report=report, on_result=on_result, stop=stop)
+                if place == "colab":
+                    colab_backend.run_tasks(job, list(tasks), account=self.account, app_root=self.app_root,
+                                            gpu=self.settings()["gpu"], report=report, on_result=on_result, stop=stop)
+                else:
+                    import compute_client
+                    compute_client.run_tasks(job, list(tasks), server=self.server, report=report, on_result=on_result, stop=stop)
             except colab_backend.ColabError as exc:
                 p["check_stop"](job)
                 advice = " Open the Compute page, then retry the job." if exc.code in {"not_signed_in", "consent"} else ""
-                raise RuntimeError(f"Google Colab: {exc}{advice}") from exc
+                named = place == "server" and name in str(exc).lower()
+                raise RuntimeError(f"{'' if named else capital(name) + ': '}{exc}{advice}") from exc
             missing = [task for task in tasks if task not in reported]
             if missing:
                 p["check_stop"](job)
-                failures.update(dict.fromkeys(missing, "Google Colab returned no result."))
+                failures.update(dict.fromkeys(missing, f"{capital(name)} returned no result."))
             if failures:
-                raise RuntimeError("\n".join(f"{task} failed on Google Colab. {message}" for task, message in failures.items()))
+                raise RuntimeError("\n".join(f"{task} failed on {name}. {message}" for task, message in failures.items()))
 
     def release_stale(self):
         """End sessions that an earlier run of the app left behind. They use compute units until they end."""
@@ -473,6 +572,7 @@ class ComputeService:
 
     def startup(self):
         threading.Thread(target=self.release_stale, name="colab-release", daemon=True).start()
+        self.server.refresh()  # It also deletes jobs that an earlier run left there.
 
     # Page ---------------------------------------------------------------------------------
     def snapshot(self):
@@ -481,6 +581,7 @@ class ComputeService:
         with self.guard:
             active = {backend: job.name for backend, job in self.active.items()}
         return {"hardware": self.runtime.hardware(), "runtime": self.runtime.status(), "account": self.account.status(),
+                "server": {"guide": SERVER_GUIDE, **{key: value for key, value in self.server.status().items() if key != "tasks"}},
                 "settings": {"backend": settings["backend"], "gpu": settings["gpu"]}, "gpus": list(GPUS),
                 "consent": {**CONSENT, "accepted": consent is not None, "accepted_at": (consent or {}).get("accepted_at")},
                 "effective": self.effective(), "active": active}
@@ -499,7 +600,7 @@ class ComputeService:
             except RuntimeBusy as exc:
                 raise HTTPException(409, str(exc) or "The local models are being set up.") from None
 
-        def colab(function, *args):
+        def answered(function, *args):
             from colab_backend import ColabError
             try:
                 return function(*args)
@@ -542,13 +643,27 @@ class ComputeService:
             self.runtime.cancel()
             return self.snapshot()
 
+        @r.put("/server")
+        def connect_server(body: Address):
+            with self.guard:
+                self.idle("server", "connect another server")
+            answered(self.server.connect, body.url, body.key)
+            return self.snapshot()
+
+        @r.delete("/server")
+        def disconnect_server():
+            with self.guard:
+                self.idle("server", "disconnect it")
+                self.server.disconnect()
+            return self.snapshot()
+
         @r.post("/colab/sign-in")
         def sign_in():
-            return {"url": colab(self.account.begin_sign_in)["url"]}
+            return {"url": answered(self.account.begin_sign_in)["url"]}
 
         @r.post("/colab/sign-in/complete")
         def complete(body: Code):
-            colab(self.account.finish_sign_in, body.code.strip())
+            answered(self.account.finish_sign_in, body.code.strip())
             self.startup()
             return self.snapshot()
 
@@ -556,7 +671,7 @@ class ComputeService:
         def sign_out():
             with self.guard:
                 self.idle("colab", "disconnect the account")
-                colab(self.account.sign_out)
+                answered(self.account.sign_out)
             return self.snapshot()
 
         @r.post("/colab/consent")
@@ -574,7 +689,7 @@ class ComputeService:
         def usage():
             if not self.account.status()["connected"]:
                 raise HTTPException(409, "Google Colab is not connected.")
-            return {"usage": colab(self.account.usage)}
+            return {"usage": answered(self.account.usage)}
 
     def withdraw(self):
         """End the consent and the upload or session it allowed."""

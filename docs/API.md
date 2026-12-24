@@ -399,10 +399,10 @@ slice count, when present).
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
 | `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
 | `partial_results` | True when a cancelled job has downloadable results. |
-| `execution_backend` | Where the current model runs. In the desktop app `local` or `colab`. |
-| `task_backends` | Desktop app only. Object that gives `local` or `colab` for each finished task. |
+| `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |
+| `task_backends` | Desktop app only. Object that gives `local`, `server` or `colab` for each finished task. |
 | `empty_models` | Desktop app only. Finished tasks that found no structures. |
-| `compute_note` | Desktop app only. Why the job moved from this computer to Google Colab, or an empty string. |
+| `compute_note` | Desktop app only. Why the job moved from this computer to another place, or an empty string. |
 
 `detail` remains available and names the actual task, stage and structure count when known. `updated` records metadata writes, including monitor polls; use the activity fields for liveness. Older jobs can lack these fields.
 
@@ -412,22 +412,24 @@ slice count, when present).
 
 ## Desktop app
 
-The desktop app runs the same portal with `WORKER_MODE=desktop`. Each job runs on this computer or in the user's own Google Colab account. The page `/#compute` and the routes below exist only in this mode. They answer requests from the app's own pages and from programs on the computer. A request that a browser sends from another site gets HTTP `403`.
+The desktop app runs the same portal with `WORKER_MODE=desktop`. Each job runs on this computer, on the user's compute server or in the user's own Google Colab account. The page `/#compute` and the routes below exist only in this mode. They answer requests from the app's own pages and from programs on the computer. A request that a browser sends from another site gets HTTP `403`.
 
 | Route | Result |
 | --- | --- |
 | `GET /api/v1/compute` | The state described below. |
-| `PUT /api/v1/compute` | Changes `backend` (`auto`, `local` or `colab`), `gpu` (`T4`, `L4` or `A100`) or both. |
+| `PUT /api/v1/compute` | Changes `backend` (`auto`, `local`, `server` or `colab`), `gpu` (`T4`, `L4` or `A100`) or both. |
 | `POST /api/v1/compute/runtime` | Starts the setup or update of the local models. The optional field `device` is `gpu`, `mps` or `cpu`. |
 | `POST /api/v1/compute/runtime/cancel` | Stops the setup. |
 | `DELETE /api/v1/compute/runtime` | Removes the local models. |
+| `PUT /api/v1/compute/server` | `{"url": "https://gpu.example.org", "key": "..."}` asks this compute server for its state and saves the address and the access key if it answers. |
+| `DELETE /api/v1/compute/server` | Disconnects the compute server and deletes the saved address and key. |
 | `POST /api/v1/compute/colab/consent` | `{"accepted": true, "version": 1}` accepts the conditions with this version. `{"accepted": false}` withdraws the consent and stops a job that is running on Google Colab. |
 | `POST /api/v1/compute/colab/sign-in` | Returns `{"url": "..."}`, the page of Google that shows a sign-in code. |
 | `POST /api/v1/compute/colab/sign-in/complete` | `{"code": "..."}` finishes the sign-in. |
 | `POST /api/v1/compute/colab/sign-out` | Disconnects the Google account. |
 | `GET /api/v1/compute/colab/usage` | Asks Google for the compute units. Returns `{"usage": {"balance": 87.4}}`, possibly with more fields, or `{"usage": null}`. |
 
-Every changing route except `sign-in` returns the new state. HTTP `409` means that a job is using this place or that a setup is already running. An error of Google Colab returns HTTP `400`, or `502` if Google could not be reached.
+Every changing route except `sign-in` returns the new state. HTTP `409` means that a job is using this place or that a setup is already running. A wrong address or access key and an error of Google Colab return HTTP `400`. HTTP `502` means that the compute server or Google could not be reached.
 
 The state has these fields:
 
@@ -435,17 +437,18 @@ The state has these fields:
 | --- | --- |
 | `hardware` | Graphics card, memory, free disk space, and `capable` with a `reason`. |
 | `runtime` | Local models. `state` is `absent`, `installing`, `ready`, `failed` or `outdated`, with `detail`, `progress` in percent, `size_bytes` and `error`. |
+| `server` | Compute server: `connected`, `url`, `version`, `gpu` with `name` and `memory_mb`, `queue` with `running` and `waiting`, `encrypted`, `problem`, a sentence that says why it takes no jobs now, and `guide`, the address of the instructions. `checking` is true until the server first answers after a start of the app. No route returns the access key. |
 | `account` | Google account: `connected`, `email` and `detail`. No route returns a token. |
 | `settings`, `gpus` | The chosen `backend` and `gpu`, and the GPU types to choose from. |
 | `consent` | `version` and `points` of the conditions, `accepted` and `accepted_at`. |
-| `effective` | `backend` is where the next job runs (`local`, `colab` or null), and `text` says so in words. |
+| `effective` | `backend` is where the next job runs (`local`, `server`, `colab` or null), and `text` says so in words. |
 | `active` | The job that is using each place now. |
 
-With `auto`, a job runs on this computer if the local models are ready and the hardware is sufficient, and otherwise on Google Colab if the account is connected and the conditions are accepted. The app decides when the job starts. If a model runs out of memory on this computer, the app moves it and the models after it to Google Colab, and `compute_note` says so. With `local` no job is ever sent to Google.
+With `auto`, a job runs in the first place that can take it: this computer if the local models are ready and the hardware is sufficient, the compute server if it is connected and ready, Google Colab if the account is connected and the conditions are accepted. The app decides when the job starts, and asks the compute server for its state at that moment. If a model runs out of memory on this computer, the app moves it and the models after it to the next place in this order, and `compute_note` says so. With `local` no images leave this computer. With `server` none go to Google.
 
 The app checks the choice at submission too. If no place can run the models, the job and retry routes return HTTP `409` with `{"detail": "...", "code": "compute", "link": "/#compute"}` and keep the upload.
 
-Before images go to Google Colab, the app removes the DICOM attributes that identify the patient. It puts them back into the RTSTRUCT on this computer. All models of a job share one Colab session. When the app closes during a job, it stops the model and ends the session. The job continues with the missing models at the next start.
+Before images go to a compute server or to Google Colab, the app removes the DICOM attributes that identify the patient. It puts them back into the RTSTRUCT on this computer. All models of a job share one Colab session or one job on the server. When the app closes during a job, it stops the model and ends the session or deletes the job on the server. The job continues with the missing models at the next start.
 
 Health has `worker_mode: "desktop"`, `worker` with the text of the page header, and status `degraded` while no job can run. In the model catalog, `status_note` explains a disabled model in words. The added `status` values are `license_key_required`, `google_colab_required`, `local_models_required` and `server_installation_required`.
 

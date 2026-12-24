@@ -306,7 +306,7 @@ def gigabytes(count: float) -> str:
 def blocked(text: str) -> str | None:
     if re.search(r"group policy|Application Control|(?:WinError|os error) (?:1260|4551)\b", text, re.I):
         return ("The security policy of this computer blocks programs that are installed for one user. "
-                "Ask your IT department to allow the app's folder or use Google Colab.")
+                "Ask your IT department to allow the app's folder, or use a compute server or Google Colab.")
     if re.search(r"(?:WinError|os error) (?:225|226)\b|contains a virus", text, re.I):
         return "The antivirus program blocked a file of the installation. Ask your IT department to allow the app's folder."
     return None
@@ -681,7 +681,7 @@ class LocalRuntime:
         if result["problem"]:
             advice = ("Update the NVIDIA driver from nvidia.com/drivers and try again. " if device == "gpu" else "")
             raise Problem(f"The graphics card failed the test ({result['problem']}). {advice}"
-                          "You can also install the slow version for the processor or use Google Colab.")
+                          "You can also install the slow version for the processor, or use a compute server or Google Colab.")
         return result
 
     def _uv_run(self, arguments, pins, target, *, timeout, offline=True, tick=None):

@@ -63,6 +63,10 @@ PUBLIC_SUITE_URL = re.compile(
 # is anatomy, not a deployment host. Only that exact form is exempt, and only under guidelines/.
 VERTEBRAL_LEVEL = re.compile(r"(?<![\w])(?:[LS][1-5][-–/]S[1]|S[1][-–/]S[2-5])(?![\w])")
 
+# The private and shared address ranges of RFC 1918 and RFC 6598 name no host. Only the whole ranges are exempt, and only
+# where the app decides which addresses are private.
+RESERVED_RANGE = re.compile(r"(?<![\d.])(?:10[.]0[.]0[.]0/8|172[.]16[.]0[.]0/12|100[.]64[.]0[.]0/10)(?!\d)")
+
 
 def site_matches(name, line):
     line = PUBLIC_SUITE_URL.sub("", line)
@@ -78,6 +82,8 @@ def site_matches(name, line):
         return []
     if name.startswith("requirements-local/"):
         line = LOCAL_CURAND.sub("", line)
+    if name == "compute_client.py":
+        line = RESERVED_RANGE.sub("", line)
     if name == "catalog/pycad-model-zoo.json" and line.lstrip("+- ").rstrip() == ANATOMIC_LABEL:
         return []
     return SITE.findall(line)
@@ -114,6 +120,14 @@ def test_cuda_version_exception_is_limited_to_one_requirement():
     assert not site_matches("requirements-nv-reason-ct.txt", NV_CURAND_PIN)
     assert site_matches("docs/DEPLOYMENT.md", NV_CURAND_PIN)
     assert site_matches("requirements-nv-reason-ct.txt", "# host " + NV_CURAND_PIN.split("==")[1])
+
+
+def test_address_range_exception_is_limited_to_whole_ranges_in_one_file():
+    ranges = ["10.0" + ".0.0/8", "172.16" + ".0.0/12", "100.64" + ".0.0/10"]
+    assert not any(site_matches("compute_client.py", item) for item in ranges)
+    assert all(site_matches("docs/OPERATIONS.md", item) for item in ranges)
+    assert all(site_matches("compute_client.py", item) for item in (
+        "10.0" + ".0.5", "10.0" + ".0.0/80", "10.0" + ".0.0", "172.16" + ".0.0/16", "100.64" + ".0.7/10"))
 
 
 def test_nv_sacral_label_exception_is_limited_to_exact_label_files():

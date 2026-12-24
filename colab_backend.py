@@ -21,6 +21,7 @@ import threading
 import time
 import uuid
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -448,11 +449,58 @@ def release_stale(account):
     return released
 
 
-class Machine:
+class Remote:
+    """The computer that upload(), follow() and fetch_results() work with. compute_client.py has the other one."""
+    place = ""  # its name in the texts for the user
+
+    def __init__(self, stop, offline=lambda: None):
+        self.stop, self.offline = stop, offline
+
+    def refresh(self, failures):
+        """Prepare the next attempt of a request."""
+
+    def keep_alive(self):
+        pass
+
+    def persistent(self, function, *args):
+        """Repeat until it works. The computer may sleep or lose its network."""
+        failures = answered = 0
+        unreachable = 0.0
+        while True:
+            started = time.monotonic()
+            try:
+                self.refresh(failures)
+                return function(*args)
+            except ColabError as exc:
+                if exc.code != "network":
+                    raise
+                failures, answered = failures + 1, answered + exc.answered
+                wait = min(30, 2 ** failures)
+                if not exc.answered:
+                    # A longer attempt was interrupted by sleep, which does not count.
+                    unreachable += min(120, time.monotonic() - started) + wait
+                if answered >= ATTEMPTS or unreachable > OFFLINE_SECONDS:
+                    raise
+                if failures == 2:
+                    self.offline()
+                pause(self.stop, wait)
+
+    def get(self, path, size, sha256):
+        def fetch():
+            content = self.download(path)
+            if len(content) != size or hashlib.sha256(content).hexdigest() != sha256:
+                raise ColabError("network", f"A file from {self.place} arrived damaged.", answered=True)
+            return content
+        return self.persistent(fetch)
+
+
+class Machine(Remote):
     """Files and kernel of the assigned machine. Every call here can be repeated without harm."""
+    place = "Google Colab"
 
     def __init__(self, session, stop, offline=lambda: None):
-        self.session, self.stop, self.offline = session, stop, offline
+        super().__init__(stop, offline)
+        self.session = session
         self.http, self.lock = http_session(), threading.Lock()
         self.kernel = self.socket = self.identity = None
         self.last_ping = 0.0
@@ -485,30 +533,10 @@ class Machine:
             except ColabError:
                 pass  # The next call notices a real loss.
 
-    def persistent(self, function, *args):
-        """Repeat until it works, with a new token after each failure. The computer may sleep or lose its network."""
-        failures = answered = 0
-        unreachable = 0.0
-        while True:
-            started = time.monotonic()
-            try:
-                if failures or time.time() > self.expires - 300:
-                    with self.lock:
-                        self.renew()
-                return function(*args)
-            except ColabError as exc:
-                if exc.code != "network":
-                    raise
-                failures, answered = failures + 1, answered + exc.answered
-                wait = min(30, 2 ** failures)
-                if not exc.answered:
-                    # A longer attempt was interrupted by sleep, which does not count.
-                    unreachable += min(120, time.monotonic() - started) + wait
-                if answered >= ATTEMPTS or unreachable > OFFLINE_SECONDS:
-                    raise
-                if failures == 2:
-                    self.offline()
-                pause(self.stop, wait)
+    def refresh(self, failures):
+        if failures or time.time() > self.expires - 300:
+            with self.lock:
+                self.renew()
 
     def headers(self):
         return {"X-Colab-Runtime-Proxy-Token": self.token, **CLIENT}
@@ -521,6 +549,12 @@ class Machine:
             raise ColabError("network", f"Google Colab did not accept a file request (HTTP {response.status_code}).", answered=True)
         return response.content
 
+    def announce(self, folder, manifest):
+        self.put(f"{folder}/manifest.json", json.dumps(manifest).encode())
+
+    def waiting(self, state):
+        return "Installing TotalSegmentator on the Colab machine" if state["phase"] in ("unpacking", "installing") else None
+
     def make_folder(self, path):
         self.persistent(lambda: self.files("PUT", path, json={"type": "directory"}))
 
@@ -528,13 +562,8 @@ class Machine:
         payload = {"type": "file", "format": "base64", "content": base64.b64encode(content).decode()}
         self.persistent(lambda: self.files("PUT", path, json=payload))
 
-    def get(self, path, size, sha256):
-        def fetch():
-            content = self.files("GET", path)
-            if len(content) != size or hashlib.sha256(content).hexdigest() != sha256:
-                raise ColabError("network", "A file from Google Colab arrived damaged.", answered=True)
-            return content
-        return self.persistent(fetch)
+    def download(self, path):
+        return self.files("GET", path)
 
     def disconnect(self):
         socket, self.socket = self.socket, None
@@ -621,15 +650,16 @@ class Machine:
 
 
 def pack_job(job, tasks, app_root, target, stop):
-    """Write the archive for the machine: the program files and the images without identity. Nothing else of the job."""
+    """Write the archive: the images without identity and, with app_root, the program files. Nothing else of the job."""
     def add(archive, name, content):
         # ZipInfo keeps no user name, no path and no time of this computer.
         archive.writestr(zipfile.ZipInfo(name), content, zipfile.ZIP_DEFLATED, 6)
     with zipfile.ZipFile(target, "w", allowZip64=True) as archive:
-        for pattern in ("*.py", "requirements*.txt", "catalog/*.json", "labels/*.json"):
-            for path in sorted(Path(app_root).glob(pattern)):
-                add(archive, f"app/{path.relative_to(app_root).as_posix()}", path.read_bytes())
-        add(archive, "job/job.json", json.dumps({"models": tasks}))
+        if app_root is not None:
+            for pattern in ("*.py", "requirements*.txt", "catalog/*.json", "labels/*.json"):
+                for path in sorted(Path(app_root).glob(pattern)):
+                    add(archive, f"app/{path.relative_to(app_root).as_posix()}", path.read_bytes())
+            add(archive, "job/job.json", json.dumps({"models": tasks}))
         identity = deidentify_series(job / "input", lambda name, content: add(archive, f"job/input/{name}", content),
                                      cancelled=stop.is_set)
     if stop.is_set():
@@ -637,7 +667,29 @@ def pack_job(job, tasks, app_root, target, stop):
     return identity
 
 
-def upload(machine, folder, archive, app_root, tasks, report):
+@contextmanager
+def packed(job, tasks, app_root, report, stop):
+    """(workspace, archive, identity) for one upload. The workspace disappears with everything in it."""
+    for left in job.glob(".colab-*"):  # An earlier run of the app was killed.
+        shutil.rmtree(left, ignore_errors=True)
+    workspace = Path(tempfile.mkdtemp(prefix=".colab-", dir=job))
+    try:
+        report("Removing the patient identity from the images", None, status="transferring")
+        archive = workspace / "upload.zip"
+        try:
+            identity = pack_job(job, tasks, app_root, archive, stop)
+        except DeidentificationError as exc:
+            raise ColabError("input", f"{exc} No image was sent.") from None
+        yield workspace, archive, identity
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+
+
+def capital(text):
+    return text[0].upper() + text[1:]
+
+
+def upload(machine, folder, archive, tasks, report):
     """Send the archive in parts and repeat the parts that did not arrive intact."""
     size, whole = archive.stat().st_size, hashlib.sha256()
     parts, arrived = [], set()
@@ -657,13 +709,10 @@ def upload(machine, folder, archive, app_root, tasks, report):
 
     def progress():
         done = sum(parts[index]["size"] for index in list(arrived))
-        report("Uploading the images without patient identity to Google Colab", int(100 * done / size),
+        report(f"Uploading the images without patient identity to {machine.place}", int(100 * done / size),
                status="transferring", transferred_bytes=done, total_bytes=size)
 
-    interruptible(machine.stop, machine.make_folder, folder)
-    interruptible(machine.stop, machine.put, f"{folder}/worker.py", (Path(app_root) / WORKER).read_bytes())
-    interruptible(machine.stop, machine.put, f"{folder}/manifest.json",
-                  json.dumps({"parts": parts, "sha256": whole.hexdigest(), "tasks": tasks}).encode())
+    interruptible(machine.stop, machine.announce, folder, {"parts": parts, "sha256": whole.hexdigest(), "tasks": tasks})
     for _ in range(ATTEMPTS):
         pool = concurrent.futures.ThreadPoolExecutor(UPLOADS)
         try:
@@ -684,7 +733,7 @@ def upload(machine, folder, archive, app_root, tasks, report):
         if not bad:
             return
         arrived.difference_update(index for index, part in enumerate(parts) if part["name"] in bad)
-    raise ColabError("network", "The images did not arrive intact on Google Colab. Try again.")
+    raise ColabError("network", f"The images did not arrive intact on {machine.place}. Try again.")
 
 
 def fetch_results(machine, folder, job, task, files, identity, workspace):
@@ -692,12 +741,12 @@ def fetch_results(machine, folder, job, task, files, identity, workspace):
     allowed = [f"{task}{suffix}" for suffix in RESULT_SUFFIXES]
     names = [entry["name"] for entry in files]
     if len(set(names)) != len(names) or not set(names) <= set(allowed) or allowed[0] not in names:
-        raise ColabError("worker", f"Google Colab returned unexpected files for {task}.")
+        raise ColabError("worker", f"{capital(machine.place)} returned unexpected files for {task}.")
     ready = []
     for index, entry in enumerate(files):
         size = int(entry["size"])
         if not 0 < size <= MAX_RESULT_BYTES:
-            raise ColabError("worker", f"Google Colab returned a result of an impossible size for {task}.")
+            raise ColabError("worker", f"{capital(machine.place)} returned a result of an impossible size for {task}.")
         packed, raw = workspace / "result.gz", workspace / "result"
         with packed.open("wb") as target:
             for number, part in enumerate(entry["parts"]):
@@ -781,13 +830,14 @@ def follow(machine, folder, job, tasks, identity, workspace, report, on_result):
         if len(settled) == total:
             return
         if state["phase"] == "failed":
-            message = state.get("error") or "The program on Google Colab stopped."
+            message = state.get("error") or f"The program on {machine.place} stopped."
             raise ColabError("no_gpu" if state.get("code") == "no_gpu" else "worker", identity.restore_text(message))
         if not answer.get("alive") and state["phase"] != "finished":
-            raise ColabError("worker", "The program on Google Colab stopped unexpectedly. "
+            raise ColabError("worker", f"The program on {machine.place} stopped unexpectedly. "
                              + identity.restore_text(str(answer.get("tail", ""))))
-        if state["phase"] in ("unpacking", "installing"):
-            report("Installing TotalSegmentator on the Colab machine", None, status="processing")
+        waiting = machine.waiting(state)
+        if waiting:
+            report(waiting, None, status="processing")
         if not any(state["tasks"].get(task, {}).get("status") in ("done", "failed") for task in logs):
             pause(machine.stop, POLL_SECONDS)
 
@@ -805,39 +855,36 @@ def run_tasks(job, tasks, *, account, app_root, gpu="T4", report, on_result, sto
         raise ColabError("input", f"These models cannot run on Google Colab: {', '.join(unsupported) or 'none selected'}.")
     if gpu not in GPUS:
         raise ColabError("no_gpu", f"Choose one of these GPU types: {', '.join(GPUS)}.")
-    for left in job.glob(".colab-*"):  # An earlier run of the app was killed.
-        shutil.rmtree(left, ignore_errors=True)
-    workspace = Path(tempfile.mkdtemp(prefix=".colab-", dir=job))
-    session = None
-    try:
-        report("Removing the patient identity from the images", None, status="transferring")
-        archive = workspace / "upload.zip"
-        try:
-            identity = pack_job(job, tasks, app_root, archive, stop)
-        except DeidentificationError as exc:
-            raise ColabError("input", f"{exc} No image was sent.") from None
+    with packed(job, tasks, app_root, report, stop) as (workspace, archive, identity):
         report(f"Starting a {gpu} GPU on Google Colab", None, status="transferring", total_bytes=archive.stat().st_size,
                transferred_bytes=0)
         session = Session.create(account, gpu)
         try:
-            answer = interruptible(stop, session.assign, stop, abandoned=session.close)
-        except ColabError as exc:
-            if exc.handed_over:  # Google is still answering. The abandoned request releases the machine.
-                session = None
-            raise
-        machine = Machine(session, stop, offline=lambda: report(
-            "Google Colab does not answer. The work continues there and the app keeps trying to reconnect", None))
-        machine.connect(answer["runtimeProxyInfo"])
-        folder = f"{REMOTE}/rtseg-{uuid.uuid4().hex[:12]}"
-        try:
-            upload(machine, folder, archive, app_root, tasks, report)
-            archive.unlink()
-            follow(machine, folder, job, tasks, identity, workspace, report, on_result)
+            try:
+                answer = interruptible(stop, session.assign, stop, abandoned=session.close)
+            except ColabError as exc:
+                if exc.handed_over:  # Google is still answering. The abandoned request releases the machine.
+                    session = None
+                raise
+            machine = Machine(session, stop, offline=lambda: report(
+                "Google Colab does not answer. The work continues there and the app keeps trying to reconnect", None))
+            machine.connect(answer["runtimeProxyInfo"])
+            folder = f"{REMOTE}/rtseg-{uuid.uuid4().hex[:12]}"
+            try:
+                interruptible(stop, machine.make_folder, folder)
+                interruptible(stop, machine.put, f"{folder}/worker.py", (Path(app_root) / WORKER).read_bytes())
+                upload(machine, folder, archive, tasks, report)
+                archive.unlink()
+                follow(machine, folder, job, tasks, identity, workspace, report, on_result)
+            finally:
+                machine.disconnect()
         finally:
-            machine.disconnect()
-    finally:
-        if session is not None:
-            closing = threading.Thread(target=session.close, name="colab-release", daemon=True)
-            closing.start()
-            closing.join(20)
-        shutil.rmtree(workspace, ignore_errors=True)
+            if session is not None:
+                release(session.close)
+
+
+def release(close):
+    """Give the machine or the job back. The app does not wait longer than 20 seconds for it."""
+    closing = threading.Thread(target=close, name="release", daemon=True)
+    closing.start()
+    closing.join(20)

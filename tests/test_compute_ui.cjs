@@ -31,11 +31,25 @@ test('each state of the local models offers the action that fits it',()=>{
   assert.deepEqual([kept.label,kept.error,kept.text],['Ready','The update failed.','The local models are set up. TotalSegmentator 2.17.0.']);
   assert.equal(view('absent',{detail:'Not installed. The download is 3 GB.'}).text,'Not installed. The download is 3 GB.');
   const impossible=view('absent',{},{...weak,installable:false});
-  assert.deepEqual([impossible.action,impossible.text],[undefined,'Connect Google Colab to run the models.']);
+  assert.deepEqual([impossible.action,impossible.text],[undefined,'Connect a compute server or Google Colab to run the models.']);
   assert.equal(view('unheard of',{detail:'Busy'}).text,'Busy');
   assert.equal(view('absent').verdict,'This computer can run the models.');
   const slow=view('absent',{},weak);
   assert.deepEqual([slow.verdict,slow.action,slow.primary],['This computer cannot run the models. It has too little memory.','Set up anyway',false]);
+});
+
+test('the compute server shows its state and only what it reported',()=>{
+  const server={connected:true,checking:false,url:'https://gpu.example.org',encrypted:true,version:'1.2.0',gpu:{name:'Synthetic GPU',memory_mb:24576},
+    queue:{running:1,waiting:2},problem:null};
+  const label=extra=>Compute.serverView({server:{...server,...extra}}).label,row=(extra,name)=>new Map(Compute.serverFacts({server:{...server,...extra}})).get(name);
+  assert.deepEqual([label({}),label({connected:false}),label({checking:true,problem:'Checking'}),label({problem:'No answer.'})],
+    ['Connected','Not connected','Checking…','Not available']);
+  assert.deepEqual(Compute.serverFacts({server}),[['Address','https://gpu.example.org'],['Graphics','Synthetic GPU, 24 GB'],['Version','1.2.0'],['Queue','3 jobs']]);
+  assert.equal(row({queue:{running:1,waiting:0}},'Queue'),'1 job');
+  assert.equal(row({queue:{running:0,waiting:0}},'Queue'),'Empty');
+  assert.equal(row({problem:'No answer.'},'Queue'),undefined);
+  assert.equal(row({gpu:null},'Graphics'),'No supported graphics card');
+  assert.deepEqual(Compute.serverFacts({server:{...server,version:null,gpu:null,queue:null}}),[['Address','https://gpu.example.org']]);
 });
 
 test('Google Colab counts as connected only with consent and an account',()=>{
@@ -78,6 +92,10 @@ test('models and transfers name the place where a desktop job runs',()=>{
   assert.equal(ui.transferText(job),'1.0 MiB of 2.0 MiB sent to Google Colab');
   const silent={...job,stage:'Running',stage_started:1,last_activity:1,stall_threshold:10};
   assert.equal(ui.jobProgress(silent,1000).warning,'No answer from Google Colab for 16m 39s. The app keeps trying to reach it.');
+  const own={...silent,execution_backend:'server',task_backends:{first:'local',second:'server'}};
+  assert.equal(ui.modelChecklist(own)[1].text,'second · running · your compute server');
+  assert.equal(ui.transferText(own),'1.0 MiB of 2.0 MiB sent to your compute server');
+  assert.match(ui.jobProgress(own,1000).warning,/^No answer from your compute server for/);
   const {compute_note,...server}=silent;
   assert.match(ui.transferText(server),/sent to the worker$/);
   assert.match(ui.jobProgress(server,1000).warning,/Automatic recovery is pending/);

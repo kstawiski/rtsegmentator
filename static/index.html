@@ -63,7 +63,7 @@
             <p id="assessment" class="success-text" role="status"></p>
             <button type="button" class="primary" id="toSeries" hidden>Continue to series</button>
           </div>
-          <aside class="context-note"><h3>Inspection starts automatically</h3><p data-desktop="The app sorts the files into image series. Choose one series or several. Each series becomes one job.">The portal separates your upload into image series. Choose several series to process them in one upload. Each series becomes one job.</p><p data-desktop="Your files are copied into the folder of this app and inspected on this computer. Images leave this computer only when a job runs on Google Colab.">Inspection stays on the portal server. Images are sent to the configured inference worker only when you start.</p><p id="uploadLimit" class="muted">Upload size is limited by the server configuration.</p></aside>
+          <aside class="context-note"><h3>Inspection starts automatically</h3><p data-desktop="The app sorts the files into image series. Choose one series or several. Each series becomes one job.">The portal separates your upload into image series. Choose several series to process them in one upload. Each series becomes one job.</p><p data-desktop="Your files are copied into the folder of this app and inspected on this computer. Images leave this computer only when a job runs on your compute server or on Google Colab.">Inspection stays on the portal server. Images are sent to the configured inference worker only when you start.</p><p id="uploadLimit" class="muted">Upload size is limited by the server configuration.</p></aside>
         </div>
       </section>
       <section id="seriesStep" class="panel step-panel" aria-labelledby="seriesTitle" hidden>
@@ -191,12 +191,13 @@
       <div class="panel" id="adminContent"></div>
     </section>
     <section id="computePage" aria-labelledby="computeTitle" hidden>
-      <div class="page-heading"><div><p class="eyebrow">COMPUTE</p><h1 id="computeTitle" tabindex="-1">Where the models run</h1><p class="muted">Use this computer, or a GPU from Google Colab in your own Google account.</p></div></div>
+      <div class="page-heading"><div><p class="eyebrow">COMPUTE</p><h1 id="computeTitle" tabindex="-1">Where the models run</h1><p class="muted">Use this computer, your own compute server, or a GPU from Google Colab in your own Google account.</p></div></div>
       <p id="statusError" class="error" role="alert" hidden></p>
       <section class="panel compute-choice">
         <fieldset><legend>Run the next jobs on</legend><div class="place-options">
-          <label class="place-option"><input type="radio" name="computeBackend" value="auto"><span><strong>Automatic</strong><span>This computer if it can run the models, otherwise Google Colab. A job that runs out of memory here continues on Google Colab if it is connected.</span></span></label>
+          <label class="place-option"><input type="radio" name="computeBackend" value="auto"><span><strong>Automatic</strong><span>The first place that can run the job: this computer, your compute server, then Google Colab. A job that runs out of memory here continues in the next place that is set up.</span></span></label>
           <label class="place-option"><input type="radio" name="computeBackend" value="local"><span><strong>This computer</strong><span>Every job runs here. No images leave this computer.</span></span></label>
+          <label class="place-option"><input type="radio" name="computeBackend" value="server"><span><strong>Compute server</strong><span>Every job runs on the server that you connect below. No images go to Google.</span></span></label>
           <label class="place-option"><input type="radio" name="computeBackend" value="colab"><span><strong>Google Colab</strong><span>The images of every job are uploaded to Google. The models run on a GPU there.</span></span></label>
         </div></fieldset>
         <p id="choiceError" class="error" role="alert" hidden></p>
@@ -214,7 +215,17 @@
           <div class="button-row"><button type="button" id="runtimeInstall" class="primary" hidden></button><button type="button" id="runtimeCancel" hidden>Cancel setup</button><button type="button" id="runtimeRemove" class="danger" hidden>Remove local models</button></div>
           <p id="localError" class="error" role="alert" hidden></p>
         </section>
-        <section class="panel" aria-labelledby="colabTitle">
+        <section class="panel" aria-labelledby="serverTitle">
+          <div class="compute-heading"><h2 id="serverTitle" tabindex="-1">Compute server</h2><span id="serverState" class="pill">Checking…</span></div>
+          <p>Another computer with an NVIDIA graphics card that runs the models for this app. The app removes the identifying DICOM attributes before it sends images there. <a id="serverGuide" target="_blank" rel="noopener noreferrer">How to set up a server</a></p>
+          <p id="serverProblem" class="notice" role="status" hidden></p>
+          <dl id="serverFacts" class="facts" hidden></dl>
+          <p id="serverPlain" class="notice" hidden>The app does not encrypt this connection. Use it only in a network that you trust.</p>
+          <form id="serverForm" class="server-form"><label for="serverUrl">Address (URL)</label><input id="serverUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required><label for="serverKey">Access key</label><input id="serverKey" type="password" autocomplete="off" required><button type="submit" id="serverConnect" class="primary">Connect</button></form>
+          <button type="button" id="serverDisconnect" hidden>Disconnect</button>
+          <p id="serverError" class="error" role="alert" hidden></p>
+        </section>
+        <section class="panel colab-panel" aria-labelledby="colabTitle">
           <div class="compute-heading"><h2 id="colabTitle" tabindex="-1">Google Colab</h2><span id="colabState" class="pill">Checking…</span></div>
           <h3>Conditions</h3>
           <details id="consentDetails" open><summary>What you agree to</summary><ul id="consentPoints" class="consent-points"></ul></details>

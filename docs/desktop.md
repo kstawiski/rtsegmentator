@@ -1,6 +1,6 @@
 # Desktop app
 
-RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and stores your images on your computer. Data leaves the computer only through functions that you set up yourself, such as Google Colab or a language model. RTsegmentator is research software. Review every contour and every draft against the source images.
+RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and stores your images on your computer. Data leaves the computer only through functions that you set up yourself, such as a compute server, Google Colab or a language model. RTsegmentator is research software. Review every contour and every draft against the source images.
 
 The download has 120 to 210 MB and the installed app needs about 500 MB. It holds no model software and no model weights.
 
@@ -52,12 +52,19 @@ The window needs Microsoft Edge WebView2, which is part of Windows 11 and of mos
 
 ## Choose where the models run
 
-Open the **Compute** page before the first job. The app runs the models in one of two places:
+Open the **Compute** page before the first job. The app runs the models in one of three places:
 
 - **On this computer.** No image leaves it. You need a suitable NVIDIA graphics card or a Mac with Apple silicon, and the app downloads the model software once. See [Local models](local-inference.md).
-- **On Google Colab.** The app uses a GPU in your own Google account and removes the patient's identity from the DICOM files before the upload. See [Google Colab](colab.md).
+- **On your own compute server.** This is a Docker container on another computer with an NVIDIA graphics card. Several people can use one server. See [Compute server](compute-server.md).
+- **On Google Colab.** The app uses a GPU in your own Google account. See [Google Colab](colab.md).
 
-With the automatic choice, the app uses this computer if it can and Google Colab otherwise. It never uses Google Colab before you sign in and accept the conditions.
+The app removes the patient's identity from the DICOM files before it sends images to a compute server or to Google Colab. It does not change the pictures. Text that is burned into an image and the face in a head scan can still identify a person.
+
+With the automatic choice, the app uses the first of these places that can run the job. A job that runs out of memory on this computer continues in the next place that is set up. If your compute server does not answer when a job starts, the job goes to Google Colab if that is set up. Choose **Compute server** or **This computer** if no images may go to Google. The app never uses Google Colab before you sign in and accept the conditions.
+
+To connect a compute server, enter its address and its access key on the Compute page and choose **Connect**. The app saves both after the server has answered. The address starts with `https://`. An address with `http://` works only on this computer, in a private network or over Tailscale, because the app does not encrypt that connection.
+
+The app deletes each job on the server when it ends, also when you cancel it or quit the app.
 
 The app offers the TotalSegmentator tasks that need no licence key. The other models of the [catalog](models.md) need a [server installation](DEPLOYMENT.md).
 

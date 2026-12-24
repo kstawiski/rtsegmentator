@@ -2,7 +2,7 @@
 
 // The Compute page and the wording of the desktop app. On a server this script changes nothing.
 const Compute = (() => {
-  const PLACES = {local:'this computer', colab:'Google Colab'};
+  const PLACES = {local:'this computer', server:'your compute server', colab:'Google Colab'};
   const WORDS = [
     ['Starting upload…', 'Reading the files…'], ['Upload complete. Inspecting', 'Files copied. Inspecting'],
     ['Upload complete. Queueing CPU crop…', 'Files copied. Starting the crop…'],
@@ -42,11 +42,20 @@ const Compute = (() => {
       outdated:{label:'Update needed', level:'warning', action:'Update local models', remove:true,
         text:runtime.detail || 'This version of the app needs newer local models. Update them to run jobs on this computer.'}
     }[runtime.state] || {label:'Not known', level:'warning', text:runtime.detail || ''};
-    if (hardware.installable === false && !view.remove) Object.assign(view, {action:undefined, text:'Connect Google Colab to run the models.'});
+    if (hardware.installable === false && !view.remove) Object.assign(view, {action:undefined, text:'Connect a compute server or Google Colab to run the models.'});
     // A computer below the requirements can still be tried, but the page does not suggest it.
     return {...view, verdict, primary:hardware.capable, action:view.action && !hardware.capable && runtime.state === 'absent' ? 'Set up anyway' : view.action,
       error:runtime.error || '', // An update can fail while the earlier models still work.
       progress:runtime.state === 'installing' ? runtime.progress ?? null : undefined};
+  }
+  function serverView({server}) {
+    return !server.connected ? {label:'Not connected', level:''} : server.checking ? {label:'Checking…', level:''} :
+      server.problem ? {label:'Not available', level:'warning'} : {label:'Connected', level:'good'};
+  }
+  function serverFacts({server}) {
+    const {gpu, queue} = server, jobs = queue ? queue.running + queue.waiting : 0;
+    return [['Address', server.url], ['Graphics', server.version && (gpu ? gpu.name + (gpu.memory_mb ? ', ' + gigabytes(gpu.memory_mb / 1024) : '') : 'No supported graphics card')],
+      ['Version', server.version], ['Queue', queue && !server.problem && (jobs ? jobs + (jobs === 1 ? ' job' : ' jobs') : 'Empty')]].filter(([, value]) => value);
   }
   function colabView({account, consent}) {
     return !consent.accepted ? {label:'Not set up', level:''} : !account.connected ? {label:'Not connected', level:'warning'} : {label:'Connected', level:'good'};
@@ -63,6 +72,13 @@ const Compute = (() => {
   function error(id, message) { $(id).textContent = message || ''; $(id).hidden = !message; }
   function text(id, value) { if ($(id).textContent !== value) $(id).textContent = value; }
   function pill(id, view) { text(id, view.label); $(id).className = 'pill ' + view.level; }
+  function list(id, rows) {
+    $(id).replaceChildren(...rows.flatMap(([name, value]) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = name; dd.textContent = value;
+      return [dt, dd];
+    }));
+  }
   function render() {
     const focused = document.activeElement;
     paint();
@@ -81,11 +97,7 @@ const Compute = (() => {
     pill('localState', view);
     text('localVerdict', view.verdict);
     $('localVerdict').className = state.hardware.capable ? '' : 'notice';
-    $('localFacts').replaceChildren(...facts(state.hardware).flatMap(([name, value]) => {
-      const dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = name; dd.textContent = value;
-      return [dt, dd];
-    }));
+    list('localFacts', facts(state.hardware));
     text('runtimeText', view.text);
     $('runtimeBar').hidden = view.progress === undefined;
     if (Number.isFinite(view.progress)) $('runtimeBar').value = view.progress; else $('runtimeBar').removeAttribute('value');
@@ -95,6 +107,14 @@ const Compute = (() => {
     $('runtimeCancel').hidden = state.runtime.state !== 'installing';
     $('runtimeCancel').disabled = state.runtime.detail === 'Cancelling';
     $('runtimeRemove').hidden = !view.remove;
+
+    const server = state.server;
+    pill('serverState', serverView(state));
+    $('serverGuide').href = server.guide;
+    text('serverProblem', !server.checking && server.problem || ''); $('serverProblem').hidden = !$('serverProblem').textContent;
+    list('serverFacts', serverFacts(state)); $('serverFacts').hidden = !server.connected;
+    $('serverPlain').hidden = !server.connected || server.encrypted;
+    $('serverForm').hidden = server.connected; $('serverDisconnect').hidden = !server.connected;
 
     pill('colabState', colabView(state));
     if ($('consentPoints').children.length !== state.consent.points.length)
@@ -127,13 +147,13 @@ const Compute = (() => {
     state = next;
     last = Date.now();
     render();
-    const ready = Boolean(state.effective.backend);
-    $('computeSetup').hidden = ready;
+    const ready = Boolean(state.effective.backend), sent = {colab:' The images are uploaded to Google', server:' The images are sent'}[state.effective.backend];
+    $('computeSetup').hidden = ready || state.server.checking;
     text('computeSetupText', state.effective.text);
-    text('reviewCompute', state.effective.text + (state.effective.backend === 'colab' ? ' The images are uploaded to Google without the attributes that identify the patient.' : ''));
+    text('reviewCompute', state.effective.text + (sent ? sent + ' without the attributes that identify the patient.' : ''));
     $('reviewCompute').hidden = !ready;
     // Another place can offer other models.
-    const key = JSON.stringify([state.effective, state.runtime.state, state.account.connected, state.consent.accepted]);
+    const key = JSON.stringify([state.effective, state.runtime.state, state.account.connected, state.consent.accepted, state.server.connected, state.server.problem]);
     if (seen !== null && seen !== key) api.changed();
     seen = key;
   }
@@ -147,7 +167,7 @@ const Compute = (() => {
   // Buttons are disabled while their request runs, and an answer replaces the whole state.
   // A refusal is shown beside the control that caused it.
   async function send(button, method, path, body, place = 'accountError') {
-    for (const id of ['choiceError', 'localError', 'consentError', 'accountError']) error(id, '');
+    for (const id of ['choiceError', 'localError', 'serverError', 'consentError', 'accountError']) error(id, '');
     const focused = button && document.activeElement === button;
     if (button) button.disabled = true;
     try {
@@ -181,6 +201,14 @@ const Compute = (() => {
       text('runtimeText', 'Removing the local models…');
       if (await send($('runtimeRemove'), 'DELETE', '/runtime', null, 'localError')) $('runtimeInstall').focus();
     };
+    $('serverForm').onsubmit = async event => {
+      event.preventDefault();
+      const url = $('serverUrl').value.trim(), key = $('serverKey').value.trim();
+      if (!await send($('serverConnect'), 'PUT', '/server', {url, key}, 'serverError')) return;
+      $('serverUrl').value = $('serverKey').value = '';
+      $('serverDisconnect').focus();
+    };
+    $('serverDisconnect').onclick = event => send(event.target, 'DELETE', '/server', null, 'serverError').then(ok => { if (ok) $('serverUrl').focus(); });
     $('consentRead').onchange = event => { $('consentAccept').disabled = !event.target.checked; };
     $('consentForm').onsubmit = async event => {
       event.preventDefault();
@@ -221,8 +249,8 @@ const Compute = (() => {
       for (const el of document.querySelectorAll('[data-desktop]')) el.textContent = el.dataset.desktop;
       for (const el of document.querySelectorAll('[data-desktop-only]')) el.hidden = false;
       wire();
-      // The setup changes every few seconds. Otherwise a slow check notices what other windows changed.
-      setInterval(() => { if (Date.now() - last > (state?.runtime.state === 'installing' ? 1500 : 10000)) refresh(); }, 1000);
+      // The setup changes every few seconds. Otherwise a slow check notices what other windows and the server changed.
+      setInterval(() => { if (Date.now() - last > (state?.runtime.state === 'installing' || state?.server.checking ? 1500 : 10000)) refresh(); }, 1000);
     }
     if (Number.isFinite(config.max_upload_bytes)) $('uploadLimit').textContent = 'Largest study: ' + formatBytes(config.max_upload_bytes) + '.';
     if (Number.isFinite(config.retention_hours)) $('retention').textContent = retention(config.retention_hours);
@@ -240,6 +268,6 @@ const Compute = (() => {
     el.append(' ', Object.assign(document.createElement('a'), {href:'#compute', textContent:'Open Compute'}));
     return true;
   }
-  return {init, show, say, explain, retention, facts, runtimeView, colabView, accountText, unitsText, placeText};
+  return {init, show, say, explain, retention, facts, runtimeView, serverView, serverFacts, colabView, accountText, unitsText, placeText};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = {Compute};

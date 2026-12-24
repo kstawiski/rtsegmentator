@@ -35,7 +35,7 @@ Each `models` entry contains:
 | `structure_kind`, `catalog_structures` | The task's label contract from `catalog/structures.json`. For a *fixed* task, a catalog label missing from `roi_names` was not written: the model did not find it, or the exporter omitted it, in which case `notes` names it. |
 | `sidecars` | Files that share the `<task>_RTSTRUCT.dcm.` prefix: orientation evidence, lesion tables, provenance records and spatial maps. |
 | `license`, `code_license`, `weights_license`, `noncommercial`, `licensed`, `limitations`, `reference`, `description` | The catalog's descriptive text for the model, copied when present. |
-| `execution_backend` | Desktop app only: `local` if the model ran on the user's computer, `colab` if it ran on Google Colab. |
+| `execution_backend` | Desktop app only: `local` if the model ran on the user's computer, `server` if it ran on the user's compute server, `colab` if it ran on Google Colab. |
 | `finished` | `false` for a model that a cancelled job did not finish. Its `outcome` is `no_rtstruct`, which then says nothing about the images. Absent otherwise. |
 | `requested` | `false` for an RTSTRUCT whose task was not in the job's model list. Absent otherwise. |
 
