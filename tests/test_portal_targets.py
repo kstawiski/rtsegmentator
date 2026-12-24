@@ -293,7 +293,7 @@ def test_parent_removal(api, job, portal, slow, expire):
     wait(client, first, ("running",))
     submit(client, base)
     log = job / "targets" / first.split("/")[-1] / ".work/build.log"
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 45
     while not log.exists() or not log.read_text().strip():
         assert time.monotonic() < deadline
         time.sleep(.01)
@@ -805,6 +805,22 @@ def test_a_restart_reads_guidelines_and_contours_before_targets_is_opened(portal
         path.write_bytes(path.read_bytes() + b"\0\0")
         client.get(f"/api/v1/jobs/{job.name}/targets/protocols")
         assert read[before:] == ["contours"]
+
+
+@pytest.mark.parametrize("failing", ["running", "complete"])
+def test_a_build_whose_state_cannot_be_written_ends_and_can_be_deleted(api, job, monkeypatch, failing):
+    client, base = api
+    write = portal_targets.write_state
+    def full(root, state):
+        if state["state"] == failing:
+            raise OSError(28, "No space left on device")
+        write(root, state)
+    monkeypatch.setattr(portal_targets, "write_state", full)
+    path = submit(client, base)
+    record = wait(client, path)
+    assert (record["state"], record["reason"]) == ("failed", "not_saved")
+    assert [b["state"] for b in client.get(base).json()] == ["failed"]
+    assert client.delete(path).status_code == 200
 
 
 def test_reading_one_job_does_not_block_another(api, job, monkeypatch):

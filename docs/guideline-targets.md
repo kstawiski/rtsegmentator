@@ -243,6 +243,7 @@ The CPU queue is independent of segmentation. A `queued` build has a one-based
 position among waiting builds across all jobs. A `running` build checks inputs, constructs
 structures and packages results. A `failed` build reports a reason and short
 detail. Restart marks unfinished builds as failed with reason `interrupted`.
+A build whose state could not be written, for example on a full data drive, is reported as failed with reason `not_saved`.
 
 A `complete` build can contain partial structures or no structures. When the
 planner produces no specification, the build completes immediately with an

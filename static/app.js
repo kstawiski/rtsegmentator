@@ -733,6 +733,7 @@ const GuidelineTargets = (() => {
     unsupported_transfer_syntax:'Unsupported transfer syntax. Use Implicit VR Little Endian or Explicit VR Little Endian.',
     empty_roi:'No voxel of this ROI lies in the image.',
     timeout:'The build timed out.', interrupted:'The portal restarted during the build.',
+    not_saved:'The portal could not save the build. Check the free space of its data drive, then build again.',
     input_failed:'An input could not be read.', no_series:'No retained series is available.',
     multiple_series:'More than one series is present.',
     ineligible:'The job is no longer available.', builder_failed:'Construction or export failed.',

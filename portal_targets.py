@@ -208,6 +208,13 @@ class TargetService:
             raise HTTPException(409, "Targets require a completed segmentation job")
         return job, meta
 
+    def state(self, root):
+        """A build that waits or runs on disk but not here has lost its last state, for example on a full disk."""
+        state = read_state(root)
+        if state["state"] in ACTIVE and root not in self.pending and root not in self.running:
+            state.update(state="failed", reason="not_saved", detail="The state of the build could not be saved")
+        return state
+
     def entries(self, job):
         targets = job / "targets"
         entries = []
@@ -224,7 +231,7 @@ class TargetService:
                 return []
             for root in roots:
                 try:
-                    entries.append((root, read_state(root)))
+                    entries.append((root, self.state(root)))
                 except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                     logging.warning("Skipping invalid target build")
         return sorted(entries, key=lambda pair: (pair[1]["created"], pair[0].name), reverse=True)
@@ -238,7 +245,7 @@ class TargetService:
         if re.fullmatch("[a-f0-9]{32}", bid):
             root = job / "targets" / bid
             try:
-                return root, read_state(root), meta
+                return root, self.state(root), meta
             except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                 logging.warning("Skipping invalid target build")
         raise HTTPException(404, "Build not found")
@@ -260,7 +267,7 @@ class TargetService:
                     if not path.is_symlink():
                         shutil.rmtree(path, ignore_errors=True)
                 for root, state in self.entries(job):
-                    if state["state"] in ACTIVE:
+                    if read_state(root)["state"] in ACTIVE:
                         shutil.rmtree(root / ".work", ignore_errors=True)
                         try:
                             fail(root, state, "interrupted", "Portal restarted during build")
