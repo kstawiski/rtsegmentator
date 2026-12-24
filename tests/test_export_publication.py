@@ -18,6 +18,7 @@ import numpy as np
 import pydicom
 import pytest
 
+from platform_support import KILL
 from rtstruct_geometry import dicom_grid
 
 ROOT = Path(__file__).parents[1]
@@ -88,7 +89,7 @@ def test_empty_finalizer_excludes_the_structure_set_and_keeps_the_runs_own_resul
 
 
 @pytest.mark.parametrize('writer', ['convert_validate_rtstruct', 'convert_masks_validate_rtstruct'])
-@pytest.mark.parametrize('sig', [signal.SIGTERM, signal.SIGKILL])
+@pytest.mark.parametrize('sig', [signal.SIGTERM, KILL])
 def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_path, writer, sig):
     job = job_at(portal, synthetic_ct, ['total'])
     image = tmp_path / 'input.nii.gz'
@@ -100,9 +101,9 @@ def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_pat
     extra = ['--masks-json', str(mapping)] if 'masks' in writer else ['--prediction', str(image), '--labels', str(mapping)]
     output = job / 'output/total_RTSTRUCT.dcm'; marker = job / 'saved.txt'
     # Pause at the real saved-file validation boundary, before any validation or publication.
-    code = ('import importlib, pathlib, signal, sys; m=importlib.import_module(sys.argv.pop(1)); '
+    code = ('import importlib, pathlib, sys, time; m=importlib.import_module(sys.argv.pop(1)); '
             'marker=pathlib.Path(sys.argv.pop(1)); '
-            'm.read_rtstruct=lambda p: (marker.write_text(str(p)), signal.pause())[1]; m.main()')
+            'm.read_rtstruct=lambda p: (marker.write_text(str(p)), time.sleep(300))[1]; m.main()')
     proc = subprocess.Popen([sys.executable, '-B', '-c', code, writer, str(marker),
         '--model-input', str(image), '--dicom', str(synthetic_ct), '--output', str(output), *extra],
         cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -115,8 +116,8 @@ def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_pat
         assert partial.is_file() and partial.stat().st_size > 0
         assert partial.parent.parent == job
         assert partial.stat().st_dev == output.parent.stat().st_dev
-        os.killpg(proc.pid, sig); proc.wait(timeout=10)
-        assert proc.returncode == -sig and not output.exists()
+        os.kill(proc.pid, sig); proc.wait(timeout=10)
+        assert proc.returncode == (sig if os.name == 'nt' else -sig) and not output.exists()
         # Deliberately keep the SIGKILL orphan during real archive and finalizer checks.
         assert not any('.rtstruct-partial-' in name for name in portal.worker_archive_members(job, [REPORT]))
         portal.finalize_results(job, empty=['total'])
@@ -129,7 +130,7 @@ def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_pat
         assert summary['segmentation_summary'] == []
     finally:
         if proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGKILL); proc.wait()
+            proc.kill(); proc.wait()
         for directory in job.glob('.rtstruct-partial-*'):
             shutil.rmtree(directory)
 

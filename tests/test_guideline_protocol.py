@@ -1,5 +1,6 @@
 """Invented shapes only. No clinical rules or patient data."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -1078,7 +1079,8 @@ def test_real_atlas_correction(tmp_path):
             p = dict(protocol(), additional_sources=[atlas["id"]])
         spec, plan = resolve(p, case(), SOURCES + sources, states() + currency)
         plan_targets.write_plan(tmp_path, spec, plan)
-        assert {path.stat().st_mode & 0o777 for path in tmp_path.iterdir()} <= {0o600}
+        if os.name != "nt":  # Windows has no file modes.
+            assert {path.stat().st_mode & 0o777 for path in tmp_path.iterdir()} <= {0o600}
         saved = read_json(tmp_path / "target_plan.json")
         schema("target-plan", saved)
         cited = saved[role] if role == "source" else saved[role][0]

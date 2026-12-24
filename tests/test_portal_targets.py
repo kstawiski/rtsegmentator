@@ -250,12 +250,15 @@ def test_privacy_and_quotes(api, portal, job, caplog):
     assert set(ref) == {"source_id", "rule_id", "locator", "place"}
 
 
+# A builder that starts another process, which keeps the log open.
+CHILD = ("import subprocess, sys\nchild = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+         "print(child.pid, flush=True)\n")
+
+
 @pytest.fixture
-def slow(portal, tmp_path):
-    script = tmp_path / "slow"
-    script.write_text("#!/bin/sh\nsleep 120 &\necho $!\nwait\n")
-    script.chmod(0o700)
-    portal.targets.python = str(script)
+def slow(portal, tmp_path, monkeypatch):
+    monkeypatch.setattr(portal_targets, "BUILDER", tmp_path / "builder.py")
+    portal_targets.BUILDER.write_text(CHILD + "child.wait()\n")
     return portal.targets
 
 

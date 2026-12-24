@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -289,6 +290,7 @@ def test_manager_fixture_builder_and_comparison(synthetic_ct, tmp_path):
     assert rows[1]['dice'] is None and rows[1]['status'] == 'both_empty'
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='SAM-Med2D runs in its own Linux environment')
 def test_prompt_dispatch_preserves_clicked_source_voxel(synthetic_ct, tmp_path, monkeypatch):
     import os
     import runpy
