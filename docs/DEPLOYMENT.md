@@ -4,7 +4,7 @@ The supported examples are a single GPU container and a portal connected to an S
 
 ## Single host with local GPU
 
-Use `compose.yaml`. Supply a compatible NVIDIA driver/container runtime, a model bundle and isolated runtime environments. Mount models at `/models`, runtimes at `/runtimes`, persistent jobs at `/data`, and writable temporary files at `/scratch`. Model and runtime mounts are read-only. Preserve bundle symlinks and interpreter dependencies when transferring runtimes; copying a virtual environment alone may not make it relocatable.
+Use `compose.yaml`. Supply a compatible NVIDIA driver/container runtime, a model bundle and isolated runtime environments. Mount models at `/models`, runtimes at `/runtimes`, persistent jobs at `/data`, and writable temporary files at `/scratch`. Model and runtime mounts are read-only. Preserve bundle symlinks and interpreter dependencies when transferring runtimes; copying a virtual environment alone may not make it relocatable. The command `rtseg-models` downloads the model files from their publishers, see [Model downloads](model-downloads.md).
 
 ```bash
 cp .env.example .env
