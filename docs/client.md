@@ -11,7 +11,7 @@ export RTSEG_URL=https://rtseg.example.org
 
 python rtseg_client.py health
 python rtseg_client.py models --enabled
-python rtseg_client.py submit ./patient01 --model total --model lung_nodules \
+python rtseg_client.py submit ./patient01 --model total_v3 --model lung_nodules \
     --modality CT --out ./results
 python rtseg_client.py status JOB_ID
 python rtseg_client.py cancel JOB_ID
@@ -61,7 +61,7 @@ client = rc.RTsegClient("https://rtseg.example.org", headers={"Authorization": "
 session = client.upload_files(rc.collect_files([Path("patient01")]))
 upload = client.assess(session)
 series = rc.select_series(upload["series"], modalities=["CT"])
-batch = client.submit(upload["upload_id"], [s["key"] for s in series], ["total"])
+batch = client.submit(upload["upload_id"], [s["key"] for s in series], ["total_v3"])
 for job in batch["jobs"]:
     client.wait(job["id"], poll=10)
     package = client.download(job["id"], Path("results") / f"{job['id']}.zip")

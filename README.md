@@ -68,7 +68,7 @@ Model weights, runtimes, licenses and patient images are excluded from the sourc
 
 ```bash
 python rtseg_client.py --url http://localhost:8080 models --enabled
-python rtseg_client.py --url http://localhost:8080 submit ./CT_SERIES --model total --out ./results
+python rtseg_client.py --url http://localhost:8080 submit ./CT_SERIES --model total_v3 --out ./results
 python rtseg_client.py verify ./results/JOB_ID.zip
 ```
 

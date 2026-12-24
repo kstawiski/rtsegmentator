@@ -73,7 +73,7 @@ Submit a series from the command line once the portal is running:
 
 ```bash
 python rtseg_client.py --url http://localhost:8080 submit ./CT_SERIES \
-    --model total --out ./results
+    --model total_v3 --out ./results
 ```
 
 ## Scope and limits
