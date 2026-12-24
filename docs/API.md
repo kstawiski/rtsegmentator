@@ -21,7 +21,7 @@ curl -fLo rtstruct.zip http://localhost:8080/api/v1/jobs/JOB_ID/result
 curl -fsS http://localhost:8080/api/v1/jobs/JOB_ID/manifest
 ```
 
-Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned alone by the `manifest` route: the source series, each model's outcome and exact ROI names, the catalog's licence and limitation text where recorded, and the size and SHA-256 of every packaged file. See [result manifest](result-manifest.md). The route returns HTTP `409` until the job completes and `404` for packages without a manifest, such as the prostate SBRT crop tool. [`rtseg_client.py`](client.md) wraps these routes and verifies packages.
+Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned alone by the `manifest` route: the source series, each model's outcome and exact ROI names, the catalog's licence and limitation text where recorded, and the size and SHA-256 of every packaged file. See [result manifest](result-manifest.md). The route returns HTTP `409` until the job has results and `404` for packages without a manifest, such as the prostate SBRT crop tool. [`rtseg_client.py`](client.md) wraps these routes and verifies packages.
 
 Other routes:
 
@@ -106,11 +106,11 @@ Geometry and prompt contract:
 
 Missing, expired or already deleted data return 404, including completed jobs from before input retention was introduced. Unsupported/malformed geometry, multiframe images, colour images, decoding failures and invalid windows return 422. Compressed transfer syntaxes require an appropriate installed pydicom decoder. The selected series must have consistent dimensions, in-plane spacing, orientation and Frame of Reference, with distinct slice planes and SOP Instance UIDs. No resampling is performed. The separate prostate crop tool still has its own output package and input cleanup; it does not retain a selected viewer series.
 
-Deletion returns 409 for queued, transferring, processing, retrieving or unknown/nonterminal states. SSH jobs, routed SSH tasks and worker-orchestrated Colab jobs use the existing remote cleanup helper before local removal. Remote failure returns 502 and keeps local data for a deletion retry. Delete and retry requests share a process-local lock; this does not add distributed job coordination. Retention still uses the existing cleanup schedule. Deletion cannot cancel a running job.
+Deletion returns 409 for queued, transferring, processing, retrieving or unknown/nonterminal states. SSH jobs, routed SSH tasks and worker-orchestrated Colab jobs use the existing remote cleanup helper before local removal. Remote failure returns 502 and keeps local data for a deletion retry. Delete and retry requests share a process-local lock; this does not add distributed job coordination. Retention still uses the existing cleanup schedule. Deletion cannot stop a running job; [cancel](#cancel-and-retry) it first.
 
 Series headers and mapped overlays use bounded in-process caches. File paths, modification times, sizes and inode changes invalidate cached entries; RTSTRUCT parsing is reused across metadata and contour requests. PNG requests decode one slice. Cache eviction, deletion and application restart can require rebuilding an index.
 
-HTTP `202` means accepted. HTTP `409` from the result endpoint means the job is not complete. Validation failures use `400`/`422`.
+HTTP `202` means accepted. HTTP `409` from the result endpoint means the job has no results yet. Validation failures use `400`/`422`.
 
 ## Security
 
@@ -133,7 +133,20 @@ For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sb
 
 Segmentation jobs can request `postprocess=prostate_sbrt_crop` only with local `total` inference. This retains the full RTSTRUCT and adds a crop package or an explicit no-selected-ROI note.
 
-`POST /api/v1/jobs/{id}/retry` retries a failed job using retained input. Retention and cleanup can remove those inputs. There is no public cancellation endpoint.
+## Cancel and retry
+
+`POST /api/v1/jobs/{id}/cancel` stops a queued or running segmentation job. It takes no body and returns HTTP `202` with `{"id": "JOB_ID", "status": "cancelled"}`, or `"status": "cancelling"` while a running model still stops. Poll the job until `status` is `cancelled`. Cancelling a cancelled job again changes nothing.
+
+HTTP `409` with a reason in `detail` means that the job cannot be cancelled:
+
+- it has already ended
+- its images are still being prepared (`staging`), so try again in a few seconds
+- it is a prostate SBRT crop, which ends on its own
+- it is running under `WORKER_MODE=colab` or `auto`, where only queued jobs can be cancelled
+
+`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
+
+`POST /api/v1/jobs/{id}/retry` queues a failed or cancelled job again with its retained input. Retention and cleanup can remove those inputs. A server runs every model again, except that a job with the CT report model keeps its finished contours. The desktop app keeps every model that finished.
 
 ## MRI sequence roles
 
@@ -227,7 +240,7 @@ Select `nv_reason_ct_report` alone or with segmentation tasks. It runs last and 
 - `GET /api/v1/jobs/{jid}/report/html` and `GET /jobs/{jid}/report` return self-contained HTML.
 - The existing result route returns a ZIP with `report/nv_reason_ct_report.{json,md,html}` and any RTSTRUCTs. Report-only jobs have no RTSTRUCT.
 
-Job metadata includes `report_status` (`pending`, `running`, `generated`, `not_generated`, `failed`) and `report_reason`. Expected input/resource refusals produce a downloadable `not_generated` report. Worker crashes fail the job but retain completed contours for retry. Failed SSH retrieval retains the remote copy. Report routes return HTTP 409 until the job completes.
+Job metadata includes `report_status` (`pending`, `running`, `generated`, `not_generated`, `failed`, `cancelled`) and `report_reason`. Expected input/resource refusals produce a downloadable `not_generated` report. Worker crashes fail the job but retain completed contours for retry. Failed SSH retrieval retains the remote copy. Report routes return HTTP 409 until the job completes.
 
 Inspection adds `cbct` and `cbct_reason` to each series. Single-series MR, PET and detected CBCT submissions with a report model are rejected with HTTP 400 through direct/legacy assessed routes. Batch submission applies the report only to non-CBCT CT series and rejects models applying to no selected series. Resumable direct-job submissions are accepted asynchronously; incompatible inputs then fail during staging before inference. HU and coverage refusals are recorded in the report.
 
@@ -367,12 +380,58 @@ slice count, when present).
 | `stall_events` | Event array with `task`, human-readable `stage`, Unix `time` and `action` (`retry`, `failed`, `orphan_recovery`). |
 | `task_pid`, `task_pid_started` | Internal local runner/SSH-client process identity for liveness checks; cleared after the attempt. |
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
+| `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
+| `partial_results` | True when a cancelled job has downloadable results. |
+| `execution_backend` | Where the current model runs. In the desktop app `local` or `colab`. |
+| `task_backends` | Desktop app only. Object that gives `local` or `colab` for each finished task. |
+| `empty_models` | Desktop app only. Finished tasks that found no structures. |
+| `compute_note` | Desktop app only. Why the job moved from this computer to Google Colab, or an empty string. |
 
 `detail` remains available and names the actual task, stage and structure count when known. `updated` records metadata writes, including monitor polls; use the activity fields for liveness. Older jobs can lack these fields.
 
 `GET /api/v1/jobs/{id}/log?task=total&lines=40` returns `{"task":"total","lines":["..."]}`. Omitting `task` selects `current_task`. Only a task in the job's `models` list is accepted. Invalid job/task identifiers, unknown jobs/tasks and symlinked task logs return 404. A task without a log returns an empty `lines` array. `lines` is clamped to 1–200 and the file read is capped at 256 KiB; the response can contain fewer lines. ANSI escape sequences are removed and carriage-return progress updates collapse to their latest rendition. The endpoint reads the log only and accepts no file paths.
 
 `RTSEG_STALL_SECONDS` (default 1200) and `RTSEG_STALL_RETRIES` (default 1) configure automatic task recovery. A monitor publishes a warning for one polling interval before stopping a stalled task. A silent local task with increasing process-tree CPU time remains active. SSH monitoring currently relies on log growth. See [Operations](OPERATIONS.md#task-progress-and-stall-recovery) for retry and orphan-watchdog behavior.
+
+## Desktop app
+
+The desktop app runs the same portal with `WORKER_MODE=desktop`. Each job runs on this computer or in the user's own Google Colab account. The page `/#compute` and the routes below exist only in this mode. They answer requests from the app's own pages and from programs on the computer. A request that a browser sends from another site gets HTTP `403`.
+
+| Route | Result |
+| --- | --- |
+| `GET /api/v1/compute` | The state described below. |
+| `PUT /api/v1/compute` | Changes `backend` (`auto`, `local` or `colab`), `gpu` (`T4`, `L4` or `A100`) or both. |
+| `POST /api/v1/compute/runtime` | Starts the setup or update of the local models. The optional field `device` is `gpu`, `mps` or `cpu`. |
+| `POST /api/v1/compute/runtime/cancel` | Stops the setup. |
+| `DELETE /api/v1/compute/runtime` | Removes the local models. |
+| `POST /api/v1/compute/colab/consent` | `{"accepted": true, "version": 1}` accepts the conditions with this version. `{"accepted": false}` withdraws the consent and stops a job that is running on Google Colab. |
+| `POST /api/v1/compute/colab/sign-in` | Returns `{"url": "..."}`, the page of Google that shows a sign-in code. |
+| `POST /api/v1/compute/colab/sign-in/complete` | `{"code": "..."}` finishes the sign-in. |
+| `POST /api/v1/compute/colab/sign-out` | Disconnects the Google account. |
+| `GET /api/v1/compute/colab/usage` | Asks Google for the compute units. Returns `{"usage": {"balance": 87.4}}`, possibly with more fields, or `{"usage": null}`. |
+
+Every changing route except `sign-in` returns the new state. HTTP `409` means that a job is using this place or that a setup is already running. An error of Google Colab returns HTTP `400`, or `502` if Google could not be reached.
+
+The state has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `hardware` | Graphics card, memory, free disk space, and `capable` with a `reason`. |
+| `runtime` | Local models. `state` is `absent`, `installing`, `ready`, `failed` or `outdated`, with `detail`, `progress` in percent, `size_bytes` and `error`. |
+| `account` | Google account: `connected`, `email` and `detail`. No route returns a token. |
+| `settings`, `gpus` | The chosen `backend` and `gpu`, and the GPU types to choose from. |
+| `consent` | `version` and `points` of the conditions, `accepted` and `accepted_at`. |
+| `effective` | `backend` is where the next job runs (`local`, `colab` or null), and `text` says so in words. |
+| `active` | The job that is using each place now. |
+
+With `auto`, a job runs on this computer if the local models are ready and the hardware is sufficient, and otherwise on Google Colab if the account is connected and the conditions are accepted. The app decides when the job starts. If a model runs out of memory on this computer, the app moves it and the models after it to Google Colab, and `compute_note` says so. With `local` no job is ever sent to Google.
+
+The app checks the choice at submission too. If no place can run the models, the job and retry routes return HTTP `409` with `{"detail": "...", "code": "compute", "link": "/#compute"}` and keep the upload.
+
+Before images go to Google Colab, the app removes the DICOM attributes that identify the patient. It puts them back into the RTSTRUCT on this computer. All models of a job share one Colab session. When the app closes during a job, it stops the model and ends the session. The job continues with the missing models at the next start.
+
+Health has `worker_mode: "desktop"`, `worker` with the text of the page header, and status `degraded` while no job can run. In the model catalog, `status_note` explains a disabled model in words. The added `status` values are `license_key_required`, `google_colab_required`, `local_models_required` and `server_installation_required`.
+
 ## Viewer loading and contour batches
 
 Job viewer metadata returns series geometry without waiting for the overlay index.

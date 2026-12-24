@@ -3,7 +3,7 @@
 Every segmentation result ZIP contains `rtsegmentator_manifest.json` at its root.
 Software that consumes RTsegmentator output should read this file instead of
 inferring meaning from file names. `GET /api/v1/jobs/{id}/manifest` returns the same
-document for a completed job.
+document for a completed job, and for a cancelled job with finished models.
 
 The structure is published as a JSON Schema in
 [`schemas/result-manifest-1.0.schema.json`](https://github.com/kstawiski/rtsegmentator/blob/main/schemas/result-manifest-1.0.schema.json)
@@ -23,7 +23,7 @@ requires version 2.
 | `input_roles` | For multi-sequence MRI jobs: the series used for each role and how it was selected. |
 | `models` | One entry per requested model (below). |
 | `files` | Every other member of the ZIP with its `size` in bytes and `sha256`. |
-| `notes` | Conversion and post-processing notes, for example labels a model predicts but the exporter omits. |
+| `notes` | Conversion and post-processing notes, for example labels a model predicts but the exporter omits. A cancelled job names the models that did not finish. |
 
 Each `models` entry contains:
 
@@ -35,6 +35,8 @@ Each `models` entry contains:
 | `structure_kind`, `catalog_structures` | The task's label contract from `catalog/structures.json`. For a *fixed* task, a catalog label missing from `roi_names` was not written: the model did not find it, or the exporter omitted it, in which case `notes` names it. |
 | `sidecars` | Files that share the `<task>_RTSTRUCT.dcm.` prefix: orientation evidence, lesion tables, provenance records and spatial maps. |
 | `license`, `code_license`, `weights_license`, `noncommercial`, `licensed`, `limitations`, `reference`, `description` | The catalog's descriptive text for the model, copied when present. |
+| `execution_backend` | Desktop app only: `local` if the model ran on the user's computer, `colab` if it ran on Google Colab. |
+| `finished` | `false` for a model that a cancelled job did not finish. Its `outcome` is `no_rtstruct`, which then says nothing about the images. Absent otherwise. |
 | `requested` | `false` for an RTSTRUCT whose task was not in the job's model list. Absent otherwise. |
 
 ## Example

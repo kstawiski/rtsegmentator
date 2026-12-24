@@ -14,6 +14,7 @@ python rtseg_client.py models --enabled
 python rtseg_client.py submit ./patient01 --model total --model lung_nodules \
     --modality CT --out ./results
 python rtseg_client.py status JOB_ID
+python rtseg_client.py cancel JOB_ID
 python rtseg_client.py download JOB_ID --out ./results --extract
 python rtseg_client.py verify ./results/JOB_ID.zip
 ```
@@ -67,4 +68,5 @@ for job in batch["jobs"]:
 ```
 
 Transient failures (HTTP 429, 502, 503, 504 and connection errors) are retried with
-exponential back-off. A failed job raises `JobFailed` with the portal's error text.
+exponential back-off. A failed or cancelled job raises `JobFailed`; its `payload` is
+the job record. `client.cancel(job_id)` stops a queued or running job.
