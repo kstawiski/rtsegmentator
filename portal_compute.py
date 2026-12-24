@@ -219,11 +219,12 @@ class ComputeService:
             gpu = self.settings()["gpu"]
             text = f"The next job runs on Google Colab with {'a' if gpu == 'T4' else 'an'} {gpu} GPU."
             return "colab", text + (f" {local}" if local else "")
+        connect = "accept the conditions" if self.account.status()["connected"] and not self.consented() else "connect Google Colab"
         advice = {"local": "Finish the setup or choose Google Colab", "colab": "Finish the setup or choose this computer",
-                  "auto": "Set up the local models or connect Google Colab"}[setting]
+                  "auto": f"Set up the local models or {connect}"}[setting]
         if setting == "auto" and not self.runtime.hardware()["capable"]:
-            advice = "Connect Google Colab" + (" or choose this computer to try it anyway"
-                                               if self.runtime.status()["state"] == "ready" else "")
+            advice = connect[0].upper() + connect[1:] + (" or choose this computer to try it anyway"
+                                                         if self.runtime.status()["state"] == "ready" else "")
         raise NoBackend(" ".join([*dict.fromkeys(filter(None, (local, colab))), f"{advice}{where}."]))
 
     def require(self, tasks):

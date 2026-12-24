@@ -639,6 +639,18 @@ def test_the_local_models_are_not_removed_under_a_running_job(desktop, client, s
     assert client.delete("/api/v1/compute/runtime").status_code == 200
 
 
+def test_a_connected_account_without_consent_needs_only_the_conditions(desktop):
+    runtime = desktop.compute.runtime
+    connect(desktop)
+    desktop.compute.save(colab_consent=None)
+    runtime.state = "absent"
+    assert desktop.compute.effective()["text"].endswith("Set up the local models or accept the conditions.")
+    runtime.capable, runtime.reason = False, "No graphics card."
+    assert desktop.compute.effective()["text"].endswith("for Google Colab. Accept the conditions.")
+    desktop.compute.account.connected = False
+    assert desktop.compute.effective()["text"].endswith("is not connected. Connect Google Colab.")
+
+
 def test_damaged_settings_fall_back_to_the_defaults(desktop):
     desktop.compute.path.parent.mkdir(parents=True, exist_ok=True)
     for text in ("{", "[]", '{"backend":"moon","gpu":7}'):
