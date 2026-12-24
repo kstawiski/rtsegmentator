@@ -59,6 +59,7 @@ nav:
   - Using the portal:
     - Operations and safety: OPERATIONS.md
     - Local models in the desktop app: local-inference.md
+    - Google Colab in the desktop app: colab.md
     - Automation API: API.md
     - Python client: client.md
     - MCP server: mcp-server.md
