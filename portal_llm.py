@@ -188,7 +188,7 @@ class LLMService:
                     patient_data_approved=s["patient_data_approved"], api_key_set=bool(key),
                     api_key_hint=("…" + key[-4:]) if len(key) >= 12 else ("set" if key else None),
                     updated=s.get("updated"), source="portal" if self.settings_path.is_file() else
-                    ("environment" if Client.configured() else None))
+                    ("environment" if self.environment()[0] else None))
 
     def key_for(self, base, typed):
         """The typed key, or the saved one if it was saved for this address."""
@@ -199,6 +199,13 @@ class LLMService:
         saved = self.settings()
         return (saved.get("api_key") or "") if origin(base) == origin(saved["base_url"]) else ""
 
+    def environment(self, synthetic=False):
+        """The client that the server environment describes, or the reason why it cannot be used."""
+        try:
+            return Client.configured(self.transport, synthetic=synthetic), None
+        except ValueError as exc:
+            return None, f"The portal cannot use the RTSEG_LLM settings of the server environment. {exc}"
+
     def client(self, synthetic):
         """The configured client, from the portal settings or else the environment."""
         if self.settings_path.is_file():
@@ -208,8 +215,7 @@ class LLMService:
             return Client(s["base_url"].rstrip("/"), s["model"], s.get("api_key") or "", s["timeout_seconds"],
                           s["max_input_chars"], self.transport, synthetic, s["max_output_tokens"],
                           approved=s["patient_data_approved"] is True)
-        configured = Client.configured(self.transport, synthetic=synthetic)
-        return configured
+        return self.environment(synthetic)[0]
 
     def approved(self):
         if self.settings_path.is_file():
@@ -301,7 +307,8 @@ class LLMService:
         @r.get("/admin/llm")
         def get_settings(request: Request):
             self.require_admin(request)
-            return dict(self.public(), warnings=self.protect())
+            unusable = None if self.settings_path.is_file() else self.environment()[1]
+            return dict(self.public(), warnings=self.protect() + ([unusable] if unusable else []))
 
         @r.put("/admin/llm")
         def put_settings(body: Settings, request: Request):

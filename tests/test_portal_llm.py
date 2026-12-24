@@ -273,6 +273,24 @@ def test_environment_fallback(service, monkeypatch):
                              json=dict(text=NOTE)).status_code == 200
 
 
+@pytest.mark.parametrize("change, reason", [
+    (dict(BASE_URL="http://model.example.test/v1"), "Plain HTTP requires a loopback address or explicit permission."),
+    (dict(TIMEOUT_SECONDS="soon"), "Timeout and input limit must be positive integers")])
+def test_unusable_environment_is_reported_and_can_be_replaced(service, tmp_path, monkeypatch, change, reason):
+    for key, value in {"BASE_URL": SETTINGS["base_url"], "MODEL": "m", **change}.items():
+        monkeypatch.setenv("RTSEG_LLM_" + key, value)
+    set_password(tmp_path, monkeypatch)
+    sign_in(service)
+    http = service.http
+    assert http.get("/api/v1/llm/status").json()["configured"] is False
+    body = http.get("/api/v1/admin/llm").json()
+    assert body["source"] is None
+    assert body["warnings"] == [f"The portal cannot use the RTSEG_LLM settings of the server environment. {reason}"]
+    saved = http.put("/api/v1/admin/llm", json=SETTINGS)
+    assert saved.status_code == 200 and not saved.json()["warnings"]
+    assert http.get("/api/v1/llm/status").json()["configured"] is True
+
+
 def test_portal_mounts_the_routes(portal):
     http = TestClient(portal.app)
     assert http.get("/api/v1/admin/session").json() == dict(password_set=False, signed_in=False)
