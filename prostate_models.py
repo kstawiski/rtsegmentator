@@ -16,7 +16,7 @@ import tempfile
 import threading
 import time
 
-from platform_support import lock_file, unlock_file
+from platform_support import WINDOWS, lock_file, unlock_file
 from held_mri import TASKS as HELD_MRI_TASKS, COMMITS as HELD_MRI_COMMITS
 
 CHANNEL_ROLES = ('t2w', 'adc', 'hbv')
@@ -122,6 +122,8 @@ def _valid_cache_stat(st, *, directory: bool) -> bool:
 
 def _validated_cache_directory(cache_dir: Path, protected_roots, *, create: bool = False,
                                base_dir: Path | None = None) -> Path | None:
+    if WINDOWS:  # It has no owner and mode to check, so the preflight there runs without a cache.
+        return None
     cache_dir = Path(cache_dir)
     base_dir = Path(base_dir) if base_dir is not None else cache_dir
     if not cache_dir.is_absolute() or not base_dir.is_absolute():

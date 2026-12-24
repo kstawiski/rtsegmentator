@@ -353,7 +353,7 @@ def test_preflight_runtime_fallback_and_marker(tmp_path, monkeypatch):
     fallback = tmp_path / 'runtime-envs/nv-reason-ct/bin/python'; fallback.parent.mkdir(parents=True); fallback.touch()
     assert m.nv_reason_python() == fallback
     monkeypatch.setenv('RTSEG_NV_REASON_CT_PYTHON', '/explicit/python')
-    assert str(m.nv_reason_python()) == '/explicit/python'
+    assert m.nv_reason_python() == Path('/explicit/python')
     marker = tmp_path / 'validation/nv_reason_ct_report.json'; marker.parent.mkdir()
     marker.write_text('{}'); assert not m.report_acceptance_ready()
     marker.write_text(json.dumps({'status': 'passed', 'revision': REVISION, 'checks': ['chest','abdomen','pelvis','cbct'], 'coverage_mode':'fast'}))

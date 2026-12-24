@@ -2,7 +2,9 @@
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import zipfile
@@ -154,6 +156,7 @@ def test_an_edit_after_the_split_does_not_inherit_the_record(data, run, monkeypa
     assert plan(data)[1]["evidence_verification"]["status"] == "stale"
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
 def test_quotation_files_are_readable_by_their_owner_only(data, run):
     path = protocol_path(data)
     private, ordinary = data / "quotes" / path.name, data / "ordinary"
@@ -234,9 +237,9 @@ def test_damaged_quotation_file_is_named(data, run, capsys, damage, message):
     error = capsys.readouterr().err
     assert str(path) in error and message in error
     path.write_text("[]")
-    with pytest.raises(QuotationError, match=str(path)):
+    with pytest.raises(QuotationError, match=re.escape(str(path))):
         read_protocol(protocol_path(data))
-    with pytest.raises(target_planning.RegistryError, match=str(path)):
+    with pytest.raises(target_planning.RegistryError, match=re.escape(str(path))):
         target_planning.protocols(data)
 
 

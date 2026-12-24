@@ -285,7 +285,7 @@ environment that has them.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `TARGET_PYTHON` | `LOCAL_PYTHON` or the portal interpreter | Python executable for the builder and converter |
+| `TARGET_PYTHON` | `PORTAL_PYTHON`, else `LOCAL_PYTHON` or the portal interpreter | Python executable for the builder and converter |
 | `TARGET_MAX_RTSTRUCT_BYTES` | 52428800 | Maximum supplied RTSTRUCT size in bytes during upload |
 | `TARGET_MAX_FACTS_BYTES` | 262144 | Maximum JSON facts body or multipart facts part in bytes. Larger requests return 413. |
 | `TARGET_MAX_LOG_BYTES` | 1048576 | Keep the beginning and end of longer logs with a marker between them. |

@@ -16,17 +16,19 @@ import pytest
 
 import platform_support as support
 from platform_support import WINDOWS
+from system_helpers import is_private
 
 ROOT = Path(__file__).parents[1]
 # A user's folder can hold spaces and letters outside the Windows code page.
 FOLDER = "Zażółć gęślą jaźń"
 
 MODEL = '''
-import os, subprocess, sys, time
+import os, subprocess, sys, tempfile, time
 from pathlib import Path
 options = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 folder = Path(os.environ["STUB_FOLDER"])
 (folder / "arguments.txt").write_text(" ".join(sys.argv[1:]), encoding="utf-8")
+(folder / "scratch.txt").write_text(tempfile.gettempdir(), encoding="utf-8")
 if os.environ.get("STUB_HANG"):
     # As nnU-Net does, start a worker that does not end by itself.
     worker = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
@@ -132,6 +134,7 @@ def test_metadata_stays_readable_while_it_is_saved(portal, tmp_path):
         try:
             while not stop.is_set():
                 reads.append(portal.metadata(job)["count"])
+                time.sleep(.001)
         except Exception as exc:
             errors.append(exc)
     readers = [threading.Thread(target=read) for _ in range(4)]
@@ -172,14 +175,7 @@ def test_private_files_exclude_other_accounts(tmp_path):
     (folder / "key").write_text("secret")
     support.make_private(folder / "key")
     assert (folder / "key").read_text() == "secret"
-    for path, mode in ((folder, 0o700), (folder / "key", 0o600)):
-        if WINDOWS:
-            listed = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True).stdout
-            entries = [line for line in listed.splitlines() if ":(" in line]
-            assert len(entries) == 3, listed  # Owner, system and administrators; nothing inherited.
-            assert "(I)" not in listed
-        else:
-            assert path.stat().st_mode & 0o777 == mode
+    assert is_private(folder) and is_private(folder / "key")
 
 
 @pytest.mark.parametrize("name, stored", [
@@ -202,6 +198,17 @@ def test_zip_members_with_forbidden_names_keep_every_image(portal, synthetic_ct,
     portal.safe_extract(archive, received)
     series, = portal.inspect_upload(received)["series"]
     assert series["slices"] == 12
+
+
+def test_looking_at_the_input_folder_does_not_invalidate_the_job(portal, synthetic_ct, tmp_path):
+    job = tmp_path / "synthetic-job"
+    job.mkdir()
+    synthetic_ct.rename(job / "input")
+    data = dict(id=job.name, input_manifest=portal.job_input_manifest(job))
+    (job / "input/.DS_Store").write_text("Finder")
+    assert portal.input_manifest_complete(job, data)
+    (job / "input/other.dcm").write_text("changed")
+    assert not portal.input_manifest_complete(job, data)
 
 
 def test_job_ids_keep_their_order_while_the_clock_stands_still(portal, monkeypatch):
@@ -232,6 +239,17 @@ def test_scripts_are_served_as_javascript(portal):
     client = TestClient(portal.app)
     for name, kind in (("app.js", "javascript"), ("app.css", "text/css")):
         assert kind in client.get(f"/static/{name}").headers["content-type"]
+
+
+def test_model_check_names_what_is_missing(tmp_path):
+    """The model list then says which files to install; it says nothing useful when this program fails."""
+    environment = {**os.environ, "RTSEG_MODEL_ROOT": str(tmp_path / "models"), "RTSEG_RUNTIME_ROOT": str(tmp_path / "models")}
+    for name in ("HOME", "XDG_CACHE_HOME", "RTSEG_SCRATCH_ROOT"):
+        environment.pop(name, None)
+    result = subprocess.run([sys.executable, str(ROOT / "model_preflight.py")], env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    checks = json.loads(result.stdout.splitlines()[-1])
+    assert checks and all(check["missing"] and not check["ready"] for check in checks.values())
 
 
 def test_portal_scripts_can_run_in_their_own_interpreter(monkeypatch, request, tmp_path):
@@ -343,6 +361,7 @@ def test_stopping_a_task_ends_the_model_and_its_workers(model_job, monkeypatch, 
             if pid != os.getpid() and running(pid, started):
                 support.signal_process(pid, support.KILL)
         task.join(60)
-    # What the stopped run left behind goes with the next attempt.
+    # What the stopped run left behind, copies of the images included, goes with the next attempt.
     portal.reset_task_output(job, "total")
     assert not (job / "external/total").exists()
+    assert not Path((folder / "scratch.txt").read_text(encoding="utf-8")).exists()

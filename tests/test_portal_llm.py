@@ -10,6 +10,7 @@ import pytest
 
 import portal_llm
 from clinical_llm.transport import Client
+from system_helpers import is_private
 
 GTV = "rectum-gtv-estro-2026"
 BOOST = "nodal_boost_planned"
@@ -80,14 +81,14 @@ def test_password_cli(tmp_path, monkeypatch, capsys):
         assert stop.value.code == 2 and not (tmp_path / ".config/admin.json").exists()
     set_password(tmp_path, monkeypatch)
     record = tmp_path / ".config/admin.json"
-    assert stat.S_IMODE(record.stat().st_mode) == 0o600
-    assert stat.S_IMODE(record.parent.stat().st_mode) == 0o700
+    assert is_private(record) and is_private(record.parent)
     assert PASSWORD not in record.read_text() and PASSWORD not in capsys.readouterr().out
     assert portal_llm.check_password(PASSWORD, json.loads(record.read_text()))
     assert not portal_llm.check_password(PASSWORD + "x", json.loads(record.read_text()))
     assert not portal_llm.check_password(PASSWORD, {"scheme": "plain", "hash": PASSWORD})
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
 def test_password_cli_warns_about_a_readable_file(service, tmp_path, monkeypatch, capsys):
     set_password(tmp_path, monkeypatch)
     assert "Warning" not in capsys.readouterr().out
@@ -140,7 +141,7 @@ def test_key_is_write_only(service, tmp_path, monkeypatch):
     saved = http.put("/api/v1/admin/llm", json=SETTINGS)
     assert saved.status_code == 200, saved.text
     path = tmp_path / ".config/llm.json"
-    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert is_private(path)
     for body in (saved.text, http.get("/api/v1/admin/llm").text, http.get("/api/v1/llm/status").text):
         assert KEY not in body and KEY[:-4] not in body
     shown = http.get("/api/v1/admin/llm").json()
@@ -326,7 +327,7 @@ def test_config_folder(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("PORTAL_CONFIG_DIR", str(config))
     set_password(data, monkeypatch)
     assert str(config / "admin.json") in capsys.readouterr().out
-    assert stat.S_IMODE((config / "admin.json").stat().st_mode) == 0o600 and not (data / ".config").exists()
+    assert is_private(config / "admin.json") and not (data / ".config").exists()
     app = FastAPI()
     app.include_router(portal_llm.LLMService(data, Fake()).router)
     http = TestClient(app)
@@ -346,6 +347,7 @@ def test_config_folder_option(tmp_path, monkeypatch, capsys):
     assert not (tmp_path / "typo").exists()
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
 def test_open_settings_file_is_closed_and_reported(service, tmp_path, monkeypatch):
     configure(service, tmp_path, monkeypatch)
     http, path = service.http, tmp_path / ".config/llm.json"
@@ -360,6 +362,7 @@ def test_open_settings_file_is_closed_and_reported(service, tmp_path, monkeypatc
     assert http.put("/api/v1/admin/llm", json=SETTINGS).json()["warnings"] == []
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no file modes")
 @pytest.mark.parametrize("name", ["chmod", "geteuid"])
 def test_settings_file_the_portal_cannot_close(service, tmp_path, monkeypatch, name):
     configure(service, tmp_path, monkeypatch)

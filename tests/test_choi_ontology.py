@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import nibabel as nib
@@ -162,6 +163,7 @@ def test_catalog_stays_disabled_even_with_passing_preflight(portal):
     assert opened['enabled'] is True
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='This model runs in its own Linux environment')
 def test_dispatch_rejects_unconfirmed_choi_before_spawning(monkeypatch,tmp_path):
     import os,runpy,signal,subprocess,sys,tempfile
     root=Path(__file__).parents[1]

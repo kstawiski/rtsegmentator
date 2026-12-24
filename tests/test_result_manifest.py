@@ -311,7 +311,7 @@ def test_upload_refuses_a_file_that_shrinks(tmp_path):
     path = tmp_path / "slice.dcm"
     path.touch()
     # Python may use the filesystem block size for its read buffer.
-    chunk = max(1 << 16, path.stat().st_blksize)
+    chunk = max(1 << 16, getattr(path.stat(), "st_blksize", 0))
     path.write_bytes(b"x" * (4 * chunk))
     client = rtseg_client.RTsegClient("http://portal.test")
 
