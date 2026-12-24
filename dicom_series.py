@@ -15,6 +15,21 @@ def ordered_dicom_files(source):
     return list(_ordered_dicom_files(str(directory), stat.st_mtime_ns, count))
 
 
+def series_reader(files):
+    """Reader that keeps the rescaled values of every image.
+
+    ITK takes the voxel type from the first image. After a first image with slope 1, as an empty
+    PET slice can have, the fractional values of the others were cut and large ones wrapped around.
+    """
+    reader = sitk.ImageSeriesReader()
+    reader.SetFileNames(files)
+    headers = (pydicom.dcmread(path, stop_before_pixels=True, specific_tags=["RescaleSlope", "RescaleIntercept"])
+               for path in files)
+    if len({(ds.get("RescaleSlope"), ds.get("RescaleIntercept")) for ds in headers}) > 1:
+        reader.SetOutputPixelType(sitk.sitkFloat64)
+    return reader
+
+
 @lru_cache(maxsize=32)
 def _ordered_dicom_files(source, mtime_ns, entry_count):
     series_ids = sitk.ImageSeriesReader.GetGDCMSeriesIDs(source) or []
