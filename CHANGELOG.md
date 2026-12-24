@@ -19,7 +19,9 @@ belong to one of these groups.
 - **Spinal nerve rootlets (`sct_rootlets`).** Every rootlet had the name of the next
   level down. The C5 rootlets were called C6.
 - **ISRT models with PET.** The SUV was wrong if the PET was corrected for decay to the
-  injection time, or if the series time was that of a later reconstruction.
+  injection time, if the series time was that of a later reconstruction, or if the
+  injection time was given in another time zone. An FDG PET corrected to the injection
+  time gave an SUV 1.46 times too high one hour after the injection.
 - **ISRT CT models.** If one of the three folds gave no result, the previous fold was
   counted twice.
 - **Series that are not one volume.** A series with two phases or two images at the same
@@ -72,8 +74,14 @@ belong to one of these groups.
 
 - You can cancel a queued or running job on the page, through the API and with
   `rtseg_client.py cancel`. Models that finished before keep their results.
-- The portal refuses a series that is not one volume before the job starts, and names the
-  cause. Stray files such as an RTSTRUCT, a dose or a localizer no longer stop a job.
+- The portal refuses a series that is not one volume, or that lacks the position, spacing
+  or identifiers that contours need, before the job starts. It names the cause. Such jobs
+  used to fail after the model had run.
+- Missing patient data, dates or descriptions and stray files such as an RTSTRUCT, a dose
+  or a localizer no longer stop a job.
+- The ISRT models with PET refuse a series that does not say how its decay was corrected.
+- A tilted CT no longer fails a job with the prostate crop. The segmentation stays, and a
+  note says why there is no crop.
 - A folder copied from a Mac, a file name of any length and an image that was uploaded
   twice no longer cause errors.
 - The portal starts even if the SSH worker does not answer. Before it runs an interrupted
