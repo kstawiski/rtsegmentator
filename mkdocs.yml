@@ -56,6 +56,7 @@ extra_javascript:
 
 nav:
   - Home: index.md
+  - Desktop app: desktop.md
   - Using the portal:
     - Operations and safety: OPERATIONS.md
     - Automation API: API.md
