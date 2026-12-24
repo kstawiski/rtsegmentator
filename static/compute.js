@@ -114,11 +114,11 @@ const Compute = (() => {
     if (gpu.options.length !== state.gpus.length) gpu.replaceChildren(...state.gpus.map(name => new Option(name, name)));
     gpu.value = state.settings.gpu;
     $('colabUnits').hidden = !account.connected;
-    if (account.connected && visible && usageFor !== account.email) loadUnits();
+    if (account.connected && visible && usageFor !== (account.email || '')) loadUnits(); // Google can leave the address out.
     if (!account.connected) usageFor = null;
   }
   async function loadUnits() {
-    usageFor = state.account.email;
+    usageFor = state.account.email || '';
     text('colabUnits', 'Reading the compute units…');
     try { text('colabUnits', unitsText((await api.request('/api/v1/compute/colab/usage')).usage)); }
     catch (problem) { text('colabUnits', 'The compute units could not be read. ' + problem.message); }

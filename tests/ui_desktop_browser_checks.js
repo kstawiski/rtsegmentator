@@ -82,6 +82,10 @@ async function runDesktopBrowserChecks(frame, capture=async()=>{}){
   assert(!shown('signIn')&&!$('signInCode').value&&!shown('accountError'),'The code is not kept');
   assert($('accountText').textContent==='Connected as user@example.org.','The account is named');
   await waitFor(()=>$('colabUnits').textContent==='Compute units left: 87.4','the units');
+  desktop.account.email=null;$('colabUnits').textContent='';
+  win.location.hash='jobs';await waitFor(()=>shown('jobsPage'),'the jobs page');win.location.hash='compute';
+  await waitFor(()=>$('colabUnits').textContent==='Compute units left: 87.4','the units of an account without an address');
+  assert($('accountText').textContent==='Connected.','An account without an address is still connected');desktop.account.email='user@example.org';
   $('colabGpu').value='L4';$('colabGpu').dispatchEvent(new win.Event('change'));await waitFor(()=>desktop.settings.gpu==='L4','the GPU');
   const colab=doc.querySelector('[name=computeBackend][value=colab]');colab.click();
   await waitFor(()=>$('computeEffect').textContent==='The next job runs on Google Colab with an L4 GPU.','the choice');
