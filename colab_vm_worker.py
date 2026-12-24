@@ -2,6 +2,8 @@
 
 colab_backend.py uploads this file with the job. The kernel only calls check(), start() and status(); the work runs in
 its own process, so a lost connection or a restarted kernel does not stop it. Standard library only.
+
+compute_job.py runs the jobs of the compute server with the same Worker.
 """
 from __future__ import annotations
 
@@ -109,6 +111,8 @@ def status(root, offsets):
 
 
 class Worker:
+    machine = "Colab machine"
+
     def __init__(self, root):
         self.root = root
         self.manifest = json.loads((root / "manifest.json").read_text())
@@ -129,13 +133,16 @@ class Worker:
         if digest(archive) != self.manifest["sha256"]:
             raise RuntimeError("The uploaded archive is damaged.")
         with zipfile.ZipFile(archive) as contents:
-            contents.extractall(self.root / "work")
+            self.extract(contents)
         for part in self.manifest["parts"]:
             (self.root / part["name"]).unlink()
         archive.unlink()
         (self.job / "output").mkdir()
         (self.root / "logs").mkdir()
         (self.root / "out").mkdir()
+
+    def extract(self, contents):
+        contents.extractall(self.root / "work")
 
     def install(self):
         """Pinned model packages next to the torch build that fits this machine."""
@@ -167,6 +174,10 @@ class Worker:
         if probe.stdout.split() != [present["torch"], "True"]:
             self.state["code"] = "no_gpu"
             raise RuntimeError(f"PyTorch cannot use a GPU on this machine. {probe.stdout.strip()} {probe.stderr[-2000:]}")
+        return self.environment()
+
+    def environment(self):
+        """Variables for the models."""
         home = self.root / "settings"
         home.mkdir()
         # TotalSegmentator writes this file itself when it is absent, with its usage statistics switched on. Without
@@ -204,7 +215,7 @@ class Worker:
         if code:
             if code in (-9, 137):
                 with log.open("ab") as output:
-                    output.write(b"\nThe Colab machine ran out of memory.\n")
+                    output.write(f"\nThe {self.machine} ran out of memory.\n".encode())
             with log.open("rb") as source:
                 source.seek(max(0, log.stat().st_size - 24000))
                 record["error"] = source.read().decode("utf-8", errors="replace")[-6000:]
@@ -214,8 +225,11 @@ class Worker:
                 self.job / "output" / f"{task}_RTSTRUCT.dcm{suffix}" for suffix in ("", ".orientation.json"))
                 if path.is_file()]
             record["status"] = "done"
-        shutil.rmtree(self.job / "external" / task, ignore_errors=True)
+        self.tidy(task)
         self.save()
+
+    def tidy(self, task):
+        shutil.rmtree(self.job / "external" / task, ignore_errors=True)
 
     def publish(self, task, index, path):
         """Split a compressed copy into parts that are downloaded and repeated one by one."""

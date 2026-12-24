@@ -2,6 +2,8 @@
 
 The supported examples are a single GPU container and a portal connected to an SSH GPU worker. Keep uploads and outputs on controlled storage. Put the portal behind authenticated TLS; the code has no user authentication or API-key enforcement. Only the settings on the Admin page need a password.
 
+To give the desktop app a GPU on another computer, use [your own compute server](compute-server.md). It needs no portal, model bundle or SSH, and it checks an access key.
+
 ## Single host with local GPU
 
 Use `compose.yaml`. Supply a compatible NVIDIA driver/container runtime, a model bundle and isolated runtime environments. Mount models at `/models`, runtimes at `/runtimes`, persistent jobs at `/data`, and writable temporary files at `/scratch`. Model and runtime mounts are read-only. Preserve bundle symlinks and interpreter dependencies when transferring runtimes; copying a virtual environment alone may not make it relocatable.
