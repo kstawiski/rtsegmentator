@@ -1,0 +1,17 @@
+# Everything the desktop app contains. After a change here or in requirements.txt run
+#   uv pip compile packaging/requirements.in --overrides packaging/overrides.txt --universal \
+#     --python-version 3.12 --generate-hashes -o packaging/requirements.txt
+-r ../requirements.txt
+SimpleITK==2.5.6
+nibabel>=5,<6
+rt-utils==1.2.7
+scipy>=1.11,<2
+# OpenCV 5.1 needs macOS 15, and cryptography stopped its builds for Intel Macs after 48.
+opencv-python-headless>=4.12,<5
+cryptography<49; sys_platform == "darwin" and platform_machine == "x86_64"
+cryptography>=51; sys_platform != "darwin" or platform_machine != "x86_64"
+google-colab-cli==0.8.1
+certifi
+psutil>=6,<8
+pywebview==6.2.1
+pyinstaller==6.22.3

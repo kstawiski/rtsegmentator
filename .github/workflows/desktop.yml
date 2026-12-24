@@ -1,0 +1,244 @@
+name: desktop
+
+# Windows and macOS apps. release.yml calls this workflow for a tag, after it has published the release.
+on:
+  push:
+    # Until the apps are part of main, where pull requests build them.
+    branches: ["feature/desktop-apps", "v12/shell"]
+  pull_request:
+    # What the app does not contain.
+    paths-ignore: ["**.md", "docs/**", "tests/**", "deploy/**", "docker/**", "scripts/**", "Dockerfile", "compose*.yaml",
+                   "mkdocs.yml", "CITATION.cff", "codemeta.json", ".github/workflows/test.yml", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release that receives the files
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ inputs.tag == '' }}
+
+env:
+  PYTHONUTF8: "1"
+  # The oldest macOS that the app promises (packaging/build.py). It selects the wheels.
+  MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-2025 }
+          - { name: macos-arm64, os: macos-15 }
+          - { name: macos-x64, os: macos-15-intel }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the locked packages
+        run: |
+          python -m pip install --quiet uv==0.13.6
+          uv pip install --system --no-deps --require-hashes --only-binary :all: --no-binary proxy-tools -r packaging/requirements.txt
+
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        run: test -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" || choco install innosetup --no-progress -y
+
+      - name: Prepare signing on macOS
+        if: runner.os == 'macOS'
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then echo "No certificate: the app gets an ad-hoc signature"; exit 0; fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"; secret="$(uuidgen)"
+          security create-keychain -p "$secret" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$secret" "$keychain"
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$secret" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application[^"]*\)".*/\1/p' | head -1)"
+          test -n "$identity"
+          echo "CODESIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          if [ -n "$APPLE_ID" ]; then
+            xcrun notarytool store-credentials rtsegmentator --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+              --password "$APPLE_APP_PASSWORD" --keychain "$keychain"
+            echo "NOTARY_KEYCHAIN_PROFILE=rtsegmentator" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        env:
+          WINDOWS_CERTIFICATE_PFX: ${{ secrets.WINDOWS_CERTIFICATE_PFX }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: python packaging/build.py
+
+      - name: Test the installed app on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = (Get-ChildItem dist/desktop/*-setup.exe).FullName
+          $run = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          if ($run.ExitCode) { Get-Content $env:RUNNER_TEMP\setup.log -Tail 50; throw "The installer ended with $($run.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\RTsegmentator"
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\RTsegmentator.lnk")) { throw "No Start menu entry" }
+          python packaging/check_artifact.py "$app\RTsegmentator.exe" checks
+          if ($LASTEXITCODE) { throw "The installed app failed its tests" }
+
+          # The uninstaller keeps the data unless the person answers yes.
+          $data = "$env:LOCALAPPDATA\RTsegmentator"
+          New-Item -ItemType Directory -Force "$data\data" | Out-Null
+          Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Test-Path "$app\RTsegmentator.exe") { throw "The uninstaller left the app" }
+          if (-not (Test-Path "$data\data")) { throw "The silent uninstaller deleted the data" }
+
+      - name: Test the portable app on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $folder = "$env:RUNNER_TEMP\portable ä test"
+          Expand-Archive (Get-ChildItem dist/desktop/*-portable.zip).FullName $folder
+          # Windows Explorer marks every file of a downloaded archive like this.
+          Get-ChildItem $folder -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`nZoneId=3" }
+          python packaging/check_artifact.py "$folder\RTsegmentator\RTsegmentator.exe" checks/portable --quick
+          if ($LASTEXITCODE) { throw "The portable app failed its tests" }
+
+      - name: Test the app from the disk image on macOS
+        if: runner.os == 'macOS'
+        run: |
+          volume="$RUNNER_TEMP/volume"
+          hdiutil attach dist/desktop/*.dmg -nobrowse -readonly -mountpoint "$volume"
+          test "$(readlink "$volume/Applications")" = /Applications
+          plutil -p "$volume/RTsegmentator.app/Contents/Info.plist"
+          mkdir -p "$HOME/Applications"
+          ditto "$volume/RTsegmentator.app" "$HOME/Applications/RTsegmentator.app"
+          hdiutil detach "$volume" || hdiutil detach -force "$volume"
+          codesign --verify --deep --strict --verbose=2 "$HOME/Applications/RTsegmentator.app"
+          python packaging/check_artifact.py "$HOME/Applications/RTsegmentator.app/Contents/MacOS/RTsegmentator" checks
+          ls -d "$HOME"/Library/*/rtsegmentator* || true  # docs/desktop.md names these folders.
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.name }}
+          path: |
+            checks
+            build/desktop/THIRD_PARTY_NOTICES.txt
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: dist/desktop/*
+          if-no-files-found: error
+          compression-level: 0
+
+  other-systems:
+    # The same files on the neighbours of the build systems. Server 2022 has the core of Windows 10.
+    name: ${{ matrix.name }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-2022 }
+          # Here Windows shows its own setup screens over the app, and typed answers would go to them.
+          - { name: windows-x64, os: windows-11-arm, options: --no-keyboard }
+          - { name: macos-arm64, os: macos-26 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: files
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-ChildItem files/*-portable.zip).FullName app
+          python packaging/check_artifact.py app\RTsegmentator\RTsegmentator.exe checks ${{ matrix.options }}
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach files/*.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume"
+          ditto "$RUNNER_TEMP/volume/RTsegmentator.app" "$HOME/Applications/RTsegmentator.app"
+          python packaging/check_artifact.py "$HOME/Applications/RTsegmentator.app/Contents/MacOS/RTsegmentator" checks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-${{ matrix.name }}-${{ matrix.os }}
+          path: checks
+          if-no-files-found: ignore
+
+  checksums:
+    needs: [build, other-systems]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          path: files
+          merge-multiple: true
+      - name: Write the checksums
+        run: |
+          cd files
+          ls -l
+          test "$(ls | wc -l)" = 4
+          sha256sum * | tee ../SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-checksums
+          path: SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish:
+    if: inputs.tag != ''
+    needs: checksums
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          path: files
+          merge-multiple: true
+      - run: cd files && sha256sum --check SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: files/SHA256SUMS.txt
+      - name: Attach the files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" files/* --clobber --repo "$GITHUB_REPOSITORY"

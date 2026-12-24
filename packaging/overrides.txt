@@ -1,0 +1,11 @@
+# Packages that others ask for and the app leaves out.
+# GPL-3.0-or-later. packaging/shims/html2text.py replaces the one function in use.
+html2text; python_version < "3"
+# rt-utils needs only the drawing functions of OpenCV, which the build without a user interface has.
+opencv-python; python_version < "3"
+# Part of Python since 3.7.
+dataclasses; python_version < "3"
+# Only for interactive notebooks, and for servers that reload their code.
+ipython; python_version < "3"
+uvloop; python_version < "3"
+watchfiles; python_version < "3"
