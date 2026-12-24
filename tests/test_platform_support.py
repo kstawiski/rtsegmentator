@@ -16,6 +16,7 @@ import pytest
 
 import platform_support as support
 from platform_support import WINDOWS
+from system_helpers import is_private
 
 ROOT = Path(__file__).parents[1]
 # A user's folder can hold spaces and letters outside the Windows code page.
@@ -133,6 +134,7 @@ def test_metadata_stays_readable_while_it_is_saved(portal, tmp_path):
         try:
             while not stop.is_set():
                 reads.append(portal.metadata(job)["count"])
+                time.sleep(.001)
         except Exception as exc:
             errors.append(exc)
     readers = [threading.Thread(target=read) for _ in range(4)]
@@ -173,14 +175,7 @@ def test_private_files_exclude_other_accounts(tmp_path):
     (folder / "key").write_text("secret")
     support.make_private(folder / "key")
     assert (folder / "key").read_text() == "secret"
-    for path, mode in ((folder, 0o700), (folder / "key", 0o600)):
-        if WINDOWS:
-            listed = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True).stdout
-            entries = [line for line in listed.splitlines() if ":(" in line]
-            assert len(entries) == 3, listed  # Owner, system and administrators; nothing inherited.
-            assert "(I)" not in listed
-        else:
-            assert path.stat().st_mode & 0o777 == mode
+    assert is_private(folder) and is_private(folder / "key")
 
 
 @pytest.mark.parametrize("name, stored", [
@@ -244,6 +239,17 @@ def test_scripts_are_served_as_javascript(portal):
     client = TestClient(portal.app)
     for name, kind in (("app.js", "javascript"), ("app.css", "text/css")):
         assert kind in client.get(f"/static/{name}").headers["content-type"]
+
+
+def test_model_check_names_what_is_missing(tmp_path):
+    """The model list then says which files to install; it says nothing useful when this program fails."""
+    environment = {**os.environ, "RTSEG_MODEL_ROOT": str(tmp_path / "models"), "RTSEG_RUNTIME_ROOT": str(tmp_path / "models")}
+    for name in ("HOME", "XDG_CACHE_HOME", "RTSEG_SCRATCH_ROOT"):
+        environment.pop(name, None)
+    result = subprocess.run([sys.executable, str(ROOT / "model_preflight.py")], env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    checks = json.loads(result.stdout.splitlines()[-1])
+    assert checks and all(check["missing"] and not check["ready"] for check in checks.values())
 
 
 def test_portal_scripts_can_run_in_their_own_interpreter(monkeypatch, request, tmp_path):

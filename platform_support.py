@@ -3,7 +3,7 @@
 Linux reads /proc. The other systems use psutil, which requirements.txt installs only there."""
 from __future__ import annotations
 
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 import errno
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ import re
 import shutil
 import signal
 import subprocess
+import threading
 import time
 
 WINDOWS = os.name == "nt"
@@ -23,6 +24,7 @@ else:
 KILL = getattr(signal, "SIGKILL", signal.SIGTERM)  # On Windows os.kill ends the process with either.
 # A windowed program on Windows otherwise opens a console for each command it runs.
 NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {}
+FILE_IN_USE = threading.Lock() if WINDOWS else nullcontext()
 LOCK_OFFSET = 2 ** 31 - 2  # Windows also blocks reads of a locked byte, so the lock lies past any content.
 
 
@@ -94,12 +96,18 @@ def _while_in_use(action, seconds=5):
 
 def replace_file(source, target):
     """os.replace that waits for readers to close the target."""
-    _while_in_use(lambda: os.replace(source, target))
+    def replace():
+        with FILE_IN_USE:
+            os.replace(source, target)
+    _while_in_use(replace)
 
 
 def read_text(path):
     """Text of a file that replace_file may be replacing at this moment."""
-    return _while_in_use(lambda: Path(path).read_text(encoding="utf-8"), 2)
+    def read():
+        with FILE_IN_USE:
+            return Path(path).read_text(encoding="utf-8")
+    return _while_in_use(read, 2)
 
 
 def remove_folder(path, hidden):
@@ -240,8 +248,8 @@ def kill_tree(pid):
     import psutil
     try:
         tree = [psutil.Process(pid)]
-    except psutil.Error:
-        return
+    except psutil.Error:  # It has ended; Windows still names it as the parent of what it left running.
+        tree = [child for child in psutil.process_iter(["ppid"]) if child.info["ppid"] == pid]
     for process in tree:  # The list grows while it is read.
         with suppress(psutil.Error):
             process.suspend()
