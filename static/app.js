@@ -803,7 +803,7 @@ const GuidelineTargets = (() => {
     }
     return text.trim();
   }
-  let modelTitle = name => name;
+  let modelTitle = name => name, modelNote = () => '';
   // The build takes the first source that has the contour. The plan cannot know which one that is.
   function copyText(model, organ) {
     const supplied = source => source?.kind === 'supplied_rtstruct';
@@ -863,7 +863,7 @@ const GuidelineTargets = (() => {
       line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (s.status === null ? 'Contours not checked. Model to run · ' + modelTitle(s.task) :
         !s.status ? 'Checking the contours of this job…' :
         available ? 'Available from ' + modelTitle(s.task) :
-        humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
+        [humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task), modelNote(s.task)].filter(Boolean).join('. ')), s.status && !available);
     }
     for (const s of p.supplied_sources) {
       line(entry, 'Supplied ROI ' + s.roi + ' (' + role(s) + ')');
@@ -1449,8 +1449,9 @@ const GuidelineTargets = (() => {
       token() { return accepted === revision ? accepted : null; }
     };
   }
-  function mount(host, jobId, reloadViewer, titleOf) {
+  function mount(host, jobId, reloadViewer, titleOf, noteOf) {
     if (titleOf) modelTitle = titleOf;
+    if (noteOf) modelNote = noteOf;
     const base = '/api/v1/jobs/' + encodeURIComponent(jobId) + '/targets';
     const controller = new AbortController();
     const {signal} = controller;
@@ -2273,7 +2274,10 @@ if (typeof document !== 'undefined') {
           if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
         });
         if (buildId) selectResultTab('structures', true);
-      }, name => meta({name}).title);
+      }, name => meta({name}).title, name => {
+        const task = state.catalog.find(t => t.name === name);
+        return task?.status === 'server_installation_required' ? task.status_note : '';
+      });
     }
     document.querySelectorAll('[data-result-tab]').forEach(button=>{
       const selected=button.dataset.resultTab===name;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;

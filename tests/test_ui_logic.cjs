@@ -848,9 +848,10 @@ targetTest('a 409 build refusal clears the preview until the plan is reviewed ag
     return {ok:true,text:async () => JSON.stringify(route === '/abc' ? record : [])};
   };
   const settle = () => new Promise(resolve => setImmediate(resolve));
-  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name);
+  const clear = targets.mount(host,'example',() => {},name => name === 'test_task' ? 'Test model' : name,
+    name => name === 'test_task' ? 'Needs an RTsegmentator server.' : '');
   await settle();
-  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model/);
+  assert.match(host.textContent,/Sample \(required input\) · Missing\. The model file is missing\. Model to run · Test model\. Needs an RTsegmentator server\./);
   const [form] = host.find('form');
   const [picker] = host.find('select');
   picker.value = 'example';
