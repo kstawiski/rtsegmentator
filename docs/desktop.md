@@ -55,7 +55,7 @@ The window needs Microsoft Edge WebView2, which is part of Windows 11 and of mos
 Open the **Compute** page before the first job. The app runs the models in one of three places:
 
 - **On this computer.** No image leaves it. You need a suitable NVIDIA graphics card or a Mac with Apple silicon, and the app downloads the model software once. See [Local models](local-inference.md).
-- **On your own compute server.** This is a Docker container that you start on another computer with an NVIDIA graphics card. See [Compute server](compute-server.md).
+- **On your own compute server.** This is a Docker container on another computer with an NVIDIA graphics card. Several people can use one server. See [Compute server](compute-server.md).
 - **On Google Colab.** The app uses a GPU in your own Google account. See [Google Colab](colab.md).
 
 The app removes the patient's identity from the DICOM files before it sends images to a compute server or to Google Colab. It does not change the pictures. Text that is burned into an image and the face in a head scan can still identify a person.
