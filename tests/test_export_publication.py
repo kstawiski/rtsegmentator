@@ -300,6 +300,7 @@ def ssh_options(calls):
     return all(cmd[:5] == ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'] for cmd in calls)
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='The remote worker is a Linux computer; this runs its commands here')
 # bash with failglob refuses an unmatched pattern, as zsh and csh do by default.
 @pytest.mark.parametrize('shell', [['sh'], ['bash'], ['bash', '-O', 'failglob']], ids=['sh', 'bash', 'failglob'])
 @pytest.mark.parametrize('stale', [True, False])
@@ -318,6 +319,7 @@ def test_remote_reset_does_not_depend_on_the_login_shell(portal, synthetic_ct, t
     assert len(calls) == 1 and ssh_options(calls)
 
 
+@pytest.mark.skipif(os.name == 'nt', reason='The remote worker is a Linux computer; this runs its commands here')
 def test_remote_reset_of_a_new_job_succeeds(portal, synthetic_ct, tmp_path, monkeypatch):
     job = job_at(portal, synthetic_ct, ['total'])
     monkeypatch.setattr(portal.subprocess, 'run', run_as_login_shell(['bash', '-O', 'failglob'], []))

@@ -25,7 +25,7 @@ jobs:
       - run: pytest -q -n auto --dist loadfile --durations=15
 
   desktop-systems:
-    # The desktop apps run the portal on these systems. External models need Linux and are not tested here.
+    # The desktop apps run the portal on these systems. tests/conftest.py names the tests that need Linux.
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
