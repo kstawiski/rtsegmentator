@@ -35,6 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, ContextManager, Iterable, Mapping, Sequence
@@ -44,7 +45,7 @@ API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
 SUPPORTED_MANIFEST_MAJOR = "1"
-TERMINAL_STATES = {"complete", "failed"}
+TERMINAL_STATES = {"complete", "failed", "cancelled"}
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
 STREAM_BLOCK = 1024 * 1024
@@ -63,7 +64,7 @@ class ClientError(RuntimeError):
 
 
 class JobFailed(ClientError):
-    """A job reached the ``failed`` state."""
+    """A job failed or was cancelled."""
 
 
 class ManifestError(ClientError):
@@ -207,6 +208,9 @@ class RTsegClient:
             with partial.open("wb") as handle:
                 for block in iter(lambda: response.read(STREAM_BLOCK), b""):
                     handle.write(block)
+            missing = getattr(response, "length", None)
+            if missing:  # read(n) does not report a connection that closed early.
+                raise ConnectionError(f"the connection closed {missing} bytes before the end")
             os.replace(partial, destination)
         finally:
             partial.unlink(missing_ok=True)
@@ -326,6 +330,8 @@ class RTsegClient:
             if record.get("status") == "failed":
                 raise JobFailed(f"Job {job_id} failed: {record.get('error') or record.get('detail')}",
                                 payload=record)
+            if record.get("status") == "cancelled":
+                raise JobFailed(f"Job {job_id} was cancelled: {record.get('detail')}", payload=record)
             if deadline is not None and time.monotonic() > deadline:
                 raise ClientError(f"Timed out waiting for job {job_id} (status {record.get('status')!r})")
             self.sleep(poll)
@@ -551,7 +557,11 @@ def _verify_zip(path, schema):
                     and name in ("target_plan.json", "target_result.json", "target_spec.json")
                     and archive.getinfo(name).file_size > MAX_TARGET_JSON_BYTES):
                 raise ManifestError("Target metadata is too large.")
-            size, digest = _member_digest(archive, name)
+            try:
+                size, digest = _member_digest(archive, name)
+            except (zlib.error, NotImplementedError, RuntimeError) as exc:  # Damaged, unknown method, encrypted.
+                problems.append(f"unreadable member {name}: {exc}")
+                continue
             if size != record.get("size") or digest != record.get("sha256"):
                 problems.append(f"checksum mismatch for {name}")
         # Every RTSTRUCT a model entry points to must be a verified member.
@@ -695,7 +705,7 @@ def _command_submit(args) -> int:
                 entry.update(result=str(target), models=[
                     {"name": m["name"], "outcome": m["outcome"], "rois": len((m.get("rtstruct") or {}).get("roi_names", []))}
                     for m in manifest["models"]])
-        except ClientError as exc:
+        except (ClientError, OSError, ValueError, zipfile.BadZipFile) as exc:
             # Report every job of the batch; one failure does not hide the others.
             failed = True
             entry.update(status=entry.get("status") or "failed", error=str(exc))
@@ -733,7 +743,7 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--model", action="append", required=True, help="Model name; repeat for several")
     submit.add_argument("--modality", action="append", default=[], help="Restrict to CT, MR or PT series")
     submit.add_argument("--series-uid", action="append", default=[], help="Restrict to exact SeriesInstanceUIDs")
-    submit.add_argument("--prompt-json", help="Prompt JSON object keyed by series key (prompted models)")
+    submit.add_argument("--prompt-json", help="Prompt JSON object with points, box or text (prompted models, one series)")
     submit.add_argument("--roles", help="MRI input-role JSON object keyed by primary series key")
     submit.add_argument("--postprocess", help="Optional postprocess value, e.g. prostate_sbrt_crop")
     submit.add_argument("--wait", action="store_true", help="Wait for every job to finish")

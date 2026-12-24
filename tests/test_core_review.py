@@ -1,5 +1,7 @@
 """Regression tests for defects found in the 1.2.0 review of the portal core. Synthetic data only."""
 import asyncio
+import hashlib
+import http.server
 import io
 import json
 import shutil
@@ -284,3 +286,60 @@ def test_client_does_not_choose_a_series_that_is_not_one_volume():
     assert rtseg_client.select_series(series, modalities=['MR']) == series[:1]
     with pytest.raises(rtseg_client.ClientError, match='unavailable: 2'):
         rtseg_client.select_series(series, series_uids=['2'])
+
+
+def test_client_downloads_again_when_the_connection_closes_early(tmp_path):
+    # A cut download was saved as the result.
+    payload, served = b'result package ' * 200_000, []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args): pass
+
+        def do_GET(self):
+            served.append(self.path)
+            self.send_response(200); self.send_header('Content-Length', str(len(payload))); self.end_headers()
+            self.wfile.write(payload[:len(payload) // 2] if len(served) == 1 else payload)
+
+    with http.server.HTTPServer(('127.0.0.1', 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        client = rtseg_client.RTsegClient(f'http://127.0.0.1:{server.server_port}', sleep=lambda _: None)
+        try: package = client.download('job-1', tmp_path / 'out.zip')
+        finally: server.shutdown()
+    assert package.read_bytes() == payload and len(served) == 2
+
+
+def test_client_reports_damaged_compressed_data_as_a_failed_check(tmp_path):
+    # zlib.error escaped as a traceback.
+    package = tmp_path / 'damaged.zip'; content = bytes(range(256)) * 400
+    record = {'path': 'a.bin', 'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
+    with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('a.bin', content)
+        z.writestr(rtseg_client.MANIFEST_NAME, json.dumps(
+            {'schema': rtseg_client.MANIFEST_SCHEMA, 'schema_version': '1.0', 'files': [record]}))
+    assert rtseg_client.verify_result_zip(package)
+    data = bytearray(package.read_bytes()); data[35:45] = b'\xff' * 10
+    package.write_bytes(data)
+    with pytest.raises(rtseg_client.ManifestError, match='a.bin'):
+        rtseg_client.verify_result_zip(package)
+
+
+def test_client_reports_every_job_when_one_download_is_damaged(monkeypatch, tmp_path, capsys):
+    class Client:
+        def upload_files(self, files, progress): return 'session-1'
+        def assess(self, session): return {'upload_id': 'upload-1', 'series': [{'key': 'a', 'modality': 'CT'}]}
+        def submit(self, *args, **kwargs): return {'batch_id': 'b', 'jobs': [{'id': 'one'}, {'id': 'two'}]}
+        def wait(self, job_id, **kwargs): return {'id': job_id, 'status': 'complete'}
+        def download(self, job_id, target): target.write_bytes(b'not a ZIP')
+    monkeypatch.setattr(rtseg_client, '_client', lambda args: Client())
+    image = tmp_path / 'image.dcm'; image.write_bytes(b'x')
+    code = rtseg_client.main(['submit', str(image), '--model', 'total', '--modality', 'CT', '--out', str(tmp_path)])
+    jobs = json.loads(capsys.readouterr().out)['jobs']
+    assert code == 1 and [job['id'] for job in jobs] == ['one', 'two']
+    assert all('zip' in job['error'] for job in jobs)
+
+
+def test_client_stops_waiting_for_a_cancelled_job(monkeypatch):
+    client = rtseg_client.RTsegClient('http://portal.invalid', sleep=lambda _: pytest.fail('still waiting'))
+    monkeypatch.setattr(client, 'job', lambda job_id: {'status': 'cancelled', 'detail': 'Cancelled'})
+    with pytest.raises(rtseg_client.JobFailed, match='was cancelled'):
+        client.wait('job-1')

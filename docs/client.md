@@ -67,4 +67,7 @@ for job in batch["jobs"]:
 ```
 
 Transient failures (HTTP 429, 502, 503, 504 and connection errors) are retried with
-exponential back-off. A failed job raises `JobFailed` with the portal's error text.
+exponential back-off, and a download that ends early starts again. Job creation is sent
+again only after HTTP 429. After any other failure check the portal's job list before you
+submit again, because the jobs may already exist. A failed or cancelled job raises
+`JobFailed` with the portal's text.
