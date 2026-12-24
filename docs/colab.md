@@ -1,7 +1,7 @@
 # Google Colab in the desktop app
 
 The desktop app can run TotalSegmentator on a GPU in your own Google Colab account. Use it when your computer has no
-suitable graphics card. It works on Windows, macOS and Linux and needs no terminal. Server installations are described
+suitable graphics card and you have no [compute server](compute-server.md). It works on Windows, macOS and Linux and needs no terminal. Server installations are described
 in [Deployment](DEPLOYMENT.md) and do not use this page.
 
 RTsegmentator is research software. Check every contour before you use it.

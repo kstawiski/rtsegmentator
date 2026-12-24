@@ -1,7 +1,8 @@
 # Local models in the desktop app
 
 The desktop app can run TotalSegmentator on your own computer, and then no image leaves it. The models need a fast
-graphics card or a Mac with an Apple processor. If your computer has neither, use Google Colab.
+graphics card or a Mac with an Apple processor. If your computer has neither, use a [compute server](compute-server.md) or
+[Google Colab](colab.md).
 
 RTsegmentator is research software. Check every contour before you use it.
 
@@ -25,12 +26,12 @@ stay.
 |---|---|
 | Windows or Linux with an Intel or AMD processor and an NVIDIA card | Yes, with 6 GB of graphics memory and 16 GB of memory. The card must be a GeForce GTX 10 series or newer. The driver must be version 528.33 (Windows) or 525.60.13 (Linux) or newer. |
 | Mac with an Apple processor (M1 or newer) | Yes, with 16 GB of memory and macOS 14 or newer. |
-| Windows or Linux with an Intel or AMD processor and no such card | Slowly. The app advises Google Colab and offers a version for the processor under **Set up anyway**. |
+| Windows or Linux with an Intel or AMD processor and no such card | Slowly. The app advises a compute server or Google Colab and offers a version for the processor under **Set up anyway**. |
 | Windows with an ARM processor | Slowly, as above. PyTorch cannot use the graphics of these computers. |
 | Mac with an Intel processor, Linux with an ARM processor | No. |
 
 With several NVIDIA cards, the app uses the suitable one with the most memory. Long scans need more memory than short
-ones. If a job runs out of memory, close other programs, or run it on Google Colab.
+ones. If a job runs out of memory, close other programs, or run it on a compute server or Google Colab.
 
 The setup needs this much space and download:
 
@@ -104,9 +105,9 @@ models on the Compute page deletes all of these files, including the weights. Yo
 | The secure connection could not be verified | Ask your IT department to add its certificate to your computer or to exempt the addresses above. |
 | The network refused the download, or its proxy asks for a sign-in | Ask your IT department to allow the addresses above. |
 | The antivirus program blocked a file, or keeps it locked | Wait a minute and try again. If it happens again, ask your IT department to allow the app's folder. |
-| The security policy blocks programs that are installed for one user | Ask your IT department to allow the app's folder, or use Google Colab. |
+| The security policy blocks programs that are installed for one user | Ask your IT department to allow the app's folder, or use a compute server or Google Colab. |
 | The folder is too long for Windows | Windows limits the length of file names with their folders. Use a Windows account with a shorter name. |
-| The graphics card failed the test | Update the driver and try again. If it fails again, use Google Colab. |
+| The graphics card failed the test | Update the driver and try again. If it fails again, use a compute server or Google Colab. |
 
 For any other message, look at the end of `install.log`.
 

@@ -48,7 +48,8 @@ pelvic contouring guideline and draft a report from the findings that you enter.
 The [desktop app](desktop.md) needs no server, terminal or administrator rights. It runs
 the TotalSegmentator tasks that need no licence key. The models run
 [on your own computer](local-inference.md) if it has a suitable NVIDIA graphics card or
-Apple silicon, and otherwise on a GPU in your own [Google Colab](colab.md) account.
+Apple silicon, on your own [compute server](compute-server.md), or on a GPU in your own
+[Google Colab](colab.md) account.
 
 ## Server quick start
 

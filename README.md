@@ -40,10 +40,13 @@ The committed metadata describes 279 tasks ([model catalog](docs/models.md)). On
 
 Download the app from the [latest release](https://github.com/kstawiski/rtsegmentator/releases/latest) and follow the [installation guide](docs/desktop.md). It opens the portal in its own window and needs no server, terminal or administrator rights.
 
-The app runs the TotalSegmentator tasks that need no licence key, in one of two places:
+The app runs the TotalSegmentator tasks that need no licence key, in one of three places:
 
 - on your own computer, if it has a suitable NVIDIA graphics card or Apple silicon ([local models](docs/local-inference.md));
-- on a GPU in your own Google Colab account. The app removes the patient's identity from the DICOM files before the upload ([Google Colab](docs/colab.md)).
+- on your own compute server, a Docker container on another computer with an NVIDIA graphics card ([compute server](docs/compute-server.md));
+- on a GPU in your own Google Colab account ([Google Colab](docs/colab.md)).
+
+The app removes the patient's identity from the DICOM files before it sends images to a compute server or to Google Colab.
 
 The other models of the catalog need a server installation.
 
@@ -101,7 +104,7 @@ CPU tests use synthetic images. Inference needs the separate model/runtime bundl
 - `catalog/`, `labels/`, `models/manifests/`, `models/patches/`: task definitions, labels and upstream compatibility records.
 - `result_manifest.py`, `schemas/result-manifest-1.0.schema.json`: the result manifest and its JSON Schema.
 - `desktop/`, `packaging/`: the desktop app and its build for Windows and macOS.
-- `portal_compute.py`, `local_runtime.py`, `colab_backend.py`, `colab_vm_worker.py`, `dicom_deidentify.py`: where the app runs the models, the installation of the local models, and the Google Colab connection.
+- `portal_compute.py`, `local_runtime.py`, `compute_client.py`, `colab_backend.py`, `colab_vm_worker.py`, `dicom_deidentify.py`: where the app runs the models, the installation of the local models, and the connections to a compute server and to Google Colab.
 - `rtseg_client.py`: standard-library API client and command-line tool (vendored unchanged by RTpipeline).
 - `guidelines/`, `guideline_registry/`, `plan_targets.py`, `guideline_watch.py`: guideline protocols and sources, the planner and the search for newer guidelines.
 - `target_engine/`, `build_targets.py`, `portal_targets.py`: construction of target volumes and the Targets tab routes.
