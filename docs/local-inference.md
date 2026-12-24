@@ -50,15 +50,15 @@ The weights come on top. The general CT model `total` uses five files of about 0
 
 The setup takes a few minutes on a fast connection. At 100 Mbit/s the largest download alone takes five to six minutes.
 
-These times come from GitHub's test computers, which have a very fast connection and no NVIDIA card. The test is the
-model `body` on a small public CT of 122 × 101 × 30 voxels, with its weights downloaded first.
+These times come from several runs on GitHub's test computers, which have a very fast connection and no NVIDIA card. The
+test is the model `body` on a small public CT of 122 × 101 × 30 voxels, including the download of its weights.
 
 | Test computer | Setup | Model `body` |
 |---|---|---|
-| Mac, Apple GPU | 26 s | 87 s |
-| Linux, processor only | 17 s | 55 s |
-| Windows, processor only | 106 s | 88 s |
-| Windows with an ARM processor | 146 s | 150 s |
+| Mac, Apple GPU | 26–30 s | 78–87 s |
+| Linux, processor only | 17–21 s | 52–84 s |
+| Windows, processor only | 73–106 s | 46–88 s |
+| Windows with an ARM processor | 123–167 s | 138–150 s |
 
 A planning CT has many times more voxels. Expect minutes for each model on a graphics card, and much longer on a
 processor. On a Mac the app never uses the processor for the models, because one step that took 0.6 s on the test
