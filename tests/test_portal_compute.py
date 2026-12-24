@@ -503,6 +503,38 @@ def test_closing_the_app_pauses_the_job(start, synthetic_ct, colab, backend):
 def test_catalogue_follows_the_backend(desktop, client):
     def models(): return {item["name"]: item for item in client.get("/api/v1/models").json()["tasks"]}
     desktop.compute.runtime.state = "absent"
+def test_quitting_often_never_uses_up_the_automatic_restarts(start, synthetic_ct):
+    """Neither for the job that runs nor for the one behind it, which never began."""
+    portal = start()
+    client = TestClient(portal.app)
+    script(portal, total="slow")
+    running, waiting = (submit(client, synthetic_ct, "total").json()["id"] for _ in range(2))
+    for _ in range(5):
+        wait_for(portal, running, "processing")
+        portal.leave_running_job()
+        for jid in (running, waiting):
+            data = portal.metadata(portal.BASE / jid)
+            assert data["status"] in portal.ACTIVE_JOB_STATUSES and data["app_closed"], data
+        portal = start()
+        portal.recover_interrupted_jobs()
+    script(portal)
+    portal.job_stop(portal.BASE / running).set()  # Ends the slow model; the job then counts as cancelled.
+    assert wait_for(portal, waiting)["status"] == "complete"
+    assert [portal.metadata(portal.BASE / jid)["recovery_count"] for jid in (running, waiting)] == [0, 0]
+
+
+def test_a_crash_after_a_quit_counts_again(start, synthetic_ct, colab):
+    first = start()
+    jid = interrupted(first, TestClient(first.app), synthetic_ct, colab)
+    first.save_metadata(first.BASE / jid, app_closed=True)
+    for count, closed in ((0, False), (1, False)):
+        portal = start()
+        portal.enqueue_jobs = lambda jobs, **kw: None
+        portal.recover_interrupted_jobs()
+        data = portal.metadata(portal.BASE / jid)
+        assert (data["recovery_count"], data["app_closed"]) == (count, closed)
+
+
     catalog = models()  # nothing is set up: the built-in list
     assert catalog["total"]["enabled"] and catalog["vertebrae_body"]["enabled"]
     assert catalog["face"]["status"] == "license_key_required" and not catalog["face"]["enabled"]
