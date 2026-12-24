@@ -267,6 +267,20 @@ class TargetService:
                         except OSError:
                             logging.warning("Could not recover target build")
 
+    def warm(self, base):
+        """Read the guidelines and the contours of finished jobs, newest first, before somebody opens Targets."""
+        try:
+            sources = [s for p in protocols(self.data) for s in p["model_sources"]]
+            jobs = sorted((p for p in base.iterdir() if (p / "job.json").is_file()), key=lambda p: p.name, reverse=True)
+        except Exception:
+            logging.warning("Could not read the guidelines in advance")
+            return
+        for path in jobs:
+            try:
+                inventory(self.job(path.name)[0], [dict(s) for s in sources])
+            except Exception:
+                continue  # Unfinished, deleted or unreadable. A request reports the reason.
+
     def finish_process(self, root):
         """Reap the group and its log writer once, serialized with deletion."""
         process = self.running.get(root)

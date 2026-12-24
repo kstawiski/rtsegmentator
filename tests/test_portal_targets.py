@@ -784,6 +784,29 @@ def test_contours_are_read_again_only_when_a_file_changes(api, job, monkeypatch)
     assert len(read) == 5  # A failed read is tried again.
 
 
+def test_a_restart_reads_guidelines_and_contours_before_targets_is_opened(portal, job, monkeypatch):
+    import target_planning
+    monkeypatch.setattr(target_planning, "_checked", type(target_planning._checked)())
+    target_planning._registry.cache_clear()
+    inspect, load, read = target_planning.inspect_model, target_planning.load_protocol, []
+    monkeypatch.setattr(target_planning, "inspect_model", lambda *args: read.append("contours") or inspect(*args))
+    monkeypatch.setattr(target_planning, "load_protocol", lambda *args: read.append("guideline") or load(*args))
+    with TestClient(portal.app) as client:
+        deadline = time.monotonic() + 30
+        while "contours" not in read and time.monotonic() < deadline:
+            time.sleep(.05)
+        assert sorted(set(read)) == ["contours", "guideline"]
+        before = len(read)
+        items = client.get(f"/api/v1/jobs/{job.name}/targets/protocols").json()
+        assert any(s["status"] == "available" for p in items for s in p["model_sources"])
+        assert len(read) == before
+        # A contour file that changed since then is read again.
+        path = job / "output/total_RTSTRUCT.dcm"
+        path.write_bytes(path.read_bytes() + b"\0\0")
+        client.get(f"/api/v1/jobs/{job.name}/targets/protocols")
+        assert read[before:] == ["contours"]
+
+
 def test_reading_one_job_does_not_block_another(api, job, monkeypatch):
     import gc
     import target_planning
