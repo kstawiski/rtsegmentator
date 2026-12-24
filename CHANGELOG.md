@@ -47,7 +47,8 @@ belong to one of these groups.
   sacrum of the other.
 - `total_v3` can draw a sixth lumbar vertebra (L6), which most people do not have. It drew
   none in our two test scans of people with five. If it draws one, the job asks you to
-  check the vertebral levels.
+  check the vertebral levels. The earlier model included such a vertebra in
+  `vertebrae_S1`, [according to its authors](https://github.com/wasserth/TotalSegmentator/blob/v3.0.1/resources/improvements_in_v3.md).
 - The guideline targets accept both models and name the one they used.
 - TotalSegmentator is now version 2.18.0. Every week a check looks for a newer version, so
   that the next release can include it.

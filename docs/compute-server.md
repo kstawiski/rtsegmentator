@@ -23,7 +23,7 @@ RTsegmentator is research software. Check every contour before you use it.
 | GPU | NVIDIA card with at least 6 GB of memory, from the GeForce GTX 10 to the RTX 40 series or a professional card of the same generations. Cards of the RTX 50 series do not work with this image. |
 | Driver | NVIDIA driver 550.54.15 or newer. The image also accepts the 535 series. `nvidia-smi` shows your version. |
 | Docker and GPU | [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), installed and configured for Docker |
-| Memory | 16 GB |
+| Memory | 16 GB, or 32 GB for scans of about one metre |
 | Free disk space | 50 GB. The image takes about 17 GB, and the weights of all models together up to 14 GB. |
 | Internet | `ghcr.io` and `pkg-containers.githubusercontent.com` for the image (a download of 6 GB), `github.com` and `release-assets.githubusercontent.com` for the model weights |
 
