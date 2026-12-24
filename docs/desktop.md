@@ -42,7 +42,7 @@ macOS remembers this choice. It asks again after an update of the app. Apple des
 
 ## First start
 
-The first start takes longer than later ones. The window opens with the **New job** page. **Choose folder** opens the folder dialog of your system, and the app copies the files of that folder. **Download results** asks where to save the file. Links to other websites open in your web browser.
+The window opens with the **New job** page. **Choose folder** opens the folder dialog of your system, and the app copies the files of that folder. **Download results** asks where to save the file. Links to other websites open in your web browser.
 
 The **Tools** menu prints the page, opens the [automation API](API.md) and shows the folders with your data and the logs.
 
