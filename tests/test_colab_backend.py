@@ -319,8 +319,19 @@ def test_damaged_download_is_repeated(google, machine):
 # Whole jobs ---------------------------------------------------------------------------
 
 @pytest.fixture
-def models(tmp_path, google):
-    """A stand-in for the packages that Colab installs: three quick models with known outcomes."""
+def models(tmp_path, google, monkeypatch):
+    """A stand-in for the packages that Colab installs: three quick models with known outcomes.
+
+    The installation ends after the app has asked once how it goes, so the app always sees it.
+    """
+    call = colab_backend.Machine.call
+
+    def noted(machine, folder, function, *args):
+        answer = call(machine, folder, function, *args)
+        if function == "status":
+            (tmp_path / "polled").touch()
+        return answer
+    monkeypatch.setattr(colab_backend.Machine, "call", noted)
     site, programs = tmp_path / "site", tmp_path / "programs"
     for folder in (site / "torch", site / "torch-9.9.dist-info", site / "totalsegmentator", programs):
         folder.mkdir(parents=True)
@@ -330,7 +341,8 @@ def models(tmp_path, google):
     (site / "totalsegmentator/__init__.py").write_text("")
     (site / "totalsegmentator/map_to_binary.py").write_text(
         "class_map = {'total': {1: 'liver', 2: 'spleen', 3: 'absent organ'}, 'teeth': {1: 'tooth'}, 'body': {1: 'body'}}\n")
-    (programs / "uv").write_text(f"#!/bin/sh\necho \"$@\" >> {tmp_path}/installed\n")
+    (programs / "uv").write_text(f"#!/bin/sh\necho \"$@\" >> {tmp_path}/installed\n"
+                                 f"for i in $(seq 300); do [ -e {tmp_path}/polled ] && exit 0; sleep 0.1; done\n")
     (programs / "TotalSegmentator").write_text(f"#!{sys.executable}\n" + """
 import json, os, sys
 import nibabel as nib, numpy as np
@@ -493,7 +505,7 @@ def test_cancelling_does_not_wait_for_google_to_find_a_machine(google, account, 
     assert len(records(account)) == 1 and release_stale(account) == 0, "the open request still owns the record"
     answer.set()
     deadline = time.monotonic() + 10
-    while records(account) and time.monotonic() < deadline:
+    while colab_backend.active_sessions and time.monotonic() < deadline:
         time.sleep(0.05)
     assert not google.machines and not records(account) and not colab_backend.active_sessions
     assert ("POST", "/tun/m/assign") in google.requests
