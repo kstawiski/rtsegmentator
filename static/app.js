@@ -1743,8 +1743,8 @@ if (typeof document !== 'undefined') {
     if(entry.isDirectory){const reader=entry.createReader(),files=[];for(;;){const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));if(!batch.length)break;for(const item of batch)files.push(...await entryFiles(item));}return files;}
     return[];
   }
-  async function setFiles(c,files){
-    if(c.busy||!files.length)return;c.files=files;c.session=null;
+  async function setFiles(c,files,session=null){
+    if(c.busy||!files.length)return;c.files=files;c.session=session;
     c.selection.textContent=`${counted(files.length,'file')} · ${formatBytes(files.reduce((n,f)=>n+f.size,0))}`;
     showError(c.error,'');c.progress.hidden=true;
     if(c===uploads.seg){state.upload=null;state.series=null;state.seriesKeys=[];state.roles={};state.modelsEdited=false;state.selected.clear();seriesViewer?.destroy();seriesViewer=null;$('assessment').textContent='';$('toSeries').hidden=true;resetPrompt();goStep(0,false);await inspect();}
@@ -1757,6 +1757,8 @@ if (typeof document !== 'undefined') {
     c.drop.addEventListener('drop',async e=>{e.preventDefault();c.drop.classList.remove('dragging');if(c.busy)return;const items=[...(e.dataTransfer.items||[])],plain=[...e.dataTransfer.files],entries=items.map(i=>i.webkitGetAsEntry?.()).filter(Boolean);try{let files=[];for(const entry of entries)files.push(...await entryFiles(entry));await setFiles(c,files.length?files:plain);}catch(error){showError(c.error,`Could not read the dropped folder: ${error.message}`);}});
   });
   ['dragover','drop'].forEach(event=>window.addEventListener(event,e=>e.preventDefault()));
+  // The desktop app copies a chosen folder into an upload session itself.
+  window.addEventListener('desktop-folder',e=>setFiles(uploads[e.detail.area],e.detail.files,e.detail.session));
   async function uploadRequest(url,options={},keepGoing=()=>true){
     for(let attempt=0;;attempt++){
       if(!keepGoing())throw Error('Upload stopped');let res,body;
