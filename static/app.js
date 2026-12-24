@@ -491,8 +491,10 @@ const AdminSettings = (() => {
     }
     return session.signed_in ? settings(host) : signIn(host);
   }
-  function signIn(host) {
-    const form = el('form'), message = el('p', null, 'error');
+  // With `status`, the session ended during a step: the form behind it stays and reports there.
+  function signIn(host, status = null) {
+    const kept = status && [...host.children];
+    const form = el('form'), message = el('p', kept && 'The session has ended. Sign in again. Your entries are kept.', 'error');
     message.setAttribute('role', 'alert');
     const password = labelled(form, 'Administrator password', input('password'));
     password.autocomplete = 'current-password';
@@ -507,7 +509,10 @@ const AdminSettings = (() => {
       try {
         await request('/api/v1/admin/login', json('POST', {password:password.value}));
         password.value = '';
-        await mount(host);
+        if (!kept) return await settings(host, '', true);
+        host.replaceChildren(...kept);
+        status.textContent = 'Signed in. Repeat the last step.';
+        focus(status);
       } catch (error) {
         message.textContent = error.message;
       } finally {
@@ -516,7 +521,11 @@ const AdminSettings = (() => {
     };
     host.replaceChildren(el('h2', 'Sign in'), form);
   }
-  async function settings(host, notice = '') {
+  function focus(item) {
+    item.tabIndex = -1;
+    item.focus();
+  }
+  async function settings(host, notice = '', opened = false) {
     let current;
     try { current = await request('/api/v1/admin/llm'); }
     catch (error) { if (error.status === 401) return signIn(host); host.replaceChildren(el('p', error.message, 'error')); return; }
@@ -588,7 +597,7 @@ const AdminSettings = (() => {
           model.oninput();
         };
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, listed);
         listed.textContent = error.message;
       } finally {
         list.disabled = false;
@@ -615,7 +624,7 @@ const AdminSettings = (() => {
         key.value = '';
         await settings(host, ['Saved.', ...(saved.notices || [])].join(' '));
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         save.disabled = false;
@@ -625,14 +634,18 @@ const AdminSettings = (() => {
       test.disabled = true;
       status.textContent = 'Sending an invented note to the saved endpoint…';
       try { status.textContent = testText(await request('/api/v1/admin/llm/test', json('POST'))); }
-      catch (error) { status.textContent = error.message; }
-      finally { test.disabled = false; }
+      catch (error) {
+        if (error.status === 401) return signIn(host, status);
+        status.textContent = error.message;
+      } finally { test.disabled = false; }
     };
     out.onclick = async () => {
       try { await request('/api/v1/admin/logout', json('POST')); } catch (_) { /* the session ends anyway */ }
       signIn(host);
     };
-    host.replaceChildren(el('h2', 'Language model'), form, el('h2', 'Administrator password'), passwordForm(host));
+    const title = el('h2', 'Language model');
+    host.replaceChildren(title, form, el('h2', 'Administrator password'), passwordForm(host));
+    if (notice || opened) focus(notice ? status : title);
   }
   function passwordForm(host) {
     const form = el('form'), status = el('p');
@@ -659,7 +672,7 @@ const AdminSettings = (() => {
         old.value = fresh.value = again.value = '';
         status.textContent = 'Password changed. Every other session has ended.';
       } catch (error) {
-        if (error.status === 401) return signIn(host);
+        if (error.status === 401) return signIn(host, status);
         status.textContent = error.message;
       } finally {
         change.disabled = false;
@@ -728,6 +741,7 @@ const GuidelineTargets = (() => {
     unsupported_transfer_syntax:'Unsupported transfer syntax. Use Implicit VR Little Endian or Explicit VR Little Endian.',
     empty_roi:'No voxel of this ROI lies in the image.',
     timeout:'The build timed out.', interrupted:'The portal restarted during the build.',
+    not_saved:'The portal could not save the build. Check the free space of its data drive, then build again.',
     input_failed:'An input could not be read.', no_series:'No retained series is available.',
     multiple_series:'More than one series is present.',
     ineligible:'The job is no longer available.', builder_failed:'Construction or export failed.',
@@ -842,7 +856,8 @@ const GuidelineTargets = (() => {
     const role = s => (s.alternative ? 'alternative for ' : '') + (s.required ? 'required input' : 'optional input');
     for (const s of p.model_sources) {
       const available = s.status === 'available';
-      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (!s.status ? 'Checking the contours of this job…' :
+      line(entry, humanize(s.roi) + ' (' + role(s) + ') · ' + (s.status === null ? 'Contours not checked. Model to run · ' + modelTitle(s.task) :
+        !s.status ? 'Checking the contours of this job…' :
         available ? 'Available from ' + modelTitle(s.task) :
         humanize(s.status) + '. ' + reason(s.reason) + ' Model to run · ' + modelTitle(s.task)), s.status && !available);
     }
@@ -931,7 +946,17 @@ const GuidelineTargets = (() => {
       const card = node('article', null, 'target-card');
       card.append(node('h4', questionText(fact)));
       line(card, 'Proposed answer: ' + proposalValue(fact, row.value));
-      for (const excerpt of row.excerpts) card.append(node('blockquote', excerpt.text));
+      for (const excerpt of row.excerpts) {
+        if (!excerpt.places.length) card.append(node('blockquote', excerpt.text));
+        // The sentences around it show whom the words are about and whether they are denied.
+        for (const place of excerpt.places) {
+          const context = [...place.context], start = place.start - place.context_start, end = place.end - place.context_start;
+          const quote = node('blockquote');
+          quote.append(node('span', context.slice(0, start).join('')), node('mark', context.slice(start, end).join('')),
+            node('span', context.slice(end).join('')));
+          card.append(quote);
+        }
+      }
       const apply = button('Use this answer', () => {
         use(fact.key, row.value);
         apply.disabled = true;
@@ -1435,7 +1460,7 @@ const GuidelineTargets = (() => {
       el.setAttribute('aria-live','polite');
     }
     const gate = planGate();
-    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {};
+    let read, protocol, file, poll, selected, picker, items, historyRequest = 0, building = false, llm = null, accepted = {}, offerNote = () => {};
     const planButton = button('Review plan', review);
     const buildButton = button('Start build', build, 'primary');
     planButton.disabled = buildButton.disabled = true;
@@ -1458,22 +1483,38 @@ const GuidelineTargets = (() => {
       controls.replaceChildren();
       protocol = read = null;
       planButton.disabled = true;
-      const status = request('/api/v1/llm/status', {signal}).then(value => { llm = value; }, () => { llm = null; });
+      request('/api/v1/llm/status', {signal}).then(value => { llm = value; offerNote(); }, () => { llm = null; });
       // Checking the contours of a job can take many seconds. The guidelines appear before that.
       const checked = api('/protocols');
       const listed = request('/api/v1/guidelines/protocols', {signal}).catch(() => checked);
       try {
         items = await Promise.race([checked, listed]);
-        await status;
         catalog.replaceChildren();
         if (!items.length) return line(catalog, 'No guidelines available.');
         picker = select(catalog, 'Guideline', items.map(p => [p.id, p.title]), 'Choose a guideline');
-        const cards = node('div');
+        const cards = node('div'), contours = node('div');
         const showCards = () => {
           cards.replaceChildren();
           for (const p of protocol ? [protocol] : items) catalogEntry(cards, p);
         };
-        catalog.append(cards);
+        // The guideline and its answers stay when the contours cannot be checked.
+        const check = async pending => {
+          contours.replaceChildren();
+          try {
+            const complete = await pending;
+            for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
+          } catch (error) {
+            if (signal.aborted) return;
+            for (const p of items) for (const s of p.model_sources) s.status ??= null;
+            contours.append(node('p', error.message, 'target-warning'), button('Check the contours again', () => {
+              for (const p of items) for (const s of p.model_sources) s.status ??= undefined;
+              check(api('/protocols'));
+              showCards();
+            }));
+          }
+          showCards();
+        };
+        catalog.append(contours, cards);
         showCards();
         picker.onchange = () => {
           protocol = items.find(p => p.id === picker.value);
@@ -1488,7 +1529,8 @@ const GuidelineTargets = (() => {
             controls.append(button('Clear file', () => { file.value = ''; invalidate(); }));
           }
           accepted = {};
-          const noteBox = llm?.configured && protocol.facts.length ? details(controls, 'Propose answers from a clinical note') : null;
+          const current = protocol, note = node('div');
+          controls.append(note);
           controls.append(node('h3', 'Questions'));
           const questions = protocol.facts.map(f => [f.key, question(controls, f)]);
           const parameters = protocol.parameters.map(p => [p.name, parameter(controls, p)]);
@@ -1500,11 +1542,13 @@ const GuidelineTargets = (() => {
             if (Object.keys(basis).length) record.basis = basis;
             return record;
           };
-          if (noteBox) proposals(noteBox, protocol, questions);
+          offerNote = () => {
+            if (llm?.configured && current.facts.length && !note.childElementCount)
+              proposals(details(note, 'Propose answers from a clinical note'), current, questions);
+          };
+          offerNote();
         };
-        const complete = await checked;
-        for (const p of items) p.model_sources = complete.find(other => other.id === p.id)?.model_sources || p.model_sources;
-        showCards();
+        await check(checked);
       } catch (error) {
         catalog.replaceChildren(node('p', error.message, 'target-warning'), button('Retry guidelines', load));
       }
@@ -1702,7 +1746,15 @@ if (typeof document !== 'undefined') {
   const plan=()=>seriesPlan(selectedSeries(),state.selected,state.catalog,state.upload?.series||[],reportTask(),state.roles);
   const cropAvailable=()=>selectedSeries().some(s=>cropSupported(s,state.selected,state.catalog,state.config,state.health));
   function applyDefaults(){state.selected=defaultSelection(state.catalog,selectedSeries(),state.selected,state.modelsEdited);}
-  function showError(el,message){el.textContent=message;el.hidden=!message;}
+  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
+  function updateLinks(el,html){
+    const next=document.createElement('template');next.innerHTML=html;
+    if(next.innerHTML===el.innerHTML)return;
+    const focused=el.contains(document.activeElement)&&document.activeElement.getAttribute('href');
+    el.replaceChildren(next.content);
+    if(focused)[...el.querySelectorAll('a')].find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+  }
+  function showError(el,message){updateText(el,message);el.hidden=!message;}
   function setArea(area, focus=false){
     const match = /^jobs\/([A-Za-z0-9-]+)$/.exec(area);
     const id = match?.[1] || null;
@@ -1848,7 +1900,7 @@ if (typeof document !== 'undefined') {
     applyDefaults();$('prostatePostprocess').checked=false;resetPrompt();
     showError($('seriesError'),'');renderSeries();renderSelection();
   }
-  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)).map(s=>s.key);selectionChanged();};
+  $('selectAllSeries').onclick=()=>{state.seriesKeys=state.upload.series.filter(s=>['CT','MR'].includes(s.modality)&&!s.unavailable_reason).map(s=>s.key);selectionChanged();};
   $('clearSeries').onclick=()=>{state.seriesKeys=[];selectionChanged();};
   function loadSeriesViewer(){
     if(!state.series||!state.upload)return;
@@ -1857,7 +1909,7 @@ if (typeof document !== 'undefined') {
     if(seriesViewer.base!==base)seriesViewer.load(base);
   }
   function selectSeries(s){
-    if(state.series?.key!==s.key){state.series=s;resetPrompt();$('promptSlice').max=s.slices-1;$('promptSlice').value=Math.floor(s.slices/2);$('promptColumn').max=s.columns-1;$('promptRow').max=s.rows-1;}
+    if(state.series?.key!==s.key){state.series=s;$('promptSlice').max=s.slices-1;$('promptSlice').value=Math.floor(s.slices/2);$('promptColumn').max=s.columns-1;$('promptRow').max=s.rows-1;}
     loadSeriesViewer();
   }
   function badges(t){
@@ -1991,8 +2043,10 @@ if (typeof document !== 'undefined') {
       return `<label for="${esc(id)}">${esc(role.label||role.role)}${role.required===false?' (optional)':''}</label><select id="${esc(id)}" data-role="${esc(role.role)}" data-primary="${esc(series.key)}"><option value="" ${!review.selected?'selected':''}>${esc(review.reason||'No companion selected')}</option>${review.options.map((o,i)=>`<option value="${i}" ${o===review.selected?'selected':''}>${esc(roleOptionLabel(o,series))}</option>`).join('')}</select>${review.selected?`<p class="small muted">${esc(roleOptionLabel(review.selected,series))}</p>`:''}${difference?'<p class="series-warning">Frame of Reference differs. Check the source images for alignment.</p>':''}${unavailable?`<p class="small">${esc(unavailable)}</p>`:''}`;
     }).join('')}</fieldset>`;
   }
+  let promptOwner=null;
   function renderReview(){
     if(state.seriesKeys.length===1)selectSeries(selectedSeries()[0]);
+    if(promptOwner!==state.series?.key){promptOwner=state.series?.key;resetPrompt();}
     const tasks=chosen().sort((a,b)=>Number(a.output==='report')-Number(b.output==='report')),plans=plan();
     const invalid=tasks.filter(t=>reason(t));
     $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p><ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
@@ -2076,9 +2130,9 @@ if (typeof document !== 'undefined') {
     if(promptSeriesKey!==`${state.upload?.upload_id}/${s.key}`)return;
     const display=DicomUI.displayOrientation(promptSeries,$('promptStandard').checked);
     const width=$('promptCanvas').getBoundingClientRect().width;if(!width)return;
-    const height=width*(Math.abs(display.b)*s.columns+Math.abs(display.d)*s.rows)/(Math.abs(display.a)*s.columns+Math.abs(display.c)*s.rows);
+    const spacing=promptSeries.pixel_spacing,[across,down]=DicomUI.displaySize(s.columns,s.rows,display,spacing),height=width*down/across;
     $('promptCanvas').style.height=`${height}px`;
-    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display);
+    const t=promptTransform=DicomUI.imageTransform(s.columns,s.rows,width,height,{zoom:1,x:0,y:0},display,spacing);
     Object.assign($('promptImage').style,{position:'absolute',left:'0',top:'0',width:`${s.columns}px`,height:`${s.rows}px`,transformOrigin:'0 0',
       transform:`matrix(${t.a},${t.b},${t.c},${t.d},${t.x-.5*(t.a+t.c)},${t.y-.5*(t.b+t.d)})`});
     if($('promptImage').complete&&$('promptImage').naturalWidth)$('promptImage').style.visibility='visible';
@@ -2113,7 +2167,11 @@ if (typeof document !== 'undefined') {
   $('gtrcPsmaThreshold').oninput=()=>{state.psmaEdited=true;showError($('gtrcOptionsError'),'');};
   $('gtrcCtCompanion').onchange=()=>showError($('gtrcOptionsError'),'');
   function routeStartError(message){
-    if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
+    if(message==='Upload not found or expired'){
+      uploads.seg.session=null;goStep(0);$('resumeUpload').hidden=false;
+      showError(uploads.seg.error,'The server no longer has this upload. If you have already started it, look in Jobs. Otherwise send the same files again with Retry upload / inspection.');
+    }
+    else if(/postprocess|SBRT|crop/i.test(message)&&!$('postprocessPanel').hidden){showError($('postprocessError'),message);$('postprocessError').scrollIntoView({block:'center'});}
     else if(/SUV|threshold|companion CT|gtrc/i.test(message)&&!$('gtrcOptionsPanel').hidden){showError($('gtrcOptionsError'),message);$('gtrcOptionsError').scrollIntoView({block:'center'});}
     else if(/prompt|point|corner|coordinate|VoxTell|MedSAM|PAM|SAT3D/i.test(message)&&prompted().length){showError($('promptError'),message);$('promptError').scrollIntoView({block:'center'});}
     else if(/series|paired|same Study|CBCT/i.test(message)){goStep(1);showError($('seriesError'),message);}
@@ -2152,8 +2210,7 @@ if (typeof document !== 'undefined') {
   };
   let remembered=[];try{const saved=JSON.parse(localStorage.getItem('dicomJobs')||'[]');if(Array.isArray(saved))remembered=saved.filter(x=>typeof x==='string'&&/^[A-Za-z0-9-]+$/.test(x));}catch(_){}
   function rememberJob(id){remembered=[id,...remembered.filter(x=>x!==id)].slice(0,100);try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){} }
-  const jobRows=new Map(),jobData=new Map(),newJobs=new Set();let polling=false;
-  function updateText(el,text){if(el.textContent!==text)el.textContent=text;}
+  const jobRows=new Map(),jobData=new Map(),newJobs=new Set(),deletedJobs=new Set();let polling=false;
   function updateJob(j){
     let row=jobRows.get(j.id);if(!row){row=$('jobTemplate').content.firstElementChild.cloneNode(true);row.dataset.job=j.id;jobRows.set(j.id,row);row.querySelector('[data-field=retry]').onclick=()=>retryJob(j.id,row);}
     const field=name=>row.querySelector(`[data-field="${name}"]`),busy=!TERMINAL.has(j.status),models=j.models||[],total=j.model_total||models.length,pct=jobProgress(j).percent;
@@ -2180,13 +2237,13 @@ if (typeof document !== 'undefined') {
     if(polling)return;polling=true;let summaries=[],listSucceeded=false;
     try{try{const result=await request('/api/v1/jobs');summaries=result.jobs;listSucceeded=true;showError($('jobsError'),'');}catch(error){showError($('jobsError'),'Could not refresh jobs: '+error.message);summaries=remembered.map(id=>({id}));}
       let next=0,failed=0;const jobs=[];
-      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));jobData.set(j.id,j);jobs.push(j);}catch(_){failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
-      const grouped=groupBatchJobs(jobs);jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
+      await Promise.all(Array.from({length:Math.min(4,summaries.length)},async()=>{while(next<summaries.length){const summary=summaries[next++];try{const j=await request('/api/v1/jobs/'+encodeURIComponent(summary.id));if(!deletedJobs.has(j.id))jobData.set(j.id,j);jobs.push(j);}catch(error){if(error.status===404)continue;failed++;if(jobData.has(summary.id))jobs.push(jobData.get(summary.id));}}}));
+      const grouped=groupBatchJobs(jobs.filter(j=>!deletedJobs.has(j.id)));jobs.splice(0,jobs.length,...grouped);const present=new Set(jobs.map(j=>j.id));
       if(listSucceeded){for(const [id,row] of jobRows){if(!present.has(id)){row.remove();jobRows.delete(id);jobData.delete(id);}}}
       if(failed)showError($('jobsError'),`${failed} job detail request${failed===1?'':'s'} failed. Retained rows may be out of date; the next refresh will retry.`);
       if(jobs.length){$('jobs').querySelector('.empty')?.remove();jobs.forEach((j,i)=>{const row=updateJob(j),current=$('jobs').children[i];if(current!==row)$('jobs').insertBefore(row,current||null);});}
       else if(listSucceeded&&!failed&&!jobRows.size)$('jobs').innerHTML='<p class="empty panel">No jobs yet. Start with a study in New job.</p>';
-      const count=jobCount(listSucceeded?summaries:jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
+      const count=jobCount(listSucceeded?summaries.filter(j=>!deletedJobs.has(j.id)):jobs);updateText($('jobCount'),count.text);$('jobCount').setAttribute('aria-label',count.label);
       if(detailId)refreshDetail();
     }finally{polling=false;}
   }
@@ -2206,7 +2263,10 @@ if (typeof document !== 'undefined') {
         if (id !== detailId || !jobViewer) return;
         detailInfo = null;
         $('structuresContent').textContent = 'Loading structures…';
-        jobViewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId);
+        const viewer = jobViewer;
+        viewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId).then(() => {
+          if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
+        });
         if (buildId) selectResultTab('structures', true);
       }, name => meta({name}).title);
     }
@@ -2234,8 +2294,8 @@ if (typeof document !== 'undefined') {
       if(token!==detailToken||serial!==detailRequest)return;
       jobData.set(id,job);showError($('jobDetailError'),'');
       const models=job.models||[];
-      $('jobDetailTitle').textContent=jobTitle(job,reportTask(),true);
-      $('jobDetailMeta').textContent=`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`;
+      updateText($('jobDetailTitle'),jobTitle(job,reportTask(),true));
+      updateText($('jobDetailMeta'),`${id} · ${job.batch_size>1?`Series ${job.batch_index} of ${job.batch_size} · `:''}${new Date(job.created*1000).toLocaleString()} · ${models.map(modelTitle).join(' · ')}`);
       let siblings=job.batch_size>1?groupBatchJobs([...jobData.values()].filter(j=>j.batch_id===job.batch_id)):[];
       if(job.batch_size>1&&siblings.length<job.batch_size){
         try{
@@ -2245,13 +2305,13 @@ if (typeof document !== 'undefined') {
         if(token!==detailToken||serial!==detailRequest)return;
       }
       $('batchSiblings').hidden=!siblings.length;
-      $('batchSiblings').innerHTML=siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join('');
-      $('jobDetailStatus').textContent=humanize(cancelling(job)?'cancelling':job.status);$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
+      updateLinks($('batchSiblings'),siblings.map(j=>`<a class="chip" href="#jobs/${encodeURIComponent(j.id)}" ${j.id===id?'aria-current="page"':''}>${esc(jobTitle(j,reportTask()))} · ${esc(humanize(j.status))}</a>`).join(''));
+      updateText($('jobDetailStatus'),humanize(cancelling(job)?'cancelling':job.status));$('jobDetailStatus').className='pill '+(TERMINAL.has(job.status)||['queued','processing','retrieving','transferring'].includes(job.status)?job.status:'');
       const progress=jobProgress(job,undefined,modelTitle);
       $('jobDetailProgress').textContent=[progress.text,progress.elapsed,progress.stageTime,progress.last,transferText(job)].filter(Boolean).join(' · ');
       if(progress.percent!==null)$('jobDetailBar').value=progress.percent;else $('jobDetailBar').removeAttribute('value');
       $('jobDetailBar').hidden=TERMINAL.has(job.status);
-      $('jobDetailStall').hidden=!progress.warning;$('jobDetailStall').textContent=progress.warning;
+      $('jobDetailStall').hidden=!progress.warning;updateText($('jobDetailStall'),progress.warning||'');
       $('jobDetailModels').replaceChildren(...modelChecklist(job,undefined,modelTitle).map(item=>{
         const li=document.createElement('li');li.textContent=item.text;li.title=item.name;li.dataset.status=item.status;return li;
       }));
@@ -2261,8 +2321,8 @@ if (typeof document !== 'undefined') {
       if($('cancelDialog').open&&TERMINAL.has(job.status))$('cancelDialog').close();
       $('jobDetailLiveLog').hidden=!job.current_task;
       if($('jobDetailLiveLog').open)refreshLiveLog(job,token);
-      $('jobDetailReportStatus').textContent=reportStatusText(job,reportTask());
-      $('jobDetailErrors').hidden=!job.error;$('jobDetailFailure').textContent=job.error||'';
+      updateText($('jobDetailReportStatus'),reportStatusText(job,reportTask()));
+      $('jobDetailErrors').hidden=!job.error;updateText($('jobDetailFailure'),job.error||'');
       $('retryDetail').hidden=!canRetry(job);$('deleteJob').disabled=deleting||!canDeleteJob(job);
       $('deleteJob').title=canDeleteJob(job)?'Delete job and its files':'Deletion is available after the job stops running';
       if($('deleteDialog').open)$('confirmDelete').disabled=deleting||!canDeleteJob(job);
@@ -2380,7 +2440,7 @@ if (typeof document !== 'undefined') {
     deleting=true;$('confirmDelete').disabled=true;$('cancelDelete').disabled=true;$('deleteJob').disabled=true;
     try{
       await request(`/api/v1/jobs/${encodeURIComponent(id)}`,{method:'DELETE'});
-      jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
+      deletedJobs.add(id);jobRows.get(id)?.remove();jobRows.delete(id);jobData.delete(id);remembered=remembered.filter(value=>value!==id);
       try{localStorage.setItem('dicomJobs',JSON.stringify(remembered));}catch(_){}
       $('deleteDialog').close();$('jobNotice').textContent=`Deleted job ${id} and its files.`;$('jobNotice').hidden=false;location.hash='jobs';pollJobs();
     }catch(error){showError($('deleteError'),error.message);}
@@ -2388,7 +2448,7 @@ if (typeof document !== 'undefined') {
   };
   async function refreshHealth(){
     try{const h=await request('/api/v1/health'),worker=workerStatus(h);state.health=h;
-      $('health').textContent=worker.text;$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
+      updateText($('health'),worker.text);$('health').className='health pill '+worker.level;$('version').textContent=h.version||state.config?.version||'';
       if(state.step===3){const crop=cropAvailable();$('postprocessPanel').hidden=!crop;if(!crop)$('prostatePostprocess').checked=false;}
     }catch(error){$('health').textContent=Compute.say('Worker status unavailable');$('health').className='health pill bad';}
   }

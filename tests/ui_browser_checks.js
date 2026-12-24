@@ -316,6 +316,12 @@ async function runUiBrowserChecks(frame) {
   assert(['Dot · CTV','Draw the dot by hand.','Cut at the image boundary · Shape'].every(s=>detail.innerText.includes(s)),
     'Detail shows manual volume and boundary cut');
   assert(!/undefined|null|NaN/.test(doc.body.innerText),'No missing values in rendered text');
+  const working=win.fetch;
+  win.fetch=async(url,options)=>String(url).endsWith('/viewer')?new win.Response('{"detail":"Synthetic viewer failure"}',{status:500}):working(url,options);
+  targetButton('Show in viewer').click();
+  await waitFor(()=>$('jobViewer').textContent.includes('Synthetic viewer failure'));await settle();
+  assert($('structuresContent').textContent.startsWith('Structure metadata is unavailable'),'A viewer failure after a build ends the loading message of the Structures tab');
+  win.fetch=working;$('targetsTab').click();
   targetButton('Show in viewer').click();
   await waitFor(()=>$('jobViewer').textContent.includes('Trimmed · CTV · partial'));
   assert([...$('structuresContent').querySelectorAll('tr')].some(row=>row.cells[1]?.textContent==='Trimmed · CTV · partial'&&
@@ -365,9 +371,81 @@ async function runUiBrowserChecks(frame) {
   assert(preview.innerText.includes('The quotation check is invalid. Protocol not verified.'),'Plan preserves invalid quotation check');
   await capture('organs',preview);
   win.fetch=fixtureFetch;
+  win.location.hash='jobs/qa-batch-0';await waitFor(()=>$('batchSiblings').querySelectorAll('a').length===2&&$('jobDetailProgress').textContent);
+  const refresh=async()=>{let asked=0;const before=win.fetch;win.fetch=async(...args)=>{const reply=await before(...args);if(String(args[0]).endsWith('/jobs/'+win.location.hash.split('/')[1]))asked++;return reply;};
+    $('refreshDetail').click();await waitFor(()=>asked);await settle();win.fetch=before;};
+  $('batchSiblings').querySelectorAll('a')[1].focus();await refresh();
+  assert(doc.activeElement===$('batchSiblings').querySelectorAll('a')[1],'A refresh keeps keyboard focus on a sibling link');
+  const spoken=[];const heard=new win.MutationObserver(list=>spoken.push(...list));
+  heard.observe($('jobDetailPage'),{subtree:true,childList:true,characterData:true});
+  await refresh();await refresh();heard.disconnect();
+  assert(!spoken.some(m=>(m.target.closest?m.target:m.target.parentElement).closest('[role=status],[role=alert]')),'An unchanged job is not announced again at every refresh');
+  win.location.hash='jobs/qa-earlier';await waitFor(()=>$('jobDetailFailure').textContent==='Synthetic test failure');
+  $('jobDetailErrors').open=true;win.getSelection().selectAllChildren($('jobDetailFailure'));await refresh();
+  assert(win.getSelection().toString()==='Synthetic test failure','A refresh keeps the selected text of an error');
+  // A poll that started before a deletion must not bring the deleted job back.
+  win.location.hash='jobs/qa-report';await waitFor(()=>!$('deleteJob').disabled);
+  await waitFor(()=>$('jobs').querySelector('[data-job="qa-report"]'));
+  let release,deleted=false;const held=new Promise(resolve=>{release=resolve;}),normalFetch=win.fetch;
+  win.fetch=async(url,options)=>{
+    const path=String(url).split('?')[0];
+    if(options?.method==='DELETE'){deleted=true;return new win.Response('{}');}
+    if(path==='/api/v1/jobs'){
+      const data=await(await normalFetch(url,options)).json();
+      if(deleted)data.jobs=data.jobs.filter(j=>j.id!=='qa-report');
+      return new win.Response(JSON.stringify(data));
+    }
+    const reply=await normalFetch(url,options);
+    if(path==='/api/v1/jobs/qa-active'&&!deleted)await held;
+    return reply;
+  };
+  await new Promise(r=>setTimeout(r,4200)); // The next poll reads the job and then waits.
+  $('deleteJob').click();$('confirmDelete').click();
+  await waitFor(()=>win.location.hash==='#jobs');
+  assert(!$('jobs').querySelector('[data-job="qa-report"]'),'A deleted job leaves the list at once');
+  release();await settle();await settle();
+  assert(!$('jobs').querySelector('[data-job="qa-report"]'),'A poll that was running during the deletion does not bring the job back');
+  win.fetch=normalFetch;
   win.location.hash='jobs/qa-archived-0';await waitFor(()=>$('batchSiblings').textContent.includes('Archived Synthetic MR'));
   assert($('batchSiblings').querySelectorAll('a').length===2,'Direct link to an older job retrieves siblings outside the recent-jobs list');
   assert($('targetsTab').hidden&&!$('targetsContent').childElementCount,'Leaving the job clears the form and hides Targets');
+  // A second study: one series was rejected during inspection.
+  const inspected=win.fetch;
+  win.fetch=async(url,options)=>{
+    const reply=await inspected(url,options);
+    if(url!=='/api/v1/upload-sessions/ui-fixture')return reply;
+    const data=await reply.json();
+    data.result.series=data.result.series.map(s=>s.key==='synthetic-localiser'?{...s,unavailable_reason:'Series assessment rejected 1 image'}:s);
+    return new win.Response(JSON.stringify(data));
+  };
+  win.location.hash='new';await settle();
+  const again=new win.DataTransfer();again.items.add(new win.File(['synthetic'],'second.dcm'));
+  $('files').files=again.files;$('files').dispatchEvent(new win.Event('change'));
+  await waitFor(()=>!$('seriesStep').hidden);
+  $('selectAllSeries').click();
+  assert(selectedSeries().join(',')==='synthetic-ct,synthetic-mr','Select all leaves out a series that cannot be processed');
+  doc.querySelector('input[value="synthetic-mr"]').click();$('toModels').click();await settle();
+  doc.querySelector('input[name=models][value="synthetic_prompt"]').click();$('toReview').click();await settle();
+  $('promptColumn').value=5;$('promptRow').value=6;$('addPoint').click();
+  assert(JSON.parse($('promptJson').value).positive_points.length===1,'A point is added to the prompt');
+  doc.querySelector('[data-step="1"]').click();await settle();doc.querySelector('[data-preview="1"]').click();await settle();
+  doc.querySelector('[data-step="3"]').click();await settle();
+  assert(JSON.parse($('promptJson').value).positive_points.length===1,'Looking at another series keeps the prompt of the chosen series');
+  doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
+  $('toModels').click();await settle();doc.querySelector('[data-step="1"]').click();doc.querySelector('input[value="synthetic-mr"]').click();doc.querySelector('input[value="synthetic-ct"]').click();await settle();
+  assert(!JSON.parse($('promptJson').value).positive_points.length,'Choosing another series clears the prompt');
+  // The server deleted the upload before Start.
+  let sessions=0;const kept=win.fetch;
+  win.fetch=async(url,options)=>{
+    if(String(url).endsWith('/uploads/ui-fixture/jobs'))return new win.Response('{"detail":"Upload not found or expired"}',{status:404});
+    if(url==='/api/v1/upload-sessions')sessions++;
+    return kept(url,options);
+  };
+  $('toModels').click();await settle();$('restoreDefaults').click();$('toReview').click();await settle();$('startJob').click();await settle();
+  assert(!$('uploadStep').hidden&&$('uploadError').textContent.includes('no longer has this upload')&&!$('resumeUpload').hidden,'An expired upload says what to do and offers to send the files again');
+  $('resumeUpload').click();await waitFor(()=>!$('seriesStep').hidden);
+  assert(sessions===1,'The same files are sent again after an expired upload');
+  win.fetch=inspected;
   assert(win.uiFixtureErrors.length===0,'No browser script errors or unexpected API requests');
   return {passed:results.length,results,errors:win.uiFixtureErrors};
 }

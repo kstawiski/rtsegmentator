@@ -215,6 +215,13 @@ class TargetService:
             raise HTTPException(409, "Targets require a completed segmentation job")
         return job, meta
 
+    def state(self, root):
+        """A build that waits or runs on disk but not here has lost its last state, for example on a full disk."""
+        state = read_state(root)
+        if state["state"] in ACTIVE and root not in self.pending and root not in self.running:
+            state.update(state="failed", reason="not_saved", detail="The state of the build could not be saved")
+        return state
+
     def entries(self, job):
         targets = job / "targets"
         entries = []
@@ -231,7 +238,7 @@ class TargetService:
                 return []
             for root in roots:
                 try:
-                    entries.append((root, read_state(root)))
+                    entries.append((root, self.state(root)))
                 except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                     logging.warning("Skipping invalid target build")
         return sorted(entries, key=lambda pair: (pair[1]["created"], pair[0].name), reverse=True)
@@ -245,7 +252,7 @@ class TargetService:
         if re.fullmatch("[a-f0-9]{32}", bid):
             root = job / "targets" / bid
             try:
-                return root, read_state(root), meta
+                return root, self.state(root), meta
             except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
                 logging.warning("Skipping invalid target build")
         raise HTTPException(404, "Build not found")
@@ -267,12 +274,26 @@ class TargetService:
                     if not path.is_symlink():
                         shutil.rmtree(path, ignore_errors=True)
                 for root, state in self.entries(job):
-                    if state["state"] in ACTIVE:
+                    if read_state(root)["state"] in ACTIVE:
                         shutil.rmtree(root / ".work", ignore_errors=True)
                         try:
                             fail(root, state, "interrupted", "Portal restarted during build")
                         except OSError:
                             logging.warning("Could not recover target build")
+
+    def warm(self, base):
+        """Read the guidelines and the contours of finished jobs, newest first, before somebody opens Targets."""
+        try:
+            sources = [s for p in protocols(self.data) for s in p["model_sources"]]
+            jobs = sorted((p for p in base.iterdir() if (p / "job.json").is_file()), key=lambda p: p.name, reverse=True)
+        except Exception:
+            logging.warning("Could not read the guidelines in advance")
+            return
+        for path in jobs:
+            try:
+                inventory(self.job(path.name)[0], [dict(s) for s in sources])
+            except Exception:
+                continue  # Unfinished, deleted or unreadable. A request reports the reason.
 
     def finish_process(self, root):
         """Reap the group and its log writer once, serialized with deletion."""

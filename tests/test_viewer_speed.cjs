@@ -17,7 +17,7 @@ function fixture(t, metadata = info) {
   const ctx = new Proxy({drawImage:img=>draws.push(img.index)}, {get:(o,k)=>o[k] || (()=>{})});
   const element = name => {
     if (!elements.has(name)) elements.set(name, {value:name==='opacity'?'80':name==='mode'?'outline':'',hidden:false,style:{},dataset:{},
-      getContext:()=>ctx,getBoundingClientRect:()=>({width:640,height:480}),addEventListener(){},setAttribute(k,v){this[k]=v;if(k==='data-slice-index')this.dataset.sliceIndex=v;},
+      getContext:()=>ctx,getBoundingClientRect:()=>({width:640,height:480}),addEventListener(type,fn){(this.on??={})[type]=fn;},setAttribute(k,v){this[k]=v;if(k==='data-slice-index')this.dataset.sliceIndex=v;},
       querySelectorAll:()=>[],focus(){},setPointerCapture(){},replaceChildren(...items){this.children=items;}});
     return elements.get(name);
   };
@@ -190,4 +190,15 @@ for(const initial of ['failed','building'])test(`${initial} contour index stops 
   await until(()=>f.pending(/contours\/50$/));
   assert.match(f.element('empty').textContent,/Contours loading/);
   assert.equal(v.info.contours_state,'building');
+});
+
+test('one wheel notch moves one slice and a slow trackpad swipe does not run through the series',async t=>{
+  const f=fixture(t),v=f.viewer;await v.load('/series');
+  let time=1000;const wheel=(deltaY,after,deltaMode=0)=>{time+=after;f.element('stage').on.wheel({deltaY,deltaMode,timeStamp:time,preventDefault(){}});};
+  const start=v.index;
+  for(let i=0;i<5;i++)wheel(100,20);assert.equal(v.index,start+5);
+  for(let i=0;i<3;i++)wheel(-3,20,1);assert.equal(v.index,start+2,'a mouse that reports lines');
+  for(let i=0;i<4;i++)wheel(4,400);assert.equal(v.index,start+6,'slow notches with small steps');
+  wheel(0,400);for(let i=0;i<30;i++)wheel(4,16);assert.equal(v.index,start+9,'120 px of a trackpad');
+  wheel(-4,16);assert.equal(v.index,start+8,'a change of direction acts at once');
 });

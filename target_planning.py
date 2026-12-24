@@ -163,6 +163,9 @@ def identity(path):
     return str(path), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino
 
 
+_loading = Lock()
+
+
 @lru_cache(maxsize=256)
 def _digest(path, version):
     return sha256(path.read_bytes()).digest()
@@ -191,7 +194,8 @@ def registry(data):
                     raise
                 digest = None
             fingerprint.append((path, version, digest))
-        return _registry(data, date.today(), tuple(fingerprint))
+        with _loading:  # The first request after a start joins the background load.
+            return _registry(data, date.today(), tuple(fingerprint))
     except QuotationError as exc:
         raise RegistryError(str(exc)) from None  # Names the private file in the server log.
     except Exception:
