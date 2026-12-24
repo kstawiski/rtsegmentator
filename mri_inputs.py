@@ -141,6 +141,39 @@ def volume_problem(instances):
     return ""
 
 
+def image_geometry(ds):
+    """What decides whether an image belongs to the same volume as another one."""
+    return (numbers(attribute(ds, "ImagePositionPatient", [])), numbers(attribute(ds, "ImageOrientationPatient", [])),
+            (int(ds.Rows), int(ds.Columns)), str(attribute(ds, "FrameOfReferenceUID", "")),
+            int(attribute(ds, "NumberOfFrames", 1) or 1))
+
+
+def primary_volume_problem(images, repeated_uids=False):
+    """Why a model cannot segment this series, or an empty string. `images` holds image_geometry of every file.
+
+    The models would run on a distorted volume, or run to the end before the RTSTRUCT is refused."""
+    positions, orientations, sizes, frames_of_reference, frames = zip(*images)
+    if max(frames) > 1:
+        return "Enhanced multi-frame images are not supported. Export the series as single-frame images"
+    if repeated_uids:
+        return "Different images share one SOP Instance UID. Export the series again from the original source"
+    if len(set(sizes)) > 1 or len(set(frames_of_reference)) > 1:
+        return "The series mixes images of different size or frame of reference. Upload one volume as its own series"
+    if len(images) < 2 or not all(len(p) == 3 for p in positions) or not all(len(o) == 6 for o in orientations):
+        return ""
+    if any(abs(a - b) > 1e-2 for o in orientations for a, b in zip(o, orientations[0])):
+        return ("The series mixes image orientations, for example a localizer and axial slices. "
+                "Upload the slices without the other images")
+    (a, b, c), (d, e, f) = orientations[0][:3], orientations[0][3:]
+    normal = (b * f - c * e, c * d - a * f, a * e - b * d)
+    along = sorted(sum(x * n for x, n in zip(p, normal)) for p in positions)
+    planes = 1 + sum(high - low > 1e-3 for low, high in zip(along, along[1:]))
+    if planes < len(images):
+        return (f"The series has {len(images)} images but only {planes} slice positions, for example several phases, "
+                "echoes or b-values. Upload a series with one image for each slice position")
+    return ""
+
+
 def finish_mr_series(series):
     instances = series["instances"]
     if not instances:

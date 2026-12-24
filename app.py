@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import glob
 import json
 import logging
@@ -48,7 +49,7 @@ from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
 from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
-                        resolve_roles, input_directories, input_identity)
+                        resolve_roles, input_directories, input_identity, image_geometry, primary_volume_problem)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
 from prostate_models import artifact_names as prostate_artifact_names
 from gtrc_models import (
@@ -1622,19 +1623,34 @@ def process_prostate_sbrt_crop(job: Path):
         incoming.unlink(missing_ok=True)
         save_metadata(job, status="failed", detail="Cropping failed", error=str(exc), progress=None)
 
-def safe_extract(archive: Path, destination: Path, budget: int = MAX_BYTES):
+def expanded_limit_error():
+    return ValueError(f"The unpacked upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB; send fewer studies at a time")
+
+def short_name(name: str):
+    """A stored name gets a prefix and still has to fit into the 255 bytes a file name can have."""
+    return name if len(name) <= 60 else name[:2] + name[-58:]
+
+
+def visible_files(files):
+    """macOS keeps an unreadable ._NAME.dcm beside NAME.dcm."""
+    return [upload for upload in files if not Path(upload.filename or "").name.startswith(".")]
+
+
+def safe_extract(archive: Path, destination: Path, budget: int):
+    """Unpack within the budget that earlier files of the same upload left over; returns the expanded size."""
     with zipfile.ZipFile(archive) as z:
         expanded = sum(i.file_size for i in z.infolist() if not i.is_dir())
-        if expanded > budget: raise ValueError("Expanded ZIP exceeds the configured 8 GiB limit")
+        if expanded > budget: raise expanded_limit_error()
         for info in z.infolist():
             if info.is_dir(): continue
-            name = Path(info.filename).name
+            name = short_name(Path(info.filename).name)
             if not name or name.startswith("."): continue
             target = destination / f"{secrets.token_hex(4)}_{stored_name(name)}"
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
+    return expanded
 
 def inspect_upload(input_dir: Path) -> dict:
-    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}
+    groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set()
 
     def image_evidence(ds):
         if any(tag in ds for tag in ("PixelData", "FloatPixelData", "DoubleFloatPixelData")):
@@ -1692,6 +1708,12 @@ def inspect_upload(input_dir: Path) -> dict:
             rows, columns = int(ds.Rows), int(ds.Columns)
             if min(rows, columns) < 1:
                 raise ValueError("Invalid image dimensions")
+            geometry, known = image_geometry(ds), images.setdefault(g["key"], {})
+            sop_uid = str(getattr(ds, "SOPInstanceUID", "")) or f.name
+            if known.get(sop_uid) == geometry:  # The same image twice, for example as a file and inside a ZIP.
+                ignored += 1; continue
+            if sop_uid in known: repeated_uids.add(g["key"])
+            known[sop_uid] = geometry
             g.update(rows=rows, columns=columns)
             g["image_type"] = list(dict.fromkeys(g["image_type"] + image_types(ds)))
             check = detect_cbct(ds)
@@ -1739,6 +1761,12 @@ def inspect_upload(input_dir: Path) -> dict:
                                        f"{reasons}. Upload a complete readable series")
         if g["modality"] == "MR":
             finish_mr_series(g)
+        if images.get(g["key"]) and not g.get("unavailable_reason"):
+            problem = primary_volume_problem(list(images[g["key"]].values()), g["key"] in repeated_uids)
+            if problem:
+                g["volume_problem"] = problem
+                # MR images that are not one volume can still hold the diffusion images of another series.
+                if g["modality"] != "MR": g["unavailable_reason"] = problem
         g["slices"]=len(g["files"]); series.append(g)
     series.sort(key=lambda x:(x["modality"],x["description"],x["series_uid"]))
     return {"series":series,"ignored":ignored}
@@ -2372,29 +2400,28 @@ def build_catalog():
     return {"tasks":catalog, "clinical_tags":[{"id": key, "label": value["label"]}
                                                 for key, value in CLINICAL_TAGS.items()]}
 
+# Routes that copy, unpack or read a study are plain functions: they run in worker threads, not on the event loop.
 @app.post("/api/tools/prostate-sbrt-crop", status_code=202)
 @app.post("/api/v1/tools/prostate-sbrt-crop", status_code=202, tags=["automation"])
-async def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: float=Form(150.0), keep_uids: bool=Form(False)):
+def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: float=Form(150.0), keep_uids: bool=Form(False)):
     if not np.isfinite(margin_mm) or margin_mm < 0:
         raise HTTPException(400, "margin_mm must be finite and non-negative")
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; inp.mkdir(parents=True)
     (job / "output").mkdir()
-    total=0; expanded=0
+    total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
             name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
             if zipfile.is_zipfile(target):
-                with zipfile.ZipFile(target) as archive:
-                    size=sum(i.file_size for i in archive.infolist() if not i.is_dir())
-                safe_extract(target, inp, MAX_BYTES-expanded); expanded+=size; target.unlink()
+                expanded+=safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
             else:
                 expanded+=target.stat().st_size
-                if expanded>MAX_BYTES: raise ValueError("Expanded upload exceeds configured 8 GiB limit")
+                if expanded>MAX_BYTES: raise expanded_limit_error()
                 shutil.move(target, inp/(secrets.token_hex(4)+"_"+name))
         (job/"job.json").write_text(json.dumps({"id":jid,"status":"queued","detail":"Prostate SBRT crop queued on CPU",
             "input_manifest": job_input_manifest(job),
@@ -2469,7 +2496,7 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
             raise HTTPException(400, "Invalid file index, offset or size")
         # Only the numeric index is used on disk until staging. A supplied basename
         # cannot overwrite metadata or another file, including on Windows clients.
-        name = Path(name.replace("\\", "/")).name
+        name = short_name(Path(name.replace("\\", "/")).name)
         if name in {"", ".", ".."} or "\x00" in name: name = "upload"
         key = str(file_index); record = data["files"].get(key)
         target = session / "files" / key
@@ -2483,7 +2510,7 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
         # Reconcile a write whose metadata commit was interrupted before a retry.
         previous = record["received"] if record else 0
         total = data["received_bytes"] + received - previous + len(body)
-        if total > MAX_BYTES or size > MAX_BYTES: raise HTTPException(413, "Upload exceeds configured 8 GiB limit")
+        if total > MAX_BYTES or size > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
         if not record:
             data["files"][key] = {"name":name, "size":size, "received":received}
             save_session(session, data)
@@ -2516,7 +2543,10 @@ async def put_upload_chunk(session_id: str, file_index: int, request: Request, n
         except asyncio.TimeoutError: raise HTTPException(408, "Upload stalled; retry")
         if len(body) + len(chunk) > MAX_REQUEST_BYTES: raise HTTPException(413, "Request exceeds 32 MiB limit")
         body.extend(chunk)
-    return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    try: return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    except OSError as exc:
+        if exc.errno not in {errno.ENOSPC, errno.EDQUOT}: raise
+        raise HTTPException(507, "The disk of the portal is full. Free some space, then continue the upload")
 
 
 def require_receiving_session(session_id: str):
@@ -2542,18 +2572,16 @@ def complete_session_files(session: Path, data: dict):
         raise HTTPException(409, "Upload session has no files or incomplete files")
 
 
-def stage_session_files(session: Path, data: dict, stage: Path, crop: bool = False):
+def stage_session_files(session: Path, data: dict, stage: Path):
     inp = stage / "input"; expanded = 0
     for key, item in data["files"].items():
+        if item["name"].startswith("."): continue  # macOS keeps an unreadable ._NAME.dcm beside NAME.dcm.
         target = session / "files" / key
         if zipfile.is_zipfile(target):
-            with zipfile.ZipFile(target) as archive:
-                size = sum(i.file_size for i in archive.infolist() if not i.is_dir())
-            safe_extract(target, inp, MAX_BYTES-expanded if crop else MAX_BYTES)
-            expanded += size; target.unlink()
+            expanded += safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
         else:
             expanded += target.stat().st_size
-            if crop and expanded > MAX_BYTES: raise ValueError("Expanded upload exceeds configured 8 GiB limit")
+            if expanded > MAX_BYTES: raise expanded_limit_error()
             shutil.move(target, inp / (key + "_" + stored_name(item["name"])))
 
 
@@ -2582,6 +2610,19 @@ def finish_session_assessment(session: Path, data: dict):
             time.sleep(0.01)
 
 
+def fail_interrupted_assessments():
+    """An assessment ends with the process that ran it; its session would report "assessing" for ever."""
+    for path in BASE.glob("session-*"):
+        try:
+            with upload_session(path.name) as (session, data):
+                if data["status"] != "assessing": continue
+                data.update(status="failed", result=None,
+                            error="The portal restarted while it checked these files; upload the files again")
+                save_session(session, data)
+        except (HTTPException, OSError):
+            logger.warning("Could not update interrupted upload %s", path.name, exc_info=True)
+
+
 @app.post("/api/upload-sessions/{session_id}/assess", status_code=202)
 @app.post("/api/v1/upload-sessions/{session_id}/assess", status_code=202, tags=["automation"])
 def assess_upload_session(session_id: str):
@@ -2607,19 +2648,19 @@ def process_prepared_session(job: Path, ready: Event):
 
 def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: Event | None = None):
     try:
-        stage_session_files(session, data, job, crop)
+        stage_session_files(session, data, job)
         if crop:
             save_metadata(job, status='queued', input_manifest=job_input_manifest(job))
             process_prostate_sbrt_crop(job)
         else:
-            slices, modality = validate_series(job / "input")
+            _, modality = validate_series(job / "input")
             selected = inspect_upload(job / "input")["series"][0]
-            validate_job_series(metadata(job)["models"], selected)
+            validate_job_series(metadata(job)["models"], selected); keep_series_files(job / "input", selected)
             with queue_guard:
                 save_metadata(job, status='queued', series=series_metadata(selected),
                               input_manifest=job_input_manifest(job))
             if ready is None:
-                save_metadata(job, detail=f"{slices} {modality} DICOM slices received")
+                save_metadata(job, detail=f"{selected['slices']} {modality} DICOM slices received")
                 process(job)
     except Exception as exc:
         with queue_guard:
@@ -2684,19 +2725,22 @@ async def create_session_job(session_id: str, models: list[str]=Form(...), postp
 
 
 @app.post("/api/uploads")
-async def assess_upload(files: list[UploadFile]=File(...)):
+def assess_upload(files: list[UploadFile]=File(...)):
     uid="upload-"+time.strftime("%Y%m%d-%H%M%S-")+secrets.token_hex(4); stage=BASE/uid; inp=stage/"input"; inp.mkdir(parents=True)
-    total=0
+    total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
             name=stored_name(Path(upload.filename or "upload").name); target=stage/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
-            if zipfile.is_zipfile(target): safe_extract(target,inp,MAX_BYTES); target.unlink()
-            else: shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+            if zipfile.is_zipfile(target): expanded+=safe_extract(target,inp,MAX_BYTES-expanded); target.unlink()
+            else:
+                expanded+=target.stat().st_size
+                if expanded>MAX_BYTES: raise expanded_limit_error()
+                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
         report=inspect_upload(inp)
         if not report["series"]: raise ValueError("No valid CT/MR/PET DICOM image series were found")
         private={"id":uid,"created":time.time(),**report}; (stage/"upload.json").write_text(json.dumps(private,indent=2))
@@ -2737,6 +2781,8 @@ def validate_job_selection(models, catalog, *, assessed=False, batch=False):
 
 def validate_job_series(models, selected, items=None):
     require_series_assessment(selected)
+    if selected.get("volume_problem"):
+        raise ValueError(selected["volume_problem"])
     items = items or {name: model_details(name) for name in models}
     if REPORT_TASK in models and selected.get("cbct"):
         raise ValueError("CBCT is not supported for AI reports; diagnostic CT is required")
@@ -2747,11 +2793,19 @@ def validate_job_series(models, selected, items=None):
         raise ValueError(f"Incompatible {modality} tasks: {', '.join(wrong)}")
 
 
+def keep_series_files(directory, selected):
+    """The converter accepts one series, so an RTSTRUCT, a dose or a second copy of an image must not reach it."""
+    for path in directory.iterdir():
+        if path.name not in selected["files"]: path.unlink()
+
+
 def validate_assessed_prompt(models, items, selected, prompt_json):
     prompt_models = [name for name in models if items[name].get("prompt")]
     prompt_data = None
     if prompt_models:
-        try: prompt_data = json.loads(prompt_json)
+        try:
+            prompt_data = json.loads(prompt_json)
+            json.dumps(prompt_data, ensure_ascii=False, allow_nan=False).encode()  # As the job record is served.
         except Exception: raise HTTPException(400,"Prompt JSON is required and must be valid JSON")
         if not isinstance(prompt_data, dict):
             raise HTTPException(400,"Prompt JSON must be an object")
@@ -3204,26 +3258,29 @@ def queue_ready_job(job: Path, data: dict):
 
 @app.post("/api/jobs")
 @app.post("/api/v1/jobs", status_code=202, tags=["automation"])
-async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
+def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(...), postprocess: str=Form("")):
     postprocessing = validate_postprocess(postprocess, models)
     items = validate_job_selection(models, tasks())
     jid=new_job_id(); job=BASE/jid; inp=job/"input"; out=job/"output"; inp.mkdir(parents=True); out.mkdir()
-    total=0
+    total=0; expanded=0; files=visible_files(files)
     try:
         for upload in files:
             name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
-                while chunk:=await upload.read(4*1024**2):
+                while chunk:=upload.file.read(4*1024**2):
                     total+=len(chunk)
-                    if total>MAX_BYTES: raise ValueError("Upload exceeds configured 8 GiB limit")
+                    if total>MAX_BYTES: raise expanded_limit_error()
                     dst.write(chunk)
-            if zipfile.is_zipfile(target): safe_extract(target,inp); target.unlink()
-            else: shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
-        slices, modality=validate_series(inp)
+            if zipfile.is_zipfile(target): expanded+=safe_extract(target,inp,MAX_BYTES-expanded); target.unlink()
+            else:
+                expanded+=target.stat().st_size
+                if expanded>MAX_BYTES: raise expanded_limit_error()
+                shutil.move(target,inp/(secrets.token_hex(4)+"_"+name))
+        _, modality=validate_series(inp)
         selected = inspect_upload(inp)["series"][0]
-        validate_job_series(models, selected, items)
-        await run_in_threadpool(queue_ready_job, job,
-            {"id":jid,"status":"queued","detail":f"{slices} {modality} DICOM slices received",
+        validate_job_series(models, selected, items); keep_series_files(inp, selected)
+        queue_ready_job(job,
+            {"id":jid,"status":"queued","detail":f"{selected['slices']} {modality} DICOM slices received",
              "models":ordered_tasks(models),"report_status":"pending" if REPORT_TASK in models else None,
              "error":None,"postprocess":postprocessing, **single_series_batch(selected)})
     except Exception as exc:
@@ -3268,7 +3325,9 @@ def list_jobs(batch_id: str | None = None):
                 continue
             found.append({"id":data["id"],"status":data["status"],"created":data.get("created",0),
                           "report_status":data.get("report_status"), "report_reason":data.get("report_reason", ""),
-                          **{key: data.get(key) for key in ("batch_id", "batch_index", "batch_size", "series")}})
+                          **{key: data.get(key) for key in ("batch_id", "batch_index", "batch_size")},
+                          "series": data.get("series") and {key: value for key, value in data["series"].items()
+                                                            if key not in {"instances", "hbv_options"}}})
         except Exception: pass
     groups = {}
     for data in found:
@@ -3296,6 +3355,9 @@ def retry_job(jid: str):
         save_metadata(job,status="queued",detail="Retry queued",error=None,progress=0,model_index=0,
                       recovery_count=int(data.get("recovery_count",0)), fallback_reason=None,
                       execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
+        # Durations and automatic stall retries start again; models with a kept result keep their timing.
+        save_metadata(job, stall_events=[], task_timings={name: timing for name, timing in data.get("task_timings", {}).items()
+                                                          if task_result(job, name).is_file()})
         target = process_prostate_sbrt_crop if data.get("tool") else process
         if data.get("tool"):
             threading.Thread(target=target,args=(job,),daemon=True).start()
@@ -3533,8 +3595,10 @@ def cleanup_loop():
         time.sleep(3600)
 
 def recoverable_job(job):
-    """Recovery builds worker paths from the folder name, so it accepts only names a job can have."""
-    return (job.is_dir() and not job.name.startswith("upload-")
+    """Recovery builds worker paths from the folder name, so it accepts only names a job can have.
+
+    Uploads, settings folders and direct submissions that are still arriving have no job.json."""
+    return ((job / "job.json").is_file() and not job.name.startswith("upload-")
             and re.fullmatch(r"[A-Za-z0-9-]+", job.name) is not None)
 
 
@@ -3600,10 +3664,11 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     continue
             if not is_tool and (WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker")):
                 remote = f"{REMOTE_BASE}/{job.name}"
+                # Cleanup is best effort: an unreachable worker must not keep the portal from starting.
                 if WORKER_MODE == "colab":
                     session = f"rtseg-{job.name[-12:]}"
-                    subprocess.run(remote_command(str(Path.home() / ".local/bin/colab"),
-                                                  "--auth=oauth2", "stop", "-s", session), timeout=60)
+                    answers(remote_command(str(Path.home() / ".local/bin/colab"),
+                                           "--auth=oauth2", "stop", "-s", session), 60)
                 if WORKER_MODE == "ssh" and REPORT_TASK in data.get("models", []):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
@@ -3612,11 +3677,12 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:
-                    subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=30)
+                    # The model outlives the SSH client of a stopped portal and would keep the GPU.
+                    if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
+                    answers(remote_command("rm", "-rf", "--", remote), 30)
             elif not active_remote and not is_tool and WORKER_MODE in {"auto", "colab"} and COLAB_ORCHESTRATOR == "nfs":
                 session = f"rtseg-{job.name[-12:]}"
-                subprocess.run(colab_command("stop", "-s", session), timeout=60,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                answers(colab_command("stop", "-s", session), 60)
                 shutil.rmtree(job / "colab-stage", ignore_errors=True)
             data = metadata(job); recovery_count = int(data.get("recovery_count",0)) + 1
             has_input = input_manifest_complete(job, data)
@@ -3708,6 +3774,7 @@ def watchdog_loop():
 def startup():
     targets.recover(BASE)
     refresh_catalog_in_background()  # Warm the catalog; log and expose any initial failure.
+    fail_interrupted_assessments()
     recover_interrupted_jobs()
     threading.Thread(target=cleanup_loop,daemon=True).start()
     watchdog_stop.clear()

@@ -13,6 +13,8 @@ curl -fsS -X POST http://localhost:8080/api/v1/jobs \
   -F 'files=@CT.2.dcm'
 ```
 
+One request can carry at most 1000 files. Send a longer series as one ZIP archive or through a [resumable upload](#resumable-uploads).
+
 The response contains the job `id`. Poll it and download the result after `status` becomes `complete`:
 
 ```bash
@@ -127,7 +129,7 @@ For one unambiguous series without prompts or pairing, `/api/v1/upload-sessions/
 
 ## Prostate SBRT crop
 
-`POST /api/v1/tools/prostate-sbrt-crop` accepts repeated multipart `files`, `margin_mm` (default 150) and `keep_uids` (default false). Upload axial CT with matching RTSTRUCTs. It returns a job ID and runs on CPU.
+`POST /api/v1/tools/prostate-sbrt-crop` accepts repeated multipart `files`, `margin_mm` (default 150) and `keep_uids` (default false). Upload axial CT with matching RTSTRUCTs, at most 1000 files or a ZIP archive. It returns a job ID and runs on CPU.
 
 For resumable upload, use `POST /api/v1/upload-sessions/{session_id}/prostate-sbrt-crop` with the same crop options after all files arrive. Poll the job and download its result normally. The ZIP contains cropped CT, matching RTSTRUCTs and `crop_report.txt`.
 
@@ -187,10 +189,12 @@ Study/Frame identifiers, orientation, spacing, dimensions, `instances`, `b_value
 `b_value_sources`, `hbv_options` and `hbv_unavailable_reason`. Dimensions are
 `[columns, rows, frames]`; an HBV option reports only the selected volume's frames.
 Each instance records its SOP UID and per-frame diffusion values/geometry. Public
-assessment omits source filenames. `b_value_source` is `(0018,9087)`;
-`b_value_path` distinguishes top-level, shared and per-frame functional groups.
-No vendor private tags or b-values inferred from descriptions are accepted.
-If any instance/frame lacks a standard b-value, the series cannot supply HBV.
+assessment omits source filenames. `b_value_source` is `(0018,9087)`, or
+`(0019,100C); creator (0019,0010)=SIEMENS MR HEADER` for the private B_value of a
+single-frame Siemens image without the standard tag. No other private tag is read, and
+no b-value is inferred from a description. `b_value_path` distinguishes top-level,
+shared and per-frame functional groups.
+If any instance/frame lacks a b-value, the series cannot supply HBV.
 Enhanced MR containing several b-values inside one instance is assessed but cannot
 be selected as HBV: frame extraction is not implemented. Separate single-b Enhanced
 MR instances are supported. Known repeated slice positions and inconsistent volume
@@ -201,6 +205,14 @@ including the reference. `assessment_errors` and `unavailable_reason` explain th
 block. An unreadable DICOM whose series cannot be recovered blocks MR selection
 for that upload. Sources are reassessed before manifest creation and staged MRI
 is reassessed before queueing.
+
+A model needs one image for each slice position. A series with several phases, echoes
+or b-values, with mixed orientations or image sizes, or with enhanced multi-frame images
+gets a `volume_problem` that names the cause, and no job can use it as its main series.
+A CT or PET series then also gets `unavailable_reason`. An MR series does not, because
+it can still supply the high-b-value images for another series. An image that was
+uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
+left out of the job.
 
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
 series and b-value/source in `input_roles`. For mixed-b series, only whole instances

@@ -79,7 +79,7 @@ Start a single application process with `uvicorn app:app --host 0.0.0.0 --port 8
 | `PREFLIGHT_TIMEOUT_SECONDS` | Model preflight timeout, default 900 |
 | `TASK_TIME_LIMIT_SECONDS` | Local/SSH task time limit, default 43200 |
 | `TASK_STOP_GRACE_SECONDS` | Local process-tree termination grace, default 45. Windows ends a stopped task at once |
-| `MAX_UPLOAD_BYTES` | Upload limit, default 8589934592 bytes |
+| `MAX_UPLOAD_BYTES` | Limit for one upload, both as sent and with all its ZIP archives unpacked, default 8589934592 bytes |
 | `RETENTION_HOURS` | Job/upload retention, default 24. Retention leaves other folders in `PORTAL_DATA` alone |
 | `RTSEG_ORIENTATION_VALIDATION` | Portal fallback marker directory; default `<RTSEG_MODEL_ROOT>/orientation-validation` |
 | `RTSEG_CERR_MODERN_PYTHON` | Optional override of `<RTSEG_RUNTIME_ROOT>/envs/segmentation-modern/bin/python` |

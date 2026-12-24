@@ -23,7 +23,7 @@ for candidate in source.rglob("*"):
         continue
     if not hasattr(ds, "Rows") or not hasattr(ds, "Columns"):
         continue
-    target = destination / candidate.name
+    target = destination / "_".join(candidate.relative_to(source).parts)  # Folders can repeat a name.
     if not target.exists():
         os.symlink(candidate.resolve(), target)
     count += 1

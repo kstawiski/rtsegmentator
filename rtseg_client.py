@@ -35,6 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, ContextManager, Iterable, Mapping, Sequence
@@ -207,6 +208,9 @@ class RTsegClient:
             with partial.open("wb") as handle:
                 for block in iter(lambda: response.read(STREAM_BLOCK), b""):
                     handle.write(block)
+            missing = getattr(response, "length", None)
+            if missing:  # read(n) does not report a connection that closed early.
+                raise ConnectionError(f"the connection closed {missing} bytes before the end")
             os.replace(partial, destination)
         finally:
             partial.unlink(missing_ok=True)
@@ -551,7 +555,11 @@ def _verify_zip(path, schema):
                     and name in ("target_plan.json", "target_result.json", "target_spec.json")
                     and archive.getinfo(name).file_size > MAX_TARGET_JSON_BYTES):
                 raise ManifestError("Target metadata is too large.")
-            size, digest = _member_digest(archive, name)
+            try:
+                size, digest = _member_digest(archive, name)
+            except (zlib.error, NotImplementedError, RuntimeError) as exc:  # Damaged, unknown method, encrypted.
+                problems.append(f"unreadable member {name}: {exc}")
+                continue
             if size != record.get("size") or digest != record.get("sha256"):
                 problems.append(f"checksum mismatch for {name}")
         # Every RTSTRUCT a model entry points to must be a verified member.
@@ -625,11 +633,11 @@ def verify_against_portal(client: "RTsegClient", job_id: str, package: Path) -> 
 
 def select_series(series: Sequence[Mapping], *, modalities: Iterable[str] = (),
                   series_uids: Iterable[str] = ()) -> list[Mapping]:
-    """Series chosen by exact SeriesInstanceUID, else by modality; unavailable series are never chosen."""
+    """Series chosen by exact SeriesInstanceUID, else by modality; series no model can use are never chosen."""
     wanted_uids, wanted_modalities = set(series_uids), {m.upper() for m in modalities}
     chosen = []
     for item in series:
-        if item.get("unavailable_reason"):
+        if item.get("unavailable_reason") or item.get("volume_problem"):
             continue
         if wanted_uids and item.get("series_uid") not in wanted_uids:
             continue
@@ -695,7 +703,7 @@ def _command_submit(args) -> int:
                 entry.update(result=str(target), models=[
                     {"name": m["name"], "outcome": m["outcome"], "rois": len((m.get("rtstruct") or {}).get("roi_names", []))}
                     for m in manifest["models"]])
-        except ClientError as exc:
+        except (ClientError, OSError, ValueError, zipfile.BadZipFile) as exc:
             # Report every job of the batch; one failure does not hide the others.
             failed = True
             entry.update(status=entry.get("status") or "failed", error=str(exc))
@@ -733,7 +741,7 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--model", action="append", required=True, help="Model name; repeat for several")
     submit.add_argument("--modality", action="append", default=[], help="Restrict to CT, MR or PT series")
     submit.add_argument("--series-uid", action="append", default=[], help="Restrict to exact SeriesInstanceUIDs")
-    submit.add_argument("--prompt-json", help="Prompt JSON object keyed by series key (prompted models)")
+    submit.add_argument("--prompt-json", help="Prompt JSON object with points, box or text (prompted models, one series)")
     submit.add_argument("--roles", help="MRI input-role JSON object keyed by primary series key")
     submit.add_argument("--postprocess", help="Optional postprocess value, e.g. prostate_sbrt_crop")
     submit.add_argument("--wait", action="store_true", help="Wait for every job to finish")
