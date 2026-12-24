@@ -1,0 +1,21 @@
+{
+  "version": "0.13.6",
+  "wheels": {
+    "win32-AMD64": {
+      "url": "https://files.pythonhosted.org/packages/7c/9d/714523188aea3054644d8e69ae8089aac70325a3cee2d3d05509d4f23398/uv-0.13.6-py3-none-win_amd64.whl",
+      "sha256": "7c9bc35ccb65932d8dc10a0669f9c805eaa3c9827ce18ecbecb1bd67944b2cdf"
+    },
+    "darwin-arm64": {
+      "url": "https://files.pythonhosted.org/packages/f4/14/77230cc4f6a73a31578cb8070a5f67f58a76946ead643ae8a4155620d6da/uv-0.13.6-py3-none-macosx_11_0_arm64.whl",
+      "sha256": "51361029b7cf91185d0092c4b356d110b4ad629e9cb11593f1e006ac72a72ca9"
+    },
+    "darwin-x86_64": {
+      "url": "https://files.pythonhosted.org/packages/33/55/ff10d3f756c39a239e492e57262bd22fcda412a9f85a268175447cf33b09/uv-0.13.6-py3-none-macosx_10_12_x86_64.whl",
+      "sha256": "95f042b95e67ef8c3d3569bb6e9d895e592002c5e871cf3f1afe407c9d77a294"
+    },
+    "linux-x86_64": {
+      "url": "https://files.pythonhosted.org/packages/5c/43/0688ff5142934238f2812e348f4a24e09b57d48bfb38dd8f850325a0d9de/uv-0.13.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "22759b8895e1103578de6fb4cd27e94b4399d021023378d29f01333717751fba"
+    }
+  }
+}
