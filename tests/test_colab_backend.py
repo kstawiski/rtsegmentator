@@ -460,3 +460,127 @@ def test_colab_result_equals_a_local_run(google, account, models, job, tmp_path,
     assert max(item["transferred_bytes"] for item in transfers) == len(archive)
     assert any(fields.get("current_task") == "total" and fields.get("stage_key") for _, _, fields in reports)
     assert not any(key in caplog.text for key in KEYS)
+
+
+def run(account, job, stop=None, report=lambda *a, **k: None, results=None, tasks=("total",), **options):
+    run_tasks(job, list(tasks), account=account, app_root=ROOT, report=report, stop=stop or threading.Event(),
+              on_result=lambda *result: (results if results is not None else []).append(result), **options)
+
+
+def test_cancelling_during_the_work_releases_the_machine(google, account, models, job):
+    stop, moment = threading.Event(), []
+
+    def report(detail, progress=None, **fields):
+        if "Installing" in detail and not moment:
+            moment.append(time.monotonic())
+            stop.set()
+    assert failure(run, account, job, stop, report).code == "cancelled"
+    assert time.monotonic() - moment[0] < 5
+    assert not google.machines and not records(account) and not list(job.glob(".colab-*"))
+
+
+def test_cancelling_does_not_wait_for_google_to_find_a_machine(google, account, job):
+    stop, answer, asked = threading.Event(), threading.Event(), threading.Event()
+
+    def slow():
+        asked.set()
+        answer.wait(20)
+    google.fail("POST", "/tun/m/assign", slow)
+    threading.Thread(target=lambda: (asked.wait(20), stop.set()), daemon=True).start()
+    started = time.monotonic()
+    assert failure(run, account, job, stop).code == "cancelled"
+    assert time.monotonic() - started < 5
+    assert len(records(account)) == 1 and release_stale(account) == 0, "the open request still owns the record"
+    answer.set()
+    deadline = time.monotonic() + 10
+    while records(account) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not google.machines and not records(account) and not colab_backend.active_sessions
+    assert ("POST", "/tun/m/assign") in google.requests
+
+
+def test_cancelling_during_the_upload(google, account, job):
+    stop, hold = threading.Event(), threading.Event()
+    google.fail("PUT", "*", None, None, None, stop.set, lambda: hold.wait(20) and None)
+    try:
+        assert failure(run, account, job, stop).code == "cancelled"
+        assert not google.machines
+    finally:
+        hold.set()
+
+
+@pytest.mark.parametrize("name,wrong", [
+    ("../../job.json", {}), ("total_RTSTRUCT.dcm.exe", {}), ("body_RTSTRUCT.dcm", {}),
+    ("total_RTSTRUCT.dcm", {"sha256": "0" * 64}), ("total_RTSTRUCT.dcm", {"size": 3}),
+    ("total_RTSTRUCT.dcm", {"size": 10 ** 15}), ("total_RTSTRUCT.dcm", {"size": 0}), ("total_RTSTRUCT.dcm", {})])
+def test_unexpected_result_files_are_not_published(google, machine, tmp_path, name, wrong):
+    """Even a well-formed file is refused when it is no structure set of the images that were sent."""
+    import gzip
+    import hashlib
+    from dicom_deidentify import SeriesIdentity
+    job, workspace = tmp_path / "job", tmp_path / "workspace"
+    job.mkdir(), workspace.mkdir()
+    content, packed = b"content", gzip.compress(b"content")
+    folder = google.folder / "rtseg-x"
+    (folder / "out").mkdir(parents=True)
+    (folder / "out/total-0-00000").write_bytes(packed)
+    entry = {"name": name, "size": len(content), "sha256": hashlib.sha256(content).hexdigest(),
+             "parts": [{"size": len(packed), "sha256": hashlib.sha256(packed).hexdigest()}], **wrong}
+    with pytest.raises((ColabError, pydicom.errors.InvalidDicomError)):
+        colab_backend.fetch_results(machine, str(folder), job, "total", [entry], SeriesIdentity(), workspace)
+    assert not list(job.rglob("*"))
+
+
+def test_one_unusable_result_does_not_stop_the_other_tasks(google, account, models, job, portal_module, monkeypatch):
+    from dicom_deidentify import DeidentificationError, SeriesIdentity
+    original, seen = SeriesIdentity.restore_rtstruct, []
+
+    def restore(self, source, target):
+        seen.append(1)
+        if len(seen) == 1:
+            raise DeidentificationError("The structure set refers to no image.")
+        return original(self, source, target)
+    monkeypatch.setattr(SeriesIdentity, "restore_rtstruct", restore)
+    results = []
+    run(account, job, results=results, tasks=("total", "teeth"))
+    assert [result[:2] for result in results] == [("total", "failed"), ("teeth", "empty")]
+    assert "refers to no image" in results[0][2] and not list(job.rglob("*RTSTRUCT.dcm*"))
+
+
+@pytest.mark.parametrize("version,available", [("9.9", False), ("1.0", True)])
+def test_a_machine_without_its_gpu_or_its_torch_ends_the_session(google, account, models, job, version, available):
+    Path(models["PYTHONPATH"], "torch/__init__.py").write_text(
+        f"__version__ = '{version}'\nclass cuda:\n    is_available = staticmethod(lambda: {available})\n")
+    error = failure(run, account, job)
+    assert error.code == "no_gpu" and f"cannot use a GPU on this machine. {version} {available}" in str(error)
+    assert not google.machines and not records(account)
+
+
+def test_a_vanished_worker_is_reported(google, account, models, job):
+    def report(detail, progress=None, **fields):
+        if "Installing" in detail:
+            google.stop_machine()
+    error = failure(run, account, job, None, report)
+    assert error.code == "worker" and "stopped unexpectedly" in str(error)
+
+
+def test_images_that_cannot_be_sent_cost_nothing(google, account, job):
+    path = next((job / "input").iterdir())
+    ds = pydicom.dcmread(path)
+    ds.BurnedInAnnotation = "YES"
+    ds.save_as(path)
+    error = failure(run, account, job)
+    assert error.code == "input" and "No image was sent" in str(error)
+    assert not google.requests
+    assert failure(run, account, job, tasks=("total", "face")).code == "input"
+    assert failure(run, account, job, gpu="V100").code == "no_gpu"
+
+
+def test_offered_tasks_are_known_and_need_no_licence():
+    """The names come from TotalSegmentator's class_map, commercial_models and map_tasks_config."""
+    licensed = {"heartchambers_highres", "appendicular_bones", "appendicular_bones_mr", "tissue_types", "tissue_types_mr",
+                "tissue_4_types", "face", "face_mr", "brain_structures", "thigh_shoulder_muscles",
+                "thigh_shoulder_muscles_mr", "coronary_arteries", "coronary_arteries_LEGACY", "aortic_sinuses",
+                "renal_arteries", "aorta_annulus", "aortic_dissection", "pulmonary_artery_landmarks"}
+    assert not colab_backend.supported_tasks() & licensed
+    assert {"total", "total_mr", "body"} <= colab_backend.supported_tasks()

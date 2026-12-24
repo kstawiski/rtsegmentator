@@ -28,7 +28,8 @@ from dicom_deidentify import DeidentificationError, deidentify_series
 
 logger = logging.getLogger(__name__)
 
-COLAB = "https://colab.research.google.com"
+COLAB_HOST = "colab.research.google.com"
+COLAB = f"https://{COLAB_HOST}"
 CLIENT = {"X-Colab-Client-Agent": "colab-cli"}
 REDIRECT = "https://sdk.cloud.google.com/applicationdefaultauthcode.html"
 REVOKE = "https://oauth2.googleapis.com/revoke"

@@ -123,6 +123,15 @@ def deidentified_copy(source, identity):
     return str(dataset.SOPInstanceUID), str(dataset.SeriesInstanceUID), buffer.getvalue()
 
 
+def is_image(path):
+    """Converters pass over files that are not DICOM, such as a licence text next to the images."""
+    try:
+        pydicom.dcmread(path, stop_before_pixels=True, specific_tags=["SOPInstanceUID"])
+    except pydicom.errors.InvalidDicomError:
+        return "SOPInstanceUID" in pydicom.dcmread(path, stop_before_pixels=True, force=True)
+    return True
+
+
 def deidentify_series(source, write, cancelled=lambda: False):
     """Pass every image of the folder to write(name, content) and return its SeriesIdentity.
 
@@ -133,6 +142,8 @@ def deidentify_series(source, write, cancelled=lambda: False):
         if cancelled():
             break
         try:
+            if not is_image(path):
+                continue
             uid, series_uid, content = deidentified_copy(path, identity)
         except DeidentificationError:
             raise

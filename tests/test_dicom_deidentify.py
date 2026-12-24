@@ -12,7 +12,7 @@ import dicom_deidentify
 from dicom_deidentify import DeidentificationError, deidentify_series
 
 SECRETS = ("Zażółć", "KOWALSKI", "MRN-4711", "19610203", "20240229", "093000", "Wojewódzki", "SCANNER-99", "Dr Strange",
-           "ACC-55", "PRIVATE-NOTE", "059Y", "Series for Kowalski", "OVERLAY-TEXT", "10.20.30.40")
+           "ACC-55", "PRIVATE-NOTE", "059Y", "Series for Kowalski", "OVERLAY-TEXT", "192.0.2.44")
 
 
 def identified(root):
@@ -36,7 +36,7 @@ def identified(root):
         block.add_new(0x01, "LO", "PRIVATE-NOTE MRN-4711")
         ds.add_new(0x60000022, "LO", "OVERLAY-TEXT")
         ds.file_meta.SourceApplicationEntityTitle = "SCANNER-99"
-        ds.preamble = b"10.20.30.40".ljust(128, b"\0")
+        ds.preamble = b"192.0.2.44".ljust(128, b"\0")
         ds.save_as(path, enforce_file_format=True)
     return root
 
@@ -137,12 +137,28 @@ def test_unsuitable_series_are_refused_without_quoting_them(synthetic_ct, change
     assert not any(secret in str(error.value) for secret in (*SECRETS, str(ds.SOPInstanceUID), path.name))
 
 
-def test_unreadable_and_repeated_files_are_refused(synthetic_ct):
+def test_unreadable_and_repeated_files_are_refused(synthetic_ct, monkeypatch):
     first = sorted(synthetic_ct.iterdir())[0]
     (synthetic_ct / "zz.dcm").write_bytes(first.read_bytes())
     with pytest.raises(DeidentificationError, match="same SOP Instance UID"):
         collect(synthetic_ct)
-    (synthetic_ct / "zz.dcm").write_bytes(b"MRN-4711 is not DICOM")
+    (synthetic_ct / "zz.dcm").write_bytes(first.read_bytes()[:900])
+    with pytest.raises(DeidentificationError, match="has no Rows"):
+        collect(synthetic_ct)
+    (synthetic_ct / "zz.dcm").write_bytes(first.read_bytes()[132:])  # An image without the DICOM preamble.
+    with pytest.raises(DeidentificationError):
+        collect(synthetic_ct)
+
+    def broken(*args, **options):
+        raise ValueError("cannot parse MRN-4711")
+    monkeypatch.setattr(dicom_deidentify.pydicom, "dcmread", broken)
     with pytest.raises(DeidentificationError, match="not a readable") as error:
         collect(synthetic_ct)
     assert "MRN" not in str(error.value) and error.value.__suppress_context__
+
+
+def test_other_files_are_not_sent(synthetic_ct):
+    (synthetic_ct / "LICENSE").write_text("MRN-4711 is not DICOM " * 40)
+    (synthetic_ct / "empty").write_bytes(b"")
+    identity, sent = collect(synthetic_ct)
+    assert len(sent) == len(identity.files) == 12 and not any(b"MRN-4711" in content for content in sent.values())

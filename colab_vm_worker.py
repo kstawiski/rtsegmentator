@@ -5,6 +5,7 @@ its own process, so a lost connection or a restarted kernel does not stop it. St
 """
 from __future__ import annotations
 
+import codecs
 import gzip
 import hashlib
 import json
@@ -91,12 +92,12 @@ def status(root, offsets):
         if path.is_file() and path.stat().st_size > offset:
             with path.open("rb") as log:
                 log.seek(offset)
-                text = log.read(LOG_BYTES)
-            # Whole characters only; the rest follows with the next call.
-            end = len(text)
-            while end and offset + end < path.stat().st_size and text[end - 1] >= 0x80:
-                end -= 1
-            logs[task] = {"text": text[:end].decode("utf-8", errors="replace"), "offset": offset + end}
+                chunk = log.read(LOG_BYTES)
+            decoder = codecs.getincrementaldecoder("utf-8")("replace")
+            text = decoder.decode(chunk)
+            # A character that is cut in two follows with the next call.
+            if text:
+                logs[task] = {"text": text, "offset": offset + len(chunk) - len(decoder.getstate()[0])}
     reply = {"state": state, "alive": alive(root), "logs": logs, "now": time.time()}
     if not reply["alive"] and (root / "worker.log").is_file():
         reply["tail"] = (root / "worker.log").read_text(errors="replace")[-3000:]
