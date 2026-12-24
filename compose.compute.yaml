@@ -3,12 +3,13 @@
 # This file is all you need. Start the server and show the access key:
 #
 #   docker compose -f compose.compute.yaml up -d
-#   docker compose -f compose.compute.yaml exec compute rtseg-compute-key
+#   docker exec rtseg-compute rtseg-compute-key
 name: rtsegmentator-compute
 
 services:
   compute:
     image: ghcr.io/kstawiski/rtsegmentator:1.2
+    container_name: rtseg-compute
     command: ["compute"]
     init: true
     ports:
@@ -20,7 +21,7 @@ services:
       RTSEG_COMPUTE_KEY:
     volumes:
       # The access key, the model weights and, until a job ends, its images without patient identity.
-      - compute-data:/data
+      - rtseg-compute:/data
     # The models pass images between their processes through shared memory. Docker's 64 MB are not enough.
     shm_size: 8gb
     deploy:
@@ -40,4 +41,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  compute-data:
+  rtseg-compute:
+    name: rtseg-compute

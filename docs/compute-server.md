@@ -64,6 +64,8 @@ Then start the server:
 docker compose -f compose.compute.yaml up -d
 ```
 
+The container and its volume are called `rtseg-compute`, as with the single command, so all commands below work for both.
+
 ### Show the access key
 
 The first start makes a random key and keeps it for later starts. This command shows it:
@@ -71,8 +73,6 @@ The first start makes a random key and keeps it for later starts. This command s
 ```bash
 docker exec rtseg-compute rtseg-compute-key
 ```
-
-With Compose, use `docker compose -f compose.compute.yaml exec compute rtseg-compute-key`.
 
 You can set your own key of at least 20 characters. Add `-e RTSEG_COMPUTE_KEY=...` to the command, or put
 `RTSEG_COMPUTE_KEY=...` into the file `.env`.
@@ -101,7 +101,7 @@ a time. Other jobs wait in the order in which they were started.
 
 ### Private network with Tailscale
 
-[Tailscale](https://tailscale.com/) connects computers through an encrypted private network, also from home. Install it on
+Tailscale connects computers through an encrypted private network, also from home. Install it on
 the server and on the computers with the app. Then start the server with its Tailscale address, which begins with `100.`,
 instead of `192.168.1.20`. The address in the app is then `http://100.x.y.z:8090` with your numbers. You need no HTTPS,
 because Tailscale already encrypts the connection.
@@ -122,8 +122,8 @@ Caddy gets a certificate by itself if the name leads to this computer and the po
 your IT department gives you a certificate, add the line `tls /path/cert.pem /path/key.pem` above `reverse_proxy`. The app
 checks the certificate, so it must come from an authority that the users' computers trust.
 
-The address in the app is then `https://compute.example.org`. A path such as `https://www.example.org/compute-server` also works
-if the web server removes the path before it passes the request on.
+The address in the app is then `https://compute.example.org`. A path such as `https://www.example.org/compute-server`
+also works if the web server removes the path before it passes the request on.
 
 With nginx, set `client_max_body_size 5m;`. The app sends up to 4 MB in one request, and nginx accepts only 1 MB by default.
 
@@ -134,8 +134,8 @@ With HTTPS on the internet, the access key is the only protection. A private net
 The app builds new image files for the server. They contain the pixels, the geometry and random numbers instead of the
 original identifiers. The patient's name, number and dates, the institution and the names of the files stay on the user's
 computer. [Google Colab](colab.md#what-leaves-your-computer) lists every attribute, because the app prepares the images in
-the same way for both. The same limits apply: [text in the pixels, the face and unusual anatomy](colab.md#what-cannot-be-removed)
-cannot be removed. Protect the server like every other computer that holds patient images.
+the same way for both. [Text in the pixels, the face and unusual anatomy](colab.md#what-cannot-be-removed) cannot be
+removed. Protect the server like every other computer that holds patient images.
 
 | Data | How long it stays |
 |---|---|
@@ -171,8 +171,8 @@ docker compose -f compose.compute.yaml up -d
 ```
 
 The tag `1.2` gets all corrections of version 1.2. For a newer version, change the tag in the command or in
-`compose.compute.yaml`, for example to `1.3`. The tag `latest` always means the newest version. `docker image prune` removes old
-images.
+`compose.compute.yaml`, for example to `1.3`. The tag `latest` always means the newest version. `docker image prune`
+removes old images.
 
 ## Change the key
 
@@ -193,8 +193,6 @@ docker rm -f -v rtseg-compute
 docker volume rm rtseg-compute
 docker image rm ghcr.io/kstawiski/rtsegmentator:1.2
 ```
-
-With Compose, use `docker compose -f compose.compute.yaml down --volumes --rmi all`.
 
 ## Messages
 
@@ -218,5 +216,5 @@ With Compose, use `docker compose -f compose.compute.yaml down --volumes --rmi a
 | `cannot assign requested address` when the container starts | The address after `-p` or in `COMPUTE_BIND` does not belong to this computer, or its network is not ready yet. |
 
 If the app cannot reach the server at all, open `http://192.168.1.20:8090/healthz` with your address in a browser on the
-user's computer. The answer `{"status":"ok"}` means that the network works. If there is no answer, check the address after `-p` and
-ask your IT department whether a firewall blocks port 8090.
+user's computer. The answer `{"status":"ok"}` means that the network works. If there is no answer, check the address
+after `-p` and ask your IT department whether a firewall blocks port 8090.
