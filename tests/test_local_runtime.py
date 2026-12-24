@@ -23,7 +23,7 @@ RTX5070 = ("NVIDIA GeForce RTX 5070", 12227, "591.86", "GPU-b", "12.0")
 GTX1080 = ("NVIDIA GeForce GTX 1080 Ti", 11264, "566.36", "GPU-c", "6.1")
 GTX1650 = ("NVIDIA GeForce GTX 1650", 4096, "566.36", "GPU-d", "7.5")
 GTX980 = ("NVIDIA GeForce GTX 980 Ti", 6144, "566.36", "GPU-e", "5.2")
-WHEELS = {"torch-2.8.0-cp312-cp312-any.whl": b"torch" * 200_000, "totalsegmentator-2.17.0-py3-none-any.whl": b"ts" * 5000,
+WHEELS = {"torch-2.8.0-cp312-cp312-any.whl": b"torch" * 200_000, "totalsegmentator-2.18.0-py3-none-any.whl": b"ts" * 5000,
           "six-1.17.0-py3-none-any.whl": b"six"}
 
 

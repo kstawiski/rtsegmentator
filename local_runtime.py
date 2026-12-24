@@ -655,7 +655,7 @@ class LocalRuntime:
             "import truststore; truststore.inject_into_ssl()\n", encoding="utf-8")
         for library in (packages / "torch" / "lib").glob("*.lib"):       # up to 2.8 GB, for compiling extensions only
             delete(library)
-        # TotalSegmentator 2.17 loses the device name on processors and Apple GPUs, which stops its task "teeth"
+        # TotalSegmentator 2.18 loses the device name on processors and Apple GPUs, which stops its task "teeth"
         # (corrected upstream in pull request 645).
         api = packages / "totalsegmentator" / "python_api.py"
         text = api.read_text(encoding="utf-8")
