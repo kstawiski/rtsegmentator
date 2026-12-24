@@ -17,8 +17,8 @@ RTsegmentator is research software. Check every contour before you use it.
 You can cancel the setup at any time. Files that are already complete stay for a week, so the next attempt continues
 from there. Nothing counts as installed until the test at the end has passed.
 
-After an app update the page may say that newer model software is needed. Install it in the same way. The model weights
-stay.
+After an app update the page may say that newer model software is needed. Install it in the same way. The download is as
+large as the first time, and the model weights stay.
 
 ## What your computer needs
 
@@ -31,39 +31,41 @@ stay.
 | Mac with an Intel processor, Linux with an ARM processor | No. |
 
 With several NVIDIA cards, the app uses the suitable one with the most memory. Long scans need more memory than short
-ones. If a job runs out of memory, close other programs, or run it on a compute server or Google Colab.
+ones. For a scan of about one metre, use a computer with 32 GB of memory. If a job runs out of memory, close other
+programs, or run it on a compute server or Google Colab.
 
 The setup needs this much space and download:
 
 | Version | Download | Free space during setup | Used afterwards, without weights |
 |---|---|---|---|
-| Windows, NVIDIA GTX 16 or RTX 20 series and newer | 3.8 GB | 16.2 GB | about 6 GB |
-| Windows, NVIDIA GTX 10 series | 3.2 GB | 14.9 GB | about 5 GB |
-| Windows, processor only | 0.6 GB | 6.9 GB | 1.6 GB |
-| Linux, NVIDIA GTX 16 or RTX 20 series and newer | 4.3 GB | 16.5 GB | about 8 GB |
-| Linux, NVIDIA GTX 10 series | 3.8 GB | 15.1 GB | about 7 GB |
-| Linux, processor only | 0.6 GB | 6.8 GB | 2.4 GB |
-| Mac | 0.4 GB | 5.7 GB | 1.5 GB |
+| Windows, NVIDIA GTX 16 or RTX 20 series and newer | 3.8 GB | 16.4 GB | about 6 GB |
+| Windows, NVIDIA GTX 10 series | 3.3 GB | 15.1 GB | about 5 GB |
+| Windows, processor only | 0.6 GB | 7.1 GB | 1.8 GB |
+| Linux, NVIDIA GTX 16 or RTX 20 series and newer | 4.4 GB | 16.9 GB | 8.6 GB |
+| Linux, NVIDIA GTX 10 series | 3.9 GB | 15.5 GB | about 8 GB |
+| Linux, processor only | 0.7 GB | 7.2 GB | 2.7 GB |
+| Mac | 0.4 GB | 6.1 GB | 1.8 GB |
 
-The weights come on top. The general CT model `total` uses five files of about 0.23 GB each.
+The weights come on top. The whole-body CT model `total_v3` needs 1.8 GB for them, and the earlier version `total` 1.2 GB.
 
 ## How long it takes
 
 The setup takes a few minutes on a fast connection. At 100 Mbit/s the largest download alone takes five to six minutes.
 
-These times come from several runs on GitHub's test computers, which have a very fast connection and no NVIDIA card. The
+These times come from runs on GitHub's test computers, which have a very fast connection and no NVIDIA card. The
 test is the model `body` on a small public CT of 122 × 101 × 30 voxels, including the download of its weights.
 
 | Test computer | Setup | Model `body` |
 |---|---|---|
-| Mac, Apple GPU | 26–30 s | 78–87 s |
-| Linux, processor only | 17–21 s | 52–84 s |
-| Windows, processor only | 73–106 s | 46–88 s |
-| Windows with an ARM processor | 123–167 s | 138–150 s |
+| Mac, Apple GPU | 34–37 s | 80–90 s |
+| Linux, processor only | 15–23 s | 54–82 s |
+| Windows, processor only | 93–120 s | 76–79 s |
+| Windows with an ARM processor | 115 s | 138 s |
 
-A planning CT has many times more voxels. Expect minutes for each model on a graphics card, and much longer on a
-processor. On a Mac the app never uses the processor for the models, because one step that took 0.6 s on the test
-computer's Apple GPU took 74 s on its processor.
+A planning CT has many times more voxels. With an NVIDIA GeForce RTX 2080 Ti, the model `total_v3` took about two and a
+half minutes for a CT of the pelvis with 178 slices (36 cm). It took nine minutes for 534 slices (107 cm). Expect much
+longer on a processor. On a Mac the app never uses the processor for the models, because one step that took 0.6 s on the
+test computer's Apple GPU took 74 s on its processor.
 
 ## Hospital networks
 
@@ -115,9 +117,12 @@ For any other message, look at the end of `install.log`.
 
 - nnU-Net, which runs the models, asks for [4 GB of free graphics memory][nnunet]. TotalSegmentator reports
   [6.1 to 11.4 GB for its 1.5 mm model][totalseg] on a large card. nnU-Net moves its results to the main memory when the
-  card is full, so a smaller card works more slowly.
-- TotalSegmentator reports 7.6 to 11.8 GB of main memory in the same table. The operating system and the app need some
-  as well. The newer version 2.18, which the app does not use, needs [13 to 32 GB][pr648].
+  card is full, so a smaller card is enough.
+- We measured a job with `total_v3` on a GeForce RTX 2080 Ti with 11 GB. A public CT of the pelvis with 178 slices (36 cm)
+  took up to 5.8 GB of graphics memory and 7.7 GB of main memory. The job also finished in the same time with only 5 GB of
+  graphics memory and 12 GB of main memory.
+- The same CT, stacked three times to 534 slices (107 cm), took 18 GB of main memory. The authors of nnU-Net
+  measured [13 to 32 GB][pr648] with TotalSegmentator 2.18 for scans of 171 to 1940 slices.
 - Programs built with CUDA 12 need at least the NVIDIA drivers given in [NVIDIA's release notes][cuda].
 - The app installs PyTorch 2.8. Its build for CUDA 12.8 supports the RTX 50 series and [no longer the GTX 10
   series][arch], so these older cards get the build for CUDA 12.6.
