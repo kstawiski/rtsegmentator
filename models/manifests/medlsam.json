@@ -9,7 +9,7 @@
   "medsam_checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
   "medsam_checkpoint_bytes": 375049145,
   "support_dataset": "StructSeg2019 head-and-neck OAR support set",
-  "support_archive_sha256": "99966571eec06aa843a5312eb6386bd05292483177e483f8d05dfe6e4f127ad4",
+  "support_archive_sha256": "99966571c068d63c3d22ea5faf10f3b07d75a840353b32380f6bad8c13a86a1f",
   "input_contract": "one head-and-neck CT series; fixed support cases 1, 2 and 3; 22 released StructSeg OAR labels",
   "status": "validated_research",
   "validation": "validation/medlsam_structseg_han_oars.json",
