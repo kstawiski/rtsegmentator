@@ -316,6 +316,12 @@ async function runUiBrowserChecks(frame) {
   assert(['Dot · CTV','Draw the dot by hand.','Cut at the image boundary · Shape'].every(s=>detail.innerText.includes(s)),
     'Detail shows manual volume and boundary cut');
   assert(!/undefined|null|NaN/.test(doc.body.innerText),'No missing values in rendered text');
+  const working=win.fetch;
+  win.fetch=async(url,options)=>String(url).endsWith('/viewer')?new win.Response('{"detail":"Synthetic viewer failure"}',{status:500}):working(url,options);
+  targetButton('Show in viewer').click();
+  await waitFor(()=>$('jobViewer').textContent.includes('Synthetic viewer failure'));await settle();
+  assert($('structuresContent').textContent.startsWith('Structure metadata is unavailable'),'A viewer failure after a build ends the loading message of the Structures tab');
+  win.fetch=working;$('targetsTab').click();
   targetButton('Show in viewer').click();
   await waitFor(()=>$('jobViewer').textContent.includes('Trimmed · CTV · partial'));
   assert([...$('structuresContent').querySelectorAll('tr')].some(row=>row.cells[1]?.textContent==='Trimmed · CTV · partial'&&

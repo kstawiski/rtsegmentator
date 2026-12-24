@@ -2246,7 +2246,10 @@ if (typeof document !== 'undefined') {
         if (id !== detailId || !jobViewer) return;
         detailInfo = null;
         $('structuresContent').textContent = 'Loading structures…';
-        jobViewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId);
+        const viewer = jobViewer;
+        viewer.load('/api/v1/jobs/' + encodeURIComponent(id) + '/viewer', false, buildId).then(() => {
+          if (viewer === jobViewer && !viewer.info && !viewer.el('error').hidden) renderStructures();
+        });
         if (buildId) selectResultTab('structures', true);
       }, name => meta({name}).title);
     }
