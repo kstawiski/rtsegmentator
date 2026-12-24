@@ -4,4 +4,7 @@ python-multipart==0.0.20
 pydicom==3.0.1
 numpy>=1.26,<3
 Pillow>=10,<12
+# Linux reads /proc instead.
+psutil>=6,<8; sys_platform != "linux"
+# Certificates of Windows and macOS for the desktop app's downloads.
 truststore==0.10.5; sys_platform == "win32" or sys_platform == "darwin"

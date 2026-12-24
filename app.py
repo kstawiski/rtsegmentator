@@ -27,7 +27,7 @@ from nv_reason_ct_report import TASK as REPORT_TASK, detect_cbct
 import numpy as np
 from PIL import Image
 import asyncio
-import fcntl
+import mimetypes
 from contextlib import contextmanager
 from functools import wraps
 from job_progress import TaskActivity, tail_log, stage_phrase, task_detail
@@ -37,6 +37,10 @@ from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 
 from crop_prostate_sbrt import NoSelectedROIError, crop_ct_rtstruct, discover_dicom
+import platform_support
+from platform_support import (KILL, NO_WINDOW, WINDOWS, kill_survivors, kill_tree, lock_file, open_folder_lock,
+                              process_identity as proc_stat, process_tree, read_text, remove_folder_lock,
+                              replace_file, signal_process, stored_name)
 import result_manifest
 from rtseg_version import __version__
 from viewer import ViewerService
@@ -72,6 +76,8 @@ REMOTE_CLEANUP_TIMEOUT_SECONDS = int(os.environ.get("REMOTE_CLEANUP_TIMEOUT_SECO
 REMOTE_NV_REASON_CT_CACHE = os.environ.get("REMOTE_NV_REASON_CT_CACHE", "")
 REMOTE_TOTALSEG_WEIGHTS_PATH = os.environ.get("REMOTE_TOTALSEG_WEIGHTS_PATH", "")
 LOCAL_PYTHON = os.environ.get("LOCAL_PYTHON", sys.executable)
+# LOCAL_PYTHON runs the models. The portal's own CPU scripts can use another interpreter.
+PORTAL_PYTHON = os.environ.get("PORTAL_PYTHON") or LOCAL_PYTHON or sys.executable
 LOCAL_RUNNER = os.environ.get("LOCAL_RUNNER", str(Path(__file__).parent / "run_task.py"))
 COLAB_CLI = os.environ.get("COLAB_CLI", "colab")
 COLAB_GPU = os.environ.get("COLAB_GPU", "T4")
@@ -99,7 +105,7 @@ BASE.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="RTsegmentator DICOM RT Segmentation Portal", version=__version__,
               docs_url="/api/docs", redoc_url="/api/redoc", openapi_url="/api/openapi.json")
-STRUCTURE_CATALOG = json.loads((Path(__file__).resolve().parent / "catalog/structures.json").read_text())
+STRUCTURE_CATALOG = json.loads((Path(__file__).resolve().parent / "catalog/structures.json").read_text(encoding="utf-8"))
 NODAL_DESCRIPTIVE_FIELDS = frozenset({
     "code_license", "weights_license", "weights_license_unresolved", "description",
     "limitations", "evidence_note", "evidence_sources", "noncommercial", "code_noncommercial",
@@ -107,7 +113,7 @@ NODAL_DESCRIPTIVE_FIELDS = frozenset({
 
 
 def load_nodal_model_details(path):
-    details = json.loads(path.read_text())
+    details = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(details, dict):
         raise ValueError("nodal-models.json must contain an object keyed by model name")
     for name, fields in details.items():
@@ -129,6 +135,9 @@ class RevalidatedStatic(StaticFiles):
         return response
 
 
+if WINDOWS:  # Its registry often maps .js to text/plain, which browsers refuse to run.
+    for suffix, kind in ((".js", "text/javascript"), (".css", "text/css"), (".svg", "image/svg+xml")):
+        mimetypes.add_type(kind, suffix)
 app.mount("/static", RevalidatedStatic(directory=STATIC_DIR), name="static")
 
 queue_guard = threading.RLock()
@@ -163,7 +172,7 @@ def tracked_job_worker(function):
 logger = logging.getLogger(__name__)
 viewer = ViewerService(globals())
 app.include_router(viewer.router)
-targets = TargetService(viewer, LOCAL_PYTHON or sys.executable)
+targets = TargetService(viewer, PORTAL_PYTHON)
 app.include_router(targets.router)
 llm = LLMService(BASE)
 app.include_router(llm.router)
@@ -298,78 +307,78 @@ for _name, _structures in MOOSE_TASKS.items():
         "structures": _structures, "reference": "https://pypi.org/project/moosez/",
     }
 
-NV_SEGMENT_TASKS = json.loads((Path(__file__).parent / "catalog/nv-segment.json").read_text())
+NV_SEGMENT_TASKS = json.loads((Path(__file__).parent / "catalog/nv-segment.json").read_text(encoding="utf-8"))
 EXTERNAL_TASKS.update(NV_SEGMENT_TASKS)
-LNCTVSEG_TASKS = json.loads((Path(__file__).parent / "catalog/lnctvseg.json").read_text())
+LNCTVSEG_TASKS = json.loads((Path(__file__).parent / "catalog/lnctvseg.json").read_text(encoding="utf-8"))
 EXTERNAL_TASKS.update(LNCTVSEG_TASKS)
-PROSTATE_TASKS = json.loads((Path(__file__).parent / "catalog/prostate.json").read_text())
+PROSTATE_TASKS = json.loads((Path(__file__).parent / "catalog/prostate.json").read_text(encoding="utf-8"))
 EXTERNAL_TASKS.update(PROSTATE_TASKS)
-GTRC_TASKS = json.loads((Path(__file__).parent / "catalog/gtrc.json").read_text())
+GTRC_TASKS = json.loads((Path(__file__).parent / "catalog/gtrc.json").read_text(encoding="utf-8"))
 EXTERNAL_TASKS.update(GTRC_TASKS)
 
-NNUNET_V2_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v2.json").read_text())
+NNUNET_V2_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v2.json").read_text(encoding="utf-8"))
 for _name, _details in NNUNET_V2_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"model_folder", "checkpoint", "channels"}}
 
-NNUNET_V1_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v1.json").read_text())
+NNUNET_V1_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v1.json").read_text(encoding="utf-8"))
 for _name, _details in NNUNET_V1_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"task", "configuration", "trainer", "plans", "labels", "disable_tta"}}
 
-MULTITALENT_V1_TASKS = json.loads((Path(__file__).parent / "catalog/multitalent-v1.json").read_text())
+MULTITALENT_V1_TASKS = json.loads((Path(__file__).parent / "catalog/multitalent-v1.json").read_text(encoding="utf-8"))
 for _name, _details in MULTITALENT_V1_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items() if k != "model_folder"}
 
-MONAI_BUNDLE_TASKS = json.loads((Path(__file__).parent / "catalog/monai-bundles.json").read_text())
+MONAI_BUNDLE_TASKS = json.loads((Path(__file__).parent / "catalog/monai-bundles.json").read_text(encoding="utf-8"))
 for _name, _details in MONAI_BUNDLE_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"bundle", "config", "checkpoint", "labels", "labels_from_metadata", "trusted_architecture_pickle", "datalist_records", "output_relative", "run_id", "remove_network_img_size", "overrides", "postprocess_on_cpu", "input_axcodes"}}
 
-CADS_OPEN_TASKS = json.loads((Path(__file__).parent / "catalog/cads-open.json").read_text())
+CADS_OPEN_TASKS = json.loads((Path(__file__).parent / "catalog/cads-open.json").read_text(encoding="utf-8"))
 for _name, _details in CADS_OPEN_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"task_id", "labels"}}
 
-CADS_RESEARCH_TASKS = json.loads((Path(__file__).parent / "catalog/cads-research.json").read_text())
+CADS_RESEARCH_TASKS = json.loads((Path(__file__).parent / "catalog/cads-research.json").read_text(encoding="utf-8"))
 for _name, _details in CADS_RESEARCH_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"task_id", "labels"}}
 
-UNIVERSAL_MODEL_TASKS = json.loads((Path(__file__).parent / "catalog/universal-model.json").read_text())
+UNIVERSAL_MODEL_TASKS = json.loads((Path(__file__).parent / "catalog/universal-model.json").read_text(encoding="utf-8"))
 for _name, _details in UNIVERSAL_MODEL_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"backbone", "checkpoint"}}
 
-MRANNOTATOR_TASKS = json.loads((Path(__file__).parent / "catalog/mrannotator.json").read_text())
+MRANNOTATOR_TASKS = json.loads((Path(__file__).parent / "catalog/mrannotator.json").read_text(encoding="utf-8"))
 for _name, _details in MRANNOTATOR_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"model_folder", "labels"}}
 
-PYCAD_TASKS = json.loads((Path(__file__).parent / "catalog/pycad-model-zoo.json").read_text())
+PYCAD_TASKS = json.loads((Path(__file__).parent / "catalog/pycad-model-zoo.json").read_text(encoding="utf-8"))
 for _name, _details in PYCAD_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"model_folder", "labels"}}
 
-ANTSPYNET_TASKS = json.loads((Path(__file__).parent / "catalog/antspynet.json").read_text())
+ANTSPYNET_TASKS = json.loads((Path(__file__).parent / "catalog/antspynet.json").read_text(encoding="utf-8"))
 for _name, _details in ANTSPYNET_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"runner_task", "labels", "labels_file"}}
 
-SCT_TASKS = json.loads((Path(__file__).parent / "catalog/sct.json").read_text())
+SCT_TASKS = json.loads((Path(__file__).parent / "catalog/sct.json").read_text(encoding="utf-8"))
 for _name, _details in SCT_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
                              if k not in {"sct_task", "output_names", "multiclass_labels", "labels_file", "label_vert", "output_glob", "preserve_overlaps"}}
 
-GOUHFI_TASKS = json.loads((Path(__file__).parent / "catalog/gouhfi.json").read_text())
+GOUHFI_TASKS = json.loads((Path(__file__).parent / "catalog/gouhfi.json").read_text(encoding="utf-8"))
 for _name, _details in GOUHFI_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items() if k not in {"mode", "lut"}}
 
-FASTSURFER_TASKS = json.loads((Path(__file__).parent / "catalog/fastsurfer.json").read_text())
+FASTSURFER_TASKS = json.loads((Path(__file__).parent / "catalog/fastsurfer.json").read_text(encoding="utf-8"))
 for _name, _details in FASTSURFER_TASKS.items():
     EXTERNAL_TASKS[_name] = _details
 
-CERR_TASKS = json.loads((Path(__file__).parent / "catalog/cerr.json").read_text())
+CERR_TASKS = json.loads((Path(__file__).parent / "catalog/cerr.json").read_text(encoding="utf-8"))
 for _name, _details in CERR_TASKS.items():
     EXTERNAL_TASKS[_name] = {
         key: value for key, value in _details.items()
@@ -706,7 +715,7 @@ def task_is_mr(name: str) -> bool:
     return name.endswith("_mr") or "_mr_" in name or name == "brain_aneurysm"
 
 IMAGE_MODALITIES = {"CT", "MR", "PT"}
-CLINICAL_TAGS = json.loads((Path(__file__).parent / "catalog/clinical-tags.json").read_text())
+CLINICAL_TAGS = json.loads((Path(__file__).parent / "catalog/clinical-tags.json").read_text(encoding="utf-8"))
 ORIENTATION_VALIDATION = Path(os.environ.get(
     "RTSEG_ORIENTATION_VALIDATION",
     str(Path(os.environ.get("RTSEG_MODEL_ROOT", "/models")) / "orientation-validation")))
@@ -732,18 +741,18 @@ def task_modality(name: str) -> str:
 
 
 def metadata(job: Path) -> dict:
-    try: return json.loads((job / "job.json").read_text())
+    try: return json.loads(read_text(job / "job.json"))
     except Exception: raise HTTPException(404, "Job not found")
 
 def save_metadata(job: Path, **changes):
     with metadata_lock:
         target = job / "job.json"
-        data = json.loads(target.read_text())
+        data = json.loads(read_text(target))
         data.update(changes)
         data["updated"] = time.time()
         incoming = job / "job.json.incoming"
         incoming.write_text(json.dumps(data, indent=2))
-        incoming.replace(target)
+        replace_file(incoming, target)
 
 _rsync_zstd_supported: dict[str, bool] = {}
 
@@ -802,48 +811,21 @@ def transfer_to_worker(job: Path, source: Path, destination: str):
     save_metadata(job, progress=100, transferred_bytes=total,
                   detail="Transfer complete; preparing worker input")
 
-def proc_stat(pid: int):
-    """(state, parent pid, start time) of a process from /proc, or None once it is gone."""
-    try:
-        fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
-        return fields[0], int(fields[1]), fields[19]
-    except (OSError, IndexError, ValueError):
-        return None
-
-def process_tree(root: int) -> dict[int, str]:
-    """Live processes descended from root, root included, mapped to their start times."""
-    children, starts = {}, {}
-    for entry in os.listdir("/proc"):
-        stat = proc_stat(int(entry)) if entry.isdigit() else None
-        if stat and stat[0] != "Z":
-            children.setdefault(stat[1], []).append(int(entry))
-            starts[int(entry)] = stat[2]
-    tree, frontier = {}, [root]
-    while frontier:
-        pid = frontier.pop()
-        if pid in starts and pid not in tree:
-            tree[pid] = starts[pid]
-            frontier.extend(children.get(pid, []))
-    return tree
-
 def stop_process_tree(process: subprocess.Popen):
     """Stop a task runner and every process it started.
 
     run_task.py answers SIGTERM by stopping its model's process group. The model runs in its own session, so killing
     the runner alone would leave the model on the GPU. Whatever is still alive after the grace period is killed from
-    a snapshot of the tree taken before the signal; start times guard against reused pids."""
+    a snapshot of the tree taken before the signal; start times guard against reused pids.
+    Windows cannot ask the runner to stop, so there the whole tree is killed at once."""
+    if WINDOWS: kill_tree(process.pid)
     tree = process_tree(process.pid)
     process.terminate()
     try:
         process.wait(timeout=TASK_STOP_GRACE_SECONDS)
     except subprocess.TimeoutExpired:
         pass
-    for pid, started in tree.items():
-        stat = proc_stat(pid)
-        if stat and stat[0] != "Z" and stat[2] == started:
-            for survivor in process_tree(pid):
-                try: os.kill(survivor, signal.SIGKILL)
-                except ProcessLookupError: pass
+    kill_survivors(tree)
     if process.poll() is None:
         process.kill()
     process.wait()
@@ -861,10 +843,9 @@ def stop_recorded_task_tree(data):
     if tree.get(pid) != started or not alive(pid, started):
         return
     def signal_verified(pid, started, sig):
-        if alive(pid, started):
-            try: os.kill(pid, sig)
-            except ProcessLookupError: pass
-    signal_verified(pid, started, signal.SIGTERM)
+        if alive(pid, started): signal_process(pid, sig)
+    if WINDOWS: kill_tree(pid)
+    else: signal_verified(pid, started, signal.SIGTERM)
     deadline = time.monotonic() + TASK_STOP_GRACE_SECONDS
     while any(alive(p, s) for p, s in tree.items()) and time.monotonic() < deadline:
         time.sleep(.05)
@@ -878,7 +859,7 @@ def stop_recorded_task_tree(data):
             if descendants.get(p) == s and alive(p, s):
                 tree.update(descendants)
     for p, s in tree.items():
-        signal_verified(p, s, signal.SIGKILL)
+        signal_verified(p, s, KILL)
     deadline = time.monotonic() + max(1, min(5, TASK_STOP_GRACE_SECONDS))
     while any(alive(p, s) for p, s in tree.items()) and time.monotonic() < deadline:
         time.sleep(.05)
@@ -1105,17 +1086,7 @@ def execute_job_task(job, task, index, total, remote=None):
 
 
 def process_cpu_times(root):
-    """CPU ticks by (PID, start-time); child exit and PID reuse cannot hide activity."""
-    samples = {}
-    for pid, started in process_tree(root).items():
-        try:
-            fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
-            if fields[19] == started:
-                # Include waited-for children, which may start and exit between polls.
-                samples[(pid, started)] = sum(int(fields[i]) for i in (11, 12, 13, 14))
-        except (OSError, ValueError, IndexError):
-            pass
-    return samples
+    return platform_support.process_cpu_times(root, process_tree(root))
 
 
 def reset_task_output(job, task, remote=None):
@@ -1178,7 +1149,7 @@ def run_monitored_task(job, task, index, total, command, *, environment=None, re
             activity.position = log.stat().st_size
             attempt_log_start = activity.position
             process = subprocess.Popen(command, env=environment, stdout=output,
-                                       stderr=subprocess.STDOUT, text=True)
+                                       stderr=subprocess.STDOUT, text=True, **NO_WINDOW)
             pid = getattr(process, 'pid', None)
             stat = proc_stat(pid) if pid else None
             save_metadata(job, task_pid=pid, task_pid_started=stat[2] if stat else None)
@@ -1257,7 +1228,9 @@ def run_worker_task(job: Path, remote: str, task: str, index: int, total: int):
 
 def model_environment():
     """The portal's environment for local model code, which never needs the language model key."""
-    return {name: value for name, value in os.environ.items() if name != "RTSEG_LLM_API_KEY"}
+    environment = {name: value for name, value in os.environ.items() if name != "RTSEG_LLM_API_KEY"}
+    if WINDOWS: environment.setdefault("PYTHONUTF8", "1")  # Else a log that is not in the ANSI code page stops the task.
+    return environment
 
 
 def run_local_task(job: Path, task: str, index: int, total: int):
@@ -1285,7 +1258,7 @@ def gpu_memory_mb() -> tuple[int | None, int | None]:
     try:
         result = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits", "-i", gpu],
-            capture_output=True, text=True, check=True, timeout=10)
+            capture_output=True, text=True, check=True, timeout=10, **NO_WINDOW)
         free, total = map(int, result.stdout.split(","))
         return free, total
     except Exception:
@@ -1299,7 +1272,7 @@ def release_worker_gpu(job: Path, task: str) -> None:
                   detail=f"Releasing local LLM GPU memory before retrying {task}",
                   progress=None, gpu_release_attempted=True)
     result = subprocess.run(shlex.split(GPU_RELEASE_COMMAND), capture_output=True,
-                            text=True, timeout=30)
+                            text=True, timeout=30, **NO_WINDOW)
     combined = "\n".join(part.strip() for part in (result.stdout, result.stderr) if part.strip())
     if result.returncode and "not running" not in combined.lower():
         raise RuntimeError(f"Could not release worker GPU: {combined or result.returncode}")
@@ -1484,7 +1457,7 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
     # Only a task's last attempt counts: a newer log or a stall retry replaces what the task reported before.
     for path in sorted(job.glob("*.log"), key=lambda path: path.stat().st_mtime):
         notes.pop(path.stem, None)
-        with path.open(errors="replace") as log:
+        with path.open(encoding="utf-8", errors="replace") as log:
             for line in log:
                 if line.startswith("Automatic stall retry "):
                     notes.pop(path.stem, None)
@@ -1609,7 +1582,7 @@ def validate_postprocess(value: str, models: list[str]) -> list[str]:
 def note_prostate_not_cropped(job: Path, reason: str):
     note = f"Prostate SBRT crop not performed: {reason}"
     output = job / "output" / "prostate_sbrt_crop"; output.mkdir(parents=True, exist_ok=True)
-    (output / "NOT_CROPPED.txt").write_text(note + "\n")
+    (output / "NOT_CROPPED.txt").write_text(note + "\n", encoding="utf-8")
     save_metadata(job, postprocess_notes=metadata(job).get("postprocess_notes", []) + [note])
 
 def postprocess_prostate_crop(job: Path):
@@ -1637,7 +1610,7 @@ def process_prostate_sbrt_crop(job: Path):
         with zipfile.ZipFile(incoming, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in sorted((job / "output").rglob("*")):
                 if path.is_file(): archive.write(path, path.relative_to(job / "output").as_posix())
-        incoming.replace(job / "rtstruct-results.zip")
+        replace_file(incoming, job / "rtstruct-results.zip")
         shutil.rmtree(job / "input", ignore_errors=True)
         low, high = report["kept_z_range"]
         names = report["selected_roi_names"]
@@ -1657,7 +1630,7 @@ def safe_extract(archive: Path, destination: Path, budget: int = MAX_BYTES):
             if info.is_dir(): continue
             name = Path(info.filename).name
             if not name or name.startswith("."): continue
-            target = destination / f"{secrets.token_hex(4)}_{name}"
+            target = destination / f"{secrets.token_hex(4)}_{stored_name(name)}"
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
 
 def inspect_upload(input_dir: Path) -> dict:
@@ -1913,9 +1886,16 @@ def rollback_staged_batch(jobs):
         return False
 
 
+last_job_ns = 0
+
+
 def new_job_id():
-    # Nanoseconds preserve creation order within one timestamp second on recovery.
-    return time.strftime("%Y%m%d-%H%M%S-") + f"{time.time_ns():020d}-" + secrets.token_hex(4)
+    # Nanoseconds preserve creation order within one timestamp second on recovery. The Windows clock can stand still
+    # for 16 ms, so each id is at least one above the last.
+    global last_job_ns
+    with job_workers_lock:
+        last_job_ns = max(time.time_ns(), last_job_ns + 1)
+        return time.strftime("%Y%m%d-%H%M%S-") + f"{last_job_ns:020d}-" + secrets.token_hex(4)
 
 
 def queue_detail(ahead):
@@ -2174,7 +2154,7 @@ def enabled_external_models():
     """ENABLED_EXTERNAL_MODELS plus one model name per line in ENABLED_MODELS_FILE ('#' comments allowed)."""
     names = set(ENABLED_EXTERNAL_MODELS)
     try:
-        names |= {line.strip() for line in ENABLED_MODELS_FILE.read_text().splitlines()
+        names |= {line.strip() for line in ENABLED_MODELS_FILE.read_text(encoding="utf-8").splitlines()
                   if line.strip() and not line.lstrip().startswith("#")}
     except OSError:
         pass
@@ -2292,7 +2272,7 @@ def build_catalog():
     code="from totalsegmentator.map_to_binary import class_map,commercial_models; import json, importlib.util; C=__import__('totalsegmentator.map_tasks_config',fromlist=['TASK_CONFIGS']).TASK_CONFIGS if importlib.util.find_spec('totalsegmentator.map_tasks_config') else None; print(json.dumps({'tasks':sorted(t for t in class_map if C is None or t in C),'licensed':list(commercial_models)}))"
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
-            cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True)
+            cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True,**NO_WINDOW)
         elif WORKER_MODE in {"ssh", "colab"}:
             cp=subprocess.run(remote_command(REMOTE_PYTHON,"-c",code),capture_output=True,text=True,timeout=20,check=True)
         else:
@@ -2311,7 +2291,8 @@ def build_catalog():
             environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if COLAB_ORCHESTRATOR == "nfs" else "/models")
             environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if COLAB_ORCHESTRATOR == "nfs" else environment["RTSEG_MODEL_ROOT"])
             cp = subprocess.run([python, str(Path(app_root) / "model_preflight.py")],
-                                env=environment, capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True)
+                                env=environment, capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True,
+                                **NO_WINDOW)
         elif WORKER_MODE in {"ssh", "colab"}:
             preflight = remote_preflight()
             cp = None
@@ -2396,7 +2377,7 @@ async def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm
     total=0; expanded=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=await upload.read(4*1024**2):
                     total+=len(chunk)
@@ -2425,24 +2406,24 @@ UPLOAD_LOCK_WAIT_SECONDS = 4.0
 
 @contextmanager
 def upload_session(session_id: str):
-    # Directory flock coordinates threads AND cooperating uvicorn processes. The browser sends up to four
+    # The folder lock coordinates threads AND cooperating uvicorn processes. The browser sends up to four
     # slices at once and each writer holds the lock only for one append, so wait briefly for the writer
     # ahead before answering 429. Blocking: call from worker threads, never on the event loop.
     if not re.fullmatch(r"session-\d{8}-\d{6}-[0-9a-f]+", session_id):
         raise HTTPException(404, "Upload session not found or expired")
     session = BASE / session_id
-    try: fd = os.open(session, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try: fd = open_folder_lock(session)
     except OSError: raise HTTPException(404, "Upload session not found or expired")
     try:
         deadline = time.monotonic() + UPLOAD_LOCK_WAIT_SECONDS
         while True:
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+                lock_file(fd, blocking=False); break
             except BlockingIOError:
                 if time.monotonic() >= deadline: raise HTTPException(429, "Upload session busy; retry")
                 time.sleep(0.01)
         try:
-            data = json.loads((session / "session.json").read_text())
+            data = json.loads(read_text(session / "session.json"))
             if data["id"] != session_id or not isinstance(data["files"], dict): raise ValueError()
             if data["status"] not in {"receiving", "assessing", "ready", "failed", "used"}: raise ValueError()
             if not isinstance(data["created"], (int, float)) or not np.isfinite(data["created"]): raise ValueError()
@@ -2463,7 +2444,7 @@ def save_session(session: Path, data: dict):
     target = session / "session.json"
     incoming = session / "session.json.incoming"
     incoming.write_text(json.dumps(data))
-    incoming.replace(target)
+    replace_file(incoming, target)
 
 
 @app.post("/api/upload-sessions")
@@ -2568,7 +2549,7 @@ def stage_session_files(session: Path, data: dict, stage: Path, crop: bool = Fal
         else:
             expanded += target.stat().st_size
             if crop and expanded > MAX_BYTES: raise ValueError("Expanded upload exceeds configured 8 GiB limit")
-            shutil.move(target, inp / (key + "_" + item["name"]))
+            shutil.move(target, inp / (key + "_" + stored_name(item["name"])))
 
 
 def finish_session_assessment(session: Path, data: dict):
@@ -2703,7 +2684,7 @@ async def assess_upload(files: list[UploadFile]=File(...)):
     total=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=stage/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(Path(upload.filename or "upload").name); target=stage/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=await upload.read(4*1024**2):
                     total+=len(chunk)
@@ -3225,7 +3206,7 @@ async def create_job(files: list[UploadFile]=File(...), models: list[str]=Form(.
     total=0
     try:
         for upload in files:
-            name=Path(upload.filename or "upload").name; target=job/(secrets.token_hex(4)+"_"+name)
+            name=stored_name(Path(upload.filename or "upload").name); target=job/(secrets.token_hex(4)+"_"+name)
             with target.open("wb") as dst:
                 while chunk:=await upload.read(4*1024**2):
                     total+=len(chunk)
@@ -3487,7 +3468,7 @@ def remove_expired(job, data):
         queue = BASE / REMOTE_CLEANUP_QUEUE
         incoming = queue.with_name(queue.name + ".incoming")
         incoming.write_text(json.dumps(list(dict.fromkeys([*queued_remote_cleanup(), f"{REMOTE_BASE}/{job.name}"]))))
-        incoming.replace(queue)
+        replace_file(incoming, queue)
     shutil.rmtree(job, ignore_errors=True)
 
 
@@ -3508,10 +3489,10 @@ def cleanup_once():
             if not RETENTION_NAME.fullmatch(job.name) and not (job / "job.json").is_file(): continue
             is_session = job.name.startswith("session-")
             if is_session:
-                fd = os.open(job, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fd = open_folder_lock(job)
+                lock_file(fd, blocking=False)
             meta=job/("session.json" if is_session else "upload.json" if job.name.startswith("upload-") else "job.json")
-            try: data = json.loads(meta.read_text())
+            try: data = json.loads(read_text(meta))
             except Exception: data = {}
             try: created = float(data["created"])
             except Exception: created = job.stat().st_mtime
@@ -3520,7 +3501,7 @@ def cleanup_once():
                     # Decide and detach under the locks used by recovery, dispatch and retry; delete outside them.
                     with submission_lock, queue_guard:
                         if job in recovery_barriers: continue
-                        try: data = json.loads(meta.read_text())
+                        try: data = json.loads(read_text(meta))
                         except Exception: data = {}
                         if data.get("status") in ACTIVE_JOB_STATUSES: continue
                         expired.mkdir(exist_ok=True)
@@ -3532,7 +3513,9 @@ def cleanup_once():
                 remove_expired(job, data)
         except Exception: pass
         finally:
-            if fd is not None: os.close(fd)
+            if fd is not None:
+                os.close(fd)
+                remove_folder_lock(job)
     if (BASE / REMOTE_CLEANUP_QUEUE).exists():
         retry_remote_cleanup()
 

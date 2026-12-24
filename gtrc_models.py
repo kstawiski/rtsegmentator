@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import math
@@ -22,6 +21,7 @@ import pydicom
 import SimpleITK as sitk
 
 from dicom_series import ordered_dicom_files
+from platform_support import lock_file, unlock_file
 from pet_to_suvbw import convert_pet_nifti_to_suvbw
 
 APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent))
@@ -675,11 +675,11 @@ def marker_lock(folder: Path) -> Iterator[None]:
     folder.mkdir(parents=True, exist_ok=True)
     lock_path = folder / ".device-markers.lock"
     with lock_path.open("a+", encoding="utf-8") as handle:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        lock_file(handle)
         try:
             yield
         finally:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            unlock_file(handle)
 
 
 def read_device_records(path: Path) -> dict[str, dict[str, Any]]:

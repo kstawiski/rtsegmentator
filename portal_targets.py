@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import secrets
 import shutil
-import signal
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import RLock, Thread, get_ident
@@ -17,6 +16,7 @@ import time
 import warnings
 
 from guideline_registry import DATA
+from platform_support import WINDOWS, group_options, remove_folder, replace_file, stop_group
 from target_engine import __version__
 from guideline_registry.protocol_schema import read_json
 from result_manifest import dumps, utc_iso
@@ -32,7 +32,7 @@ BUILDER = Path(__file__).resolve().with_name("build_targets.py")
 def write_state(root, state):
     tmp = root / ".state"
     tmp.write_bytes(dumps(state))
-    tmp.replace(root / "build.json")
+    replace_file(tmp, root / "build.json")
 
 
 def fail(root, state, reason, detail):
@@ -42,11 +42,18 @@ def fail(root, state, reason, detail):
 
 def stop(process):
     # The converter inherits the builder's private process group.
+    stop_group(process, 0)
+
+
+def discard(root):
+    """Delete a build. recover() removes what an interruption leaves under the hidden name."""
+    from fastapi import HTTPException
     try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    process.wait()
+        remove_folder(root, root.with_name(".stage-" + secrets.token_hex(4)))
+    except PermissionError:
+        if not WINDOWS:
+            raise
+        raise HTTPException(409, "A file of this build is in use. Wait for downloads to finish, then try again.") from None
 
 
 def bounded_log(stream, log, limit):
@@ -362,8 +369,8 @@ class TargetService:
                     package(stage, state, meta, self.show_quotes)
                 write_state(stage, state)
                 for victim in victims[:remove]:
-                    shutil.rmtree(victim)
-                stage.rename(root)
+                    discard(victim)
+                replace_file(stage, root)
             if spec:
                 self.pending[root] = self.executor.submit(self.run, root)
             return dict(id=root.name, state=state["state"])
@@ -403,7 +410,7 @@ class TargetService:
                     self.job(job.name)
                     work.mkdir(mode=0o700)
                     output = subprocess.DEVNULL if "supplied_rtstruct" in state else subprocess.PIPE
-                    process = subprocess.Popen(args, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+                    process = subprocess.Popen(args, stdout=output, stderr=subprocess.STDOUT, **group_options(),
                                                env=self.viewer.portal["model_environment"]())
                     self.running[root] = process
                     if process.stdout:
@@ -428,7 +435,7 @@ class TargetService:
                     return
                 for name in ("target_result.json", RT, RT + ".orientation.json"):
                     if (work / name).exists():
-                        (work / name).replace(root / name)
+                        replace_file(work / name, root / name)
                 package(root, state, meta, self.show_quotes)
                 state["state"] = "complete"
         except (subprocess.TimeoutExpired, JobBusy):
@@ -443,7 +450,7 @@ class TargetService:
                 if root in self.running:
                     self.running.pop(root)
                     if (work / "build.log").exists():
-                        (work / "build.log").replace(root / "build.log")
+                        replace_file(work / "build.log", root / "build.log")
                     shutil.rmtree(work, ignore_errors=True)
                     write_state(root, state)
 
@@ -540,7 +547,7 @@ class TargetService:
                 root, state, _ = self.locate(jid, bid)
                 if state["state"] in ACTIVE:
                     raise HTTPException(409, "Build is queued or running")
-                shutil.rmtree(root)
+                discard(root)
                 return {"deleted": bid}
 
     def overlays(self, job):

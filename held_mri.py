@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import hashlib
 from contextlib import contextmanager
-import fcntl
 import json
 import math
 import os
 import sys
 from pathlib import Path
 import subprocess
+
+from platform_support import lock_file, unlock_file
 
 NCI = 'nci_monai_prostate_lesion_bpmri'
 UMAMBA = 'umambamtl_cspca_bpmri'
@@ -139,11 +140,11 @@ def runtime_start(task, root, *, worker_python, acceptance_audit=False):
 def marker_lock(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix('.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        lock_file(lock)
         try:
             yield
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            unlock_file(lock)
 
 
 def read_device_records(path):

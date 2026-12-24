@@ -23,6 +23,8 @@ import pydicom
 from pydicom.sequence import Sequence
 from pydicom.uid import generate_uid
 
+from platform_support import replace_file
+
 TOL_MM = 1e-3
 
 
@@ -437,7 +439,7 @@ def crop_ct_rtstruct(ct_files, rtstruct_files, out_dir, roi_mode="ptvctv",
         (output / "crop_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         if out_dir.exists():
             out_dir.rmdir()
-        output.replace(out_dir)
+        replace_file(output, out_dir)
     return report
 
 

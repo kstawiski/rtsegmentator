@@ -28,7 +28,7 @@ LUNGS = ['lung_upper_lobe_left', 'lung_lower_lobe_left', 'lung_upper_lobe_right'
          'lung_middle_lobe_right', 'lung_lower_lobe_right']
 REGION_ORGANS = {'chest': [*LUNGS, 'heart'],
                  'abdomen': ['liver', 'spleen', 'kidney_left', 'kidney_right', 'pancreas']}
-MAPPING = json.loads((Path(__file__).parent / 'labels/nv-reason-ct-organs.json').read_text())
+MAPPING = json.loads((Path(__file__).parent / 'labels/nv-reason-ct-organs.json').read_text(encoding='utf-8'))
 
 
 def wait_for_free_memory(probe, timeout, required_gib=14, clock=time.monotonic, sleep=time.sleep):
