@@ -2,6 +2,8 @@
 from pathlib import Path
 from functools import lru_cache
 
+import numpy as np
+import pydicom
 import SimpleITK as sitk
 
 
@@ -21,4 +23,30 @@ def _ordered_dicom_files(source, mtime_ns, entry_count):
     files = sitk.ImageSeriesReader.GetGDCMSeriesFileNames(source, series_ids[0])
     if not files:
         raise ValueError("DICOM series contains no source slices")
+    check_stack(files)
     return tuple(files)
+
+
+def check_stack(files):
+    """Require one image per position, in ascending order along the slice normal.
+
+    GDCM falls back to the instance numbers when two images share a position. The NIfTI
+    affine would then describe other planes, often a mirrored patient with left and right swapped.
+    """
+    positions = []
+    for path in files if len(files) > 1 else ():
+        ds = pydicom.dcmread(path, stop_before_pixels=True,
+                             specific_tags=["ImagePositionPatient", "ImageOrientationPatient"])
+        orientation, position = ds.get("ImageOrientationPatient"), ds.get("ImagePositionPatient")
+        if not orientation or not position:
+            return  # The export reports missing geometry.
+        if not positions:
+            normal = np.cross(orientation[:3], orientation[3:])
+        positions.append(float(normal @ np.asarray(position, dtype=float)))
+    if (np.diff(positions) > 1e-3).all():
+        return
+    planes = 1 + int(np.count_nonzero(np.diff(np.sort(positions)) > 1e-3))
+    if planes < len(files):
+        raise ValueError(f"The series has {len(files)} images but only {planes} slice positions, for example several "
+                         "phases, echoes or b-values. Upload a series with one image for each slice position.")
+    raise ValueError("The images of the series do not form one stack of parallel slices. Upload one complete volume.")
