@@ -22,11 +22,12 @@ ROOT = Path(__file__).parents[1]
 FOLDER = "Zażółć gęślą jaźń"
 
 MODEL = '''
-import os, subprocess, sys, time
+import os, subprocess, sys, tempfile, time
 from pathlib import Path
 options = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 folder = Path(os.environ["STUB_FOLDER"])
 (folder / "arguments.txt").write_text(" ".join(sys.argv[1:]), encoding="utf-8")
+(folder / "scratch.txt").write_text(tempfile.gettempdir(), encoding="utf-8")
 if os.environ.get("STUB_HANG"):
     # As nnU-Net does, start a worker that does not end by itself.
     worker = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
@@ -204,6 +205,17 @@ def test_zip_members_with_forbidden_names_keep_every_image(portal, synthetic_ct,
     assert series["slices"] == 12
 
 
+def test_looking_at_the_input_folder_does_not_invalidate_the_job(portal, synthetic_ct, tmp_path):
+    job = tmp_path / "synthetic-job"
+    job.mkdir()
+    synthetic_ct.rename(job / "input")
+    data = dict(id=job.name, input_manifest=portal.job_input_manifest(job))
+    (job / "input/.DS_Store").write_text("Finder")
+    assert portal.input_manifest_complete(job, data)
+    (job / "input/other.dcm").write_text("changed")
+    assert not portal.input_manifest_complete(job, data)
+
+
 def test_job_ids_keep_their_order_while_the_clock_stands_still(portal, monkeypatch):
     monkeypatch.setattr(portal.time, "time_ns", lambda: 1)
     monkeypatch.setattr(portal.time, "strftime", lambda form: "20261224-120000-")
@@ -343,6 +355,7 @@ def test_stopping_a_task_ends_the_model_and_its_workers(model_job, monkeypatch, 
             if pid != os.getpid() and running(pid, started):
                 support.signal_process(pid, support.KILL)
         task.join(60)
-    # What the stopped run left behind goes with the next attempt.
+    # What the stopped run left behind, copies of the images included, goes with the next attempt.
     portal.reset_task_output(job, "total")
     assert not (job / "external/total").exists()
+    assert not Path((folder / "scratch.txt").read_text(encoding="utf-8")).exists()

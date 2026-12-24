@@ -489,7 +489,7 @@ def identify_function():
     """The real function body from run_task.py, which is a script and cannot be imported."""
     tree = ast.parse((ROOT / 'run_task.py').read_text())
     node = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == 'identify_rtstruct')
-    namespace = {'pydicom': pydicom, 'tempfile': tempfile, 'os': os, 'Path': Path}
+    namespace = {'pydicom': pydicom, 'tempfile': tempfile, 'os': os, 'Path': Path, 'replace_file': os.replace}
     exec(compile(ast.Module([node], []), 'run_task.py', 'exec'), namespace)
     return namespace['identify_rtstruct']
 

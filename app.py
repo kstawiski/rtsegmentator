@@ -1801,8 +1801,13 @@ def single_series_batch(series):
 INPUT_PREPARATION_ERROR = "Interrupted while preparing input; start the job again"
 
 
+# Finder and Explorer leave these in a folder that someone looks at. No stored upload has such a name.
+FOLDER_VIEW_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
+
+
 def directory_manifest(directory, names=None):
-    names = sorted(names if names is not None else (p.name for p in directory.iterdir() if p.is_file()))
+    names = sorted(names if names is not None else (p.name for p in directory.iterdir()
+                                                    if p.is_file() and p.name not in FOLDER_VIEW_FILES))
     return [{'name': name, 'size': (directory / name).stat().st_size} for name in names]
 
 
