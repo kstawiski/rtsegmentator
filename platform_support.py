@@ -267,7 +267,8 @@ def stop_group(process, grace):
     if WINDOWS:
         kill_tree(process.pid)
     else:
-        tree = process_tree(process.pid)
+        # The PID of a process that has ended may belong to another one by now.
+        tree = process_tree(process.pid) if process.returncode is None else {}
         if grace > 0:
             _signal_group(process.pid, signal.SIGTERM)
             _wait(process, grace)
