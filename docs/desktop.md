@@ -44,7 +44,7 @@ macOS remembers this choice. It asks again after an update of the app. Apple des
 
 The window opens with the **New job** page. **Choose folder** opens the folder dialog of your system, and the app copies the files of that folder. **Download results** asks where to save the file. Links to other websites open in your web browser.
 
-The **Tools** menu prints the page, opens the [automation API](API.md) and shows the folders with your data and the logs.
+The **Tools** menu prints the page, opens the [automation API](API.md) and shows the folders with your data and the logs. On a Mac, the print dialog looks for printers, so macOS may ask whether RTsegmentator can find devices on local networks. Only printing needs this.
 
 RTsegmentator runs once per user. Opening it again brings its window to the front. If you close the window during a job, the app asks first. If you quit anyway, the job stops and starts again when you next open the app.
 
