@@ -6,13 +6,14 @@ licences. A missing checkpoint is an error: CADS would otherwise download it.
 from __future__ import annotations
 
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import os
 import re
 import subprocess
 from pathlib import Path
+
+from platform_support import lock_file, unlock_file
 
 DATASETS = {
     551: "Dataset551_Totalseg251",
@@ -173,11 +174,11 @@ def marker_lock(path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        lock_file(lock)
         try:
             yield
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            unlock_file(lock)
 
 
 def read_device_records(path):

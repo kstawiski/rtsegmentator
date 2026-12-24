@@ -11,7 +11,6 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -23,6 +22,7 @@ from PIL import Image
 import pydicom
 from pydicom.uid import RTStructureSetStorage
 
+from platform_support import WINDOWS, read_text, remove_folder
 from target_engine.contours import plane_pixels
 
 
@@ -467,7 +467,7 @@ class ViewerService:
         path = contained(root, root / identifier)
         try:
             meta = contained(path, path / ("upload.json" if upload else "job.json"))
-            data = json.loads(meta.read_text())
+            data = json.loads(read_text(meta))
             if not allow_expired and float(data.get("created", path.stat().st_mtime)) < time.time() - self.portal["RETENTION_HOURS"] * 3600:
                 raise HTTPException(404, "Data not found or expired")
             return path, data
@@ -582,9 +582,12 @@ class ViewerService:
             try:
                 with portal["targets"].lock:
                     portal["targets"].cancel(root)
-                    shutil.rmtree(root)
+                    remove_folder(root, root.parent / portal["EXPIRED_DIR"] / root.name)
             except FileNotFoundError as exc:
                 raise HTTPException(404, "Job not found or expired") from exc
+            except PermissionError as exc:
+                if not WINDOWS: raise
+                raise HTTPException(409, "A file of this job is in use. Wait for downloads to finish, then delete it again") from exc
             # Cancel entries before clearing the raw caches. A finishing build
             # cannot publish itself again after deletion.
             for cache in (self.overlay_cache, self.rt_cache, self.series_cache):

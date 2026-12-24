@@ -24,6 +24,25 @@ jobs:
       - run: python -c "import guideline_registry, target_engine"
       - run: pytest -q -n auto --dist loadfile --durations=15
 
+  desktop-systems:
+    # The desktop apps run the portal on these systems. External models need Linux and are not tested here.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q -n auto --dist loadfile --durations=15 -W ignore
+
   page:
     runs-on: ubuntu-24.04
     steps:

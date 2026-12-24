@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import math
@@ -17,6 +16,7 @@ import tempfile
 import threading
 import time
 
+from platform_support import lock_file, unlock_file
 from held_mri import TASKS as HELD_MRI_TASKS, COMMITS as HELD_MRI_COMMITS
 
 CHANNEL_ROLES = ('t2w', 'adc', 'hbv')
@@ -70,7 +70,7 @@ PREFLIGHT_CACHE_ENV = 'RTSEG_HELD_MRI_PREFLIGHT_CACHE'
 PREFLIGHT_CACHE_FILENAME = 'digests.json'
 PREFLIGHT_CACHE_SCHEMA = 1
 PREFLIGHT_FLUSH_INTERVAL_SECONDS = 30.0
-_PREFLIGHT_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
+_PREFLIGHT_SIGNALS = tuple(getattr(signal, name) for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name))
 _SHA256_CACHE = {}
 _PREFLIGHT_STATE = threading.local()
 
@@ -303,7 +303,7 @@ def _save_preflight_cache_file(cache_dir: Path, protected_roots, updates: dict) 
         if not _valid_cache_stat(os.fstat(lock_fd), directory=False):
             return False
         os.fchmod(lock_fd, 0o600)
-        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        lock_file(lock_fd)
         try:
             for stale in validated_dir.glob('.digests-*.tmp'):
                 stale.unlink(missing_ok=True)
@@ -329,7 +329,7 @@ def _save_preflight_cache_file(cache_dir: Path, protected_roots, updates: dict) 
                 Path(tmp_name).unlink(missing_ok=True)
             return True
         finally:
-            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            unlock_file(lock_fd)
     except OSError:
         return False
     finally:

@@ -30,6 +30,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinical_llm import facts as llm_facts
 from clinical_llm.transport import Client, endpoint
 from clinical_llm.transport import post as transport_post
+from platform_support import WINDOWS, make_private, read_text, replace_file
 from target_http import PrivateRoute
 
 COOKIE = "rtseg_admin"
@@ -79,14 +80,14 @@ def check_password(password, record):
 
 def write_private(path, data):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
+    make_private(path.parent)
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
     fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        with os.fdopen(fd, "w") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(data, handle, indent=1)
             handle.write("\n")
-        os.replace(temporary, path)
+        replace_file(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -143,7 +144,7 @@ class LLMService:
     # Stored state -------------------------------------------------------------------------
     def read(self, path):
         try:
-            return json.loads(path.read_text())
+            return json.loads(read_text(path))
         except (OSError, ValueError):
             return None
 
@@ -160,7 +161,7 @@ class LLMService:
                 info = path.stat()
             except OSError:
                 continue
-            if info.st_mode & 0o077:
+            if info.st_mode & 0o077 and not WINDOWS:  # Windows has no such mode; make_private closes the folder.
                 closed = False
                 if info.st_uid == os.geteuid():
                     try:
@@ -425,7 +426,7 @@ def main(argv=None):
         parser.exit(2, f"The password needs at least {MIN_PASSWORD} characters, not only spaces.\n")
     write_private(path, hash_password(password))
     print(f"Administrator password set in {path}. Earlier sessions have ended.")
-    if path.stat().st_mode & 0o077:
+    if path.stat().st_mode & 0o077 and not WINDOWS:
         print("Warning: " + UNPROTECTED.format(path.name))
 
 
