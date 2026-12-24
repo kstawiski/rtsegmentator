@@ -66,8 +66,9 @@ for job in batch["jobs"]:
         print(model["name"], model["outcome"], (model.get("rtstruct") or {}).get("roi_names"))
 ```
 
+Job creation is sent again only after HTTP 429. After any other failure check the
+portal's job list before you submit again, because the jobs may already exist. A download
+that ends early starts again.
+
 Transient failures (HTTP 429, 502, 503, 504 and connection errors) are retried with
-exponential back-off, and a download that ends early starts again. Job creation is sent
-again only after HTTP 429. After any other failure check the portal's job list before you
-submit again, because the jobs may already exist. A failed or cancelled job raises
-`JobFailed` with the portal's text.
+exponential back-off. A failed job raises `JobFailed` with the portal's error text.

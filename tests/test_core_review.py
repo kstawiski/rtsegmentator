@@ -341,13 +341,6 @@ def test_client_reports_every_job_when_one_download_is_damaged(monkeypatch, tmp_
     assert all('zip' in job['error'] for job in jobs)
 
 
-def test_client_stops_waiting_for_a_cancelled_job(monkeypatch):
-    client = rtseg_client.RTsegClient('http://portal.invalid', sleep=lambda _: pytest.fail('still waiting'))
-    monkeypatch.setattr(client, 'job', lambda job_id: {'status': 'cancelled', 'detail': 'Cancelled'})
-    with pytest.raises(rtseg_client.JobFailed, match='was cancelled'):
-        client.wait('job-1')
-
-
 @pytest.mark.parametrize('route', ['direct', 'assessed'])
 def test_a_mac_folder_with_hidden_files_and_long_names_can_be_segmented(portal, synthetic_ct, monkeypatch, route):
     # macOS adds an unreadable ._IMAGE.dcm beside an image; it made every MR series of the upload unavailable.

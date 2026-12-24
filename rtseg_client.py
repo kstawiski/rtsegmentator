@@ -45,7 +45,7 @@ API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
 SUPPORTED_MANIFEST_MAJOR = "1"
-TERMINAL_STATES = {"complete", "failed", "cancelled"}
+TERMINAL_STATES = {"complete", "failed"}
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
 STREAM_BLOCK = 1024 * 1024
@@ -64,7 +64,7 @@ class ClientError(RuntimeError):
 
 
 class JobFailed(ClientError):
-    """A job failed or was cancelled."""
+    """A job reached the ``failed`` state."""
 
 
 class ManifestError(ClientError):
@@ -330,8 +330,6 @@ class RTsegClient:
             if record.get("status") == "failed":
                 raise JobFailed(f"Job {job_id} failed: {record.get('error') or record.get('detail')}",
                                 payload=record)
-            if record.get("status") == "cancelled":
-                raise JobFailed(f"Job {job_id} was cancelled: {record.get('detail')}", payload=record)
             if deadline is not None and time.monotonic() > deadline:
                 raise ClientError(f"Timed out waiting for job {job_id} (status {record.get('status')!r})")
             self.sleep(poll)
