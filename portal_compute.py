@@ -44,7 +44,8 @@ CONSENT = {
         "attributes that identify the patient, such as name, patient number and birth date. It puts them back into "
         "the finished contours on this computer.",
         "The pictures themselves are not changed. Text that is burned into an image and the face in a head scan "
-        "are uploaded and can still identify a person.",
+        "are uploaded and can still identify a person. So can an overlay that an older scanner stored inside the "
+        "pixel data. The app sends it too and does not show it.",
         "Google processes the images in your own Google account and under the terms you have with Google.",
         "Google Colab can cost money. A session uses compute units from your account until it ends. The app ends "
         "its session when the job ends.",
