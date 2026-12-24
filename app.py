@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import glob
 import json
 import logging
@@ -2552,7 +2553,10 @@ async def put_upload_chunk(session_id: str, file_index: int, request: Request, n
         except asyncio.TimeoutError: raise HTTPException(408, "Upload stalled; retry")
         if len(body) + len(chunk) > MAX_REQUEST_BYTES: raise HTTPException(413, "Request exceeds 32 MiB limit")
         body.extend(chunk)
-    return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    try: return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    except OSError as exc:
+        if exc.errno not in {errno.ENOSPC, errno.EDQUOT}: raise
+        raise HTTPException(507, "The disk of the portal is full. Free some space, then continue the upload")
 
 
 def require_receiving_session(session_id: str):

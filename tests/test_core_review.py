@@ -1,5 +1,6 @@
 """Regression tests for defects found in the 1.2.0 review of the portal core. Synthetic data only."""
 import asyncio
+import errno
 import hashlib
 import http.server
 import io
@@ -429,3 +430,19 @@ def test_a_manual_retry_does_not_count_from_the_failed_attempt(portal, monkeypat
     data = portal.metadata(job)
     assert [event['action'] for event in data['stall_events']] == ['retry']
     assert data['task_timings']['total']['attempts'] == 2 and data['task_timings']['total']['duration'] < 1000
+
+
+def test_a_full_disk_is_named_during_an_upload_and_the_upload_can_continue(portal, monkeypatch):
+    # The browser showed "Internal Server Error".
+    client = TestClient(portal.app, raise_server_exceptions=False)
+    sid = client.post('/api/v1/upload-sessions').json()['session_id']
+    send = lambda: client.put(f'/api/v1/upload-sessions/{sid}/files/0', params={'name': 'a.dcm', 'offset': 0, 'size': 3}, content=b'abc')
+    original = Path.open
+    def full(self, mode='r', *args, **kwargs):
+        if mode == 'ab': raise OSError(errno.ENOSPC, 'No space left on device')
+        return original(self, mode, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'open', full)
+        reply = send()
+    assert reply.status_code == 507 and 'disk' in reply.json()['detail']
+    assert send().json() == {'received': 3, 'complete': True}
