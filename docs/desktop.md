@@ -1,6 +1,6 @@
 # Desktop app
 
-RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and keeps your images on your computer. It is research software. Review every contour and every draft against the source images.
+RTsegmentator is also an app for Windows and macOS. It shows the same pages as the [portal](OPERATIONS.md) in its own window and stores your images on your computer. Data leaves the computer only through functions that you set up yourself, such as a language model. RTsegmentator is research software. Review every contour and every draft against the source images.
 
 The download has 120 to 210 MB and the installed app needs about 500 MB. It holds no model software and no model weights.
 
@@ -17,7 +17,7 @@ Get the file for your computer from the [latest release](https://github.com/ksta
 
 You need Windows 10 version 1809 or later, or macOS 14 or later. On a Mac, **About This Mac** in the Apple menu names the chip and the macOS version.
 
-The files are not signed by Microsoft or Apple yet, so both systems warn you at the first start. The next two sections show how to open the app. To check first that a file is the one we built, see [Check a download](#check-a-download).
+The files do not carry a certificate that Windows and macOS trust yet, so both systems warn you at the first start. The next two sections show how to open the app. To check first that a file is the one we built, see [Check a download](#check-a-download).
 
 ## Install on Windows
 
@@ -69,7 +69,7 @@ To keep separate data, start the program with `--data` and a folder.
 
 To update, quit RTsegmentator and install the new version over the old one. Your data stays.
 
-On Windows, open **Settings**, **Apps**, **Installed apps**, find RTsegmentator and choose **Uninstall**. The uninstaller asks whether to delete your data too. For the portable version, delete its folder.
+On Windows, open **Settings**, **Apps**, **Installed apps** (**Apps & features** in Windows 10), find RTsegmentator and choose **Uninstall**. The uninstaller asks whether to delete your data too. For the portable version, delete its folder.
 
 On a Mac, move RTsegmentator from Applications to the Trash. To delete your data too, also delete `~/Library/Application Support/RTsegmentator`, `~/Library/WebKit/rtsegmentator.desktop` and `~/Library/Caches/rtsegmentator.desktop`. In Finder, choose **Go**, **Go to Folder** to reach them.
 

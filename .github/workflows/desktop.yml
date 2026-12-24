@@ -139,6 +139,7 @@ jobs:
           hdiutil detach "$volume" || hdiutil detach -force "$volume"
           codesign --verify --deep --strict --verbose=2 "$HOME/Applications/RTsegmentator.app"
           python packaging/check_artifact.py "$HOME/Applications/RTsegmentator.app/Contents/MacOS/RTsegmentator" checks
+          ls -d "$HOME"/Library/*/rtsegmentator* || true  # docs/desktop.md names these folders.
 
       - uses: actions/upload-artifact@v4
         if: always()
