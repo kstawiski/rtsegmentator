@@ -13,8 +13,8 @@ tasks segment the target given by points, a box or text, and *report* tasks prod
 of contours. *Unresolved* entries have no exporter label contract and cannot be run.
 
 `total_v3` is the newer whole-body CT model of TotalSegmentator, and the page preselects it. `total` is the
-earlier version. `total_v3` has no separate first sacral vertebra (`vertebrae_S1`). Do not treat `sacrum`
-as the same structure in both.
+earlier version. `total` draws the first sacral vertebra as its own structure (`vertebrae_S1`). In `total_v3`
+it is part of `sacrum`, so do not exchange the `sacrum` of the two models.
 
 | Role | Tasks |
 | --- | ---: |

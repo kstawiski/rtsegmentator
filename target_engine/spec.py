@@ -11,20 +11,8 @@ _SCHEMA = json.loads((Path(__file__).resolve().parents[1] /
                       "schemas/target-spec-1.0.schema.json").read_text())
 
 
-# TotalSegmentator's newer whole-body CT model draws vertebrae_L6 in place of vertebrae_S1.
-# These names therefore may not stand for the same region in both models.
-SPINE_DIFFERS = {"sacrum", "vertebrae_S1", "vertebrae_L6"}
-
-
 class SpecError(ValueError):
     pass
-
-
-def model_for(source, tasks):
-    """The model that supplies a structure when these models have results. total_v3 stands in for total."""
-    if source["task"] == "total" and source["roi"] not in SPINE_DIFFERS and "total_v3" in tasks:
-        return "total_v3"
-    return source["task"]
 
 
 def spec_hash(spec):

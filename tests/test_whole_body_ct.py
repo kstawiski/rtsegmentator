@@ -13,7 +13,7 @@ from rt_utils import RTStructBuilder
 
 import rtseg_client as cli
 from target_engine.inputs import MaskLoader
-from target_engine.spec import SPINE_DIFFERS, model_for
+from target_engine.models import SPINE_DIFFERS, model_for
 from test_portal_targets import CASE, DATA, api, job, submit, wait  # noqa: F401 - pytest fixtures
 from test_result_manifest import write_rtstruct
 from test_target_export import synthetic_run, synthetic_targets

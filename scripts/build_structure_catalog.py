@@ -31,9 +31,9 @@ INTERNAL_TOTAL = {"test", "total_highres_test", "total_v1", "vertebrae_pp", "ver
 WHOLE_BODY_NOTES = {
     "total": "Earlier version of the whole-body CT model. It draws the first sacral vertebra (vertebrae_S1) "
              "as its own structure.",
-    "total_v3": "Newer version of the whole-body CT model. It has no separate first sacral vertebra. It can draw a "
-                "sixth lumbar vertebra (vertebrae_L6), which most people do not have. Do not treat its sacrum as "
-                "the same structure as the sacrum from total.",
+    "total_v3": "Newer version of the whole-body CT model. The first sacral vertebra is part of its sacrum, so do not "
+                "exchange the sacrum of the two models. It can draw a sixth lumbar vertebra (vertebrae_L6), which "
+                "most people do not have.",
 }
 
 
