@@ -1750,6 +1750,19 @@ def safe_extract(archive: Path, destination: Path, budget: int):
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
     return expanded
 
+def read_headers(paths):
+    """Each path with its DICOM header or the error. Opening files one by one takes minutes on a network drive."""
+    def read(path):
+        try: return pydicom.dcmread(path, stop_before_pixels=True)
+        except Exception as exc: return exc
+    if len(paths) == 1:
+        yield paths[0], read(paths[0]); return
+    with ThreadPoolExecutor(4) as readers:
+        for start in range(0, len(paths), 64):  # Private tags can be large, so few headers are kept at a time.
+            part = paths[start:start + 64]
+            yield from zip(part, readers.map(read, part))
+
+
 def inspect_upload(input_dir: Path) -> dict:
     from rtstruct_geometry import image_problem
     groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set(); export_problems = {}
@@ -1789,10 +1802,10 @@ def inspect_upload(input_dir: Path) -> dict:
             "study_date": str(getattr(ds, "StudyDate", "")), "image_type": [],
             "files": [], "rows": 0, "columns": 0, **({"instances": []} if modality == "MR" else {})})
 
-    for f in sorted(input_dir.iterdir()):
+    for f, ds in read_headers(sorted(input_dir.iterdir())):
         g = None; identified_image = False
         try:
-            ds = pydicom.dcmread(f, stop_before_pixels=True)
+            if isinstance(ds, Exception): raise ds
             # Keep the series identity before detailed metadata can reject an instance.
             g = identify(ds)
             if g is None:
@@ -2555,7 +2568,12 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
     return {"id":jid}
 
 MAX_REQUEST_BYTES = 32 * 1024**2
+MAX_BATCH_FILES = 100
 UPLOAD_LOCK_WAIT_SECONDS = 4.0
+# A network drive can need a second to create a file, whatever its size, and creates the files of one folder one
+# after another. Four threads that each have a folder are several times faster.
+UPLOAD_LANES = 4
+upload_writers = ThreadPoolExecutor(UPLOAD_LANES, thread_name_prefix="upload")
 
 
 @contextmanager
@@ -2577,7 +2595,7 @@ def upload_session(session_id: str):
                 if time.monotonic() >= deadline: raise HTTPException(429, "Upload session busy; retry")
                 time.sleep(0.01)
         try:
-            data = json.loads(read_text(session / "session.json"))
+            data = json.loads(read_session(session / "session.json"))
             if data["id"] != session_id or not isinstance(data["files"], dict): raise ValueError()
             if data["status"] not in {"receiving", "assessing", "ready", "failed", "used"}: raise ValueError()
             if not isinstance(data["created"], (int, float)) or not np.isfinite(data["created"]): raise ValueError()
@@ -2594,11 +2612,34 @@ def upload_session(session_id: str):
     finally: os.close(fd)
 
 
+session_texts = {}  # session.json path -> (identity, text) of the sessions used last
+
+
+def session_identity(path: Path):
+    info = path.stat()
+    return info.st_ino, info.st_mtime_ns, info.st_size
+
+
+def keep_session_text(path: Path, identity, text: str):
+    session_texts.pop(path, None); session_texts[path] = (identity, text)
+    for old in list(session_texts)[:-16]: session_texts.pop(old, None)
+
+
+def read_session(path: Path):
+    """The text of session.json, opened again only after a change: that takes up to a second on a network drive."""
+    identity = session_identity(path); known = session_texts.get(path)
+    if known and known[0] == identity: return known[1]
+    text = read_text(path); keep_session_text(path, identity, text)
+    return text
+
+
 def save_session(session: Path, data: dict):
     target = session / "session.json"
     incoming = session / "session.json.incoming"
-    incoming.write_text(json.dumps(data))
+    text = json.dumps(data)
+    incoming.write_text(text)
     replace_file(incoming, target)
+    keep_session_text(target, session_identity(target), text)
 
 
 @app.post("/api/upload-sessions")
@@ -2608,18 +2649,67 @@ def create_upload_session():
     session = BASE / sid; session.mkdir(); (session / "files").mkdir()
     save_session(session, {"id":sid, "created":time.time(), "status":"receiving",
                            "files":{}, "received_bytes":0, "error":None, "result":None})
-    return {"session_id":sid, "max_request_bytes":MAX_REQUEST_BYTES, "max_total_bytes":MAX_BYTES}
+    return {"session_id":sid, "max_request_bytes":MAX_REQUEST_BYTES, "max_total_bytes":MAX_BYTES,
+            "max_batch_files":MAX_BATCH_FILES}
+
+
+def upload_name(name: str):
+    # Only the numeric index is used on disk until staging. A supplied basename
+    # cannot overwrite metadata or another file, including on Windows clients.
+    name = short_name(Path(name.replace("\\", "/")).name)
+    return "upload" if name in {"", ".", ".."} or "\x00" in name else name
+
+
+@contextmanager
+def incoming_files(session: Path, contents: dict):
+    """Write whole files beside those of the session; what the caller does not move away is deleted."""
+    incoming = session / ("incoming-" + secrets.token_hex(8))
+    try: incoming.mkdir()
+    except FileNotFoundError: raise HTTPException(404, "Upload session not found or expired")
+    items = list(contents.items())
+    def write(lane):
+        folder = incoming / str(lane); folder.mkdir()
+        for key, content in items[lane::UPLOAD_LANES]:
+            with (folder / key).open("ab") as dst: dst.write(content)
+    try:
+        if len(items) == 1: write(0)
+        else:
+            lanes = [upload_writers.submit(write, lane) for lane in range(min(UPLOAD_LANES, len(items)))]
+            wait(lanes)
+            for lane in lanes: lane.result()
+        yield {key: incoming / str(i % UPLOAD_LANES) / key for i, (key, _) in enumerate(items)}
+    finally: shutil.rmtree(incoming, ignore_errors=True)
+
+
+def commit_whole_files(session_id: str, names: dict, contents: dict):
+    """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
+    with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
+        if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
+        total = data["received_bytes"]
+        for key, content in contents.items():
+            record = data["files"].get(key)
+            if record and (record["size"] != len(content) or record["name"] != names[key]):
+                raise HTTPException(400, "File name and size must stay the same")
+            total += len(content) - (record["received"] if record else 0)
+            data["files"][key] = {"name":names[key], "size":len(content), "received":len(content),
+                                  "zip":zipfile.is_zipfile(io.BytesIO(content))}
+        if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
+        data["received_bytes"] = total
+        # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
+        save_session(session, data)
+        for key, path in paths.items(): replace_file(path, session / "files" / key)
+        return {"files":len(contents), "received_bytes":total}
 
 
 def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int, size: int, body: bytes):
+    if offset == 0 and len(body) == size and 0 <= file_index <= 999999:
+        commit_whole_files(session_id, {str(file_index): upload_name(name)}, {str(file_index): body})
+        return {"received":size, "complete":True}
     with upload_session(session_id) as (session, data):
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
         if not 0 <= file_index <= 999999 or offset < 0 or size < 0:
             raise HTTPException(400, "Invalid file index, offset or size")
-        # Only the numeric index is used on disk until staging. A supplied basename
-        # cannot overwrite metadata or another file, including on Windows clients.
-        name = short_name(Path(name.replace("\\", "/")).name)
-        if name in {"", ".", ".."} or "\x00" in name: name = "upload"
+        name = upload_name(name)
         key = str(file_index); record = data["files"].get(key)
         target = session / "files" / key
         received = target.stat().st_size if target.exists() else 0
@@ -2651,6 +2741,32 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
 @app.put("/api/upload-sessions/{session_id}/files/{file_index}")
 @app.put("/api/v1/upload-sessions/{session_id}/files/{file_index}", tags=["automation"])
 async def put_upload_chunk(session_id: str, file_index: int, request: Request, name: str, offset: int, size: int):
+    body = await receive_upload_body(session_id, request)
+    return await store_upload(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+
+
+@app.put("/api/upload-sessions/{session_id}/files")
+@app.put("/api/v1/upload-sessions/{session_id}/files", tags=["automation"])
+async def put_upload_batch(session_id: str, request: Request):
+    """Several complete files: one line of JSON, [{"index", "name", "size"}, ...], then their bytes in that order."""
+    body = await receive_upload_body(session_id, request)
+    head, _, content = bytes(body).partition(b"\n")
+    names, contents, start = {}, {}, 0
+    try:
+        for item in json.loads(head):
+            index, size = item["index"], item["size"]
+            if type(index) is not int or type(size) is not int or not 0 <= index <= 999999 or size < 0: raise ValueError()
+            if str(index) in names: raise ValueError()
+            names[str(index)] = upload_name(item["name"])
+            contents[str(index)] = content[start:start + size]; start += size
+        if not names or start != len(content): raise ValueError()
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        raise HTTPException(400, "The file list and the content of this request do not match")
+    if len(names) > MAX_BATCH_FILES: raise HTTPException(400, f"Send at most {MAX_BATCH_FILES} files in one request")
+    return await store_upload(commit_whole_files, session_id, names, contents)
+
+
+async def receive_upload_body(session_id: str, request: Request):
     await run_in_threadpool(require_receiving_session, session_id)
     try:
         length = int(request.headers.get("content-length", "0"))
@@ -2665,7 +2781,11 @@ async def put_upload_chunk(session_id: str, file_index: int, request: Request, n
         except asyncio.TimeoutError: raise HTTPException(408, "Upload stalled; retry")
         if len(body) + len(chunk) > MAX_REQUEST_BYTES: raise HTTPException(413, "Request exceeds 32 MiB limit")
         body.extend(chunk)
-    try: return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    return body
+
+
+async def store_upload(commit, *args):
+    try: return await run_in_threadpool(commit, *args)
     except OSError as exc:
         if exc.errno not in {errno.ENOSPC, errno.EDQUOT}: raise
         raise HTTPException(507, "The disk of the portal is full. Free some space, then continue the upload")
@@ -2699,7 +2819,7 @@ def stage_session_files(session: Path, data: dict, stage: Path):
     for key, item in data["files"].items():
         if item["name"].startswith("."): continue  # macOS keeps an unreadable ._NAME.dcm beside NAME.dcm.
         target = session / "files" / key
-        if zipfile.is_zipfile(target):
+        if item.get("zip", True) and zipfile.is_zipfile(target):
             expanded += safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
         else:
             expanded += target.stat().st_size

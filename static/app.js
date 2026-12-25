@@ -25,6 +25,18 @@ const PROMPT_HELP = {
   biomedparse_prompted: 'BiomedParse v2: enter one documented target for this modality (for example spleen on CT or whole-body lesion on PET). Unsupported text is rejected. CT uses the target-specific README window; optional ct_window in JSON: soft_tissue, lung, brain or bone.',
   voxtell_v1_1_text_prompted: 'VoxTell: enter one structure, tumour, lesion or clinical description (up to 512 printable characters). Points and boxes are ignored.'
 };
+// Small files travel together. A large file, or one that is already partly on the server, goes alone in slices.
+function uploadUnits(sizes, offsets, batchFiles, batchBytes) {
+  const units = [];
+  let together = null, bytes = 0;
+  sizes.forEach((size, i) => {
+    if (size && offsets[i] === size) return;
+    if (!batchFiles || offsets[i] || size > batchBytes) { units.push([i]); return; }
+    if (!together || together.length === batchFiles || bytes + size > batchBytes) { units.push(together = []); bytes = 0; }
+    together.push(i); bytes += size;
+  });
+  return units;
+}
 function humanize(name) {
   const words = {ct:'CT',mr:'MR',mri:'MRI',pt:'PET',pet:'PET',petct:'PET/CT',ctv:'CTV',gtv:'GTV',oar:'OAR',oars:'OARs',cbct:'CBCT',fdg:'FDG',psma:'PSMA',t1:'T1',t2:'T2',t1c:'T1 contrast',t1ce:'T1 contrast',dkt:'DKT',sct:'SCT',cads:'CADS',moose:'MOOSE',monai:'MONAI',bamf:'BAMF',pycad:'PYCAD',nv:'NV',ctmr:'CT/MR',nnunetv1:'nnU-Net v1',resenc:'ResEnc',swinunetr:'Swin UNETR',unet:'U-Net',isrt:'ISRT',lnsegfm:'LN-Seg-FM',hn:'head and neck',han:'head and neck',hnlnl:'head and neck nodal levels',lnq:'LNQ',siam:'SIAM',rano2:'RANO2',uwlair:'UWLAIR',hntsmrg:'HNTS-MRG',gbm:'glioblastoma',fgt:'fibroglandular tissue',pdac:'pancreatic cancer',coala:'COALA',crlm:'colorectal liver metastases',2:'2',auto:'automatic'};
   const text = String(name || 'Unnamed model').split('_').map(w => words[w.toLowerCase()] || w).join(' ');
@@ -1857,20 +1869,25 @@ if (typeof document !== 'undefined') {
     if(state.config?.max_upload_bytes && total>state.config.max_upload_bytes)throw Error(`Selected files exceed the ${formatBytes(state.config.max_upload_bytes)} upload limit.`);
     if(!c.session){uploadStatus(c,'Starting upload…');const created=(await uploadRequest('/api/v1/upload-sessions',{method:'POST'})).body;
       if(!Number.isSafeInteger(created.max_request_bytes)||created.max_request_bytes<=0)throw Error('Invalid server upload chunk limit');
-      c.session={base:'/api/v1/upload-sessions/'+encodeURIComponent(created.session_id),limit:created.max_request_bytes,max:created.max_total_bytes,offsets:files.map(()=>0),uploaded:false};}
+      c.session={base:'/api/v1/upload-sessions/'+encodeURIComponent(created.session_id),limit:created.max_request_bytes,max:created.max_total_bytes,batch:created.max_batch_files||0,offsets:files.map(()=>0),uploaded:false};}
     const session=c.session;
     if(session.max&&total>session.max)throw Error(`Selected files exceed the ${formatBytes(session.max)} upload limit.`);
     if(session.uploaded)return session.base;
-    let next=0,stopped=false;const initial=session.offsets.reduce((a,b)=>a+b,0);
+    let next=0,stopped=false;const initial=session.offsets.reduce((a,b)=>a+b,0),units=uploadUnits(files.map(f=>f.size),session.offsets,session.batch,Math.min(8*1024**2,session.limit/2));
     function progress(){const loaded=session.offsets.reduce((a,b)=>a+b,0),pct=total?Math.floor(100*loaded/total):100,rate=(loaded-initial)/Math.max((Date.now()-start)/1000,.001);c.bar.value=pct;uploadStatus(c,`Uploading ${formatBytes(loaded)} of ${formatBytes(total)} (${pct}%)${rate>0?' · '+formatBytes(rate)+'/s':''}`);}
-    async function worker(){try{while(!stopped&&next<files.length){const i=next++,f=files[i];let offset=session.offsets[i],resumes=0;if(offset===f.size&&f.size>0)continue;do{
+    async function sendTogether(unit){
+      const head=JSON.stringify(unit.map(i=>({index:i,name:files[i].name,size:files[i].size})));
+      await uploadRequest(`${session.base}/files`,{method:'PUT',body:new Blob([head,'\n',...unit.map(i=>files[i])])},()=>!stopped);
+      unit.forEach(i=>{session.offsets[i]=files[i].size;});if(!stopped)progress();
+    }
+    async function worker(){try{while(!stopped&&next<units.length){const unit=units[next++];if(unit.length>1){await sendTogether(unit);continue;}const i=unit[0],f=files[i];let offset=session.offsets[i],resumes=0;do{
       const end=Math.min(f.size,offset+session.limit),r=await uploadRequest(`${session.base}/files/${i}?name=${encodeURIComponent(f.name)}&offset=${offset}&size=${f.size}`,{method:'PUT',body:f.slice(offset,end)},()=>!stopped),n=r.status===409?r.body.expected_offset:r.body.received;
       if(!Number.isSafeInteger(n)||n<0||n>f.size)throw Error('Invalid server upload offset');
       if(r.status===409){if(++resumes>5)throw Error('Upload offset could not be reconciled');}else{if(n!==end)throw Error('Incomplete chunk acknowledgement');resumes=0;}
       offset=n;session.offsets[i]=n;if(!stopped)progress();
     }while(!stopped&&offset<f.size);}}catch(error){stopped=true;throw error;}}
     // Wait for all in-flight requests to settle before allowing a retry.
-    const results=await Promise.allSettled(Array.from({length:Math.min(4,files.length)},()=>worker()));
+    progress();const results=await Promise.allSettled(Array.from({length:Math.min(session.batch?2:4,units.length)},()=>worker()));
     const failure=results.find(r=>r.status==='rejected');if(failure)throw failure.reason;
     session.uploaded=true;c.bar.value=100;return session.base;
   }
@@ -2488,4 +2505,4 @@ if (typeof document !== 'undefined') {
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,uploadUnits,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};

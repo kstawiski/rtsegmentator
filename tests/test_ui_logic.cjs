@@ -19,6 +19,14 @@ test('clinical grouping uses explicit ambiguous-task overrides and an unknown-ta
   assert.equal(ui.presentation(task('future_report',{output:'report'}),metadata).group,'report');
 });
 
+test('small files travel together, large and partly sent files alone',()=>{
+  const units=(...args)=>JSON.stringify(ui.uploadUnits(...args));
+  assert.equal(units([4,4,4,20,0,4],[0,0,0,0,0,0],100,10),'[[0,1],[2,4,5],[3]]');
+  assert.equal(units([4,4,4],[4,2,0],100,10),'[[1],[2]]'); // After an interruption: done, half sent, not sent.
+  assert.equal(units([1,1,1],[0,0,0],2,10),'[[0,1],[2]]');
+  assert.equal(units([4,4],[0,0],0,10),'[[0],[1]]'); // A portal that takes one file for each request.
+});
+
 test('modality filtering retains multi-modality SIAM and PET-only models',()=>{
   const siam=task('siam_v3_head_mr_ct',{modality:'MR',modalities:['MR','CT']});
   assert(ui.supports(siam,ct)); assert(ui.supports(siam,mr)); assert(!ui.supports(siam,pet));

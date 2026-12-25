@@ -122,8 +122,15 @@ The service handles medical data and does not implement user identity or tenant 
 
 ## Resumable uploads
 
-1. `POST /api/v1/upload-sessions` returns `session_id`, `max_request_bytes` (33554432) and `max_total_bytes`.
+1. `POST /api/v1/upload-sessions` returns `session_id`, `max_request_bytes` (33554432), `max_total_bytes` and, since version 1.3, `max_batch_files` (100).
 2. `PUT /api/v1/upload-sessions/{session_id}/files/{file_index}?name=CT.dcm&offset=0&size=TOTAL_BYTES` sends raw bytes. Use a stable numeric file index, original total size and basename. Continue at the returned `received` offset. A `409` response with `expected_offset` indicates where to resume.
+   Send small files together, because a network drive needs almost the same time for each request whatever its size. `PUT /api/v1/upload-sessions/{session_id}/files` takes up to `max_batch_files` complete files. The body is one line of JSON that lists them, a line feed, and then their bytes in the same order without anything between them:
+
+   ```
+   [{"index": 0, "name": "CT1.dcm", "size": 527416}, {"index": 1, "name": "CT2.dcm", "size": 527416}]
+   ```
+
+   The request is stored as a whole or not at all, and sending it again is safe. Both kinds of request can be used in one session.
 3. `POST /api/v1/upload-sessions/{session_id}/assess` starts assessment; poll `GET /api/v1/upload-sessions/{session_id}` for `ready` or `failed`. A ready result contains the assessed `upload_id` and series list.
 4. `POST /api/v1/uploads/{upload_id}/jobs` selects repeated `series_keys` and `models`, optional `prompt_json` and optional `postprocess`. This route supplies paired-series/prompt contracts and creates one job per series. The single-series legacy `/api/uploads/{upload_id}/start` remains available.
 
