@@ -44,6 +44,7 @@ from platform_support import (KILL, NO_WINDOW, WINDOWS, kill_survivors, kill_tre
                               replace_file, signal_process, stored_name)
 import result_manifest
 from rtseg_version import __version__
+from rtstruct_geometry import SMALL_STRUCTURE_ML, image_problem
 from viewer import ViewerService
 from portal_targets import TargetService
 from portal_llm import LLMService
@@ -1504,12 +1505,9 @@ def is_empty_prediction(exc: Exception) -> bool:
     message = str(exc)
     return any(marker in message for marker in EMPTY_PREDICTION_MARKERS)
 
-def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
-    """Converter notes from retained local/SSH/Colab worker logs.
-
-    Returns structures dropped from a non-empty mask, then one line per model listing the structures
-    it did not predict. Only the first kind belongs in the job status line.
-    """
+def converter_log(job: Path) -> dict:
+    """What the converters said in the retained local/SSH/Colab worker logs, for each model:
+    (structures dropped from a non-empty mask, structures it did not predict, very small structures)."""
     notes = {}
     # Only a task's last attempt counts: a newer log or a stall retry replaces what the task reported before.
     for path in sorted(job.glob("*.log"), key=lambda path: path.stat().st_mtime):
@@ -1518,13 +1516,16 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
             for line in log:
                 if line.startswith("Automatic stall retry "):
                     notes.pop(path.stem, None)
-                if not line.startswith("RTSTRUCT_CONVERSION_NOTE "):
+                if not line.startswith(("RTSTRUCT_CONVERSION_NOTE ", "RTSTRUCT_SMALL_STRUCTURES ")):
                     continue
                 try:
-                    record = json.loads(line.removeprefix("RTSTRUCT_CONVERSION_NOTE "))
+                    record = json.loads(line.partition(" ")[2])
                     model = record["output"].removesuffix("_RTSTRUCT.dcm")
-                    omitted, absent = notes.setdefault(model, ([], []))
-                    for roi in record["omitted_rois"]:
+                    omitted, absent, small = notes.setdefault(model, ([], [], []))
+                    for roi in record.get("structures", ()):
+                        small.append({"name": str(roi["name"]), "volume_ml": float(roi["volume_ml"]),
+                                      "at_scan_end": bool(roi["at_scan_end"])})
+                    for roi in record.get("omitted_rois", ()):
                         voxels, name = int(roi["voxels"]), str(roi["name"])
                         if roi["reason"] == "the model wrote no mask":  # Not a finding: the structure is unknown.
                             target, entry = omitted, f"{model}: the model wrote no mask for {name}."
@@ -1536,9 +1537,31 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
                             target.append(entry)
                 except (ValueError, KeyError, TypeError, AttributeError):
                     logger.warning("Could not parse an RTSTRUCT conversion note in %s", path.name)
-    return ([note for _, (omitted, _) in sorted(notes.items()) for note in omitted],
-            [f"{model}: not present in the prediction: {', '.join(absent)}."
-             for model, (_, absent) in sorted(notes.items()) if absent])
+    return notes
+
+def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
+    """Structures dropped from a non-empty mask, then one line per model listing the structures it did not predict.
+    Only the first kind belongs in the job status line."""
+    notes = sorted(converter_log(job).items())
+    return ([note for _, (omitted, _, _) in notes for note in omitted],
+            [f"{model}: not present in the prediction: {', '.join(absent)}." for model, (_, absent, _) in notes if absent])
+
+def small_structure_notes(small: dict) -> tuple[list[str], list[str]]:
+    """Ask for a check of the very small structures: all with their volumes for the package, the first few for the page."""
+    def listed(rois):
+        return ", ".join(f"{roi['name']} ({roi['volume_ml']:.3f} mL)" if roi["volume_ml"] >= 0.001 else
+                         f"{roi['name']} (less than 0.001 mL)" for roi in rois)
+    limit, notes = f"under {SMALL_STRUCTURE_ML} mL", []
+    for model, rois in small.items():
+        inside, ends = ([roi for roi in rois if roi["at_scan_end"] == end] for end in (False, True))
+        if inside: notes.append(f"{model}: very small structures ({limit}), which can be false or real. "
+                                f"Check them on the images: {listed(inside)}.")
+        if ends: notes.append(f"{model}: very small structures ({limit}) on the first or last slice, which can be false or "
+                              f"the cut end of a larger organ. Check them on the images: {listed(ends)}.")
+    return (notes,
+            [f"{model} drew {len(rois)} very small structure{'s' if len(rois) > 1 else ''} ({limit}), check on the images: "
+             + ", ".join(roi["name"] for roi in rois[:5]) + (f" and {len(rois) - 5} more" if len(rois) > 5 else "")
+             for model, rois in small.items()])
 
 def level_notes(manifest) -> list[str]:
     """Ask for a check of the spine when the newer whole-body CT model drew a sixth lumbar vertebra."""
@@ -1588,10 +1611,13 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         members.append(("NO_STRUCTURES_FOUND.txt",
                         ("These models ran to completion but found no structures in the selected series, "
                          "so no RTSTRUCT was created for them:\n" + "".join(f"- {name}\n" for name in empty)).encode()))
-    if omissions or absent:
-        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions + absent) + "\n").encode()))
+    small = {model: rois for model, (_, _, rois) in sorted(converter_log(job).items())
+             if rois and any(result.name == f"{model}_RTSTRUCT.dcm" for result in results)}
+    small_notes, small_summary = small_structure_notes(small)
+    if omissions or absent or small:
+        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions + absent + small_notes) + "\n").encode()))
     record = metadata(job)
-    manifest_notes = list(record.get("postprocess_notes", [])) + omissions + absent
+    manifest_notes = list(record.get("postprocess_notes", [])) + omissions + absent + small_notes
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
@@ -1600,7 +1626,8 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     manifest = result_manifest.build_manifest(
         {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
-        structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time())
+        structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time(),
+        small_structures=small)
     levels = level_notes(manifest)
     manifest["notes"] += levels
     with zipfile.ZipFile(job/"rtstruct-results.zip","w",zipfile.ZIP_DEFLATED) as z:
@@ -1626,14 +1653,15 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     conversion_note = job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if conversion_note.is_file():
         omissions = omissions + [conversion_note.read_text().strip()]
-    notes = metadata(job).get("postprocess_notes", []) + omissions + levels
+    notes = metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
         save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
-                      progress=None, no_structures_found=empty, conversion_notes=omissions + absent, partial_results=True)
+                      progress=None, no_structures_found=empty, conversion_notes=omissions + absent,
+                      small_structures=small, partial_results=True)
         return
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
-                  conversion_notes=omissions + absent)
+                  conversion_notes=omissions + absent, small_structures=small)
 
 def settle_cancelled(job: Path, remote=None):
     """End a cancelled job. Finished models stay downloadable, and the input stays for a retry."""
@@ -1764,7 +1792,6 @@ def read_headers(paths):
 
 
 def inspect_upload(input_dir: Path) -> dict:
-    from rtstruct_geometry import image_problem
     groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set(); export_problems = {}
 
     def image_evidence(ds):

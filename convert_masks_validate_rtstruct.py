@@ -11,7 +11,7 @@ import nibabel as nib
 import numpy as np
 import pydicom
 from pydicom.uid import RTStructureSetStorage
-from rtstruct_geometry import add_roi, slice_geometry, create_rtstruct, report_omissions, dicom_grid, unique_roi_names, validate_reference_identity, validate_roi_completeness, staged_rtstruct
+from rtstruct_geometry import add_roi, slice_geometry, create_rtstruct, report_omissions, report_small_structures, dicom_grid, unique_roi_names, validate_reference_identity, validate_roi_completeness, staged_rtstruct
 from orientation_contract import exact_orientation, restore_image, write_export_record, sidecar_path
 from rtstruct_roundtrip import CroppedMask, has_coordinates, data_box, read_rtstruct, source_plane_geometry, validate_roi_roundtrip, validate_rtstruct_extent
 from task_progress import Progress
@@ -65,6 +65,7 @@ def main() -> None:
     plane_geometry = [slice_geometry(ds) for ds in rtstruct.series_data]
     expected_bounds: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     expected_sources = {}
+    written = {}
     nonempty_names = set()
     progress = Progress()
     progress.emit("rtstruct_contours", 0, len(mappings))
@@ -98,6 +99,7 @@ def main() -> None:
             rtstruct.ds.StructureSetROISequence[-1].ROIDescription = "Partial: manual editing required"
         expected_bounds[str(name)] = bounds
         expected_sources[str(name)] = (filename, box)
+        written[str(name)] = int(np.count_nonzero(mask)), box[2]
         del mask, mask_image
         progress.emit("rtstruct_contours", done, len(mappings))
 
@@ -176,6 +178,7 @@ def main() -> None:
                               "physical_roundtrip": roundtrip,
                               "omitted_rois": omitted, "bytes": partial.stat().st_size})
             os.replace(partial, args.output)
+            report_small_structures(args.output, written, affine, shape[2])
             print(summary)
     except (Exception, SystemExit):
         Path(args.output).unlink(missing_ok=True)

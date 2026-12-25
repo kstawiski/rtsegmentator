@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {Viewer, LRU, prefetchIndices} = require('../static/viewer.js');
+const {Viewer, LRU, prefetchIndices, roiLabel} = require('../static/viewer.js');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(predicate) {
   for (let i=0; i<200; i++) { if (predicate()) return; await sleep(5); }
@@ -11,6 +11,12 @@ const info = {series:{modality:'CT',slices:100,rows:32,columns:32,orientation:'a
   column_direction:[1,0,0],row_direction:[0,1,0],window_presets:[
     {id:'soft-tissue',label:'Soft tissue',center:40,width:400},{id:'lung',label:'Lung',center:-600,width:1500}],default_window:'soft-tissue'},
   contours_ready:true,structure_sets:[{model:'test',label:'Synthetic',rois:[{key:'roi',name:'ROI',color:'#112233',slices:[50]}]}]};
+
+test('a very small structure shows its volume and asks for a check',()=>{
+  assert.equal(roiLabel({name:'pancreas'}),'pancreas');
+  assert.equal(roiLabel({name:'pancreas',small:{volume_ml:.031,at_scan_end:true}}),'pancreas · 0.031 mL, check');
+  assert.equal(roiLabel({name:'pancreas',small:{volume_ml:.0002}}),'pancreas · under 0.001 mL, check');
+});
 
 function fixture(t, metadata = info) {
   const elements = new Map(), draws = [], urls = new Map();

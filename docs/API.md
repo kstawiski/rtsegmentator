@@ -318,7 +318,8 @@ that the examination does not contain.
 
 `ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
 
-The volume route returns `{"structures":[{"model":"total","name":"liver","volume_ml":1512.4}]}`.
+The volume route returns `{"structures":[{"model":"total","name":"liver","volume_ml":1512.4}]}`. A structure under
+0.05 mL also has `"small":true`. It can be false or real, so check it on the images.
 Each volume counts the voxels inside or on the contour, as the target engine does, and uses the acquired slice
 positions. Built guideline targets, structures without a contour on the series, structures with a self-intersecting
 contour and single-slice series are left out.
@@ -408,6 +409,7 @@ slice count, when present).
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
 | `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
 | `partial_results` | True when a cancelled job has downloadable results. |
+| `small_structures` | Object keyed by task that lists written structures under 0.05 mL with `name`, `volume_ml` and `at_scan_end` (on the first or last slice). The viewer route repeats the last two as `small` of the structure. |
 | `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |
 | `task_backends` | Desktop app only. Object that gives `local`, `server` or `colab` for each finished task. |
 | `empty_models` | Desktop app only. Finished tasks that found no structures. |

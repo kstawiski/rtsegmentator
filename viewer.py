@@ -557,6 +557,14 @@ class ViewerService:
             raise HTTPException(422, "Invalid RTSTRUCT geometry or metadata") from exc
 
     @staticmethod
+    def mark_small(sets, small):
+        """The indexed structure sets are shared, so a structure that needs a check is marked in a copy."""
+        found = {(model, roi["name"]): {key: roi[key] for key in ("volume_ml", "at_scan_end")}
+                 for model, rois in small.items() for roi in rois}
+        return [{**s, "rois": [{**roi, "small": found[s["model"], roi["name"]]} if (s["model"], roi["name"]) in found
+                               else roi for roi in s["rois"]]} for s in sets]
+
+    @staticmethod
     def building(response):
         response.status_code = 202
         response.headers.update({**PRIVATE_HEADERS, "Retry-After": "1"})
@@ -612,7 +620,8 @@ class ViewerService:
                 state, error = "failed", exc.detail
             response.headers.update(PRIVATE_HEADERS)
             report = contained(root, root / "output/report" / (self.portal["REPORT_TASK"] + ".json"))
-            return {"series": series.info, "structure_sets": result[0] if result is not None else [],
+            sets = self.mark_small(result[0], data.get("small_structures") or {}) if result is not None else []
+            return {"series": series.info, "structure_sets": sets,
                     "contours_ready": state == "ready", "contours_state": state, "contours_error": error,
                     "report": data.get("status") == "complete" and report.is_file()}
 
