@@ -3,6 +3,27 @@
 This ledger distinguishes automatic models from prompted tools and records whether a release can be reproduced. The records below describe historical integration runs. Current selection depends on runtime preflight, segmentation orientation evidence or separate report acceptance, and the enabled-model policy. Research use only; execution and geometry results do not establish clinical accuracy.
 
 
+## Urinary and pelvic organs on T2 MRI (2026-12-25)
+
+- `urinary_oars_t2_mr` uses the checkpoint of Zenodo record 17749634 with the
+  plans and the label file of the publisher's repository. The plans in the
+  repository are identical to the plans inside the checkpoint.
+- The model ran through `run_task.py` on an RTX 2080 Ti with 11 GB on three 3-D T2
+  series of the public collection Prostate-MRI-US-Biopsy (CC BY 4.0). A run took
+  39 to 104 seconds. All three RTSTRUCT files passed the round trip and the
+  orientation audit, with 8, 8 and 9 non-empty structures.
+- The label file of the publisher calls label 6 the bladder neck and label 7 the
+  trigone. The publisher's script `prepare_data/merge_masks.py`, which writes the
+  training labels, uses the opposite order. In all four test images, label 7 lay
+  at the bladder outlet against the prostate, and label 6 lay behind and above it.
+  RTsegmentator therefore exports label 6 as `Bladder_Trigone` and label 7 as
+  `Bladder_Neck`. Label 10, their common part, belongs to both.
+- The ureters and the urethra below the prostate were small or missing where the
+  image did not cover them. On a PROSTATEx series with 3 mm slices, the model
+  found only a part of the bladder.
+- The publisher matches the image intensities to an unpublished reference image
+  before training and interpolates the urethra afterwards. RTsegmentator does neither.
+
 ## Input-storage correction (2026-10-15)
 
 Stored DICOM orientation previously reached array-based models unchanged, so prone and feet-first series gave those models differently stored arrays than standard head-first-supine series. A synthetic matrix (fake lateral model) reversed a lateral label for HFP and FFS storage in every plane. Most public test fixtures converted from NIfTI are stored R,A,S or L,A,I, while the internal clinical fixtures are L,P,S.

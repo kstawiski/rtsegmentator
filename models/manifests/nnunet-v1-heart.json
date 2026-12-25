@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task002_Heart",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task002_Heart.zip",
   "archive_bytes": 2250439042,
   "archive_md5": "47918532eabe17478eb29335b90b6604",

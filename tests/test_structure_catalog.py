@@ -83,6 +83,8 @@ def test_repo_derived_special_exporters():
     for task, spec in REGISTRIES['NNUNET_V2_TASKS'].items():
         if 'keep_label' in spec:
             assert CATALOG[task]['names'] == final_roi_names(kept_label(spec['keep_label'], spec.get('keep_name')))
+        if 'masks' in spec:
+            assert CATALOG[task]['names'] == list(spec['masks'])
 
 
 def test_shared_functions_remain_on_runner_paths():

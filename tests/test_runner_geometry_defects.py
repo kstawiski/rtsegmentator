@@ -22,6 +22,24 @@ from test_rtstruct_geometry import ROOT, convert, inputs
 from test_viewer import make_mask, make_series
 
 
+def test_overlapping_nnunet_v2_labels_become_separate_masks(monkeypatch, tmp_path):
+    import run_nnunet_v2
+    masks = json.loads((ROOT / "catalog/nnunet-v2.json").read_text())["urinary_oars_t2_mr"]["masks"]
+    model, output, written = tmp_path / "model", tmp_path / "output", tmp_path / "masks.json"
+    (model / "fold_all").mkdir(parents=True)
+    output.mkdir()
+    labels = (np.arange(12, dtype=np.uint8) % 11).reshape(3, 2, 2)
+    monkeypatch.setattr(run_nnunet_v2.subprocess, "run", lambda *_, **__: nib.save(
+        nib.Nifti1Image(labels, np.eye(4)), output / "case.nii.gz"))
+    monkeypatch.setattr(sys, "argv", ["run_nnunet_v2.py", "--input-dir", str(tmp_path), "--output-dir", str(output),
+                                      "--model-folder", str(model), "--labels", str(written), "--masks", json.dumps(masks)])
+    run_nnunet_v2.main()
+    found = {name: np.asarray(nib.load(path).dataobj) > 0 for name, path in json.loads(written.read_text()).items()}
+    assert {name: np.unique(labels[mask]).tolist() for name, mask in found.items()} == masks
+    assert ((found["Bladder_Trigone"] & found["Bladder_Neck"]) == (labels == 10)).all()
+    assert (np.any(list(found.values()), axis=0) == (labels > 0)).all()
+
+
 @pytest.mark.parametrize("independent", [False, True])
 @pytest.mark.parametrize("only_tiny", [False, True])
 def test_single_voxel_roi_reaches_result_archive(portal, monkeypatch, synthetic_ct, tmp_path, independent, only_tiny):
