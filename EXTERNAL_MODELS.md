@@ -36,6 +36,29 @@ Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. 
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
+## TotalSegmentator 3 (2026-12-25)
+
+RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
+
+We ran the three versions through `run_task.py` on a GeForce RTX 2080 Ti with one public pelvic CT and 14 public MR series: eight of the abdomen ([CHAOS](https://doi.org/10.5281/zenodo.3431873), CC BY-NC-SA 4.0), three of the lumbar spine ([SPIDER](https://doi.org/10.5281/zenodo.10159290), CC BY 4.0) and three of the pelvis (Imaging Data Commons, [CC-Tumor-Heterogeneity](https://doi.org/10.7937/erz5-qz59) and [CPTAC-UCEC](https://doi.org/10.7937/k9/tcia.2018.3r3juisw), CC BY).
+
+| Mean Dice against the published contours | 2.18.0 | 3.0.1 | 3.1 development |
+| --- | --- | --- | --- |
+| Liver, kidneys and spleen, 4 T1 series | 0.850 | 0.851 | 0.865 |
+| Liver, kidneys and spleen, 4 T2 series | 0.892 | 0.914 | 0.918 |
+| Intervertebral discs, 3 lumbar series | 0.630 | 0.629 | no such structure |
+
+- **CT:** `total_v3` of 2.18.0 and `total` of 3.0.1 are the same model. With the same resampling of the image, 271 of 3.3 million segmented voxels differed. Version 3 resamples with order 3 instead of 1. With that default, the Dice between the two versions was at least 0.97 for every structure above 1 mL.
+- **MR of the pelvis:** in all three series, every version drew part of the uterus or tumour as bladder or colon. The two newer models covered more of the gluteus maximus.
+- **MR of the spine:** `vertebrae` of the present `total_mr` holds the vertebral bodies only. The model for 3.1 draws each vertebra with its arch under its own name (mean Dice 0.885 for all vertebrae together).
+
+Before a switch to version 3.1:
+
+1. Wait until it is on PyPI. It needs Python 3.11 and nnU-Net 2.9. The container has Python 3.10.
+2. `total` and `total_mr` become other models with other structures (119 and 73), and `total_v3` disappears. Keep the names of the portal on their present models: `total` runs `total_v2`, `total_v3` runs `total_5parts_LEGACY`, and `total_mr` runs `total_v2_mr`. Give the new models new names. `target_engine/models.py` and the check for a sixth lumbar vertebra in `app.py` depend on these names.
+3. The new weights are `.safetensors` files. `local_runtime.py` deletes a weight folder without a `.pth` file as an incomplete download.
+4. `thigh_shoulder_muscles`, `thigh_shoulder_muscles_mr`, `aortic_dissection` and `renal_arteries` no longer need a licence key. Update the lists in `portal_compute.py` and `colab_backend.py`.
+
 ## NVIDIA NV-Segment automatic tasks (2026-10-15)
 
 Four automatic tasks are integrated behind separate installation, acceptance and orientation gates. Acceptance and orientation markers are kept in the model bundle, not in this repository. The existing `vista3d_prompted_ct` source, runner and acceptance remain unchanged.
