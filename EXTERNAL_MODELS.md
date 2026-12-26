@@ -100,6 +100,17 @@ The comparison of the two versions is **not finished**. So far both ran through 
 
 In scan 1 the first click lay beside a hepatic vein, and both versions drew only the vessel. Small organs, lesions, lymph nodes, MR and the memory need are open. The task needs its own acceptance record before the portal offers it.
 
+### Medical-SAM3 checkpoint 8
+
+`medical_sam3_3d_prompted` now names `checkpoint_3D_checkpoint8.pt`. The publisher removed the earlier `checkpoint_3D.pt` (checkpoint 5) as superseded.
+
+- Program: commit `b610242cf814016191403986f2f58483b4d707fc`, SAM License.
+- Weights: Hugging Face revision `3a1470a76be7beb5ba7e713ae55a1bfc7d09318b`, 10,302,254,109 bytes, SHA-256 `31fd6a05995800dd1de888d71249d8357d0804a471266343f43d104eda49440e`. The model page says MIT.
+- The publisher trained checkpoint 8 at an image size of 504, so the runner sets this size. Checkpoint 5 used 1008.
+- `checkpoint_2D_ConMoAE_B5.pt` (December 2026) works on single slices and takes text only. It does not replace the 3D model.
+
+**The test is open.** We verified the checksum of the file but have not run the model. The records in `models/validation` belong to checkpoint 5. The task needs a new acceptance before use.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.

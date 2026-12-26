@@ -451,7 +451,7 @@
     "weights_license": "Scope across base model and fine-tuned weights unresolved",
     "description": "Medical-SAM3: text and one box; eight adjacent axial slices only, with zero output outside the window. Points are ignored. Exact nodal training wording is unverified.",
     "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
-    "evidence_note": "Historical spleen Dice 0.9674 across the eight-slice output; this is not nodal accuracy.",
+    "evidence_note": "Spleen Dice 0.9674 across the eight-slice output with the earlier checkpoint 5; this is not nodal accuracy. Checkpoint 8 is not yet tested.",
     "evidence_sources": [
       "models/manifests/medical-sam3.json",
       "prompted-target-label.json",

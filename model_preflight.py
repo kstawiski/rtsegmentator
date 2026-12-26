@@ -97,9 +97,9 @@ REQUIREMENTS = {
         "envs/segmentation-modern/bin/python",
         "runtime-homes/medical-sam3-site/ftfy/__init__.py",
         "runtime-homes/medical-sam3-site/pycocotools/_mask.cpython-311-x86_64-linux-gnu.so",
-        "sources/Medical-SAM3/sam3/model_builder.py",
-        "sources/Medical-SAM3/assets/bpe_simple_vocab_16e6.txt.gz",
-        "weights/medical-sam3/checkpoint_3D.pt",
+        "sources/Medical-SAM3-b610242c/sam3/model_builder.py",
+        "sources/Medical-SAM3-b610242c/assets/bpe_simple_vocab_16e6.txt.gz",
+        "weights/medical-sam3/checkpoint_3D_checkpoint8.pt",
         "validation/medical_sam3_3d_prompted.json",
     ],
     "medsam_vit_b_box_2d": [

@@ -61,6 +61,7 @@ def main() -> None:
         device="cuda",
         compile=False,
         apply_temporal_disambiguation=True,
+        image_size=504,  # The publisher trained checkpoint 8 at this size.
     ).eval()
     model.hotstart_delay = 0
     model.hotstart_unmatch_thresh = 0

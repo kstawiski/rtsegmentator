@@ -1122,8 +1122,8 @@ try:
                  str(APP_ROOT / "run_medical_sam3.py"),
                  "--input", str(nifti), "--output", str(prediction),
                  "--prompt", str(model_prompt),
-                 "--source", str(MODEL_ROOT / "sources/Medical-SAM3"),
-                 "--checkpoint", str(MODEL_ROOT / "weights/medical-sam3/checkpoint_3D.pt"),
+                 "--source", str(MODEL_ROOT / "sources/Medical-SAM3-b610242c"),
+                 "--checkpoint", str(MODEL_ROOT / "weights/medical-sam3/checkpoint_3D_checkpoint8.pt"),
                  "--site-packages", str(MODEL_ROOT / "runtime-homes/medical-sam3-site")], env=env)
         elif task == "medsam_vit_b_box_2d":
             run([str(RUNTIME_ROOT / "envs/pam/bin/python"),

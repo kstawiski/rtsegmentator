@@ -180,7 +180,7 @@ terms behind each entry.
 | `matto_gbm_enhancing_t1ce_mr` | MR | fixed (1) | CC BY 4.0 | [link](https://zenodo.org/records/21453119) | segmentation task |
 | `matto_gbm_remaining_models` | MR | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/21453119) | informational: installed_input_contracts_pending |
 | `medical_sam2_prompted_ct` | CT | prompted | Code: Apache-2.0 in the licence file, GPL in the README; weights: Checkpoint terms unresolved | [link](https://github.com/ImprintLab/Medical-SAM2) | informational: validated_research |
-| `medical_sam3_3d_prompted` | CT | prompted | Code: SAM licence in source; Hugging Face metadata says MIT; weights: Scope across base model and fine-tuned weights unresolved | [link](https://huggingface.co/ChongCong/Medical-SAM3) | informational: validated_research |
+| `medical_sam3_3d_prompted` | CT | prompted | Code: SAM licence in source; Hugging Face metadata says MIT; weights: Scope across base model and fine-tuned weights unresolved | [link](https://huggingface.co/ChongCong/Medical-SAM3) | informational: acceptance_required |
 | `medlsam_structseg_han_oars` | CT | fixed (22) | Apache-2.0; CC BY 4.0; No licence stated | [link](https://github.com/openmedlab/MedLSAM) | segmentation task |
 | `medsam2_ct_lesion_prompted` | CT | prompted | Code: Unverified in the inspected release; weights: CC BY-SA 4.0; model card adds research/education wording (non-commercial) | [link](https://huggingface.co/wanglab/MedSAM2) | informational: validated_research |
 | `medsam_vit_b_box_2d` | CT | prompted | Code: Apache-2.0; weights: CC BY 4.0 | [link](https://zenodo.org/records/10689643) | informational: validated_slice_wise |
