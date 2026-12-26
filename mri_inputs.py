@@ -268,6 +268,8 @@ def finish_mr_series(series):
             options.append({"b_value": value, "b_value_source": "; ".join(sorted({i["b_value_source"] for i in selected})),
                             "dimensions": [series["columns"], series["rows"], sum(i["number_of_frames"] for i in selected)],
                             "files": [i["file"] for i in selected]})
+            if warning := spacing_warning([(f["position"], f["orientation"]) for i in selected for f in i["frames"]]):
+                options[-1]["spacing_warning"] = warning
     series["hbv_options"] = options
     series["hbv_unavailable_reason"] = "" if options else reason or "No documented b-value ≥ 800 s/mm²"
 

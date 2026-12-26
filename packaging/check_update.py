@@ -1,6 +1,7 @@
 """Install this build over the last public release: python packaging/check_update.py FOLDER_WITH_THE_NEW_FILES OUTPUT_FOLDER
 
-Uses the installation folder and the data folder of the person who runs it, and removes both. Made for the build systems.
+Uses the installation folder and the data folder of the person who runs it. It removes the app and leaves the data, as the
+uninstaller does. Made for the build systems.
 Needs the GitHub CLI and only the standard library.
 """
 import json

@@ -1452,6 +1452,8 @@ try:
                 str(root / "results/ln-seg-fm/nnunet251"),
                 env.get("PYTHONPATH", ""),
             ])
+            # nnU-Net 2.5.1 opens its own checkpoint without this option, which PyTorch 2.6 or later refuses.
+            env["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
         run([str(RUNTIME_ROOT / "envs/lnq/bin/nnUNetv2_predict_from_modelfolder"),
              "-i", str(input_dir), "-o", str(prediction_dir), "-m", str(model),
              "-f", "0", "-chk", "checkpoint_final.pth", "-npp", "1", "-nps", "1"], env=env)

@@ -18,7 +18,8 @@ for f in source.iterdir():
     try:
         ds=pydicom.dcmread(f,stop_before_pixels=True)
         uid=str(ds.SOPInstanceUID); images[uid]=f
-        if hasattr(ds,"ImagePositionPatient"): positions.append([float(x) for x in ds.ImagePositionPatient])
+        if hasattr(ds,"ImagePositionPatient"):
+            positions.append([float(x) for x in ds.ImagePositionPatient]); axes=np.asarray(ds.ImageOrientationPatient,float)
     except Exception: pass
 if not images or not positions: raise SystemExit("source DICOM geometry is unavailable")
 ds=pydicom.dcmread(result)
@@ -28,7 +29,7 @@ if str(getattr(ds,"StructureSetName","")) != expected: raise SystemExit("wrong S
 if str(getattr(ds,"SeriesDescription","")) != expected: raise SystemExit("wrong SeriesDescription")
 
 origins=np.asarray(positions)
-gaps=np.linalg.norm(np.diff(np.unique(origins.round(2),axis=0),axis=0),axis=1)
+gaps=np.diff(np.unique((origins@np.cross(axes[:3],axes[3:])).round(2)))
 names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
 refs=set(); points=[]; centres={}
 for roi in getattr(ds,"ROIContourSequence",[]):

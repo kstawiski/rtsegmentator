@@ -240,7 +240,7 @@
     "reference": "https://zenodo.org/records/15215411",
     "task": "Task612_lung_pass2", "configuration": "3d_fullres",
     "trainer": "nnUNetTrainerV2_noMirroring", "plans": "nnUNetPlansv2.1",
-    "disable_tta": true,
+    "disable_tta": true, "folds": ["fold_0"],
     "labels": {"1": "Surrounding_Solid_Tissue", "2": "Lung_Left", "3": "Lung_Right", "4": "Pulmonary_Vascular_Left", "5": "Pulmonary_Vascular_Right"}
   }
 }

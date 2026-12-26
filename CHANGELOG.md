@@ -1,5 +1,80 @@
 # Changelog
 
+## 1.3.0 — 2026-12-26
+
+This release corrects a model that exchanged the left and right lung lobes. It also warns if
+a model exchanges left and right, uploads faster to network drives, and brings many models to
+their newest versions.
+
+RTsegmentator is research software. Review every contour, target volume and report draft
+against the source images. The export checks do not show that a contour is anatomically
+or clinically correct.
+
+### Do not use earlier lung lobes from MOOSE
+
+- **The task `moose_clin_ct_lungs` in versions 1.0.0, 1.1.0 and 1.2.0 exchanged the left and
+  right lung lobes.** Do not use these contours. Run the job again from the images with this
+  version.
+- The error was in version 3.2.2 of the MOOSE program. Its authors corrected it in version 4.
+  The task now needs moosez 4.0.1 in the environment `envs/moose` and refuses version 3.
+- We checked the new version on a public CT with reference contours. The left lung had
+  1,810 mL (reference 1,824 mL) and the right lung 2,150 mL (reference 2,187 mL).
+- The other MOOSE tasks did not have this error.
+
+### New checks of the results
+
+- The portal compares the position of structures that have a left and a right partner. If a
+  pair looks exchanged, the job page, the viewer and the result files say so. Nothing is
+  deleted. [Validation](https://kstawiski.github.io/rtsegmentator/validation/) explains the
+  rule and which structures it cannot check.
+- Structures under 0.05 mL are now named with their volume. They can be false or real, so
+  check them on the images.
+- Before a job starts, the page warns about missing slices and uneven slice distances, also in
+  a paired CT or another input series. The job can still run.
+
+### Uploads and downloads
+
+- Uploads to a data folder on a network drive are much faster. In our test, 179 CT images took
+  39 seconds instead of about 6 minutes.
+- An interrupted download of TotalSegmentator weights keeps the parts that are complete.
+- Error messages for uploads and jobs use plain words.
+
+### Models
+
+- A model whose files are incomplete is no longer shown as ready. The portal now checks every
+  file that a model opens. Before, a job could stop with an error after it had started.
+  Some models combine several trained networks. If one of them is missing, the model is not
+  ready. Before, it ran with the others and gave another result without a warning.
+- The nnU-Net version 1 models, HD-BET and HippUnfold did not find the files that
+  `rtseg-models` had downloaded for them. This is corrected.
+- New task `urinary_oars_t2_mr` for T2 MRI: bladder, prostate, rectum, ureters, bladder
+  trigone, bladder neck and three parts of the urethra. The trigone, the bladder neck and the
+  part of the urethra inside the prostate overlap the whole bladder and prostate.
+- The four LN-Seg-FM models for visible lymph nodes in the head and neck can be downloaded.
+  On a CT that also shows the chest and head, two of them marked places outside the neck.
+  Delete such contours.
+- VoxTell uses version 0.1.2 of its program. The weights are the same.
+- The Raidionics models run with raidionicsseg 1.5.2.
+- Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`).
+- TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
+  We compared its preliminary version on public CT and MR images. The
+  [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.
+
+### Windows and macOS apps
+
+- Every build now installs the last public version, updates it, removes it and checks that jobs
+  and settings stay.
+- The guide explains how to update the portable version.
+- A release becomes public only when all its files are attached.
+- The files still have no commercial certificate, so Windows and macOS warn at the first start.
+
+### Installation
+
+- [Upgrade notes for 1.3.0](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#from-120-to-130)
+  list the folders to move and the models that need a new acceptance test on your worker.
+- The Compose file for the compute server names the image `rtsegmentator:1.3`.
+
 ## 1.2.0 — 2026-12-24
 
 RTsegmentator is now also an app for Windows and macOS. It runs the TotalSegmentator

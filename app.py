@@ -1455,6 +1455,9 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
             raise RuntimeError(log.read_text(errors="replace")[-12000:] or
                                f"Remote Colab orchestrator exited with status {process.returncode}")
         copy_from_worker(job, [glob.escape(f"{remote}/output") + "/*.dcm*"], timeout=3600)
+        # The converters write what the user has to check into the log of the Colab machine.
+        subprocess.run(["scp", "-q", worker_path(glob.escape(f"{remote}/colab.log")), str(job / "colab-models.log")],
+                       check=True, timeout=600)
         if finalize: finalize_results(job)
     finally:
         archive.unlink(missing_ok=True)
@@ -1982,6 +1985,12 @@ def public_assessment(report):
 
 def new_batch_id():
     return "batch-" + time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(8)
+
+
+def role_images(record, by_key):
+    """The series of a companion role, or its volume with the chosen b-value."""
+    series = by_key[record["series_key"]]
+    return next(o for o in series["hbv_options"] if o["b_value"] == record["b_value"]) if "b_value" in record else series
 
 
 def input_notes(series, companions=()):
@@ -3470,7 +3479,7 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
                 for directory, names in role_sources.items():
                     manifest[directory] = directory_manifest(stage / 'input', names)
                 notes = input_notes(series, [*([("Paired CT", companion)] if companion else []),
-                                             *((role, by_key[record["series_key"]]) for role, record in role_records.items()
+                                             *((role, role_images(record, by_key)) for role, record in role_records.items()
                                                if record["dir"] != "input")])
                 role_data = {'input_roles': role_records} if role_records else {}
                 if role_records:

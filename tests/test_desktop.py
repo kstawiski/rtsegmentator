@@ -547,6 +547,19 @@ def test_only_programs_without_a_signature_are_signed(build, monkeypatch, tmp_pa
     build.sign_windows(*files)
     assert calls == [["a.exe", "b.dll"]] * 2
 
+    # Every batch can meet a login code that was already used, however many batches there are.
+    files, tries = [program(f"{number}.pyd", b"\x0b\x02", 112, none) for number in range(301)], []
+
+    def run_every_second_time(*command):
+        tries.append(command)
+        if len(tries) % 2:
+            raise subprocess.CalledProcessError(1, "ssign")
+        for path in command[len(build.SSIGN):]:
+            program(path.name, b"\x0b\x02", 112, signed)
+    monkeypatch.setattr(build, "run", run_every_second_time)
+    build.sign_windows(*files)
+    assert len(tries) == 14 and all(map(build.signed, files))
+
 
 def locked():
     text = (ROOT / "packaging/requirements.txt").read_text(encoding="utf-8")

@@ -57,6 +57,7 @@
     "structures": "Ribs (single binary class)",
     "reference": "https://zenodo.org/records/14864106",
     "model_folder": "weights/nnunet-v2/ribseg/ribseg_model_weights",
+    "folds": ["fold_0", "fold_1", "fold_2"],
     "checkpoint": "checkpoint_final.pth", "channels": 1
   },
   "myeloma_spine_verse20_early_ct": {
@@ -65,6 +66,7 @@
     "structures": "28 released numeric vertebral/spine instance classes; upstream dataset.json does not name the numeric ontology",
     "reference": "https://zenodo.org/records/18598645",
     "model_folder": "weights/myeloma-spine/Spinal-Multiple-Myeloma-SEG_nnUNet_models/Dataset800_Spine_segmentation_trained_on_VerSe20/nnUNetTrainer__nnUNetPlans__3d_fullres",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_final.pth", "channels": 1
   },
   "myeloma_spine_verse20_stable_ct": {
@@ -73,6 +75,7 @@
     "structures": "28 released numeric vertebral/spine instance classes; upstream dataset.json does not name the numeric ontology",
     "reference": "https://zenodo.org/records/18598645",
     "model_folder": "weights/myeloma-spine/Spinal-Multiple-Myeloma-SEG_nnUNet_models/Dataset801_Spine_segmentation_trained_on_VerSe20/nnUNetTrainer__nnUNetPlans__3d_fullres",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_final.pth", "channels": 1
   },
   "myeloma_spine_verse20_mm_ct": {
@@ -81,6 +84,7 @@
     "structures": "28 released numeric vertebral/spine instance classes; upstream dataset.json does not name the numeric ontology",
     "reference": "https://zenodo.org/records/18598645",
     "model_folder": "weights/myeloma-spine/Spinal-Multiple-Myeloma-SEG_nnUNet_models/Dataset802_Spine_segmentation_trained_on_VerSe20_and_MM_dataset_together/nnUNetTrainer__nnUNetPlans__3d_fullres",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_final.pth", "channels": 1
   },
   "pdac_tumor_organs_ct": {
@@ -116,6 +120,7 @@
     "structures": "FDG-avid tumor lesions; normal physiologic-uptake classes are suppressed from RTSTRUCT export",
     "reference": "https://github.com/ENHANCE-PET/LION",
     "model_folder": "weights/lion/Dataset789_Tumors/nnUNetTrainerDA5__nnUNetPlans__3d_fullres",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_final.pth", "channels": 1,
     "keep_label": 11, "keep_name": "FDG_Avid_Tumor"
   },
@@ -125,6 +130,7 @@
     "structures": "PSMA-avid tumor lesions; normal physiologic-uptake classes are suppressed from RTSTRUCT export",
     "reference": "https://github.com/ENHANCE-PET/LION",
     "model_folder": "weights/lion/Dataset711_PSMA/nnUNetTrainer__nnUNetPlans__3d_fullres",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_final.pth", "channels": 1,
     "keep_label": 6, "keep_name": "PSMA_Avid_Tumor"
   },
@@ -134,6 +140,7 @@
     "structures": "Airway below the epiglottis and the remaining whole-airway class",
     "reference": "https://zenodo.org/records/19021496",
     "model_folder": "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres",
+    "folds": ["fold_0"],
     "checkpoint": "checkpoint_final.pth", "channels": 1
   },
   "urinary_oars_t2_mr": {
@@ -142,6 +149,7 @@
     "structures": "Bladder, prostate, intraprostatic urethra, rectum, ureters, bladder trigone, bladder neck, bulbous urethra and membranous urethra",
     "reference": "https://zenodo.org/records/17749634",
     "model_folder": "weights/nnunet-v2/urinary_oars",
+    "folds": ["fold_all"],
     "checkpoint": "checkpoint_best.pth", "channels": 1,
     "masks": {"Bladder": [1, 6, 7, 10], "Prostate": [2, 3], "Intraprostatic_Urethra": [3], "Rectum": [4], "Ureters": [5], "Bladder_Trigone": [6, 10], "Bladder_Neck": [7, 10], "Bulbous_Urethra": [8], "Membranous_Urethra": [9]}
   }
