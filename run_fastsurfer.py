@@ -24,8 +24,9 @@ command = [
     "--t1", a.input, "--sd", str(subjects), "--sid", "case",
     "--device", "cuda", "--viewagg_device", "cuda", "--batch_size", "8",
     # The publisher makes the image isotropic at its smallest voxel size, and 1 mm above 0.95 mm. "any" gave the
-    # three view models the thick slices of a clinical series as they are.
-    "--orientation", "native", "--vox_size", "min", "--threads", "8",
+    # three view models the thick slices of a clinical series as they are. At 1 mm the default "--image_size auto"
+    # keeps only the middle 256 mm in every direction; "fov" keeps the whole image.
+    "--orientation", "native", "--vox_size", "min", "--image_size", "fov", "--threads", "8",
     "--ckpt_ax", str(source / "checkpoints/aparc_vinn_axial_v2.0.0.pkl"),
     "--ckpt_cor", str(source / "checkpoints/aparc_vinn_coronal_v2.0.0.pkl"),
     "--ckpt_sag", str(source / "checkpoints/aparc_vinn_sagittal_v2.0.0.pkl"),
