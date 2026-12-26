@@ -9757,34 +9757,28 @@
   "isrt_ct_resunet": {
    "files": [
     "source-isrt",
-    "isrt-ct",
-    "raidionics-lungs"
+    "isrt-ct"
    ],
    "runtimes": [
-    "envs/lnq",
-    "envs/raidionics"
+    "envs/lnq"
    ]
   },
   "isrt_ct_segresnet": {
    "files": [
     "source-isrt",
-    "isrt-ct",
-    "raidionics-lungs"
+    "isrt-ct"
    ],
    "runtimes": [
-    "envs/lnq",
-    "envs/raidionics"
+    "envs/lnq"
    ]
   },
   "isrt_ct_swinunetr": {
    "files": [
     "source-isrt",
-    "isrt-ct",
-    "raidionics-lungs"
+    "isrt-ct"
    ],
    "runtimes": [
-    "envs/lnq",
-    "envs/raidionics"
+    "envs/lnq"
    ]
   },
   "isrt_pet1_early_deform": {
@@ -10578,11 +10572,9 @@
   },
   "pediatric_thoracic_lymphoma": {
    "files": [
-    "raidionics-lungs",
     "lymphoma"
    ],
    "runtimes": [
-    "envs/raidionics",
     "envs/nnunet-v1"
    ]
   },

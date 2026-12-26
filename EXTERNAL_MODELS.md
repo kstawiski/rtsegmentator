@@ -69,8 +69,12 @@ Test: the reference contours of [VerSe20](https://github.com/anjany/verse) (CC B
 | --- | --- | --- |
 | Axial series sub-gl017, final model | 0.943 | 0.943 |
 | Sagittal series sub-verse572, final model | 0.083 | 0.877 |
-| Sagittal series sub-verse572, early model | 0.009 | 0.909 |
+| Sagittal series sub-verse558, final model | 0.027 | 0.917 |
+| Sagittal series sub-verse647, final model | 0.079 | 0.909 |
+| Sagittal series sub-verse572, early model | 0.008 | 0.909 |
 | Sagittal series sub-verse572, stable model | 0.001 | 0.942 |
+
+Two larger sagittal series, sub-verse607 (512 × 1524 pixels, 157 slices) and sub-verse649 (512 × 1346 pixels, 162 slices), passed our limit of 32 GB of memory before they had a result. They are not in the table.
 
 ### CERR head and neck nodule on MR
 
@@ -111,6 +115,20 @@ The publisher trained the model on planning CT in head-first supine position and
 pyCERR keeps the largest part of the mask of `cerr_mr_rectum_gtv_smit` and fills its holes. RTsegmentator exported the mask as it came from the network. It now does what pyCERR does. The description asks for an axial oblique T2 image, as the publisher does.
 
 We found no public T2 series with a reference contour of a rectal tumour. We looked at three axial T2 series of one patient of [TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU) (CC BY 3.0). On the pelvic series without fat suppression the old mask had 25.1 mL, with parts in the wall of the rectum, in other bowel loops and in the penis. Only the part of 15.4 mL in the rectum remained. Two series with fat suppression, one of the pelvis and one of the upper abdomen, gave a false contour before and after the repair. The model does not refuse such an image.
+
+### Whole CT for the lymphoma models
+
+`isrt_ct_resunet`, `isrt_ct_segresnet`, `isrt_ct_swinunetr` and `pediatric_thoracic_lymphoma` got only a box around the lungs, with 32 pixels and 16 slices around it. The publishers have no such step. Lymphoma in the neck or below the lungs could not be drawn there. The four tasks now get the whole CT and no longer need the lung model of Raidionics.
+
+These models have no public reference contours. We compared run time, memory, volumes and pictures on the CT of the first test patient of [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) (CC BY 3.0).
+
+| Task | Before | After | Dice between both | GPU memory |
+| --- | --- | --- | --- | --- |
+| `isrt_ct_resunet` | 663 mL, 172 s | 616 mL, 254 s | 0.91 | 22.3 GiB |
+| `isrt_ct_segresnet` | 604 mL, 205 s | 643 mL, 271 s | 0.84 | 16.6 GiB |
+| `isrt_ct_swinunetr` | 689 mL, 162 s | 653 mL, 157 s | 0.92 | 22.5 GiB |
+
+The memory is the same before and after, because the network always gets eight windows of 192 × 192 × 96 voxels at once. A card with 16 GB is too small for all three models.
 
 ## TotalSegmentator 3 (2026-12-25)
 

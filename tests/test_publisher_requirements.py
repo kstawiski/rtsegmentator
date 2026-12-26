@@ -157,3 +157,19 @@ def test_head_and_neck_ct_model_names_the_organs_that_it_draws():
     assert [labels[key] for key in ('2', '3', '4', '5')] == ['Parotid_L', 'Parotid_R', 'Glnd_Submand_L', 'Glnd_Submand_R']
     # The publisher's notebook says cord, lateral pterygoid and thyroid cartilage. The contours show these organs instead.
     assert [labels[key] for key in ('8', '9', '10', '13')] == ['SpinalCanal', 'Pterygoid_Med_L', 'Pterygoid_Med_R', 'Glnd_Thyroid']
+
+
+@linux
+def test_lymphoma_network_gets_the_whole_ct(tmp_path, monkeypatch, synthetic_ct):
+    (tmp_path / 'weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma').mkdir(parents=True)
+
+    def model(command):  # a command of the lung model would fail here
+        assert Path(command[0]).name == 'nnUNet_predict'
+        option = lambda name: Path(command[command.index(name) + 1])
+        image = nib.load(option('-i') / 'case_0000.nii.gz')
+        assert image.shape == (32, 32, 12)
+        nib.save(nib.Nifti1Image(np.ones(image.shape, np.uint8), image.affine), option('-o') / 'case.nii.gz')
+
+    exported = dispatch(tmp_path, monkeypatch, synthetic_ct, 'pediatric_thoracic_lymphoma', model)
+    assert exported['mask'][0].all()
+    assert not any('raidionics' in name for name in model_preflight.REQUIREMENTS['pediatric_thoracic_lymphoma'])
