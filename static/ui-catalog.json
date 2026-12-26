@@ -95,7 +95,7 @@
     "medlsam_structseg_han_oars": {
       "title": "Head and neck OARs · MedLSAM",
       "group": "oar",
-      "purpose": "22 organs at risk. Held-out accuracy varied substantially by structure."
+      "purpose": "22 organs at risk. Results in spinal cord, mandible, lenses, optic nerves, chiasm and pituitary were poor: use another model for them."
     },
     "cervix_cbct": {
       "title": "Cervical target and pelvic organs · CBCT",

@@ -386,6 +386,31 @@ One box in each of 18 structures, Dice on the slice of the box:
 
 5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
 
+#### MedLSAM: the normalization of an older checkpoint
+
+`medlsam_structseg_han_oars` normalized each slice with the mean and standard deviation of SAM. The publisher's program does this for the first MedSAM checkpoint. We install the newer one, which was trained on slices from 0 to 1, so the runner now gives it slices from 0 to 1.
+
+We ran both ways on eight public head and neck CTs with reference contours: the first five cases of [HaN-Seg](https://doi.org/10.5281/zenodo.7442914) (CC BY-NC-ND 4.0, 11 structures) and cases 4 to 6 of the StructSeg set that the publisher supplies. The runner takes its examples from cases 1 to 3 of this set. We had fixed the rule before the runs: the way with the higher mean Dice is used. The mean rose from 0.35 to 0.41, and it rose in each of the eight cases.
+
+| Structure | HaN-Seg, before | HaN-Seg, after | StructSeg, before | StructSeg, after |
+| --- | --- | --- | --- | --- |
+| Brainstem | 0.65 | 0.66 | 0.66 | 0.66 |
+| Eyes, left / right | 0.59 / 0.63 | 0.71 / 0.68 | 0.61 / 0.59 | 0.70 / 0.71 |
+| Parotids, left / right | 0.43 / 0.32 | 0.63 / 0.60 | 0.48 / 0.37 | 0.64 / 0.56 |
+| Mandible | 0.09 | 0.30 | 0.04 / 0.18 | 0.42 / 0.37 |
+| Spinal cord | 0.03 | 0.07 | 0.16 | 0.17 |
+| Optic nerves, left / right | 0.20 / 0.18 | 0.17 / 0.17 | 0.25 / 0.28 | 0.24 / 0.20 |
+| Chiasm | 0.18 | 0.14 | 0.32 | 0.25 |
+| Pituitary | 0.16 | 0.17 | 0.34 | 0.33 |
+| Lenses, left / right | no reference | no reference | 0.25 / 0.25 | 0.05 / 0.01 |
+| Temporal lobes, left / right | no reference | no reference | 0.66 / 0.70 | 0.57 / 0.56 |
+| Inner ears, left / right | no reference | no reference | 0.64 / 0.41 | 0.49 / 0.43 |
+| Middle ears, left / right | no reference | no reference | 0.61 / 0.52 | 0.79 / 0.73 |
+| TMJs, left / right | no reference | no reference | 0.34 / 0.26 | 0.49 / 0.40 |
+
+- **Spinal cord, mandible, lenses, optic nerves, chiasm and pituitary are not usable.** Use another model for them. Versions 1.0.0 to 1.2.0 were also poor in the parotids.
+- The runner gives MedSAM one box for each organ on all its slices. The publisher calls this Whole-Patch Localization. One box fits the mandible and the spinal cord badly, because their place changes from slice to slice. The [publication](https://arxiv.org/abs/2306.14752) reports the same: 0.12 for the spinal cord and 0.23 / 0.26 for the mandible with one box, and 0.35 and 0.67 / 0.66 with several boxes along the patient.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.

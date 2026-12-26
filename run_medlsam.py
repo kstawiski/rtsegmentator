@@ -127,8 +127,9 @@ def main() -> None:
             rgb = np.repeat(np.uint8(resized)[..., None], 3, axis=-1)
             # The slice and its box are already expressed in MedSAM's native
             # 1024 x 1024 coordinate system, so ResizeLongestSide is identity.
-            tensor = torch.as_tensor(rgb.transpose(2, 0, 1), device="cuda")
-            model_input = sam.preprocess(tensor[None])
+            tensor = torch.as_tensor(rgb.transpose(2, 0, 1), device="cuda")[None].float()
+            # This checkpoint was trained on slices from 0 to 1, without SAM's own normalization.
+            model_input = (tensor - tensor.min()) / (tensor.max() - tensor.min()).clamp(min=1e-8)
             with torch.inference_mode():
                 encoded = sam.image_encoder(model_input)
             prepared[slice_index] = (rgb, encoded)
