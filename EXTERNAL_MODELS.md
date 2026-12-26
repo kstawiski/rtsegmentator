@@ -210,7 +210,46 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 - The other tasks keep their models. You can copy these model folders from
   `runtime-homes/sct/sct_7.3/data/deepseg_models` instead of downloading them again.
 - SCT 7.4 installs `ultralytics` for the detector, which has the licence AGPL-3.0.
-- The acceptance results below are from SCT 7.3. Every SCT task needs a new acceptance test with 7.4.
+- `sct_lesion_ms_mp2rage` stays blocked. SCT asks for an image that is cropped around the spinal cord (30 mm in the
+  axial plane, 5 mm along the slices). SCT 7.4 crops the image itself only for `spinalcord` and `lesion_ms`, and
+  RTsegmentator does not make this crop either.
+- The acceptance results of 2026-08-13 below are from SCT 7.3. An installation needs a new acceptance test with 7.4.
+
+### Comparison of SCT 7.3 and 7.4 (2026-12-26)
+
+Both versions ran through `run_task.py` on a data centre GPU with 47 GB. The images come from the public
+[SCT test data](https://github.com/spinalcordtoolbox/sct_testing_data) (MIT licence) and
+[SCT course data](https://github.com/spinalcordtoolbox/sct_tutorial_data) (public, without a stated licence). Nine
+prostate MR images without a spinal cord were added: PCAMPMRI-00001 from TCIA (CC BY 4.0) and eight cases of
+[MSD Task05_Prostate](http://medicaldecathlon.com/) (CC BY-SA 4.0). These are few images. They show that the
+models work and where the versions differ, not how accurate they are.
+
+| Task | Images | Result with 7.4 against 7.3 |
+| --- | ---: | --- |
+| `sct_spinalcord` | 11 | Dice between the versions 0.88 to 0.98. Against the four reference masks of the example data 7.4 was better each time: 0.987, 0.962, 0.950 and 0.924 (7.3: 0.980, 0.951, 0.946 and 0.865) |
+| `sct_sc_canal_t2` | 5 | T2: Dice 0.97 to 0.98. T1: 26.7 mL instead of 11.4 mL, because 7.3 drew only the spinal cord. T2*: 14.5 instead of 17.3 mL |
+| `sct_lesion_ms` | 4 | One image with MS: the same lesions, 0.73 instead of 0.60 mL (Dice 0.85). Two images without lesions: empty in both. One image with an artificial lesion: 6 voxels in 7.3, empty in 7.4 |
+| `sct_spine` | 3 | Two neck images: the same 20 and 22 structures. One lumbar image: **7.3 named every vertebra two levels too low** |
+| `sct_rootlets` | 2 | Identical, with the same level names |
+| `sct_graymatter` | 2 | Dice at least 0.9997 |
+| `sct_lesion_sci_t2`, `sct_lesion_ms_axial_t2` | 2 each | Dice at least 0.9998. In the image without a lesion both versions drew only the spinal cord |
+| `sct_sc_lumbar_t2`, `sct_sc_epi` | 1 each | Identical |
+| `sct_gm_sc_7t_t2star`, `sct_gm_wm_exvivo_t2` | 1 each | Identical. There is no public 7 T or ex vivo example, so these were 3 T images of living persons |
+
+- **Vertebral levels.** The publisher marks the disc T9/T10 in the lumbar example. SCT 7.4 named this disc correctly,
+  SCT 7.3 named it T11/T12. The image shows neither C2 nor the sacrum. Check the level names of `sct_spine` in such
+  images with both versions.
+- **Rootlets.** In a complete neck image the levels C2 to T1 matched the vertebrae. In a small image of 55 mm both
+  versions named the rootlets one level higher than the publisher's manual mask. Check the level names in small images.
+- **Images without a spinal cord.** In seven of the nine prostate images `sct_spinalcord` stopped with "No spinal cord
+  detected" in SCT 7.4, which the portal reports as an empty result. In the other two it drew a false spinal cord (0.22 and
+  0.02 mL). SCT 7.3 did this in one of the nine (0.04 mL). `sct_sc_canal_t2` drew a false canal in PCAMPMRI-00001 with
+  both versions (7.4: 1.17 mL, 7.3: 0.43 mL).
+- **EPI.** The outline of `sct_sc_epi` covered only a part of the spinal cord with both versions. The input was the mean
+  of a series without motion correction.
+- **Graphics memory.** `sct_spinalcord` needed up to 8.6 GiB with 7.4 (7.3: 3.3 GiB) and `sct_sc_canal_t2` up to 6.7 GiB
+  (7.3: 2.6 GiB). `sct_gm_wm_exvivo_t2` needed more than 16 GiB for slices of 320 x 320 pixels with both versions, and
+  we stopped it. The result in the table is from a small image.
 
 ### Acceptance with SCT 7.3 (2026-08-13)
 

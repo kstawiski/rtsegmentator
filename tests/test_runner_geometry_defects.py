@@ -199,7 +199,11 @@ def test_the_crop_box_of_sct_is_not_drawn(portal, synthetic_ct, tmp_path):
     exec(compile(ast.Module(body=branch.body, type_ignores=[]), "run_task.py", "exec"), namespace)
     drawn = pydicom.dcmread(output)
     assert [str(roi.ROIName) for roi in drawn.StructureSetROISequence] == ["Spinal_Cord"]
-    assert portal.is_empty_prediction(RuntimeError("RuntimeError: No spinal cord detected: the image could not be cropped."))
+    log = tmp_path / "sct.log"  # The end of the log of SCT 7.4 for a prostate image.
+    log.write_text("Cropping the image (sc-crop)...\nTraceback (most recent call last):\n"
+                   "RuntimeError: No spinal cord detected: the image could not be cropped.\n"
+                   "\x1b[0mTotal runtime; 73.643 seconds.\x1b[0m\n")
+    assert portal.is_empty_prediction(RuntimeError(portal.log_error(log, "sct_spinalcord", 1)))
 
 
 @pytest.mark.skipif(os.name == "nt", reason="HD-CTBET runs in its own Linux environment")
