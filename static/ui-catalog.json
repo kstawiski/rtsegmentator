@@ -311,8 +311,12 @@
       "title": "Medical-SAM2 · ImprintLab CT propagation",
       "group": "interactive"
     },
+    "nninteractive_v2_prompted": {
+      "title": "nnInteractive v2 · 3D object",
+      "group": "interactive"
+    },
     "nninteractive_v1_prompted": {
-      "title": "nnInteractive · 3D object",
+      "title": "nnInteractive v1 · 3D object, earlier version",
       "group": "interactive"
     },
     "vista3d_prompted_ct": {
@@ -603,6 +607,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -679,6 +684,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -732,6 +738,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -787,6 +794,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -989,7 +997,8 @@
     },
     "experimental_label": "experimental: no published accuracy for this term",
     "guidance": {
-      "nninteractive_v1_prompted": "nnInteractive: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+      "nninteractive_v2_prompted": "nnInteractive v2: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+      "nninteractive_v1_prompted": "nnInteractive v1, the earlier version: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
       "segvol_prompted_ct": "SegVol: use points or a tight 3D box around one node. Do not combine points and a box. No verified nodal text vocabulary.",
       "voxtell_v1_1_text_prompted": "VoxTell: one text target per job. Points and boxes are ignored. Cached terms do not prove elective-region accuracy.",
       "medical_sam3_3d_prompted": "Medical-SAM3: text and one box; eight adjacent axial slices only, with zero output outside the window. Points are ignored. Exact nodal training wording is unverified.",

@@ -183,7 +183,7 @@ for _task in ("lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm
 PROMPTED_TASKS = (
     "pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d",
     "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct",
-    "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct",
+    "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct",
     "voxtell_v1_1_text_prompted", "segvol_prompted_ct",
 )
 for _task in PROMPTED_TASKS:

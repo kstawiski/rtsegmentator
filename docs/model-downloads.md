@@ -6,7 +6,7 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 [model catalog](models.md) need files from their publishers. The command `rtseg-models` downloads these files,
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
-The [table](#models) lists 230 models. The command can download 212 of them, 6 models fetch their files
+The [table](#models) lists 231 models. The command can download 213 of them, 6 models fetch their files
 themselves, and 12 cannot be downloaded. The addresses were checked on 24 December 2026.
 
 ## Download a model
@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 329.2 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 329.6 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -212,6 +212,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `myeloma_spine_verse20_stable_ct` | 3.7 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Zenodo 18598645](https://zenodo.org/records/18598645) | `get` |
 | `nci_monai_prostate_lesion_bpmri` | 687.5 MB | [NIH and NVIDIA non-commercial research licence](https://github.com/Project-MONAI/research-contributions/blob/21ed8e57c7256834d4fbaf19579ca25ad3d135ee/prostate-mri-lesion-seg/LICENSE) | [Google Drive](https://drive.google.com/file/d/1vkt6RYlhobBInDnxhDIXJqbwMRDc91hT/view), [Project-MONAI/research-contributions](https://github.com/Project-MONAI/research-contributions/tree/21ed8e57c7256834d4fbaf19579ca25ad3d135ee) | `get` |
 | `nninteractive_v1_prompted` | 415.7 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [Hugging Face nnInteractive/nnInteractive](https://huggingface.co/nnInteractive/nnInteractive/tree/363751c68475583a239472aa9fbcf1dc3e8b2ff7), [MIC-DKFZ/nnInteractive](https://github.com/MIC-DKFZ/nnInteractive/tree/bbe12fdccc876cb2d4e0a47133811e362608e000) | `get` |
+| `nninteractive_v2_prompted` | 415.8 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [Hugging Face nnInteractive/nnInteractive](https://huggingface.co/nnInteractive/nnInteractive/tree/363751c68475583a239472aa9fbcf1dc3e8b2ff7), [MIC-DKFZ/nnInteractive](https://github.com/MIC-DKFZ/nnInteractive/tree/cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863) | `get` |
 | `nnunetv1_acdc_cardiac` | 1.8 GB | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), non-commercial | [Zenodo 4485926](https://zenodo.org/records/4485926) | `get` |
 | `nnunetv1_btcv_abdomen` | 5.0 GB | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), non-commercial | [Zenodo 4485926](https://zenodo.org/records/4485926) | `get` |
 | `nnunetv1_colon_tumor` | 5.0 GB | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), non-commercial | [Zenodo 4485926](https://zenodo.org/records/4485926) | `get` |
@@ -285,7 +286,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `uwlair_hntsmrg_pre_t2` | 28.5 GB | [No licence stated](https://github.com/xtie97/HNTS-MRG24-UWLAIR) | [www.dropbox.com](https://www.dropbox.com/scl/fo/eb5wrng0hxi6lmycsxiyf/ADATxiQ-1DqD_ILW-Snef8U?rlkey=xugmzfs22um6orvxzrnloervl&dl=1), [xtie97/HNTS-MRG24-UWLAIR](https://github.com/xtie97/HNTS-MRG24-UWLAIR/tree/6223d245f47b432e0b3830196ec734fa88abfbe5) | `get` |
 | `vibesegmentator` | 2.3 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [robert-graf/VIBESegmentator](https://github.com/robert-graf/VIBESegmentator/releases/tag/v1.0.0) | `get` |
 | `vista3d_prompted_ct` | 911.5 MB | [Apache-2.0](https://huggingface.co/nvidia/NV-Segment-CT/blob/main/LICENSE); [NVIDIA Open Model License](https://huggingface.co/nvidia/NV-Segment-CT/blob/afb51518689f71e6abb367ee6301b2cd0225c66a/LICENSE) | [Hugging Face nvidia/NV-Segment-CT](https://huggingface.co/nvidia/NV-Segment-CT/tree/afb51518689f71e6abb367ee6301b2cd0225c66a), [NVIDIA-Medtech/NV-Segment-CTMR](https://github.com/NVIDIA-Medtech/NV-Segment-CTMR/tree/f9f5f51b589e5dc9c23c453cf5138398e4084056) | `get` |
-| `voxtell_v1_1_text_prompted` | 9.9 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [Hugging Face mrokuss/VoxTell](https://huggingface.co/mrokuss/VoxTell/tree/0809ac94c5ed594198bf4e85d63245cf222464d7), [Hugging Face Qwen/Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B/tree/5cf2132abc99cad020ac570b19d031efec650f2b), [MIC-DKFZ/VoxTell](https://github.com/MIC-DKFZ/VoxTell/tree/8ef0332aec5d5dff925d6f6370386c00334b57ab) | `get` |
+| `voxtell_v1_1_text_prompted` | 9.9 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [Hugging Face mrokuss/VoxTell](https://huggingface.co/mrokuss/VoxTell/tree/0809ac94c5ed594198bf4e85d63245cf222464d7), [Hugging Face Qwen/Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B/tree/5cf2132abc99cad020ac570b19d031efec650f2b), [MIC-DKFZ/VoxTell](https://github.com/MIC-DKFZ/VoxTell/tree/ebeec23a5d10d003b39dac64548e5f7b824a9588) | `get` |
 | `wcode_pia` |  |  |  | Not available. The publisher offers the files only on Baidu, which demands an account. |
 
 ## Environments
@@ -335,9 +336,10 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `runtime-homes/hippunfold-v2-overlay-dir` | Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md |  |
 | `runtime-homes/medical-sam3-site` | Python folder with ftfy and pycocotools |  |
 | `runtime-homes/medsam2-site` | Python folder with hydra and iopath |  |
+| `runtime-homes/nninteractive-2.9.0-site` | Python folder with nninteractive 2.9.0. The environment needs blosc2 4.15 or later |  |
 | `runtime-homes/nninteractive-site` | Python folder with nninteractive 2.5.1 |  |
 | `runtime-homes/nv-segment/synthstrip-1.8` | Files of the container image freesurfer/synthstrip:1.8 |  |
 | `runtime-homes/sct/sct_7.3` | Spinal Cord Toolbox 7.3, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.3. Run its installer before you download the models |  |
 | `runtime-homes/segvol-site` | Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows |  |
 | `runtime-homes/ts2d-venv` | Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1 |  |
-| `runtime-homes/voxtell-env` | Python environment with transformers for VoxTell and SegVol |  |
+| `runtime-homes/voxtell-env` | Python environment with transformers and voxtell for VoxTell and SegVol |  |

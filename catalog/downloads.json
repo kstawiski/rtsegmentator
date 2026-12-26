@@ -100,11 +100,14 @@
   "runtime-homes/nninteractive-site": {
    "what": "Python folder with nninteractive 2.5.1"
   },
+  "runtime-homes/nninteractive-2.9.0-site": {
+   "what": "Python folder with nninteractive 2.9.0. The environment needs blosc2 4.15 or later"
+  },
   "runtime-homes/segvol-site": {
    "what": "Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows"
   },
   "runtime-homes/voxtell-env": {
-   "what": "Python environment with transformers for VoxTell and SegVol"
+   "what": "Python environment with transformers and voxtell for VoxTell and SegVol"
   },
   "runtime-homes/ts2d-venv": {
    "what": "Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1"
@@ -4696,6 +4699,50 @@
    ],
    "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
   },
+  "nninteractive-v2": {
+   "title": "nnInteractive v2.0",
+   "licence": {
+    "name": "CC BY-NC-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "terms": "noncommercial"
+   },
+   "parts": [
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/LICENSE",
+     "bytes": 67,
+     "sha256": "4f60f5747c5506020923866690c2a41a3c74ffa85b7371eac2b02e23185f91d5",
+     "path": "weights/nninteractive/nnInteractive_v2.0/LICENSE"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/dataset.json",
+     "bytes": 245,
+     "sha256": "864ce67f2e68c213c42406619e429ff74de60504b66debf0ca8519f41370e1a9",
+     "path": "weights/nninteractive/nnInteractive_v2.0/dataset.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/fold_0/checkpoint_final.pth",
+     "bytes": 410830829,
+     "sha256": "72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a",
+     "path": "weights/nninteractive/nnInteractive_v2.0/fold_0/checkpoint_final.pth"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/inference_info.json",
+     "bytes": 735,
+     "sha256": "67566c5fb3f2c086496279057b46d91a99c8bb5e04255ee067eef37d4b529f6c",
+     "path": "weights/nninteractive/nnInteractive_v2.0/inference_info.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/plans.json",
+     "bytes": 6553,
+     "sha256": "224ce76471e2313caf09364f9561ed04b51ee13190fb57a80a6d85bc5f4a8699",
+     "path": "weights/nninteractive/nnInteractive_v2.0/plans.json"
+    }
+   ],
+   "targets": [
+    "weights/nninteractive/nnInteractive_v2.0"
+   ],
+   "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
+  },
   "nnunet-v1-task001-adiposetissue": {
    "title": "Adipose tissue Dixon MR",
    "licence": {
@@ -7560,6 +7607,36 @@
    },
    "version": "bbe12fdccc876cb2d4e0a47133811e362608e000"
   },
+  "source-nninteractive-2.9.0": {
+   "title": "Program nnInteractive 2.9.0",
+   "licence": {
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://codeload.github.com/MIC-DKFZ/nnInteractive/tar.gz/cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863",
+     "bytes": 4992547,
+     "tree_sha256": "d6878addf73bc38b91ee6bd2a081c8cf550376fc965f670c492d19b9b7d3027c",
+     "unpack": "tar",
+     "place": {
+      "": "sources/nnInteractive-2.9.0"
+     },
+     "unpacked": 6000510,
+     "name": "nnInteractive-2.9.0.tar.gz"
+    }
+   ],
+   "targets": [
+    "sources/nnInteractive-2.9.0"
+   ],
+   "write": {
+    "sources/nnInteractive-2.9.0/RTSEG_MANIFEST.json": {
+     "commit": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
+    }
+   },
+   "version": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
+  },
   "source-nv-segment-ct": {
    "title": "Program NV-Segment-CTMR",
    "licence": {
@@ -8199,14 +8276,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/8ef0332aec5d5dff925d6f6370386c00334b57ab",
-     "bytes": 1151593,
-     "tree_sha256": "822386b6946cb523a9a1b4f638eddd0c28011a9bbe02403108a1b9373e30e8a3",
+     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/ebeec23a5d10d003b39dac64548e5f7b824a9588",
+     "bytes": 1295289,
+     "tree_sha256": "3d8d280c21467b0cd76c3f828b112e1c1e5ba8368d01b3c5cd267ba11a92bdb5",
      "unpack": "tar",
      "place": {
       "": "sources/VoxTell"
      },
-     "unpacked": 1671883,
+     "unpacked": 2149235,
      "name": "VoxTell.tar.gz"
     }
    ],
@@ -8215,10 +8292,10 @@
    ],
    "write": {
     "sources/VoxTell/RTSEG_MANIFEST.json": {
-     "commit": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+     "commit": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
     }
    },
-   "version": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+   "version": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
   },
   "structseg-support": {
    "title": "StructSeg 2019 head and neck support cases",
@@ -10304,6 +10381,16 @@
    "runtimes": [
     "envs/segmentation-modern",
     "runtime-homes/nninteractive-site"
+   ]
+  },
+  "nninteractive_v2_prompted": {
+   "files": [
+    "source-nninteractive-2.9.0",
+    "nninteractive-v2"
+   ],
+   "runtimes": [
+    "envs/segmentation-modern",
+    "runtime-homes/nninteractive-2.9.0-site"
    ]
   },
   "nnunetv1_acdc_cardiac": {

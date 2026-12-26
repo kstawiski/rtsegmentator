@@ -521,11 +521,17 @@ INFORMATIONAL_MODELS = {
         "structures":"One point-prompted 3-D organ, tumour, lesion or other object",
         "description":"Official NV-Segment-CT/VISTA3D point-prompted model. It passed H100 inference, source-grid RTSTRUCT conversion and strict orientation acceptance on the public MSD spleen CT fixture.",
         "reference":"https://huggingface.co/nvidia/NV-Segment-CT"},
+    "nninteractive_v2_prompted": {"noncommercial":True, "modality":"CT", "modalities":["CT","MR","PT"], "licensed":False,
+        "enabled":True, "prompt":"points_or_box", "status":"validated",
+        "clinical_tag_ids":["lung_cancer","prostate_cancer","bladder_cancer","glioblastoma_glioma","brain_metastases","head_neck_cancer","breast_cancer","liver_cancer","pancreatic_cancer","kidney_cancer","colorectal_cancer","cervical_cancer","lymphoma","spine_tumors","neuroendocrine_tumors","sarcoma_soft_tissue","whole_body_metastatic"],
+        "structures":"One prompt-selected 3-D organ, tumour, lymph node or other object",
+        "description":"Official nnInteractive v2.0 class-agnostic model using positive/negative points or a 2-D box. It is the publisher's default model since December 2026. With the same prompts its mean Dice was higher than that of v1.0 for a liver, a gallbladder and a lymph-node mass on CT and for a prostate and its peripheral zone on MR. For a prostate lesion on MR both were low. This was a technical comparison on one public case per structure, not a clinical validation. A single point in a large organ often selects only a vessel or a small part. An added point can also make a good result worse. The checkpoint is CC BY-NC-SA 4.0.",
+        "reference":"https://github.com/MIC-DKFZ/nnInteractive"},
     "nninteractive_v1_prompted": {"noncommercial":True, "modality":"CT", "modalities":["CT","MR","PT"], "licensed":False,
         "enabled":True, "prompt":"points_or_box", "status":"validated",
         "clinical_tag_ids":["lung_cancer","prostate_cancer","bladder_cancer","glioblastoma_glioma","brain_metastases","head_neck_cancer","breast_cancer","liver_cancer","pancreatic_cancer","kidney_cancer","colorectal_cancer","cervical_cancer","lymphoma","spine_tumors","neuroendocrine_tumors","sarcoma_soft_tissue","whole_body_metastatic"],
         "structures":"One prompt-selected 3-D organ, tumour, lymph node or other object",
-        "description":"Official nnInteractive v1.0 class-agnostic model using positive/negative points or a 2-D box. The CC BY-NC-SA 4.0 checkpoint passed H100 inference, source-grid RTSTRUCT conversion and strict orientation acceptance.",
+        "description":"Earlier version of nnInteractive. Use nninteractive_v2_prompted for new work. Official nnInteractive v1.0 class-agnostic model using positive/negative points or a 2-D box. The CC BY-NC-SA 4.0 checkpoint passed H100 inference, source-grid RTSTRUCT conversion and strict orientation acceptance.",
         "reference":"https://github.com/MIC-DKFZ/nnInteractive"},
     "hippunfold_adni_t1_subfields_mr": {"modality":"MR", "enabled":True,
         "status":"validated",
@@ -3139,12 +3145,12 @@ def validate_assessed_prompt(models, items, selected, prompt_json):
                 raise HTTPException(400, f"{name} requires a non-empty text prompt")
         if "pam_prompted" in prompt_models and not (prompt_data.get("positive_points") or prompt_data.get("box")):
             raise HTTPException(400,"PAM requires a positive point or a two-corner box on one axial slice")
-        coordinate_prompt_models = {"sam_med2d_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct"}
+        coordinate_prompt_models = {"sam_med2d_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct"}
         if coordinate_prompt_models.intersection(prompt_models) and not coordinates:
             raise HTTPException(400,"The selected model requires at least one point or a two-corner box")
         if {"sat3d_prompted", "vista3d_prompted_ct"}.intersection(prompt_models) and not positives:
             raise HTTPException(400,"The selected 3-D prompted model requires at least one positive point")
-        if "nninteractive_v1_prompted" in prompt_models and not (positives or box):
+        if {"nninteractive_v1_prompted", "nninteractive_v2_prompted"}.intersection(prompt_models) and not (positives or box):
             raise HTTPException(400,"nnInteractive requires a positive point or a two-corner box on one axial slice")
         if "medsam_vit_b_box_2d" in prompt_models and not box:
             raise HTTPException(400,"MedSAM requires a two-corner box on one axial slice")

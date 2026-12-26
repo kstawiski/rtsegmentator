@@ -78,6 +78,70 @@ Before a switch to version 3.1:
 3. The new weights are `.safetensors` files. `local_runtime.py` deletes a weight folder without a `.pth` file as an incomplete download.
 4. `thigh_shoulder_muscles`, `thigh_shoulder_muscles_mr`, `aortic_dissection` and `renal_arteries` no longer need a licence key. Update the lists in `portal_compute.py` and `colab_backend.py`.
 
+## Prompted models (2026-12-26)
+
+### nnInteractive v2.0
+
+`nninteractive_v2_prompted` runs the v2.0 weights with nninteractive 2.9.0. The publisher [names v2.0 as the default model](https://github.com/MIC-DKFZ/nnInteractive). `nninteractive_v1_prompted` keeps its program, its weights and its results, so older requests still work.
+
+- Program: tag `v2.9.0`, commit `cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863`, Apache-2.0. It needs blosc2 4.15 or later.
+- Weights: Hugging Face revision `363751c68475583a239472aa9fbcf1dc3e8b2ff7`, 410,830,829 bytes, SHA-256 `72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a`, CC BY-NC-SA 4.0 (non-commercial).
+- Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
+- The publisher withdrew v2.1 one day after its release. It is not used here.
+
+We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
+
+| Structure | One point | Second point on the error of v1.0 | Second point on the error of v2.0 | Box | Mean |
+| --- | --- | --- | --- | --- | --- |
+| Liver, CT | 0.00 / 0.00 | 0.81 / 0.94 | 0.11 / 0.94 | 0.82 / 0.84 | 0.44 / 0.68 |
+| Gallbladder, CT | 0.81 / 0.90 | 0.84 / 0.90 | 0.81 / 0.86 | 0.86 / 0.87 | 0.83 / 0.88 |
+| Mediastinal lymph-node mass, CT | 0.49 / 0.48 | 0.57 / 0.72 | 0.57 / 0.72 | 0.50 / 0.54 | 0.53 / 0.61 |
+| Prostate, T2 MR | 0.61 / 0.88 | 0.81 / 0.91 | 0.78 / 0.90 | 0.82 / 0.88 | 0.75 / 0.89 |
+| Peripheral zone of the prostate, T2 MR | 0.32 / 0.37 | 0.22 / 0.68 | 0.17 / 0.49 | 0.36 / 0.64 | 0.26 / 0.54 |
+| Prostate lesion, T2 MR | 0.10 / 0.09 | 0.36 / 0.31 | 0.33 / 0.38 | 0.15 / 0.19 | 0.24 / 0.24 |
+| Mean of the six | | | | | 0.51 / 0.64 |
+
+Each structure comes from one public case, so the table is a technical comparison and says nothing about clinical accuracy. The images are from [Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706), [Mediastinal-Lymph-Node-SEG](https://doi.org/10.7937/QVAZ-JA09), [Prostate-MRI-US-Biopsy](https://doi.org/10.7937/TCIA.2020.A61IOC1A) and [QIN-PROSTATE-Repeatability](https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND), all CC BY 4.0.
+
+- **v2.0 was not better with every prompt.** With one point in the lymph-node mass and with two of the four prompts in the lesion it was slightly worse.
+- **A single point is not enough for a large organ.** We set 26 single points in the livers of two public CT series, directly with the models. v1.0 reached a Dice of 0.8 with 10 of them and v2.0 with 14. None of the 5 points within 5 mm of a contrast-filled vessel reached it. Often the model drew only a vessel or a small part.
+- **A single point can also select too much.** One point in the 2 mL lesion gave 30 mL with v1.0 and 41 mL with v2.0. One point in the 6 mL reference of the peripheral zone gave 30 mL and 24 mL.
+
+#### Axis order of v2.0
+
+The runner gives v2.0 the image as slice, row, column, like the example of the publisher. v1.0 keeps the order column, row, slice, so its results stay the same.
+
+We chose the order for v2.0 with a separate test on 2026-12-26: 32 structures from 20 public cases, 16 on CT and 16 on MR, that we had not used before. Each structure got one point, a point with a correction, and a box. The prompts were the same in both orders. We had fixed the rule before the test: the publisher's order is used if its mean Dice is higher and no group is more than 0.05 lower.
+
+| Group | Structures | Column, row, slice | Slice, row, column | Difference |
+| --- | --- | --- | --- | --- |
+| Large organs | 8 | 0.842 | 0.866 | +0.024 |
+| Small organs | 8 | 0.723 | 0.773 | +0.050 |
+| Lymph nodes | 8 | 0.790 | 0.789 | -0.001 |
+| Lesions | 8 | 0.594 | 0.606 | +0.012 |
+| All | 32 | 0.737 | 0.759 | +0.021 |
+
+- The difference had a standard deviation of 0.05 over the structures and ranged from -0.08 to +0.16. The 95% bootstrap interval of its mean, drawn over cases, was 0.005 to 0.038. So the gain is small. 16 structures gained more than 0.01 and 4 lost more than 0.01.
+- **An added point can make a good result worse.** In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner predicts once, after the last point. Compare the result with the earlier one.
+- The publisher trained the model on many public data sets. We did not check whether these cases were among them.
+- The images are from Pediatric-CT-SEG, Mediastinal-Lymph-Node-SEG, [Colorectal-Liver-Metastases](https://doi.org/10.7937/QXK2-QG03), [HCC-TACE-Seg](https://doi.org/10.7937/TCIA.5FNA-0924), [Vestibular-Schwannoma-SEG](https://doi.org/10.7937/TCIA.9YTJ-5Q73) and Prostate-MRI-US-Biopsy (CC BY 4.0), [C4KC-KiTS](https://doi.org/10.7937/TCIA.2019.IX49E8NX) (CC BY 3.0), [CHAOS](https://doi.org/10.5281/zenodo.3431873) (CC BY-NC-SA 4.0), [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.14710732) (CC BY-NC-SA 2.0).
+
+#### Acceptance of v2.0
+
+The orientation audit passed on 2026-12-26 on a public CT (liver, Dice 0.94) and a public MR (prostate, Dice 0.90), with the final axis order. PET was not tested. The records are `models/validation/nninteractive_v2_prompted.json` and `models/orientation-validation/nninteractive_v2_prompted.json`. A server offers the task only when both records are in its own model folder.
+
+### Other prompted models
+
+We compared every pin with the publisher's pages on 2026-12-26.
+
+| Model | Result |
+| --- | --- |
+| MedSAM, MedSAM2, Medical-SAM2, SAM-Med2D, SAM-Med3D, SegVol, SAT3D, PAM, MedLSAM, NV-Segment-CTMR, NV-Reason-CT | The pin is the newest version. |
+| NV-Segment-CT (VISTA3D) | The weights are the newest. Later program commits do not change inference. |
+| UniverSeg | One later commit changes only the README. |
+| BiomedParse v2 | The weights are unchanged. A later commit removes a dependency and adds training code. The weights need an account, so we did not test it. |
+| VoxTell | v1.1 is the newest model. Program release 0.1.2 repairs a leak of graphics memory after errors and needs less main memory. The pin moved to it (commit `ebeec23a5d10d003b39dac64548e5f7b824a9588`). On 2026-12-26 the old and the new program gave the same contours for five prompts of the embedding bank on two CT and one MR series (Dice between them at least 0.9994). Other free text was not repeated. |
+
 ## NVIDIA NV-Segment automatic tasks (2026-10-15)
 
 Four automatic tasks are integrated behind separate installation, acceptance and orientation gates. Acceptance and orientation markers are kept in the model bundle, not in this repository. The existing `vista3d_prompted_ct` source, runner and acceptance remain unchanged.
@@ -642,7 +706,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   3-D mask and a one-ROI RTSTRUCT referencing 18 source images; strict
   orientation validation passed. The runner records and applies a one-line
   MONAI 1.6 tensor compatibility repair without modifying upstream source.
-- VoxTell source commit `8ef0332aec5d5dff925d6f6370386c00334b57ab`
+- VoxTell source commit `ebeec23a5d10d003b39dac64548e5f7b824a9588`
+  (release 0.1.2; `8ef0332aec5d5dff925d6f6370386c00334b57ab` until December 2026)
   and Hugging Face revision `0809ac94c5ed594198bf4e85d63245cf222464d7`
   are installed on NFS with the official v1.1 checkpoint, its 14,194-label
   embedding bank, and the Qwen3-Embedding-4B fallback for unseen free text.
@@ -817,6 +882,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `myeloma_spine_verse20_mm_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `myeloma_spine_verse20_stable_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `nninteractive_v1_prompted` | `run_nninteractive.py`, `input.nii.gz` | Mean and standard deviation within a nonzero-projection bounding box. |
+| `nninteractive_v2_prompted` | `run_nninteractive.py`, `input.nii.gz` | Mean and standard deviation within a nonzero-projection bounding box. |
 | `sam_med2d_prompted` | `run_sam_med2d.py`, `input.nii.gz` | Prompted-slice finite-pixel percentiles. |
 | `segvol_prompted_ct` | `run_segvol.py`, `input.nii.gz` | Whole-image mean used to select foreground before selected-voxel statistics. |
 | `siam_v3_head_mr_ct` | `SIAMpred.entry_point`, `case.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |

@@ -2,7 +2,7 @@
   "family": "VoxTell",
   "task": "voxtell_v1_1_text_prompted",
   "source": "https://github.com/MIC-DKFZ/VoxTell",
-  "source_commit": "8ef0332aec5d5dff925d6f6370386c00334b57ab",
+  "source_commit": "ebeec23a5d10d003b39dac64548e5f7b824a9588",
   "checkpoint_source": "https://huggingface.co/mrokuss/VoxTell",
   "checkpoint_revision": "0809ac94c5ed594198bf4e85d63245cf222464d7",
   "checkpoint": "voxtell_v1.1/fold_0/checkpoint_final.pth",
@@ -18,5 +18,5 @@
   "status": "validated",
   "validation": "validation/voxtell_v1_1_text_prompted.json",
   "orientation_validation": "orientation-validation/voxtell_v1_1_text_prompted.json",
-  "verified_at": "2026-08-13"
+  "verified_at": "2026-12-26"
 }
