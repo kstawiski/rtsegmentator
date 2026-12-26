@@ -55,6 +55,68 @@ Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. 
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
+## Brain models brought in line with their publishers (2026-12-26)
+
+An audit compared the brain runners with the code of each publisher. The faults below are in every release from 1.0.0 to 1.2.0. "Old" is the runner before the repair, "new" the runner after it. Every run went through `run_task.py`, from DICOM to an RTSTRUCT that the converter checked against the source series. All images are public.
+
+### MARS brainstem (`mars_brainstem_t1_mr`)
+
+- The [publisher's pipeline](https://github.com/miac-research/MARS-brainstem/blob/ef51c7b4cc655dde5b75fb82fed2634c0608708e/nnunet/pipeline_nnunet.py) turns every image to RAS or LAS storage first. nnU-Net v1 does not do this itself. The runner gave the model the array of the series, so sagittal and coronal series arrived with exchanged axes.
+- The runner now turns the image to RAS (`input_axcodes` in `catalog/nnunet-v1.json`) and puts the labels back on the voxels of the series.
+- Test: 6 heads of the [SynthStrip dataset v1.5](https://surfer.nmr.mgh.harvard.edu/docs/synthstrip/) (3 FSM, 3 IXI; CC BY 4.0, the IXI part CC BY-SA 4.0), one of each group also as axial, coronal and sagittal series. The reference is the FreeSurfer brainstem label of the dataset, an automatic contour. It is compared with the three structures together.
+- Dice in the four sagittal series, old / new: 0.80 / 0.85, 0.80 / 0.83, 0.69 / 0.85 and 0.48 / 0.84. In the last two series the old runner found no medulla oblongata at all. Mean of all 10 series: 0.78 / 0.84.
+- With the new runner the axial, coronal and sagittal series of one head give the same three structures (Dice 1.00). With the old runner the mesencephalon of the sagittal series agreed with the other two only to 0.35 to 0.51.
+- Axial series were not affected. In the four coronal series the old result was already close to the new one (0.84 to 0.86 against 0.83 to 0.85).
+
+### RANO 2.0 assist on one T1 after contrast (`rano2_assist_t1c_mr`)
+
+- The model was trained on heads in atlas space, and its program neither resamples nor turns the image by itself. The publisher's instructions say that the option `reg` must be on for an image that is not registered. The runner switched it off (`--no-reg`), so the network received the image with the voxel size and axis order of the series.
+- The runner now switches it on (`--reg`). The program registers the brain to the SRI24 atlas of the model folder with ANTs and brings the labels back to the series itself.
+- Main test: 8 patients of [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) (CC BY 4.0), the first by number with a T1 after contrast and a [segmentation corrected by a radiologist](https://zenodo.org/records/8345959) (CC BY 4.0). These series are axial with voxels of about 1 mm. The model may have seen some of these patients in training. The registration makes little difference here. Mean Dice old / new: enhancing tumour 0.883 / 0.871, oedema 0.763 / 0.757, tumour core 0.930 / 0.924.
+- Three of these heads (numbers 00019, 00032 and 00048) were also turned into an axial series with 5 mm slices and into a sagittal series. **On 5 mm slices the old contours were wrong.** In head 00032 most of the tumour was labelled as a resection cavity. Mean Dice old / new:
+
+| Series | Enhancing tumour | Oedema | Tumour core |
+| --- | --- | --- | --- |
+| Axial, 5 mm slices | 0.51 / 0.83 (lowest 0.16 / 0.74) | 0.31 / 0.80 (0.13 / 0.72) | 0.51 / 0.88 (0.12 / 0.76) |
+| Sagittal, 1 mm | 0.88 / 0.90 (0.83 / 0.87) | 0.86 / 0.88 (0.82 / 0.86) | 0.91 / 0.93 (0.85 / 0.89) |
+
+- Four series of [ReMIND](https://www.cancerimagingarchive.net/collection/remind/) (CC BY 4.0) with other geometry served as a check by eye, because their reference contours mean something else. In a sagittal series with voxels of 0.5 x 0.5 x 0.7 mm the old runner outlined 19 mL of a large resection cavity and the new one 34 mL, which fills the cavity.
+
+### SynthSeg 1.0 on CT (`synthseg_v1_brain`): no longer offered
+
+- For CT the [publisher asks for the flag `--ct`](https://github.com/BBillot/SynthSeg/blob/master/README.md), which clips the image to 0 to 80 HU. The runner did not set it, so air and bone took up the whole intensity range of the network input. We tested a runner that sets the flag.
+- Test: CT and T1 MRI of the same head for 6 patients of [SynthRAD2023](https://zenodo.org/records/7260705) (CC BY-NC 4.0), the first two of each centre. The reference is the SynthSeg result on the MRI, so the numbers show agreement between CT and MRI and not accuracy.
+- The old runner produced almost nothing usable on CT. In five patients it returned 1 to 4 of 31 structures. The mean Dice of all structures above 1 mL was 0.00 in these five and 0.49 in the sixth.
+- With the flag the means are 0.80, 0.83, 0.77 and 0.67 in four patients and 0.35 and 0.32 in the two patients of centre B. The mean of the six rose from 0.08 to 0.62. No structure lay on the wrong side.
+- **Also with the flag, SynthSeg missed large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The portal therefore offers the task for MRI only since 1.3.0. **Do not use contours that an earlier version made with it on CT.**
+- The result on MRI does not change.
+
+### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
+
+- By default [FastSurfer](https://github.com/Deep-MI/FastSurfer) first makes the image isotropic at its smallest voxel size, and at 1 mm if that size is above 0.95 mm. The runner switched this off (`--vox_size any`), so the network received thick slices as they were. The runner now uses the default (`--vox_size min`) and puts the labels back on the voxels of the series.
+- Test: 3 heads of the SynthStrip dataset (FSM, 1 mm voxels), as stored and as axial series with 3 mm and 5 mm slices. The reference is the FreeSurfer segmentation of the dataset, an automatic contour, with the parts of the cortex joined.
+
+| Series | Structures found, old / new | Mean Dice, old / new |
+| --- | --- | --- |
+| 1 mm isotropic | 95 / 95 | 0.85 / 0.85, every voxel the same |
+| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.82 |
+| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.79 |
+
+- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
+- The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
+
+### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
+
+- By default the [publisher](https://github.com/CAAI/HD-CTBET) averages five models with mirroring (`-mode accurate -tta 1`). RTsegmentator uses one model without mirroring (`-mode fast -tta 0`), which the publisher offers for computers without a graphics card.
+- Test: the CTs of the same 6 patients of SynthRAD2023. The reference is HD-BET on the T1 MRI of the same head. The mean Dice was 0.974 both ways, and the volume changed by at most 6 mL. A run took 2 to 4.5 minutes instead of about 1 minute, and the download would grow from 361 MB to 1.8 GB.
+- The runner therefore stays as it is.
+
+### MATTO enhancing tumour (`matto_gbm_enhancing_t1ce_mr`): registration measured and not added
+
+- The [publisher's program](https://github.com/MATTO-GBM-TRANSCAN/Segmentation/tree/faace05ef907d83b70d298d12a679b989cb2f5a0) registers the image to the BraTS atlas (rigid, ANTs), extracts the brain there, takes the 0.1 and 99.9 percentiles of the whole atlas image and brings the labels back. RTsegmentator extracts the brain in the series itself and takes the percentiles inside the brain. nnU-Net v2 then resamples to 1 mm by itself.
+- Both ways were compared on the same UPENN-GBM series as above. Dice of the enhancing tumour, RTsegmentator / publisher's way: 0.878 / 0.881 in the 8 main series, 0.901 / 0.905 on 5 mm slices and 0.905 / 0.894 in sagittal series. The largest loss in one series was 0.008.
+- The runner therefore stays as it is.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
@@ -281,7 +343,60 @@ Known limitations:
 
 TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an ROI subset; `RTSEG_NV_REASON_CT_COVERAGE_MODE=full` restores full resolution. On three test series (chest, abdomen, pelvis), fast and full coverage gave identical region decisions and per-organ statuses; fast took 140–270 s and full 223–378 s on the H100. Report availability uses `validation/nv_reason_ct_report.json`, independently of segmentation orientation markers. Radiologist review is required; technical acceptance and local drafting do not establish clinical or manuscript readiness.
 
-## Spinal Cord Toolbox 7.3 (2026-08-13)
+## Spinal Cord Toolbox 7.4 (2026-12-26)
+
+- The runner and the download catalog use SCT 7.4 of 5 December 2026, in `runtime-homes/sct/sct_7.4`. SCT 7.3
+  can stay installed beside it.
+- Four tasks have a new model. `sct_spinalcord` uses version 4.0 of the contrast-agnostic model.
+  `sct_lesion_ms` uses release r20260703. `sct_sc_canal_t2` uses the SCT task `canal`, release r20260406, which
+  accepts all MRI contrasts. `sct_spine` uses the models r20260730 of TotalSpineSeg 20261119, with the same labels.
+  `sct_spinalcord` and `sct_lesion_ms` also need the detector `sc-crop` r20261113, which crops the image to the
+  spinal cord.
+- The other tasks keep their models. You can copy these model folders from
+  `runtime-homes/sct/sct_7.3/data/deepseg_models` instead of downloading them again.
+- SCT 7.4 installs `ultralytics` for the detector, which has the licence AGPL-3.0.
+- `sct_lesion_ms_mp2rage` stays blocked. SCT asks for an image that is cropped around the spinal cord (30 mm in the
+  axial plane, 5 mm along the slices). SCT 7.4 crops the image itself only for `spinalcord` and `lesion_ms`, and
+  RTsegmentator does not make this crop either.
+- The acceptance results of 2026-08-13 below are from SCT 7.3. An installation needs a new acceptance test with 7.4.
+
+### Comparison of SCT 7.3 and 7.4 (2026-12-26)
+
+Both versions ran through `run_task.py` on a data centre GPU with 47 GB. The images come from the public
+[SCT test data](https://github.com/spinalcordtoolbox/sct_testing_data) (MIT licence) and
+[SCT course data](https://github.com/spinalcordtoolbox/sct_tutorial_data) (public, without a stated licence). Nine
+prostate MR images without a spinal cord were added: PCAMPMRI-00001 from TCIA (CC BY 4.0) and eight cases of
+[MSD Task05_Prostate](http://medicaldecathlon.com/) (CC BY-SA 4.0). These are few images. They show that the
+models work and where the versions differ, not how accurate they are.
+
+| Task | Images | Result with 7.4 against 7.3 |
+| --- | ---: | --- |
+| `sct_spinalcord` | 11 | Dice between the versions 0.88 to 0.98. Against the four reference masks of the example data 7.4 was better each time: 0.987, 0.962, 0.950 and 0.924 (7.3: 0.980, 0.951, 0.946 and 0.865) |
+| `sct_sc_canal_t2` | 5 | T2: Dice 0.97 to 0.98. T1: 26.7 mL instead of 11.4 mL, because 7.3 drew only the spinal cord. T2*: 14.5 instead of 17.3 mL |
+| `sct_lesion_ms` | 4 | One image with MS: the same lesions, 0.73 instead of 0.60 mL (Dice 0.85). Two images without lesions: empty in both. One image with an artificial lesion: 6 voxels in 7.3, empty in 7.4 |
+| `sct_spine` | 3 | Two neck images: the same 20 and 22 structures. One lumbar image: **7.3 named every vertebra two levels too low** |
+| `sct_rootlets` | 2 | Identical, with the same level names |
+| `sct_graymatter` | 2 | Dice at least 0.9997 |
+| `sct_lesion_sci_t2`, `sct_lesion_ms_axial_t2` | 2 each | Dice at least 0.9998. In the image without a lesion both versions drew only the spinal cord |
+| `sct_sc_lumbar_t2`, `sct_sc_epi` | 1 each | Identical |
+| `sct_gm_sc_7t_t2star`, `sct_gm_wm_exvivo_t2` | 1 each | Identical. There is no public 7 T or ex vivo example, so these were 3 T images of living persons |
+
+- **Vertebral levels.** The publisher marks the disc T9/T10 in the lumbar example. SCT 7.4 named this disc correctly,
+  SCT 7.3 named it T11/T12. The image shows neither C2 nor the sacrum. Check the level names of `sct_spine` in such
+  images with both versions.
+- **Rootlets.** In a complete neck image the levels C2 to T1 matched the vertebrae. In a small image of 55 mm both
+  versions named the rootlets one level higher than the publisher's manual mask. Check the level names in small images.
+- **Images without a spinal cord.** In seven of the nine prostate images `sct_spinalcord` stopped with "No spinal cord
+  detected" in SCT 7.4, which the portal reports as an empty result. In the other two it drew a false spinal cord (0.22 and
+  0.02 mL). SCT 7.3 did this in one of the nine (0.04 mL). `sct_sc_canal_t2` drew a false canal in PCAMPMRI-00001 with
+  both versions (7.4: 1.17 mL, 7.3: 0.43 mL).
+- **EPI.** The outline of `sct_sc_epi` covered only a part of the spinal cord with both versions. The input was the mean
+  of a series without motion correction.
+- **Graphics memory.** `sct_spinalcord` needed up to 8.6 GiB with 7.4 (7.3: 3.3 GiB) and `sct_sc_canal_t2` up to 6.7 GiB
+  (7.3: 2.6 GiB). `sct_gm_wm_exvivo_t2` needed more than 16 GiB for slices of 320 x 320 pixels with both versions, and
+  we stopped it. The result in the table is from a small image.
+
+### Acceptance with SCT 7.3 (2026-08-13)
 
 - The official SCT 7.3 runtime and all 15 requested catalog-task checkpoint sets are installed.
 - Fourteen single-series tasks are represented in `catalog/sct.json`. The T1+T2
@@ -308,6 +423,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
   This is a research model, not a clinically approved contouring system.
 - The catalog now uses the source of release 2.0.1 (2026-12-26). The programs that
   the portal runs and both model archives are the same as in release 2.0.0.
+- `gouhfi_v2_brain_mr` ran with this source on 2026-12-26 on a T1 MRI of the head
+  (UPENN-GBM-00001, The Cancer Imaging Archive, CC BY 4.0): all 35 structures on 135
+  images, in the right place, left and right correct. `gouhfi_v2_dkt_mr` was not repeated.
 
 ## SIAM v3 (2026-08-13)
 
@@ -321,6 +439,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 - SIAM accepts MRI contrasts and CT, but the acceptance fixture was T1 MRI.
   Its anomaly output is retained as `Anomaly_Candidate`; it is not presented as
   a definitive tumour, lesion diagnosis, GTV or CTV.
+- Repeated on 2026-12-26 with nnU-Net 2.8.1 on a T1 MRI of the head (UPENN-GBM-00001,
+  The Cancer Imaging Archive, CC BY 4.0): all 17 structures in the right place, Dice at
+  least 0.999 against nnU-Net 2.8.0.
 - SIAM v0.4 (2026-12-15) is another product with 11 models, about 370 labels and
   20.4 GB of weights. The publisher states no licence for these weights, so the
   portal keeps the v0.3 model.
@@ -505,7 +626,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   explicitly CPU-isolated with eight threads. Provenance is in
   `models/manifests/synthseg.json`.
 - The MARS brainstem five-fold nnU-Net release is installed and enabled for
-  whole-brain T1 MRI. Its three label identities—mesencephalon, pons and
+  whole-brain T1 MRI without contrast agent. Its three label identities—mesencephalon, pons and
   medulla oblongata—were verified from the upstream volume-extraction script,
   and all three were nonempty in a strictly valid RTSTRUCT. The companion
   MARS-WMH five-fold archive and source are also installed, but remain disabled
@@ -552,10 +673,16 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   old structures. On 2026-12-26 the nine other groups were compared on a public CT
   (CMB-CRC MSB-03725, The Cancer Imaging Archive, CC BY 4.0). They keep their sides,
   with a mean Dice from 0.90 to 0.97 between the versions.
+- Virtual GPUs do not support the expandable memory segments that nnU-Net 2.9.0 turns
+  on. `run_moose.py` turns them off unless `PYTORCH_CUDA_ALLOC_CONF` or
+  `PYTORCH_ALLOC_CONF` is set. With this setting all ten groups and `dentalsegmentator`
+  ran to the end on a virtual data centre GPU with 47 GB on 2026-12-26. Each of the ten
+  groups used at most 3.3 GiB of its memory.
 - `lion_fdg_pet_lesions` ran on 2026-12-26 on an FDG PET of a patient with lung cancer
   (ACRIN-NSCLC-FDG-PET-131, The Cancer Imaging Archive, CC BY 3.0). It marked one
   region of 174 mL with high uptake in the right lung. The RTSTRUCT references 21
-  source images and passed strict validation.
+  source images and passed strict validation. nnU-Net 2.8.1 and 2.8.0 gave the same
+  result (Dice 1.0).
 - The BAMF LiTS and Cervix-Cancer-CBCT-Segmentator nnU-Net v2 archives were
   downloaded from Zenodo, verified against both published MD5 values and local
   SHA-256 hashes, and run as full five-fold ensembles. BAMF produced seven
@@ -588,6 +715,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   (upper skull, mandible, upper/lower teeth and mandibular canal) were nonempty
   on the head CT fixture. Its 2,930,026-byte RTSTRUCT references 126 source
   images and passed strict validation.
+  On 2026-12-26 moosez 4.0.1 was tested on a head and neck CT (TCGA-THCA, The Cancer
+  Imaging Archive, CC BY 3.0). On an image cropped to the jaws all five structures were
+  in the right place, with a mean Dice of 0.93 against moosez 3.2.2. **Do not use the task
+  on a CT that shows the shoulders.** On the full image of 500 mm, 83 of 258 mL
+  of the upper skull were shoulder bones and couch, and parts of the clavicle were
+  named teeth and mandible. The full image took 20 minutes on a shared data centre
+  GPU, the cropped one 83 seconds.
 - The legacy nnU-Net v1 `Task004_Hippocampus` five-fold 3D-full-resolution
   ensemble is installed from the checksum-verified public model-zoo archive.
   It was tested on an official Medical Segmentation Decathlon T1 MRI converted
@@ -1050,7 +1184,6 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `sam_med2d_prompted` | `run_sam_med2d.py`, `input.nii.gz` | Prompted-slice finite-pixel percentiles. |
 | `segvol_prompted_ct` | `run_segvol.py`, `input.nii.gz` | Whole-image mean used to select foreground before selected-voxel statistics. |
 | `siam_v3_head_mr_ct` | `SIAMpred.entry_point`, `case.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
-| `synthseg_v1_brain` | `SynthSeg_predict.py`, `input.nii.gz` | Whole-image percentiles; the runner does not use the upstream CT clip. |
 | `teeth` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation of a box 10 mm around the predicted teeth. In a small field of view the box can reach the fill. |
 | `thigh_shoulder_muscles` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop; one model serves CT and MR. |
 | `totalspineseg` | `totalspineseg`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop, in both steps. |

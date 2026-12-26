@@ -5,7 +5,7 @@ import sys
 
 import pydicom
 import SimpleITK as sitk
-from dicom_series import ordered_dicom_files, series_reader
+from dicom_series import ordered_dicom_files, read_series
 from orientation_contract import normalize_file
 from rtstruct_geometry import single_plane_step
 
@@ -13,7 +13,7 @@ if sys.platform == 'win32':  # Otherwise the NIfTI writer cannot open a path wit
     locale.setlocale(locale.LC_CTYPE, '.UTF8')
 source, output = Path(sys.argv[1]), Path(sys.argv[2])
 files = ordered_dicom_files(source)
-image = series_reader(files).Execute()
+image = read_series(files)
 if len(files) == 1:  # ITK gives a single image a thickness of 1 mm unless it has SpacingBetweenSlices.
     step = single_plane_step(pydicom.dcmread(files[0], stop_before_pixels=True))
     image.SetSpacing((*image.GetSpacing()[:2], step))

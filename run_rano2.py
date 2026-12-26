@@ -44,7 +44,9 @@ def main() -> None:
         "--args_file", "config/infer_args.json",
         "--inference_files_path", str(datalist),
         "--out_dir", str(results),
-        "--no-reg", "--no-bet", "--input_is_bet",
+        # The model was trained in atlas space and the program does not resample by itself. It registers the
+        # image to the brain-extracted atlas of the model folder and brings the labels back to the image.
+        "--reg", "--no-bet", "--input_is_bet",
     ], check=True, env=env)
     prediction = results / "unmerged_model/fold0/case.nii.gz"
     if not prediction.is_file():

@@ -28,7 +28,6 @@ CT_PADDING_TASKS = frozenset({
     "sam_med2d_prompted",
     "segvol_prompted_ct",
     "siam_v3_head_mr_ct",
-    "synthseg_v1_brain",
     "teeth",
     "thigh_shoulder_muscles",
     "totalspineseg",

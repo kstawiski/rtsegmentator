@@ -114,11 +114,11 @@ def test_coordinate_models_reject_text_only(portal, monkeypatch, synthetic_ct, m
 
 @pytest.mark.parametrize('route', ['/api/v1/jobs', 'session', 'assessed'])
 def test_all_routes_honor_multiple_supported_modalities(portal, monkeypatch, synthetic_ct, route):
-    expose(portal, monkeypatch, ['synthseg_v1_brain'])
+    expose(portal, monkeypatch, ['siam_v3_head_mr_ct'])
     # Run session staging synchronously; no inference or writer threads escape the test.
     monkeypatch.setattr(portal, 'threading', SimpleNamespace(Thread=lambda target, args, **kwargs:
                         SimpleNamespace(start=lambda: target(*args))))
-    response = submit(TestClient(portal.app), route, next(synthetic_ct.iterdir()), 'synthseg_v1_brain')
+    response = submit(TestClient(portal.app), route, next(synthetic_ct.iterdir()), 'siam_v3_head_mr_ct')
     assert response.status_code in {200, 202}, response.text
     assert portal.metadata(portal.BASE / response.json()['id'])['status'] == 'queued'
 

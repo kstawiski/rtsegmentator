@@ -209,7 +209,7 @@ EXTERNAL_TASKS = {
     },
     "rano2_assist_t1c_mr": {
         "modality": "MR",
-        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with automatic HD-BET preprocessing",
+        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with HD-BET and registration to the SRI24 atlas",
         "structures": "Non-enhancing tumor core, peritumoral edema, enhancing tumor core and resection cavity",
         "reference": "https://zenodo.org/records/15411078",
     },
@@ -220,8 +220,8 @@ EXTERNAL_TASKS = {
         "reference": "https://github.com/VemundFredriksen/LungTumorMask",
     },
     "synthseg_v1_brain": {
-        "modality": "MR", "modalities": ["MR", "CT"],
-        "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation (CPU-isolated legacy runtime)",
+        "modality": "MR",
+        "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation on MRI (CPU-isolated legacy runtime)",
         "structures": "Bilateral cortical, white-matter, deep-gray, ventricular, cerebellar, hippocampal, amygdala and brainstem labels",
         "reference": "https://github.com/BBillot/SynthSeg",
     },
@@ -427,6 +427,8 @@ EXTERNAL_TASKS["dentalsegmentator"] = {
     "description": "DentalSegmentator CT/CBCT dental and maxillofacial anatomy model",
     "structures": "Upper skull, mandible, upper teeth, lower teeth and mandibular canal",
     "reference": "https://zenodo.org/records/10829675",
+    "limitations": "Use an image of the head only. On a CT with the shoulders in the image, parts of the "
+                   "shoulder bones and of the couch were marked as upper skull, teeth or mandible.",
 }
 EXTERNAL_TASKS["hd_bet_mr"] = {
     "modality": "MR",
@@ -575,7 +577,7 @@ INFORMATIONAL_MODELS = {
         "reference":"https://github.com/MIC-DKFZ/TractSeg"},
     "sct_tumor_edema_cavity_t1_t2": {"modality":"MR", "enabled":False, "status":"requires_registered_t1_t2_spine_mr",
         "structures":"Spinal cord tumor, edema and cavity",
-        "description":"The official SCT 7.3 source and checkpoint are installed. This task requires separate co-registered T1- and T2-weighted spine-MR volumes in a fixed two-channel contract; the current portal selects one DICOM series.",
+        "description":"The official SCT 7.4 source and checkpoint are installed. This task requires separate co-registered T1- and T2-weighted spine-MR volumes in a fixed two-channel contract; the current portal selects one DICOM series.",
         "reference":"https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html"},
     "matto_gbm_remaining_models": {"modality":"MR", "modalities":["MR","PT"], "enabled":False, "status":"installed_input_contracts_pending",
         "structures":"Edema, MR/PET PTV and rPTV, PET uptake, brain, brainstem, eyes, hippocampi, lenses and retinas",
@@ -1500,7 +1502,8 @@ def colab_capable(task: str) -> bool:
 EMPTY_PREDICTION_MARKERS = ("empty prediction: no RTSTRUCT created",
                             "all supplied masks are empty: no RTSTRUCT created",
                             "no contourable structures: no RTSTRUCT created",
-                            "object not detected: no RTSTRUCT created")
+                            "object not detected: no RTSTRUCT created",
+                            "No spinal cord detected: the image could not be cropped")  # Spinal Cord Toolbox 7.4
 
 def is_empty_prediction(exc: Exception) -> bool:
     """Recognize completed empty predictions or explicitly reported un-contourable ROIs."""

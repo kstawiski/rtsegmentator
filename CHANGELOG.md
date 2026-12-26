@@ -32,6 +32,24 @@ or clinically correct.
   (Dice) of the central gland rose from 0.78 to 0.81. In one image it rose from 0.01 to 0.74.
   The peripheral zone stayed at 0.67.
 
+### Repeat earlier contours of four brain models
+
+We compared how the portal prepares the images for each model with the program of its authors. Four
+brain models could give seriously wrong contours in versions 1.0.0 to 1.2.0:
+
+- **FastSurfer (`fastsurfervinn_t1_mr`) on thick slices.** Most structures were missing or wrong in
+  our tests with slices of 3 and 5 mm. All are now drawn, but coarsely. The mean overlap (Dice)
+  with reference contours rose from 0.13 to 0.82 for slices of 3 mm.
+- **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices.** With slices of 5 mm, most of a tumour
+  could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
+  authors require. The mean overlap of the enhancing tumour rose from 0.51 to 0.83.
+- **MARS brainstem (`mars_brainstem_t1_mr`) on sagittal T1 images.** The medulla oblongata could be
+  missing. Sagittal images now give the same contours as axial images.
+- **SynthSeg (`synthseg_v1_brain`) on CT.** Almost all structures were missing. With a repair, large
+  parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
+
+Do not use such contours. Run the first three models again with this version.
+
 ### New checks of the results
 
 - The portal compares the position of structures that have a left and a right partner. If a
@@ -45,6 +63,14 @@ or clinically correct.
 - The error of a failed job starts with the reason. Before, it could show only progress bars.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
+
+### CT with a negative slice spacing
+
+- Some CT, for example from Philips scanners, store the distance between slices as a negative
+  number (tag 0018,0088). Earlier versions turned such an image upside down. Contouring jobs then
+  stopped with an error at the end, so no wrong contours were saved. These images now work.
+- The draft CT report did not have this check. If you made a report draft from such a CT with an
+  earlier version, do not use it.
 
 ### Uploads and downloads
 
@@ -77,6 +103,17 @@ or clinically correct.
 - The other MONAI models use the newest versions of their files. The weights are the same, and
   our tests gave the same contours.
 - VoxTell uses version 0.1.2 of its program. The weights are the same.
+- Other model programs are at their newest versions: nnU-Net 2.8.1, lungmask 0.2.22,
+  TotalSpineSeg 20261119, TPTBox 1.1.1 and GOUHFI 2.0.1. On public images, the models that we
+  compared gave almost the same contours as before.
+- The Spinal Cord Toolbox models use version 7.4. The spinal canal is now drawn completely on T1
+  images. In one lumbar test image, version 7.3 named the vertebrae two levels too low, so check
+  the level names in contours that you made with `sct_spine` before.
+- The spinal cord and canal models can draw a small false contour on an image without a spinal
+  cord, such as a prostate MRI. This was so with the earlier version too.
+- The MOOSE tasks and DentalSegmentator now also run on virtual GPUs.
+- Use DentalSegmentator only on images of the head. On a CT with the shoulders, it marked
+  shoulder bones and the couch as skull, and parts of the clavicle as teeth. The portal now says so.
 - The Raidionics models run with raidionicsseg 1.5.2.
 - Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
   better in large organs, but worse in lesions and lymph nodes.

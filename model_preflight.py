@@ -282,7 +282,7 @@ REQUIREMENTS = {
                            "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],
     "dotatate_pet_lesions": ["@run_dotatate_onnx.py", "envs/dotatate/bin/python", "sources/dotatate-nnunet/infer_on_onnx_models/main.py", "sources/dotatate-nnunet/infer_on_onnx_models/segment_utils.py", "weights/dotatate-onnx/onnx_pretrained_models/Task521_PET_5foldEnsemble_nnunet.onnx", "validation/dotatate_pet_lesions.json"],
-    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES, "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", *[f"weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/{name}" for name in ("config/infer_args.json", "models/unmerged_model/fold0/checkpoint_epoch=1000.pt")], "validation/rano2_assist_t1c_mr.json"],
+    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES, "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", *[f"weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/{name}" for name in ("config/infer_args.json", "input/template/SRI24_T1_brain_cropped.nii.gz", "models/unmerged_model/fold0/checkpoint_epoch=1000.pt")], "validation/rano2_assist_t1c_mr.json"],
     "synthseg_v1_brain": ["@labels/synthseg-v1.json", "@resample_label_to_reference.py", "envs/synthseg/bin/python",
                            "sources/SynthSeg/scripts/commands/SynthSeg_predict.py",
                            "sources/SynthSeg/models/synthseg_1.0.h5",
@@ -375,6 +375,8 @@ NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text())
 for task, details in NNUNET_V1_TASKS.items():
     model = f"weights/nnunet-v1/model-zoo/{details['configuration']}/{details['task']}/{details['trainer']}__{details['plans']}"
     REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", *nnunet_v1(model, *details.get("folds", [])), f"validation/{task}.json"]
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
 
 MULTITALENT_V1_TASKS = json.loads((APP_ROOT / "catalog/multitalent-v1.json").read_text())
 for task, details in MULTITALENT_V1_TASKS.items():
@@ -457,13 +459,13 @@ SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
 DOWNLOADS = json.loads((APP_ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
 for task, details in SCT_TASKS.items():
     REQUIREMENTS[task] = ["@combine_sct_outputs.py", "@convert_masks_validate_rtstruct.py",
-                          "runtime-homes/sct/sct_7.3/bin/sct_deepseg",
-                          "runtime-homes/sct/sct_7.3/python/envs/venv_sct/bin/python3.10",
+                          "runtime-homes/sct/sct_7.4/bin/sct_deepseg",
+                          "runtime-homes/sct/sct_7.4/python/envs/venv_sct/bin/python3.11",
                           f"validation/{task}.json"]
     # SCT downloads a model without its source.json again, during the job. It installs the spine model itself.
     models = [target for name in DOWNLOADS["models"][task]["files"] for target in DOWNLOADS["files"][name]["targets"]]
     REQUIREMENTS[task] += [f"{model}/source.json" for model in models or [
-        "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spine_contrast_agnostic"]]
+        "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_spine_contrast_agnostic"]]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
 

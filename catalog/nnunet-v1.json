@@ -161,10 +161,11 @@
   },
   "mars_brainstem_t1_mr": {
     "modality": "MR",
-    "description": "MARS nnU-Net five-fold brainstem-subregion model for whole-brain T1-weighted MRI",
+    "description": "MARS nnU-Net five-fold brainstem-subregion model for 3D T1-weighted brain MRI without contrast agent",
     "structures": "Mesencephalon, pons and medulla oblongata",
     "reference": "https://github.com/miac-research/dl-brainstem",
     "task": "Task600_Brainstem",
+    "input_axcodes": "RAS",
     "configuration": "3d_fullres",
     "trainer": "nnUNetTrainerV2",
     "plans": "nnUNetPlansv2.1_24GB",
