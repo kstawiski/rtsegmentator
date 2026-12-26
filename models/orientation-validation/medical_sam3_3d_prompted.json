@@ -1,7 +1,8 @@
 {
   "task": "medical_sam3_3d_prompted",
   "result": "passed",
-  "checkpoint": "checkpoint_3D.pt (checkpoint 5). This record does not cover checkpoint 8, which the task uses now",
+  "checkpoint": "checkpoint_3D.pt",
+  "checkpoint_sha256": "6e40bbaa739ac44e3e47dc6355ef6dedc560a30411377ad891f8af9e6df0dbd6",
   "orientation_fix": "direct_column_row_slice_mapping",
   "structure_set_label": "medical_sam3_3d_",
   "structure_set_name": "RTSEG: medical_sam3_3d_prompted",

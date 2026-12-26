@@ -109,7 +109,7 @@ In scan 1 the first click lay beside a hepatic vein, and both versions drew only
 - The publisher trained checkpoint 8 at an image size of 504, so the runner sets this size. Checkpoint 5 used 1008.
 - `checkpoint_2D_ConMoAE_B5.pt` (December 2026) works on single slices and takes text only. It does not replace the 3D model.
 
-**The test is open.** We verified the checksum of the file but have not run the model. The records in `models/validation` belong to checkpoint 5. The task needs a new acceptance before use.
+**The test is open.** We verified the checksum of the file but have not run the model. The records in `models/validation` belong to checkpoint 5. The preflight check accepts only records with the SHA-256 of checkpoint 8 (`checkpoint_sha256`), so an older record does not make the task available.
 
 ### Other prompted models
 
