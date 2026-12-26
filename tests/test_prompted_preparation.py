@@ -219,11 +219,18 @@ class Model:
     def eval(self): return self
     def state_dict(self): return {}
     def image_encoder(self, image): np.save(os.environ["SEEN"], image); return image
-    def mask_decoder(self, **_): return torch.tensor(np.ones((1, 1, 1024, 1024))), None
+    def mask_decoder(self, **_): return torch.tensor(np.full((1, 1, 256, 256), 5.0)), None
 class Boxes:
     def __call__(self, points, boxes, masks): return None, None
     def get_dense_pe(self): return None
 sam_model_registry = {"vit_b": Model}
+"""
+# The publisher enlarges the probabilities, not the logits.
+PROBABILITIES = """
+import numpy as np
+def interpolate(values, size, **_):
+    assert 0 <= values.min() and values.max() <= 1
+    return np.full((1, 1, *size), values.mean()).view(type(values))
 """
 # Overshoots at edges, as the cubic interpolation does.
 SKIMAGE = """
@@ -245,7 +252,7 @@ def test_medsam_gets_the_publishers_range(tmp_path, modality, values, expected):
     image[30, 30, 1] = values[4]
     seen, mask = run(tmp_path, "run_medsam.py", image, {"box": [[2, 3, 1], [30, 30, 1]]}, {
         "torch/__init__.py": TORCH + "def sigmoid(values): return 1 / (1 + np.exp(-values))\n", "torch/nn/__init__.py": "",
-        "torch/nn/functional.py": "import torch, numpy as np\ndef interpolate(values, size, **_): return torch.tensor(np.ones((1, 1, *size)))\n",
+        "torch/nn/functional.py": PROBABILITIES,
         "skimage/__init__.py": "", "skimage/transform.py": SKIMAGE, "segment_anything/build_sam.py": MEDSAM},
         "--modality", modality, "--source", str(tmp_path / "site"), "--checkpoint", "unused")
     assert mask[:, :, 1].all() and not mask[:, :, [0, 2]].any()
@@ -260,8 +267,7 @@ class AnatomyDetection:
     def __init__(self, config): pass
     def get_extreme_corner(self, path): return None, {c: [[[1, 0, 0], [1, 40, 40]]] for c in range(1, 23)}, (40, 40, 3)
 """
-MEDLSAM_SAM = MEDSAM.replace("return torch.tensor(np.ones((1, 1, 1024, 1024))), None",
-                             "return torch.tensor(np.ones((1, 1, 256, 256))), None") + """
+MEDLSAM_SAM = MEDSAM + """
 Model.preprocess = lambda self, image: (image - 120) / 57.0  # SAM's own normalization, wrong for this checkpoint
 """
 
@@ -281,7 +287,7 @@ Tensor.clamp = lambda self, min: np.maximum(self, min)
 def sigmoid(values): return 1 / (1 + np.exp(-values))
 from . import nn
 """, "torch/nn/__init__.py": "from . import functional\n",
-        "torch/nn/functional.py": "import numpy as np\ndef interpolate(values, size, **_): return np.ones((1, 1, *size)).view(type(values))\n",
+        "torch/nn/functional.py": PROBABILITIES,
         "skimage/__init__.py": "", "skimage/transform.py": SKIMAGE,
         "MedLAM/__init__.py": "", "MedLAM/detection_functions.py": "", "MedLAM/Anatomy_detection.py": LOCATOR,
         "MedSAM/segment_anything/build_sam.py": MEDLSAM_SAM},
