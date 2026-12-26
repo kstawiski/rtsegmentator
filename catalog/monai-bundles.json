@@ -14,10 +14,9 @@
     "description": "MONAI Model Zoo DiNTS multi-organ abdominal CT bundle",
     "structures": "Artery, portal vein, liver, spleen, stomach, gallbladder and pancreas",
     "reference": "https://huggingface.co/MONAI/multi_organ_segmentation",
-    "bundle": "multi_organ_segmentation",
+    "bundle": "multi_organ_segmentation-0.0.7",
     "postprocess_on_cpu": true,
     "config": "configs/inference.yaml",
-    "trusted_architecture_pickle": true,
     "datalist_records": true,
     "labels": {
       "1": "Artery", "2": "Portal_Vein", "3": "Liver", "4": "Spleen",
@@ -29,10 +28,9 @@
     "description": "MONAI Model Zoo DiNTS pancreas and pancreatic-tumor CT bundle",
     "structures": "Pancreas and pancreatic tumor",
     "reference": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation",
-    "bundle": "pancreas_ct_dints_segmentation",
+    "bundle": "pancreas_ct_dints_segmentation-0.5.4",
     "postprocess_on_cpu": true,
     "config": "configs/inference.yaml",
-    "trusted_architecture_pickle": true,
     "datalist_records": true,
     "labels": {"1": "Pancreas", "2": "Pancreatic_Tumor"}
   },
