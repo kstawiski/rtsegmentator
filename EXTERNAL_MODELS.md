@@ -225,6 +225,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
   This is a research model, not a clinically approved contouring system.
 - The catalog now uses the source of release 2.0.1 (2026-12-26). The programs that
   the portal runs and both model archives are the same as in release 2.0.0.
+- `gouhfi_v2_brain_mr` ran with this source on 2026-12-26 on a T1 MRI of the head
+  (UPENN-GBM-00001, The Cancer Imaging Archive, CC BY 4.0): all 35 structures on 135
+  images, in the right place, left and right correct. `gouhfi_v2_dkt_mr` was not repeated.
 
 ## SIAM v3 (2026-08-13)
 
@@ -480,7 +483,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
 - `lion_fdg_pet_lesions` ran on 2026-12-26 on an FDG PET of a patient with lung cancer
   (ACRIN-NSCLC-FDG-PET-131, The Cancer Imaging Archive, CC BY 3.0). It marked one
   region of 174 mL with high uptake in the right lung. The RTSTRUCT references 21
-  source images and passed strict validation.
+  source images and passed strict validation. nnU-Net 2.8.1 and 2.8.0 gave the same
+  result (Dice 1.0).
 - The BAMF LiTS and Cervix-Cancer-CBCT-Segmentator nnU-Net v2 archives were
   downloaded from Zenodo, verified against both published MD5 values and local
   SHA-256 hashes, and run as full five-fold ensembles. BAMF produced seven
