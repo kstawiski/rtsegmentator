@@ -109,7 +109,7 @@ def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_pat
         cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
         deadline = time.monotonic() + 20
-        while not marker.exists() and proc.poll() is None and time.monotonic() < deadline:
+        while not (marker.exists() and marker.read_text()) and proc.poll() is None and time.monotonic() < deadline:
             time.sleep(.01)
         assert marker.exists(), f'converter exited {proc.poll()} before saved-file validation'
         partial = Path(marker.read_text())

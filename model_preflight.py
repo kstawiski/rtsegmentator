@@ -607,7 +607,7 @@ def absent(root: Path, requirement: str) -> list[str]:
     found = [path for path in sorted(root.glob(head + star + rest)) if not name or path.is_dir()]
     if not found:
         return [requirement]
-    return [f"{path.relative_to(root)}/{name}" for path in found if name and not (path / name).exists()]
+    return [f"{path.relative_to(root).as_posix()}/{name}" for path in found if name and not (path / name).exists()]
 
 
 def audit(tasks=None) -> dict[str, dict]:

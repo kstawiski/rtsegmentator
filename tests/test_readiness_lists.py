@@ -64,7 +64,7 @@ def test_a_model_is_not_ready_without_one_of_its_files(tmp_path, monkeypatch, ta
     for path in files:
         path.unlink()
         report = model_preflight.audit_tasks([task])[task]
-        assert not report["ready"] and str(path.relative_to(tmp_path)) in " ".join(report["missing"])
+        assert not report["ready"] and path.relative_to(tmp_path).as_posix() in " ".join(report["missing"])
         path.touch()
 
 
@@ -101,7 +101,7 @@ def test_the_nnunet_v1_runner_uses_the_folder_on_the_list(tmp_path):
 def test_hd_bet_finds_its_parameters_and_does_not_download_them(tmp_path, task):
     homes = []
     def run(command, env=None):
-        if any(str(part).endswith("/hd-bet") for part in command):
+        if any(Path(part).name == "hd-bet" for part in command):
             homes.append(Path(env["HOME"]))
             put(tmp_path, f"job/external/{task}/brain_bet.nii.gz")
     dispatch(tmp_path, task, f"task == '{task}'", run, INLINE_LABELS={task: {}})
