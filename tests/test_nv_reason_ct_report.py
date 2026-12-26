@@ -380,14 +380,18 @@ def test_ssh_report_crash_retrieves_existing_results(tmp_path, monkeypatch):
     (job / 'job.json').write_text(json.dumps({'id': job.name, 'models': ['total', TASK]}))
     monkeypatch.setattr(mod, 'WORKER_MODE', 'ssh')
     commands = []
-    monkeypatch.setattr(mod.subprocess, 'run', lambda command, **kw: commands.append(command))
+    def command_runs(command, **kw):
+        commands.append(command)
+        if command[0] == 'scp': Path(command[-1], 'total_RTSTRUCT.dcm').write_bytes(b'finished')
+    monkeypatch.setattr(mod.subprocess, 'run', command_runs)
     monkeypatch.setattr(mod, 'transfer_to_worker', lambda *a: None)
     def run(job, remote, task, *args):
         if task == TASK: raise RuntimeError('report crashed')
     monkeypatch.setattr(mod, 'run_worker_task', run)
     mod.process(job)
-    assert mod.metadata(job)['status'] == 'failed'
-    assert mod.metadata(job)['completed_models'] == ['total']
+    data = mod.metadata(job)
+    assert (data['status'], data['error'], data['report_status']) == ('failed', 'report crashed', 'failed')
+    assert data['completed_models'] == ['total'] and data['partial_results']
     retrieval = next(i for i,c in enumerate(commands) if c[0] == 'scp')
     deletion = next(i for i,c in enumerate(commands) if c[0] == 'ssh' and 'rm -rf' in c[-1]
                     and c[-1].endswith('/remote-crash'))

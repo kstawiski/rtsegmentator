@@ -155,7 +155,7 @@ HTTP `409` with a reason in `detail` means that the job cannot be cancelled:
 - it is a prostate SBRT crop, which ends on its own
 - it is running under `WORKER_MODE=colab` or `auto`, where only queued jobs can be cancelled
 
-`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
+`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The same applies to a `failed` job in which other models finished before the error. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
 
 `POST /api/v1/jobs/{id}/retry` queues a failed or cancelled job again with its retained input. Retention and cleanup can remove those inputs. A server runs every model again, except that a job with the CT report model keeps its finished contours. The desktop app keeps every model that finished.
 
@@ -417,7 +417,7 @@ slice count, when present).
 | `task_pid`, `task_pid_started` | Internal local runner/SSH-client process identity for liveness checks; cleared after the attempt. |
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
 | `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
-| `partial_results` | True when a cancelled job has downloadable results. |
+| `partial_results` | True when a cancelled or failed job has downloadable results. |
 | `small_structures` | Object keyed by task that lists written structures under 0.05 mL with `name`, `volume_ml` and `at_scan_end` (on the first or last slice). The viewer route repeats the last two as `small` of the structure. |
 | `exchanged_sides` | Object keyed by task that lists pairs of written structures whose `left` one lies further to the patient's right than its `right` one. The viewer route marks both with `exchanged`. |
 | `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |

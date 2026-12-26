@@ -75,13 +75,14 @@ test('a server page keeps its wording',()=>{
   assert.equal(Compute.placeText({execution_backend:'colab'}),'');
 });
 
-test('a cancelled job can be retried and offers what finished',()=>{
+test('a cancelled or failed job can be retried and offers what finished',()=>{
   const cancelled={status:'cancelled',models:['first','second'],completed_models:['first'],partial_results:true};
   assert(ui.hasResults(cancelled)&&ui.canRetry(cancelled)&&ui.canDeleteJob(cancelled));
-  assert(!ui.hasResults({status:'cancelled'})&&!ui.hasResults({status:'failed',partial_results:true})&&ui.hasResults({status:'complete'}));
+  assert(!ui.hasResults({status:'cancelled'})&&!ui.hasResults({status:'failed'})&&ui.hasResults({status:'failed',partial_results:true})&&ui.hasResults({status:'complete'}));
   assert(ui.canRetry({status:'failed'})&&!ui.canRetry({status:'complete'})&&!ui.canRetry({status:'processing'}));
   assert(ui.cancelling({status:'processing',cancel_requested:5})&&!ui.cancelling({...cancelled,cancel_requested:5})&&!ui.cancelling({status:'queued'}));
   assert.deepEqual(ui.modelChecklist(cancelled).map(row=>row.text),['✓ first · done','second · not finished']);
+  assert.deepEqual(ui.modelChecklist({...cancelled,status:'failed',models:['first','second','third'],current_task:'second'}).map(row=>row.status),['done','failed','not finished']);
   assert.equal(ui.jobCount([cancelled,{status:'processing'}]).text,'2 · 1 active');
 });
 
