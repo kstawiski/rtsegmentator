@@ -8,6 +8,7 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 import pytest
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 AFFINE = np.array([[-0.8, 0, 0, 10], [0, -0.8, 0, 20], [0, 0, 3, -30], [0, 0, 0, 1.0]])  # column, row, slice
@@ -25,7 +26,8 @@ from_numpy = tensor
 def autocast(*_, **__): return contextlib.nullcontext()
 no_grad = inference_mode = contextlib.nullcontext
 """
-# Fills the prompt on its own slice. The coordinates are those of the source image. ELSEWHERE adds a whole wrong slice.
+# Fills the prompt on its own slice, and a mask also on the next slice in the direction of the pass. The coordinates are
+# those of the source image. ELSEWHERE (slice, first column) adds a large second part.
 VIDEO = """
 import os
 import numpy as np
@@ -34,17 +36,23 @@ class Predictor:
     def init_state(self, images, height, width):
         np.save(os.environ["SEEN"], images)
         self.masks = np.full((len(images), 1, 1, height, width), -1.0)
+        self.given = None
     val_init_state = init_state
     def add_new_points_or_box(self, inference_state, frame_idx, obj_id, points=None, labels=None, box=None):
         for x0, y0, x1, y1 in [box] if box is not None else np.concatenate([points, points], 1):
             self.masks[frame_idx, 0, 0, int(y0):int(y1) + 1, int(x0):int(x1) + 1] = 1
+        return frame_idx, [1], torch.tensor(self.masks[frame_idx])
     add_new_points = add_new_points_or_box
+    def add_new_mask(self, inference_state, frame_idx, obj_id, mask): self.given = frame_idx, np.where(mask, 1, -1)
     def add_new_bbox(self, inference_state, frame_idx, obj_id, bbox):
         self.add_new_points_or_box(inference_state, frame_idx, obj_id, box=bbox)
     def propagate_in_video(self, state, reverse=False):
-        if os.environ.get("ELSEWHERE"): self.masks[0] = 1
+        if self.given: self.masks[self.given[0] + (-1 if reverse else 1)] = self.given[1]
+        if os.environ.get("ELSEWHERE"):
+            frame, column = map(int, os.environ["ELSEWHERE"].split())
+            self.masks[frame, ..., column:] = 1
         return [(i, [1], torch.tensor(m)) for i, m in enumerate(self.masks)]
-    def reset_state(self, state): self.masks[:] = -1
+    def reset_state(self, state): self.masks[:] = -1; self.given = None
 def build_sam2_video_predictor(*_, **__): return Predictor()
 build_sam2_video_predictor_npz = build_sam2_video_predictor
 """
@@ -93,13 +101,26 @@ def test_medsam2_gets_normalized_frames(tmp_path):
     np.testing.assert_allclose(frames[0, :, 256, 400], (127 / 255 - np.array([0.485, 0.456, 0.406])) / [0.229, 0.224, 0.225], atol=1e-5)
 
 
+@pytest.mark.parametrize("implementation", ["wanglab"])
+def test_medsam2_frames_are_resized_with_the_publishers_filter(tmp_path, implementation):
+    """The program resizes an RGB frame without naming a filter."""
+    frames, _ = medsam2(tmp_path, implementation, {"box": [[8, 3, 2], [14, 9, 2]]})
+    frame = np.zeros((20, 30), np.uint8)
+    frame[5:15, 5:25] = 127
+    frame[6:8, 10:12] = 255
+    expected = np.asarray(Image.fromarray(frame).convert("RGB").resize(frames.shape[2:]), np.float32).transpose(2, 0, 1)
+    if implementation == "wanglab":
+        expected = (expected / 255 - np.array([0.485, 0.456, 0.406])[:, None, None]) / np.array([0.229, 0.224, 0.225])[:, None, None]
+    np.testing.assert_allclose(frames[0], expected, atol=1e-5)
+
+
 @pytest.mark.parametrize("implementation", ["wanglab", "imprintlab"])
 @pytest.mark.parametrize("prompt", [{"box": [[8, 3, 2], [14, 9, 2]]}, {"positive_points": [[14, 9, 2]]}])
 def test_medsam2_prompt_stays_in_place_when_the_image_is_not_512_wide(tmp_path, implementation, prompt):
-    """Both programs scale the coordinates themselves."""
+    """Both programs scale the coordinates themselves. MedSAM2 propagates the mask of the prompted slice both ways, not the prompt."""
     _, mask = medsam2(tmp_path, implementation, prompt)
     expected = np.zeros((30, 20, 4), np.uint8)
-    expected[8 if "box" in prompt else 14:15, 3 if "box" in prompt else 9:10, 2] = 1
+    expected[8 if "box" in prompt else 14:15, 3 if "box" in prompt else 9:10, 1 if implementation == "wanglab" else 2:4 if implementation == "wanglab" else 3] = 1
     np.testing.assert_array_equal(mask, expected)
 
 
@@ -109,14 +130,16 @@ def test_medsam2_prompt_at_the_edge_stays_in_the_image(tmp_path, prompt):
     assert mask[29, 10, 2] == 1
 
 
-@pytest.mark.parametrize("implementation, voxels", [("imprintlab", {"box": 49, "point": 1}), ("wanglab", {"box": 600, "point": 600})])
+@pytest.mark.parametrize("elsewhere, implementation, voxels", [
+    ("0 20", "imprintlab", {"box": 49, "point": 1}),             # away from the prompt
+    ("0 20", "wanglab", {"box": 147 + 200, "point": 3 + 200})])
 @pytest.mark.parametrize("prompt", [{"box": [[8, 3, 2], [14, 9, 2]]}, {"positive_points": [[14, 9, 2]]}])
-def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, implementation, voxels, prompt):
-    """MedSAM2 keeps the largest part, as its publisher's program does."""
-    monkeypatch.setenv("ELSEWHERE", "1")
+def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, elsewhere, implementation, voxels, prompt):
+    """MedSAM2 keeps all parts, as the program of its checkpoint does."""
+    monkeypatch.setenv("ELSEWHERE", elsewhere)
     _, mask = medsam2(tmp_path, implementation, prompt)
     assert mask.sum() == voxels["box" if "box" in prompt else "point"]
-    assert mask[14, 9, 2] == (implementation == "imprintlab")
+    assert mask[14, 9, 2] == 1
 
 
 SAT3D = """
