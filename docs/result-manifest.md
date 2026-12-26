@@ -23,7 +23,7 @@ requires version 2.
 | `input_roles` | For multi-sequence MRI jobs: the series used for each role and how it was selected. |
 | `models` | One entry per requested model (below). |
 | `files` | Every other member of the ZIP with its `size` in bytes and `sha256`. |
-| `notes` | Conversion and post-processing notes, for example labels a model predicts but the exporter omits. A cancelled job names the models that did not finish. |
+| `notes` | Conversion and post-processing notes, for example structures with exchanged sides, labels a model predicts but the exporter omits, very small structures, or missing slices in the scan. A cancelled job names the models that did not finish. |
 
 Each `models` entry contains:
 
@@ -32,6 +32,8 @@ Each `models` entry contains:
 | `name` | Portal task name. |
 | `outcome` | `rtstruct` (an RTSTRUCT was written), `no_structures_found` (the model ran and found nothing in this series), `report` (the task produces a document) or `no_rtstruct`. |
 | `rtstruct` | For `rtstruct`: the member path, SOPInstanceUID, the exact ROI names in RTSTRUCT order, the referenced Frame of Reference UIDs and the referenced SeriesInstanceUIDs. |
+| `small_structures` | Written structures with a volume under 0.05 mL, each with `name`, `volume_ml` and `at_scan_end`. They can be false or real and need a check on the images. `at_scan_end` is true for a structure on the first or last slice, which can be the cut end of a larger organ. Absent when there is none and in packages from versions before 1.3. |
+| `exchanged_sides` | Pairs of ROI names, each with `left` and `right`, whose left structure lies further to the patient's right than its right one. Do not use these structures. Absent when there is none and in packages from versions before 1.3. |
 | `structure_kind`, `catalog_structures` | The task's label contract from `catalog/structures.json`. For a *fixed* task, a catalog label missing from `roi_names` was not written: the model did not find it, or the exporter omitted it, in which case `notes` names it. |
 | `sidecars` | Files that share the `<task>_RTSTRUCT.dcm.` prefix: orientation evidence, lesion tables, provenance records and spatial maps. |
 | `license`, `code_license`, `weights_license`, `noncommercial`, `licensed`, `limitations`, `reference`, `description` | The catalog's descriptive text for the model, copied when present. |

@@ -14,12 +14,13 @@ import numpy as np
 
 from clinical_llm.transport import parse
 from clinical_llm.writing import draft_record, finding_sources
+from rtstruct_geometry import SMALL_STRUCTURE_ML
 from target_engine.contours import rasterize
 from target_http import PrivateRoute
 from viewer import contained
 
 MAX_BYTES = 262144
-VOLUMES_VERSION = 2  # Raise it when the measurement changes, so that stored volumes are measured again.
+VOLUMES_VERSION = 3  # Raise it when the measurement changes, so that stored volumes are measured again.
 
 
 async def submitted(request: Request):
@@ -60,7 +61,8 @@ def measure(series, index):
                 del totals[roi["key"]]
                 continue
             totals[roi["key"]] += float(np.count_nonzero(plane) * pixel_ml)
-    return [dict(model=s["model"], name=roi["name"], volume_ml=round(volume, 1 if volume >= 1 else 3))
+    return [dict(model=s["model"], name=roi["name"], volume_ml=round(volume, 1 if volume >= 1 else 3),
+                 **({"small": True} if volume < SMALL_STRUCTURE_ML else {}))
             for s in sets for roi in s["rois"] if (volume := totals.get(roi["key"]))]
 
 

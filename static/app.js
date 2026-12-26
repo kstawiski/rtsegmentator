@@ -25,8 +25,20 @@ const PROMPT_HELP = {
   biomedparse_prompted: 'BiomedParse v2: enter one documented target for this modality (for example spleen on CT or whole-body lesion on PET). Unsupported text is rejected. CT uses the target-specific README window; optional ct_window in JSON: soft_tissue, lung, brain or bone.',
   voxtell_v1_1_text_prompted: 'VoxTell: enter one structure, tumour, lesion or clinical description (up to 512 printable characters). Points and boxes are ignored.'
 };
+// Small files travel together. A large file, or one that is already partly on the server, goes alone in slices.
+function uploadUnits(sizes, offsets, batchFiles, batchBytes) {
+  const units = [];
+  let together = null, bytes = 0;
+  sizes.forEach((size, i) => {
+    if (size && offsets[i] === size) return;
+    if (!batchFiles || offsets[i] || size > batchBytes) { units.push([i]); return; }
+    if (!together || together.length === batchFiles || bytes + size > batchBytes) { units.push(together = []); bytes = 0; }
+    together.push(i); bytes += size;
+  });
+  return units;
+}
 function humanize(name) {
-  const words = {ct:'CT',mr:'MR',mri:'MRI',pt:'PET',pet:'PET',petct:'PET/CT',ctv:'CTV',gtv:'GTV',oar:'OAR',oars:'OARs',cbct:'CBCT',fdg:'FDG',psma:'PSMA',t1:'T1',t2:'T2',t1c:'T1 contrast',t1ce:'T1 contrast',dkt:'DKT',sct:'SCT',cads:'CADS',moose:'MOOSE',monai:'MONAI',bamf:'BAMF',pycad:'PYCAD',nv:'NV',ctmr:'CT/MR',nnunetv1:'nnU-Net v1',resenc:'ResEnc',swinunetr:'Swin UNETR',unet:'U-Net',isrt:'ISRT',lnsegfm:'LN-Seg-FM',hn:'head and neck',han:'head and neck',hnlnl:'head and neck nodal levels',lnq:'LNQ',siam:'SIAM',rano2:'RANO2',uwlair:'UWLAIR',hntsmrg:'HNTS-MRG',gbm:'glioblastoma',fgt:'fibroglandular tissue',pdac:'pancreatic cancer',coala:'COALA',crlm:'colorectal liver metastases',2:'2',auto:'automatic'};
+  const words = {ct:'CT',mr:'MR',mri:'MRI',pt:'PET',pet:'PET',petct:'PET/CT',ctv:'CTV',gtv:'GTV',oar:'OAR',oars:'OARs',cbct:'CBCT',fdg:'FDG',psma:'PSMA',t1:'T1',t2:'T2',t1c:'T1 contrast',t1ce:'T1 contrast',dkt:'DKT',sct:'SCT',cads:'CADS',moose:'MOOSE',monai:'MONAI',bamf:'BAMF',pycad:'PYCAD',nv:'NV',ctmr:'CT/MR',nnunetv1:'nnU-Net v1',resenc:'ResEnc',swinunetr:'Swin UNETR',unet:'U-Net',isrt:'ISRT',lnsegfm:'LN-Seg-FM',hn:'head and neck',han:'head and neck',hnlnl:'head and neck nodal levels',lnq:'LNQ',siam:'SIAM',rano2:'RANO2',uwlair:'UWLAIR',hntsmrg:'HNTS-MRG',gbm:'glioblastoma',fgt:'fibroglandular tissue',pdac:'pancreatic cancer',coala:'COALA',crlm:'colorectal liver metastases',2:'2',auto:'automatic',staging:'preparing images'};
   const text = String(name || 'Unnamed model').split('_').map(w => words[w.toLowerCase()] || w).join(' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -176,7 +188,7 @@ function blockedReason(task, series, allSeries, reportTask = 'nv_reason_ct_repor
   const reasons = [];
   if (seriesProblem(series)) reasons.push(seriesProblem(series));
   if (task.enabled === false) {
-    reasons.push(task.status_note || task.status || 'unavailable');
+    reasons.push(task.status_note || humanize(task.status || 'unavailable'));
     if (task.missing?.length) reasons.push(`Missing: ${Array.isArray(task.missing) ? task.missing.join('; ') : task.missing}`);
     if (task.remote_preflight_error) reasons.push(task.remote_preflight_error);
   }
@@ -409,7 +421,7 @@ function jobProgress(job, now = Date.now()/1000, title = name => name) {
   const last=runningStage&&age!==null?`last activity ${age} s ago`:'';
   const warning=runningStage&&(job.stall_warning||(age!==null&&age>=(job.stall_threshold||1200)))?
     ownRemote(job)?`No answer from ${ownRemote(job)} for ${duration(age||0)}. The app keeps trying to reach it.`:
-    `No ${job.task_remote?'worker log':'log or CPU'} activity for ${duration(age||0)}. Automatic recovery is pending.`:'';
+    `The model has shown no activity for ${duration(age||0)}. The portal will restart or stop it on its own.`:'';
   return {text,elapsed,stageTime,last,warning,activeStage:runningStage,
     percent:known?Math.max(0,Math.min(100,100*job.stage_done/job.stage_total)):
       (Number.isFinite(job.progress)?Math.max(0,Math.min(100,job.progress)):null)};
@@ -1845,32 +1857,38 @@ if (typeof document !== 'undefined') {
     for(let attempt=0;;attempt++){
       if(!keepGoing())throw Error('Upload stopped');let res,body;
       try{res=await fetch(url,options);const text=await res.text();try{body=JSON.parse(text);}catch(_){body={detail:text||`HTTP ${res.status}`};}}
-      catch(error){if(attempt>=5)throw Error('Network error during upload. Check the connection, then retry to resume this session.');await sleep(1000*2**attempt);continue;}
+      catch(error){if(attempt>=5)throw Error('The connection was lost during the upload. Check the network, then try again. The upload continues where it stopped.');await sleep(1000*2**attempt);continue;}
       if(res.status===409&&Number.isInteger(body.expected_offset))return{status:409,body};
       if(res.ok)return{status:res.status,body};
       if([408,429,500,501,502,503,504,520,521,522,523,524].includes(res.status)&&attempt<5){await sleep(1000*2**attempt);continue;}
       const error=new Error(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail||body));error.status=res.status;throw error;
     }
   }
+  const uploadFault=what=>Error(`The server gave an unexpected answer to the upload (${what}). Reload the page and send the files again.`);
   async function uploadSession(c){
     const files=c.files,total=files.reduce((n,f)=>n+f.size,0),start=Date.now();
     if(state.config?.max_upload_bytes && total>state.config.max_upload_bytes)throw Error(`Selected files exceed the ${formatBytes(state.config.max_upload_bytes)} upload limit.`);
     if(!c.session){uploadStatus(c,'Starting upload…');const created=(await uploadRequest('/api/v1/upload-sessions',{method:'POST'})).body;
-      if(!Number.isSafeInteger(created.max_request_bytes)||created.max_request_bytes<=0)throw Error('Invalid server upload chunk limit');
-      c.session={base:'/api/v1/upload-sessions/'+encodeURIComponent(created.session_id),limit:created.max_request_bytes,max:created.max_total_bytes,offsets:files.map(()=>0),uploaded:false};}
+      if(!Number.isSafeInteger(created.max_request_bytes)||created.max_request_bytes<=0)throw uploadFault('chunk limit');
+      c.session={base:'/api/v1/upload-sessions/'+encodeURIComponent(created.session_id),limit:created.max_request_bytes,max:created.max_total_bytes,batch:created.max_batch_files||0,offsets:files.map(()=>0),uploaded:false};}
     const session=c.session;
     if(session.max&&total>session.max)throw Error(`Selected files exceed the ${formatBytes(session.max)} upload limit.`);
     if(session.uploaded)return session.base;
-    let next=0,stopped=false;const initial=session.offsets.reduce((a,b)=>a+b,0);
+    let next=0,stopped=false;const initial=session.offsets.reduce((a,b)=>a+b,0),units=uploadUnits(files.map(f=>f.size),session.offsets,session.batch,Math.min(8*1024**2,session.limit/2));
     function progress(){const loaded=session.offsets.reduce((a,b)=>a+b,0),pct=total?Math.floor(100*loaded/total):100,rate=(loaded-initial)/Math.max((Date.now()-start)/1000,.001);c.bar.value=pct;uploadStatus(c,`Uploading ${formatBytes(loaded)} of ${formatBytes(total)} (${pct}%)${rate>0?' · '+formatBytes(rate)+'/s':''}`);}
-    async function worker(){try{while(!stopped&&next<files.length){const i=next++,f=files[i];let offset=session.offsets[i],resumes=0;if(offset===f.size&&f.size>0)continue;do{
+    async function sendTogether(unit){
+      const head=JSON.stringify(unit.map(i=>({index:i,name:files[i].name,size:files[i].size})));
+      await uploadRequest(`${session.base}/files`,{method:'PUT',body:new Blob([head,'\n',...unit.map(i=>files[i])])},()=>!stopped);
+      unit.forEach(i=>{session.offsets[i]=files[i].size;});if(!stopped)progress();
+    }
+    async function worker(){try{while(!stopped&&next<units.length){const unit=units[next++];if(unit.length>1){await sendTogether(unit);continue;}const i=unit[0],f=files[i];let offset=session.offsets[i],resumes=0;do{
       const end=Math.min(f.size,offset+session.limit),r=await uploadRequest(`${session.base}/files/${i}?name=${encodeURIComponent(f.name)}&offset=${offset}&size=${f.size}`,{method:'PUT',body:f.slice(offset,end)},()=>!stopped),n=r.status===409?r.body.expected_offset:r.body.received;
-      if(!Number.isSafeInteger(n)||n<0||n>f.size)throw Error('Invalid server upload offset');
-      if(r.status===409){if(++resumes>5)throw Error('Upload offset could not be reconciled');}else{if(n!==end)throw Error('Incomplete chunk acknowledgement');resumes=0;}
+      if(!Number.isSafeInteger(n)||n<0||n>f.size)throw uploadFault('offset');
+      if(r.status===409){if(++resumes>5)throw uploadFault('repeated offset');}else{if(n!==end)throw uploadFault('received size');resumes=0;}
       offset=n;session.offsets[i]=n;if(!stopped)progress();
     }while(!stopped&&offset<f.size);}}catch(error){stopped=true;throw error;}}
     // Wait for all in-flight requests to settle before allowing a retry.
-    const results=await Promise.allSettled(Array.from({length:Math.min(4,files.length)},()=>worker()));
+    progress();const results=await Promise.allSettled(Array.from({length:Math.min(session.batch?2:4,units.length)},()=>worker()));
     const failure=results.find(r=>r.status==='rejected');if(failure)throw failure.reason;
     session.uploaded=true;c.bar.value=100;return session.base;
   }
@@ -1894,11 +1912,11 @@ if (typeof document !== 'undefined') {
   function previewURL(s,index){return `/api/uploads/${encodeURIComponent(state.upload.upload_id)}/preview?series_key=${encodeURIComponent(s.key)}&index=${index}`;}
   function seriesWarning(s){
     if(seriesProblem(s))return seriesProblem(s).replace(/\.?$/,'.')+(!s.unavailable_reason&&s.hbv_options?.length?' You can still choose its diffusion images for a model that runs on another series.':'');
-    if(s.cbct)return `AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`;
-    if(s.modality!=='PT')return '';
-    const ct=pairedCT(s,state.upload.series);
-    return ct?`Paired CT found: ${ct.description||'CT series'} (${counted(ct.slices,'image')}). Matching Study and Frame of Reference does not establish registration.`:
-      'No matching CT in this upload. Paired PET models require a CT in the same Study and Frame of Reference; PET-only models remain available.';
+    const notes=[s.spacing_warning],ct=s.modality==='PT'&&pairedCT(s,state.upload.series);
+    if(s.cbct)notes.push(`AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`);
+    else if(s.modality==='PT')notes.push(ct?`Paired CT found: ${ct.description||'CT series'} (${counted(ct.slices,'image')}). Matching Study and Frame of Reference does not establish registration.`:
+      'No matching CT in this upload. Paired PET models require a CT in the same Study and Frame of Reference; PET-only models remain available.');
+    return notes.filter(Boolean).join(' ');
   }
   function renderSeries(){
     const focused=document.activeElement,focusKey=focused?.name==='series_keys'?focused.value:null,focusPreview=focused?.dataset.preview;
@@ -1941,7 +1959,7 @@ if (typeof document !== 'undefined') {
   }
   function availabilityNote(t, blocked){
     if(!blocked)return '';
-    if(t.missing?.length || t.remote_preflight_error)return `<details class="reason-details"><summary>Unavailable: ${esc(t.status || 'unavailable')} · details</summary><p class="reason">${esc(blocked)}</p></details>`;
+    if(t.missing?.length || t.remote_preflight_error)return `<details class="reason-details"><summary>Unavailable: ${esc(humanize(t.status || 'unavailable'))} · details</summary><p class="reason">${esc(blocked)}</p></details>`;
     return `<p class="reason">Unavailable: ${esc(blocked)}</p>`;
   }
   function modelRow(t){
@@ -2070,7 +2088,7 @@ if (typeof document !== 'undefined') {
     if(promptOwner!==state.series?.key){promptOwner=state.series?.key;resetPrompt();}
     const tasks=chosen().sort((a,b)=>Number(a.output==='report')-Number(b.output==='report')),plans=plan();
     const invalid=tasks.filter(t=>reason(t));
-    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p><ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
+    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p>${p.series.spacing_warning?`<p class="series-warning">${esc(p.series.spacing_warning)}</p>`:''}<ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
     $('reviewContent').querySelectorAll('[data-edit-series]').forEach(b=>b.onclick=()=>goStep(1));
     $('reviewContent').querySelectorAll('[data-role]').forEach(select=>select.onchange=()=>{
       const series=state.upload.series.find(s=>s.key===select.dataset.primary),role=companionRoles(series).find(r=>r.role===select.dataset.role);
@@ -2102,7 +2120,7 @@ if (typeof document !== 'undefined') {
     if(tasks.some(t=>t.licensed))warnings.push('Selected models require a licence key. See the licence terms in model details.');
     if(tasks.some(t=>t.noncommercial))warnings.push('Selected models have non-commercial weights. See the licence terms in model details.');
     if(tasks.some(t=>t.research_only))warnings.push('The publishers of selected models allow research use only.');
-    if(tasks.some(t=>t.weights_license_unresolved))warnings.push('Selected models have unresolved checkpoint terms; see model details.');
+    if(tasks.some(t=>t.weights_license_unresolved))warnings.push('The licence of the weights is not settled for some selected models; see model details.');
     if(tasks.some(t=>t.requires_ct))warnings.push('The matching CT is paired by Study and Frame of Reference. This does not establish registration.');
     $('reviewWarnings').textContent=warnings.join(' ');$('reviewWarnings').hidden=!warnings.length;
     const runs=plans.reduce((n,p)=>n+p.models.length,0);
@@ -2423,7 +2441,7 @@ if (typeof document !== 'undefined') {
         addSet(row);
         const cell = row.insertCell();
         cell.textContent = DicomUI.roiLabel(roi);
-        if (roi.partial) cell.className = 'target-warning';
+        if (roi.partial || roi.small || roi.exchanged) cell.className = 'target-warning';
         row.insertCell().textContent = roi.slices.length ? roi.slices[0] + '–' + roi.slices.at(-1) : 'No matching slices';
         row.insertCell().textContent = Number.isFinite(volume) ? volume : '—';
       }
@@ -2476,7 +2494,7 @@ if (typeof document !== 'undefined') {
   }
   async function loadConfig(){
     try{state.config=await request('/api/v1/config');const c=state.config;if(Number.isFinite(c.retention_hours))$('retention').textContent=`Uploads and results are deleted automatically after ${c.retention_hours} hours.`;
-      if(Number.isFinite(c.max_upload_bytes))$('uploadLimit').textContent=`Maximum upload: ${formatBytes(c.max_upload_bytes)}. Transfers resume after interrupted chunks.`;
+      if(Number.isFinite(c.max_upload_bytes))$('uploadLimit').textContent=`Maximum upload: ${formatBytes(c.max_upload_bytes)}. After a lost connection the upload continues where it stopped.`;
       if(c.version)$('version').textContent=c.version;
       Compute.init(c,{request,changed:()=>{refreshHealth();loadCatalog();}});
     }catch(_){/* Older servers keep the explicit configured-retention fallback. */}
@@ -2488,4 +2506,4 @@ if (typeof document !== 'undefined') {
   }
   initialize();setInterval(pollJobs,4000);setInterval(refreshHealth,30000);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};
+if(typeof module!=='undefined'&&module.exports)module.exports={GuidelineTargets,uploadUnits,AdminSettings,nodalSections,regionPreset,promptSuggestions,insertPromptSuggestion,roleCandidates,reviewedRole,roleChoicesForSubmit,taskRoleReason,roleOptionLabel,jobProgress,modelChecklist,transferText,jobCount,workerStatus,preselectSeries,defaultSelection,seriesPlan,batchBlockedReason,jobTitle,groupBatchJobs,hasResults,canRetry,cancelling,defaultModels,modelToRunNote,presentation,executesRemotely,supports,matchingCTSeries,pairedCT,validateGtrcOptions,blockedReason,cropSupported,validatePrompt,structureInfo,humanize,safeReference,primarySelection,canDeleteJob,reportMarkdown,reportMarkup,licenceBadges,counted,reportStatusText,isReportSection,GROUPS};

@@ -118,7 +118,8 @@ const DicomUI = (() => {
     return result;
   }
   function roiLabel(roi) {
-    return [roi.name, roi.dicom_type, roi.partial && 'partial'].filter(Boolean).join(' · ');
+    const ml = roi.small?.volume_ml, small = roi.small && (ml < 0.001 ? 'under 0.001' : ml.toFixed(3)) + ' mL, check';
+    return [roi.name, roi.dicom_type, roi.partial && 'partial', small, roi.exchanged && 'left and right look exchanged'].filter(Boolean).join(' · ');
   }
   class Viewer {
     constructor(host, {overlays = false, onMetadata = null, modelTitle = name => name} = {}) {
@@ -472,7 +473,9 @@ const DicomUI = (() => {
           swatch.setAttribute('aria-hidden','true');
           const name = document.createElement('span');
           name.textContent = roiLabel(roi);
-          if (roi.partial) name.className = 'target-warning';
+          if (roi.partial || roi.small || roi.exchanged) name.className = 'target-warning';
+          if (roi.small) name.title = 'Very small structure. Check on the images whether it is ' +
+            (roi.small.at_scan_end ? 'false or the cut end of a larger organ.' : 'false or real.');
           label.append(check, swatch, name);
           const jump = document.createElement('button');
           jump.type = 'button';

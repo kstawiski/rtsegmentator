@@ -44,12 +44,13 @@ from platform_support import (KILL, NO_WINDOW, WINDOWS, kill_survivors, kill_tre
                               replace_file, signal_process, stored_name)
 import result_manifest
 from rtseg_version import __version__
+from rtstruct_geometry import SMALL_STRUCTURE_ML, image_problem
 from viewer import ViewerService
 from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
 from portal_compute import LICENSED_TASKS, NEW_TASKS, ComputeRefused, ComputeService, refused
-from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
+from mri_inputs import (mr_instance, spacing_warning, image_types, finish_mr_series, public_mr_fields, role_contract,
                         resolve_roles, input_directories, input_identity, image_geometry, primary_volume_problem)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
 from prostate_models import artifact_names as prostate_artifact_names
@@ -1500,12 +1501,10 @@ def is_empty_prediction(exc: Exception) -> bool:
     message = str(exc)
     return any(marker in message for marker in EMPTY_PREDICTION_MARKERS)
 
-def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
-    """Converter notes from retained local/SSH/Colab worker logs.
-
-    Returns structures dropped from a non-empty mask, then one line per model listing the structures
-    it did not predict. Only the first kind belongs in the job status line.
-    """
+def converter_log(job: Path) -> dict:
+    """What the converters said in the retained local/SSH/Colab worker logs, for each model:
+    (structures dropped from a non-empty mask, structures it did not predict, very small structures,
+    pairs with exchanged sides)."""
     notes = {}
     # Only a task's last attempt counts: a newer log or a stall retry replaces what the task reported before.
     for path in sorted(job.glob("*.log"), key=lambda path: path.stat().st_mtime):
@@ -1514,13 +1513,17 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
             for line in log:
                 if line.startswith("Automatic stall retry "):
                     notes.pop(path.stem, None)
-                if not line.startswith("RTSTRUCT_CONVERSION_NOTE "):
+                if not line.startswith(("RTSTRUCT_CONVERSION_NOTE ", "RTSTRUCT_DOUBTS ")):
                     continue
                 try:
-                    record = json.loads(line.removeprefix("RTSTRUCT_CONVERSION_NOTE "))
+                    record = json.loads(line.partition(" ")[2])
                     model = record["output"].removesuffix("_RTSTRUCT.dcm")
-                    omitted, absent = notes.setdefault(model, ([], []))
-                    for roi in record["omitted_rois"]:
+                    omitted, absent, small, exchanged = notes.setdefault(model, ([], [], [], []))
+                    for roi in record.get("small", ()):
+                        small.append({"name": str(roi["name"]), "volume_ml": float(roi["volume_ml"]),
+                                      "at_scan_end": bool(roi["at_scan_end"])})
+                    exchanged += [{"left": str(left), "right": str(right)} for left, right in record.get("exchanged", ())]
+                    for roi in record.get("omitted_rois", ()):
                         voxels, name = int(roi["voxels"]), str(roi["name"])
                         if roi["reason"] == "the model wrote no mask":  # Not a finding: the structure is unknown.
                             target, entry = omitted, f"{model}: the model wrote no mask for {name}."
@@ -1532,9 +1535,38 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
                             target.append(entry)
                 except (ValueError, KeyError, TypeError, AttributeError):
                     logger.warning("Could not parse an RTSTRUCT conversion note in %s", path.name)
-    return ([note for _, (omitted, _) in sorted(notes.items()) for note in omitted],
-            [f"{model}: not present in the prediction: {', '.join(absent)}."
-             for model, (_, absent) in sorted(notes.items()) if absent])
+    return notes
+
+def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
+    """Structures dropped from a non-empty mask, then one line per model listing the structures it did not predict.
+    Only the first kind belongs in the job status line."""
+    notes = sorted(converter_log(job).items())
+    return ([note for _, (omitted, *_) in notes for note in omitted],
+            [f"{model}: not present in the prediction: {', '.join(absent)}." for model, (_, absent, *_) in notes if absent])
+
+def exchanged_side_notes(exchanged: dict) -> list[str]:
+    return [f"Left and right look exchanged in {model}: {', '.join(pair['left'] for pair in pairs)} "
+            + ("lies further to the patient's right than its right counterpart" if len(pairs) == 1 else
+               "lie further to the patient's right than their right counterparts")
+            + ". Do not use these structures. A rare exception is a patient with mirrored organs."
+            for model, pairs in exchanged.items()]
+
+def small_structure_notes(small: dict) -> tuple[list[str], list[str]]:
+    """Ask for a check of the very small structures: all with their volumes for the package, the first few for the page."""
+    def listed(rois):
+        return ", ".join(f"{roi['name']} ({roi['volume_ml']:.3f} mL)" if roi["volume_ml"] >= 0.001 else
+                         f"{roi['name']} (less than 0.001 mL)" for roi in rois)
+    limit, notes = f"under {SMALL_STRUCTURE_ML} mL", []
+    for model, rois in small.items():
+        inside, ends = ([roi for roi in rois if roi["at_scan_end"] == end] for end in (False, True))
+        if inside: notes.append(f"{model}: very small structures ({limit}), which can be false or real. "
+                                f"Check them on the images: {listed(inside)}.")
+        if ends: notes.append(f"{model}: very small structures ({limit}) on the first or last slice, which can be false or "
+                              f"the cut end of a larger organ. Check them on the images: {listed(ends)}.")
+    return (notes,
+            [f"{model} drew {len(rois)} very small structure{'s' if len(rois) > 1 else ''} ({limit}), check on the images: "
+             + ", ".join(roi["name"] for roi in rois[:5]) + (f" and {len(rois) - 5} more" if len(rois) > 5 else "")
+             for model, rois in small.items()])
 
 def level_notes(manifest) -> list[str]:
     """Ask for a check of the spine when the newer whole-body CT model drew a sixth lumbar vertebra."""
@@ -1584,10 +1616,16 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         members.append(("NO_STRUCTURES_FOUND.txt",
                         ("These models ran to completion but found no structures in the selected series, "
                          "so no RTSTRUCT was created for them:\n" + "".join(f"- {name}\n" for name in empty)).encode()))
-    if omissions or absent:
-        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions + absent) + "\n").encode()))
+    small, exchanged = ({model: found[kind] for model, found in sorted(converter_log(job).items())
+                         if found[kind] and any(result.name == f"{model}_RTSTRUCT.dcm" for result in results)}
+                        for kind in (2, 3))
+    side_notes, (small_notes, small_summary) = exchanged_side_notes(exchanged), small_structure_notes(small)
     record = metadata(job)
-    manifest_notes = list(record.get("postprocess_notes", [])) + omissions + absent
+    about_input = record.get("input_notes", [])
+    if side_notes or about_input or omissions or absent or small:
+        members.append(("CONVERSION_NOTES.txt",
+                        ("\n".join(side_notes + about_input + omissions + absent + small_notes) + "\n").encode()))
+    manifest_notes = side_notes + about_input + record.get("postprocess_notes", []) + omissions + absent + small_notes
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
@@ -1596,7 +1634,8 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     manifest = result_manifest.build_manifest(
         {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
-        structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time())
+        structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time(),
+        small_structures=small, exchanged_sides=exchanged)
     levels = level_notes(manifest)
     manifest["notes"] += levels
     with zipfile.ZipFile(job/"rtstruct-results.zip","w",zipfile.ZIP_DEFLATED) as z:
@@ -1622,14 +1661,15 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     conversion_note = job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if conversion_note.is_file():
         omissions = omissions + [conversion_note.read_text().strip()]
-    notes = metadata(job).get("postprocess_notes", []) + omissions + levels
+    notes = [note.rstrip(".") for note in side_notes + about_input] + metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
         save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
-                      progress=None, no_structures_found=empty, conversion_notes=omissions + absent, partial_results=True)
+                      progress=None, no_structures_found=empty, conversion_notes=omissions + absent,
+                      small_structures=small, exchanged_sides=exchanged, partial_results=True)
         return
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
-                  conversion_notes=omissions + absent)
+                  conversion_notes=omissions + absent, small_structures=small, exchanged_sides=exchanged)
 
 def settle_cancelled(job: Path, remote=None):
     """End a cancelled job. Finished models stay downloadable, and the input stays for a retry."""
@@ -1746,8 +1786,20 @@ def safe_extract(archive: Path, destination: Path, budget: int):
             with z.open(info) as src, target.open("wb") as dst: shutil.copyfileobj(src, dst)
     return expanded
 
+def read_headers(paths):
+    """Each path with its DICOM header or the error. Opening files one by one takes minutes on a network drive."""
+    def read(path):
+        try: return pydicom.dcmread(path, stop_before_pixels=True)
+        except Exception as exc: return exc
+    if len(paths) == 1:
+        yield paths[0], read(paths[0]); return
+    with ThreadPoolExecutor(4) as readers:
+        for start in range(0, len(paths), 64):  # Private tags can be large, so few headers are kept at a time.
+            part = paths[start:start + 64]
+            yield from zip(part, readers.map(read, part))
+
+
 def inspect_upload(input_dir: Path) -> dict:
-    from rtstruct_geometry import image_problem
     groups = {}; ignored = 0; unattributed = []; rejected_by_uid = {}; images = {}; repeated_uids = set(); export_problems = {}
 
     def image_evidence(ds):
@@ -1785,10 +1837,10 @@ def inspect_upload(input_dir: Path) -> dict:
             "study_date": str(getattr(ds, "StudyDate", "")), "image_type": [],
             "files": [], "rows": 0, "columns": 0, **({"instances": []} if modality == "MR" else {})})
 
-    for f in sorted(input_dir.iterdir()):
+    for f, ds in read_headers(sorted(input_dir.iterdir())):
         g = None; identified_image = False
         try:
-            ds = pydicom.dcmread(f, stop_before_pixels=True)
+            if isinstance(ds, Exception): raise ds
             # Keep the series identity before detailed metadata can reject an instance.
             g = identify(ds)
             if g is None:
@@ -1869,6 +1921,8 @@ def inspect_upload(input_dir: Path) -> dict:
                 g["volume_problem"] = problem
                 # MR images that are not one volume can still hold the diffusion images of another series.
                 if g["modality"] != "MR": g["unavailable_reason"] = problem
+            elif warning := spacing_warning(list(images[g["key"]].values())):
+                g["spacing_warning"] = warning
         g["slices"]=len(g["files"]); series.append(g)
     series.sort(key=lambda x:(x["modality"],x["description"],x["series_uid"]))
     return {"series":series,"ignored":ignored}
@@ -1924,8 +1978,15 @@ def new_batch_id():
     return "batch-" + time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(8)
 
 
+def input_notes(series, companions=()):
+    """What the user has to know about the images of a job. companions: (name, series) of its other inputs."""
+    return [prefix + item["spacing_warning"] for prefix, item in
+            [("", series), *((f"{name}: ", item) for name, item in companions)] if item and item.get("spacing_warning")]
+
+
 def single_series_batch(series):
-    return {"batch_id": new_batch_id(), "batch_index": 1, "batch_size": 1, "series": series_metadata(series)}
+    return {"batch_id": new_batch_id(), "batch_index": 1, "batch_size": 1, "series": series_metadata(series),
+            "input_notes": input_notes(series)}
 
 
 INPUT_PREPARATION_ERROR = "Interrupted while preparing input; start the job again"
@@ -2287,8 +2348,11 @@ def process(job: Path):
               and not metadata(job).get("remote_results_retained")):
             try: remove_worker_job(job, remote)
             except Exception: save_metadata(job, remote_results_retained=True)
-        changes = {"report_status": "failed", "report_reason": "Task failed; see job error"} if report_job else {}
-        save_metadata(job,status="failed",detail="Processing failed",error=str(exc), **changes)
+        changes = {"report_status": "failed", "report_reason": "The job failed; see the error details"} if report_job else {}
+        error = str(exc)
+        if isinstance(exc, subprocess.TimeoutExpired) and exc.timeout == TASK_TIME_LIMIT_SECONDS:
+            error = f"The model was stopped at the time limit of {TASK_TIME_LIMIT_SECONDS / 3600:g} hours for one model."
+        save_metadata(job,status="failed",detail="Processing failed",error=error, **changes)
 
 @app.get("/",response_class=HTMLResponse)
 def home(): return FileResponse(STATIC_DIR / "index.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
@@ -2551,7 +2615,12 @@ def create_prostate_sbrt_crop(files: list[UploadFile]=File(...), margin_mm: floa
     return {"id":jid}
 
 MAX_REQUEST_BYTES = 32 * 1024**2
+MAX_BATCH_FILES = 100
 UPLOAD_LOCK_WAIT_SECONDS = 4.0
+# A network drive can need a second to create a file, whatever its size, and creates the files of one folder one
+# after another. Four threads that each have a folder are several times faster.
+UPLOAD_LANES = 4
+upload_writers = ThreadPoolExecutor(UPLOAD_LANES, thread_name_prefix="upload")
 
 
 @contextmanager
@@ -2573,7 +2642,7 @@ def upload_session(session_id: str):
                 if time.monotonic() >= deadline: raise HTTPException(429, "Upload session busy; retry")
                 time.sleep(0.01)
         try:
-            data = json.loads(read_text(session / "session.json"))
+            data = json.loads(read_session(session / "session.json"))
             if data["id"] != session_id or not isinstance(data["files"], dict): raise ValueError()
             if data["status"] not in {"receiving", "assessing", "ready", "failed", "used"}: raise ValueError()
             if not isinstance(data["created"], (int, float)) or not np.isfinite(data["created"]): raise ValueError()
@@ -2590,11 +2659,34 @@ def upload_session(session_id: str):
     finally: os.close(fd)
 
 
+session_texts = {}  # session.json path -> (identity, text) of the sessions used last
+
+
+def session_identity(path: Path):
+    info = path.stat()
+    return info.st_ino, info.st_mtime_ns, info.st_size
+
+
+def keep_session_text(path: Path, identity, text: str):
+    session_texts.pop(path, None); session_texts[path] = (identity, text)
+    for old in list(session_texts)[:-16]: session_texts.pop(old, None)
+
+
+def read_session(path: Path):
+    """The text of session.json, opened again only after a change: that takes up to a second on a network drive."""
+    identity = session_identity(path); known = session_texts.get(path)
+    if known and known[0] == identity: return known[1]
+    text = read_text(path); keep_session_text(path, identity, text)
+    return text
+
+
 def save_session(session: Path, data: dict):
     target = session / "session.json"
     incoming = session / "session.json.incoming"
-    incoming.write_text(json.dumps(data))
+    text = json.dumps(data)
+    incoming.write_text(text)
     replace_file(incoming, target)
+    keep_session_text(target, session_identity(target), text)
 
 
 @app.post("/api/upload-sessions")
@@ -2604,18 +2696,67 @@ def create_upload_session():
     session = BASE / sid; session.mkdir(); (session / "files").mkdir()
     save_session(session, {"id":sid, "created":time.time(), "status":"receiving",
                            "files":{}, "received_bytes":0, "error":None, "result":None})
-    return {"session_id":sid, "max_request_bytes":MAX_REQUEST_BYTES, "max_total_bytes":MAX_BYTES}
+    return {"session_id":sid, "max_request_bytes":MAX_REQUEST_BYTES, "max_total_bytes":MAX_BYTES,
+            "max_batch_files":MAX_BATCH_FILES}
+
+
+def upload_name(name: str):
+    # Only the numeric index is used on disk until staging. A supplied basename
+    # cannot overwrite metadata or another file, including on Windows clients.
+    name = short_name(Path(name.replace("\\", "/")).name)
+    return "upload" if name in {"", ".", ".."} or "\x00" in name else name
+
+
+@contextmanager
+def incoming_files(session: Path, contents: dict):
+    """Write whole files beside those of the session; what the caller does not move away is deleted."""
+    incoming = session / ("incoming-" + secrets.token_hex(8))
+    try: incoming.mkdir()
+    except FileNotFoundError: raise HTTPException(404, "Upload session not found or expired")
+    items = list(contents.items())
+    def write(lane):
+        folder = incoming / str(lane); folder.mkdir()
+        for key, content in items[lane::UPLOAD_LANES]:
+            with (folder / key).open("ab") as dst: dst.write(content)
+    try:
+        if len(items) == 1: write(0)
+        else:
+            lanes = [upload_writers.submit(write, lane) for lane in range(min(UPLOAD_LANES, len(items)))]
+            wait(lanes)
+            for lane in lanes: lane.result()
+        yield {key: incoming / str(i % UPLOAD_LANES) / key for i, (key, _) in enumerate(items)}
+    finally: shutil.rmtree(incoming, ignore_errors=True)
+
+
+def commit_whole_files(session_id: str, names: dict, contents: dict):
+    """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
+    with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
+        if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
+        total = data["received_bytes"]
+        for key, content in contents.items():
+            record = data["files"].get(key)
+            if record and (record["size"] != len(content) or record["name"] != names[key]):
+                raise HTTPException(400, "File name and size must stay the same")
+            total += len(content) - (record["received"] if record else 0)
+            data["files"][key] = {"name":names[key], "size":len(content), "received":len(content),
+                                  "zip":zipfile.is_zipfile(io.BytesIO(content))}
+        if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
+        data["received_bytes"] = total
+        # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
+        save_session(session, data)
+        for key, path in paths.items(): replace_file(path, session / "files" / key)
+        return {"files":len(contents), "received_bytes":total}
 
 
 def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int, size: int, body: bytes):
+    if offset == 0 and len(body) == size and 0 <= file_index <= 999999:
+        commit_whole_files(session_id, {str(file_index): upload_name(name)}, {str(file_index): body})
+        return {"received":size, "complete":True}
     with upload_session(session_id) as (session, data):
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
         if not 0 <= file_index <= 999999 or offset < 0 or size < 0:
             raise HTTPException(400, "Invalid file index, offset or size")
-        # Only the numeric index is used on disk until staging. A supplied basename
-        # cannot overwrite metadata or another file, including on Windows clients.
-        name = short_name(Path(name.replace("\\", "/")).name)
-        if name in {"", ".", ".."} or "\x00" in name: name = "upload"
+        name = upload_name(name)
         key = str(file_index); record = data["files"].get(key)
         target = session / "files" / key
         received = target.stat().st_size if target.exists() else 0
@@ -2647,6 +2788,32 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
 @app.put("/api/upload-sessions/{session_id}/files/{file_index}")
 @app.put("/api/v1/upload-sessions/{session_id}/files/{file_index}", tags=["automation"])
 async def put_upload_chunk(session_id: str, file_index: int, request: Request, name: str, offset: int, size: int):
+    body = await receive_upload_body(session_id, request)
+    return await store_upload(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+
+
+@app.put("/api/upload-sessions/{session_id}/files")
+@app.put("/api/v1/upload-sessions/{session_id}/files", tags=["automation"])
+async def put_upload_batch(session_id: str, request: Request):
+    """Several complete files: one line of JSON, [{"index", "name", "size"}, ...], then their bytes in that order."""
+    body = await receive_upload_body(session_id, request)
+    head, _, content = bytes(body).partition(b"\n")
+    names, contents, start = {}, {}, 0
+    try:
+        for item in json.loads(head):
+            index, size = item["index"], item["size"]
+            if type(index) is not int or type(size) is not int or not 0 <= index <= 999999 or size < 0: raise ValueError()
+            if str(index) in names: raise ValueError()
+            names[str(index)] = upload_name(item["name"])
+            contents[str(index)] = content[start:start + size]; start += size
+        if not names or start != len(content): raise ValueError()
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        raise HTTPException(400, "The file list and the content of this request do not match")
+    if len(names) > MAX_BATCH_FILES: raise HTTPException(400, f"Send at most {MAX_BATCH_FILES} files in one request")
+    return await store_upload(commit_whole_files, session_id, names, contents)
+
+
+async def receive_upload_body(session_id: str, request: Request):
     await run_in_threadpool(require_receiving_session, session_id)
     try:
         length = int(request.headers.get("content-length", "0"))
@@ -2661,7 +2828,11 @@ async def put_upload_chunk(session_id: str, file_index: int, request: Request, n
         except asyncio.TimeoutError: raise HTTPException(408, "Upload stalled; retry")
         if len(body) + len(chunk) > MAX_REQUEST_BYTES: raise HTTPException(413, "Request exceeds 32 MiB limit")
         body.extend(chunk)
-    try: return await run_in_threadpool(commit_upload_chunk, session_id, file_index, name, offset, size, body)
+    return body
+
+
+async def store_upload(commit, *args):
+    try: return await run_in_threadpool(commit, *args)
     except OSError as exc:
         if exc.errno not in {errno.ENOSPC, errno.EDQUOT}: raise
         raise HTTPException(507, "The disk of the portal is full. Free some space, then continue the upload")
@@ -2695,7 +2866,7 @@ def stage_session_files(session: Path, data: dict, stage: Path):
     for key, item in data["files"].items():
         if item["name"].startswith("."): continue  # macOS keeps an unreadable ._NAME.dcm beside NAME.dcm.
         target = session / "files" / key
-        if zipfile.is_zipfile(target):
+        if item.get("zip", True) and zipfile.is_zipfile(target):
             expanded += safe_extract(target, inp, MAX_BYTES-expanded); target.unlink()
         else:
             expanded += target.stat().st_size
@@ -2775,14 +2946,14 @@ def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: 
             selected = inspect_upload(job / "input")["series"][0]
             validate_job_series(metadata(job)["models"], selected); keep_series_files(job / "input", selected)
             with queue_guard:
-                save_metadata(job, status='queued', series=series_metadata(selected),
+                save_metadata(job, status='queued', series=series_metadata(selected), input_notes=input_notes(selected),
                               input_manifest=job_input_manifest(job))
             if ready is None:
                 save_metadata(job, detail=f"{selected['slices']} {modality} DICOM slices received")
                 process(job)
     except Exception as exc:
         with queue_guard:
-            save_metadata(job, status="failed", detail="Cropping failed" if crop else "Upload staging failed", error=str(exc))
+            save_metadata(job, status="failed", detail="Cropping failed" if crop else "The images could not be prepared", error=str(exc))
     finally:
         if ready is not None:
             with queue_guard:
@@ -2802,7 +2973,7 @@ def queue_session_job(session_id: str, options: dict, crop: bool):
         # a failed or interrupted staging can never pass the pre-manifest fallback.
         (job / "job.json").write_text(json.dumps({"id":jid, "status":"staging", "created":time.time(),
             "input_manifest": None,
-            "detail":"Prostate SBRT crop queued on CPU" if crop else "Staging uploaded files", "error":None,
+            "detail":"Prostate SBRT crop queued on CPU" if crop else "Preparing the uploaded images", "error":None,
             **({} if crop else single_series_batch(None)), **options}, indent=2))
         data.update(status="used", operation=operation, options=options, job_id=jid); save_session(session, data)
         if crop:
@@ -3292,6 +3463,9 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
                     manifest['input_ct'] = directory_manifest(stage / 'input', companion['files'])
                 for directory, names in role_sources.items():
                     manifest[directory] = directory_manifest(stage / 'input', names)
+                notes = input_notes(series, [*([("Paired CT", companion)] if companion else []),
+                                             *((role, by_key[record["series_key"]]) for role, record in role_records.items()
+                                               if record["dir"] != "input")])
                 role_data = {'input_roles': role_records} if role_records else {}
                 if role_records:
                     role_data['input_identity'] = input_identity({**role_data, 'input_manifest': manifest})
@@ -3303,7 +3477,8 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
                     "input_manifest": manifest, "staging_upload": uid,
                     "models": subset, "report_status": "pending" if REPORT_TASK in subset else None,
                     "created": time.time(), "error": None, "prompted": bool(prompt_data), "prompt": prompt_data, "postprocess": postprocessing,
-                    "batch_id": batch_id, "batch_index": index, "batch_size": len(plans), "series": public_series}, indent=2))
+                    "batch_id": batch_id, "batch_index": index, "batch_size": len(plans), "series": public_series,
+                    "input_notes": notes}, indent=2))
                 results.append({"id": jid, "series_key": series["key"], "models": subset, **({"skipped_models": skipped} if skipped else {})})
             # Copies precede every move: selected CT can also accompany several PET jobs.
             for job, (_, _, companion, _, _, _, role_sources, _) in zip(created, plans):
@@ -3823,7 +3998,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 stop_remote_task(remote, active_remote)
                 try: recover_remote_results(job, remote, active_remote)
                 except Exception:
-                    save_metadata(job, status="failed", detail="Remote recovery needs inspection",
+                    save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
                                   error="Could not recover remote results; retained on worker")
                     continue
             if data.get("cancel_requested") and not is_tool:
@@ -3842,7 +4017,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
                     except Exception:
-                        save_metadata(job, status="failed", detail="Remote recovery needs inspection",
+                        save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:

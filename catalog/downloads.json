@@ -1649,13 +1649,13 @@
      "md5": "f97a36f89f8eb3071ff05c6f9ac66b56",
      "unpack": "zip",
      "place": {
-      "": "weights/hd-bet/release_2.0.0"
+      "": "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
      },
      "unpacked": 125567432
     }
    ],
    "targets": [
-    "weights/hd-bet/release_2.0.0"
+    "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
    ],
    "version": "Zenodo 14445620"
   },
@@ -9289,6 +9289,7 @@
     "cerr-mr-prostate-deeplab"
    ],
    "runtimes": [
+    "envs/segmentation-modern",
     "runtime-homes/cerr/env6-prostate"
    ]
   },
