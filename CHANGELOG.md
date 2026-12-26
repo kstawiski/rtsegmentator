@@ -46,6 +46,14 @@ or clinically correct.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
 
+### CT with a negative slice spacing
+
+- Some CT, for example from Philips scanners, store the distance between slices as a negative
+  number (tag 0018,0088). Earlier versions turned such an image upside down. Contouring jobs then
+  stopped with an error at the end, so no wrong contours were saved. These images now work.
+- The draft CT report did not have this check. If you made a report draft from such a CT with an
+  earlier version, do not use it.
+
 ### Uploads and downloads
 
 - Uploads to a data folder on a network drive are much faster. In our test, 179 CT images took

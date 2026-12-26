@@ -33,6 +33,18 @@ def series_reader(files):
     return reader
 
 
+def read_series(files):
+    """Read files in the order of ordered_dicom_files, which ascends along the slice normal."""
+    image = series_reader(files).Execute()
+    direction = np.reshape(image.GetDirection(), (3, 3))
+    if np.linalg.det(direction) < 0:
+        # ITK turns the slice axis around when SpacingBetweenSlices is negative, as in some Philips CT.
+        # The image would then lie upside down in the patient.
+        direction[:, 2] *= -1
+        image.SetDirection(direction.ravel().tolist())
+    return image
+
+
 @lru_cache(maxsize=32)
 def _ordered_dicom_files(source, mtime_ns, entry_count):
     series_ids = sitk.ImageSeriesReader.GetGDCMSeriesIDs(source) or []

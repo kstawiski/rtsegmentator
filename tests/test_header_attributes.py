@@ -123,6 +123,27 @@ def test_a_spacing_of_zero_between_slices_is_refused_before_a_model_runs(portal,
     assert "spacing between slices of 0" in series["unavailable_reason"]
 
 
+@pytest.mark.parametrize("count", [1, 12])
+def test_a_negative_spacing_between_slices_does_not_turn_the_image_upside_down(synthetic_ct, tmp_path, count):
+    # Some Philips CT have SpacingBetweenSlices -1. ITK then turned the slice axis around.
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source, count=count)
+    mask = np.zeros((48, 32, count), np.uint8)
+    mask[9:17, 9:17, :max(1, count // 3)] = 1
+    expected = nib.load(inputs(source, tmp_path, mask)[0])
+    grid, voxels = expected.affine, np.asarray(expected.dataobj).copy()
+    for path in source.iterdir():
+        ds = pydicom.dcmread(path)
+        ds.SpacingBetweenSlices = -2
+        ds.save_as(path)
+    image_path, prediction, _ = inputs(source, tmp_path, mask)
+    image = nib.load(image_path)
+    np.testing.assert_allclose(image.affine, grid)
+    np.testing.assert_array_equal(np.asarray(image.dataobj), voxels)
+    result, _ = convert(source, tmp_path, image_path, prediction)
+    assert result.returncode == 0, result.stderr
+
+
 def test_images_of_two_studies_are_refused_before_a_model_runs(portal, synthetic_ct):
     other = generate_uid()
     for path in sorted(synthetic_ct.iterdir())[6:]:
