@@ -31,7 +31,7 @@ import asyncio
 import mimetypes
 from contextlib import contextmanager
 from functools import wraps
-from job_progress import TaskActivity, tail_log, stage_phrase, task_detail
+from job_progress import TaskActivity, log_error, tail_log, stage_phrase, task_detail
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response, JSONResponse
 from starlette.concurrency import run_in_threadpool
@@ -1260,10 +1260,7 @@ def run_monitored_task(job, task, index, total, command, *, environment=None, re
             raise RuntimeError(message)
         if process.returncode:
             finish_task_timing(job, task, 'failed')
-            with log.open('rb') as source:
-                source.seek(max(attempt_log_start, source.seek(0, 2) - 24000))
-                error = source.read(24000).decode('utf-8', errors='replace')[-6000:]
-            raise RuntimeError(error or f"{task} exited with status {process.returncode}")
+            raise RuntimeError(log_error(log, task, process.returncode, attempt_log_start))
         finish_task_timing(job, task, 'done')
         save_metadata(job, stall_warning=False)
         return
@@ -1452,8 +1449,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
                               progress=None)
                 time.sleep(10)
         if process.returncode:
-            raise RuntimeError(log.read_text(errors="replace")[-12000:] or
-                               f"Remote Colab orchestrator exited with status {process.returncode}")
+            raise RuntimeError(log_error(log, "Remote Colab orchestrator", process.returncode))
         copy_from_worker(job, [glob.escape(f"{remote}/output") + "/*.dcm*"], timeout=3600)
         # The converters write what the user has to check into the log of the Colab machine.
         subprocess.run(["scp", "-q", worker_path(glob.escape(f"{remote}/colab.log")), str(job / "colab-models.log")],
@@ -1489,8 +1485,7 @@ def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, final
                           execution_backend="colab")
             time.sleep(2)
     if process.returncode:
-        raise RuntimeError(log.read_text(errors="replace")[-12000:] or
-                           f"Colab orchestrator exited with status {process.returncode}")
+        raise RuntimeError(log_error(log, "Colab orchestrator", process.returncode))
     if finalize:
         finalize_results(job)
     progress_file.unlink(missing_ok=True)
