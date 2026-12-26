@@ -572,6 +572,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   tested in August 2026, and their label lists and licenses did not change.
   Eleven bundles have a new version with changes in metadata, type hints or
   configs. The test results below come from the versions named with them.
+- On 2026-12-26 five bundles ran through `run_task.py` after a normal download
+  with `model_download.py`, on public images from TCIA (CC BY 4.0): CT
+  CRLM-CT-1042 (148 slices), prostate T2 MR PCAMPMRI-00001 (30 slices) and
+  brain T1 MR UPENN-GBM-00001 (192 slices). The runs used PyTorch 2.6.0 on an
+  11 GB card, whole brain PyTorch 2.13.0 on a 47 GB card. Two runs of the same
+  version can differ by a few voxels. A test with one image shows that the model
+  works, not how accurate it is.
 - The MONAI Model Zoo `spleen_ct_segmentation` bundle version 0.6.2 is
   installed with its weights, training/evaluation configs,
   metadata and license. The portal executes the bundle-owned preprocessing,
@@ -587,13 +594,22 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   does not load this way. Version 0.0.6 produced six non-empty ROIs
   (artery, portal vein, liver, spleen, stomach and pancreas) and a strictly
   valid 1,240,254-byte RTSTRUCT on the abdominal CT fixture. Gallbladder was
-  empty on this fixture and was not fabricated.
+  empty on this fixture and was not fabricated. **2026-12-26:** on CRLM-CT-1042
+  versions 0.0.7 and 0.0.6 gave the same contours for all seven organs (liver
+  1874 mL, spleen 213 mL, pancreas 52 mL). A repeated run of 0.0.7 differed by
+  at most 17 voxels in an organ, and a run with PyTorch 2.13.0 by at most 21.
+  All organs were on the correct side. The gallbladder was only a spot of 0.4 mL.
+  The peak of graphics memory was 10.5 GiB, so an 11 GB card is just enough.
 - The MONAI Model Zoo `pancreas_ct_dints_segmentation` bundle version 0.5.4
   is installed in `pancreas_ct_dints_segmentation-0.5.4` for the same reason. On
   the abdominal CT fixture version 0.5.2 produced non-empty pancreas and pancreatic-tumor
   ROIs and a strictly valid 244,048-byte RTSTRUCT with contours on 59 of the
   167 source images. This proves execution and geometry; target accuracy still
-  requires pancreas-protocol local validation.
+  requires pancreas-protocol local validation. **2026-12-26:** on CRLM-CT-1042
+  versions 0.5.4 and 0.5.2 differed by 3 to 5 of 83,768 voxels, and two runs of
+  0.5.4 by 2. The pancreas (92 mL) was in the correct place, the tumor label was empty.
+  The multi-organ bundle drew only 52 mL of the same pancreas. The peak of
+  graphics memory was 10.5 GiB.
 - The MONAI Model Zoo `pediatric_abdominal_ct_segmentation` DynUNet bundle
   version 0.4.9 is installed with its training/inference configuration.
   Version 0.4.6 produced all three labels (liver, spleen and
@@ -604,7 +620,10 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   0.2.9 is installed. With version 0.2.7 on public KiTS19 `case_00000`, all three renal
   substructures—cortex, medulla and pelvicalyceal system—were non-empty. Its
   strictly valid 4,768,052-byte RTSTRUCT references the complete 611-image
-  source series and contains contours on 352 images.
+  source series and contains contours on 352 images. **2026-12-26:** on
+  CRLM-CT-1042 versions 0.2.9 and 0.2.7 gave the same contours (cortex 277 mL,
+  medulla 68 mL, pelvicalyceal system 35 mL, both kidneys). The network code
+  differs only in type hints and spelling. The peak of graphics memory was 6.3 GiB.
 - The complete MONAI `renalStructures_CECT_segmentation` bundle version 0.2.4
   is also retained and checksum-recorded, but remains disabled. Inspection of
   its actual inference config proves that it requires co-registered arterial,
@@ -636,12 +655,30 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   produced 38 non-empty ROIs and a strictly valid 121,882-byte RTSTRUCT. This
   proves bundle execution and DICOM geometry only; full-brain anatomical
   performance remains subject to an in-domain, full-field-of-view validation.
+  **2026-12-26:** on the whole head of UPENN-GBM-00001 versions 0.2.8 and 0.2.7
+  gave the same 132 ROIs. Two runs of 0.2.8 differed from 0.2.7 by 8 and 436 of
+  1,662,208 voxels, and from each other by 430. The network output of both versions for eight image blocks was
+  identical bit by bit. Inside the brain the regions were plausible and on the
+  correct side. 22% of all labelled voxels lay in the air around the head, in
+  126 of the 132 ROIs. Remove these parts before you use a volume. The publisher
+  asks for an image that is registered to the MNI305 template, and the runner does
+  not do this. The model needed 15.2 GiB of graphics memory and stopped with "out of memory" on an 11 GB card.
 - The MONAI Model Zoo `prostate_mri_anatomy` bundle version 0.3.7 is installed
   and enabled. Its actual metadata confirms a single-channel MRI contract and
   two foreground zones. With version 0.3.6 both central gland and peripheral zone were non-empty
   on a 208-slice whole-torso MRI technical fixture, producing a strictly valid
   2,000,172-byte RTSTRUCT. This is an execution/geometry test, not validation
-  against the model's Prostate158 3T T2 acquisition domain.
+  against the model's Prostate158 3T T2 acquisition domain. **2026-12-26: the
+  central gland was wrong** on PCAMPMRI-00001 with version 0.3.7. Version 0.3.6
+  has the same weights and the same config. The peripheral zone was correct
+  (8.5 mL). The central gland (32.5 mL) was a region beside the left hip bone
+  and a thin line around the peripheral zone. There are two causes. First, the publisher
+  asks for slices without the outer 20% on each side, and the runner does not
+  crop them. Second, the config maps the labels back with linear interpolation,
+  which writes label 1 (central gland) around label 2 (peripheral zone). With the
+  publisher's `center_crop.py` and nearest-neighbour interpolation the same image
+  gave a correct central gland (26.8 mL) and peripheral zone (10.3 mL). The runner
+  does not do this yet. Check the central gland in every slice.
 - The complete MONAI `brats_mri_segmentation` bundle version 0.5.5 is retained
   and checksum-recorded but disabled. Its config and metadata require four
   co-registered inputs in exact T1c, T1, T2 and FLAIR order. The current portal
