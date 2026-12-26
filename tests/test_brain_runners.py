@@ -96,14 +96,16 @@ nib.save(nib.Nifti1Image((np.asarray(image.dataobj) > 40).astype(np.uint8) * 3, 
     assert np.abs(found - expected).max() <= 1.01
 
 
-def test_fastsurfer_makes_a_thick_slice_series_isotropic(tmp_path):
+def test_fastsurfer_makes_a_thick_slice_series_isotropic_and_keeps_its_whole_field_of_view(tmp_path):
     # Its README: "resolution should be between 1mm and 0.7mm isotropic (slice thickness should not exceed 1.5mm)".
+    # With --image_size auto its conform.py cuts a 1 mm image to the middle 256 voxels in every direction.
     expected = head(tmp_path, 'axial', step=(1, 1, 3))
     interpreter(tmp_path / 'runtimes/envs/segmentation-modern/bin/python')
     source = tmp_path / 'models/sources/FastSurfer'
     program(source / 'FastSurferCNN/run_prediction.py', '''
 option = lambda name: sys.argv[sys.argv.index(name) + 1]
 if option('--vox_size') != 'min': sys.exit(f'the model would get anisotropic voxels: {option("--vox_size")}')
+if option('--image_size') != 'fov': sys.exit('the model would get only the middle 256 mm')
 from nibabel.processing import resample_to_output
 image = resample_to_output(nib.load(option('--t1')), (1, 1, 1), order=0)
 labels = (np.asarray(image.dataobj) > 40).astype(np.int32) * 16

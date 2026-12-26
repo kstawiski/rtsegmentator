@@ -94,15 +94,19 @@ An audit compared the brain runners with the code of each publisher. The faults 
 ### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
 
 - By default [FastSurfer](https://github.com/Deep-MI/FastSurfer) first makes the image isotropic at its smallest voxel size, and at 1 mm if that size is above 0.95 mm. The runner switched this off (`--vox_size any`), so the network received thick slices as they were. The runner now uses the default (`--vox_size min`) and puts the labels back on the voxels of the series.
+- At 1 mm FastSurfer also cuts the image to the middle 256 mm in every direction (`--image_size auto`). In a longer image, for example of head and neck, this can remove the top of the brain. The runner therefore sets `--image_size fov`, which keeps the whole image. Releases 1.0.0 to 1.2.0 did not have this cut, because FastSurfer keeps the whole image with `--vox_size any`.
 - Test: 3 heads of the SynthStrip dataset (FSM, 1 mm voxels), as stored and as axial series with 3 mm and 5 mm slices. The reference is the FreeSurfer segmentation of the dataset, an automatic contour, with the parts of the cortex joined.
 
 | Series | Structures found, old / new | Mean Dice, old / new |
 | --- | --- | --- |
 | 1 mm isotropic | 95 / 95 | 0.85 / 0.85, every voxel the same |
-| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.82 |
-| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.79 |
+| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.83 |
+| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.80 |
 
-- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
+- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one. This series ran before `--image_size fov` was added.
+- `auto` and `fov` were compared on the same nine series. The rule was written down before the results: `fov` is taken if its mean Dice is not lower by more than 0.01 and a long image keeps all 95 structures. Mean Dice `auto` / `fov`: 0.849 / 0.849 at 1 mm (every voxel the same), 0.818 / 0.830 with 3 mm slices, 0.788 / 0.796 with 5 mm slices, 0.818 / 0.825 over all nine. Every run found 95 structures.
+- For the long image, one of the heads was made into a sagittal series of 330 mm, with air added below and the skin 5 mm under the upper edge. With `auto` the contours ended in a straight line 37 mm under the upper edge, and the 35 mL of cerebrum above it had none. All 95 structures were still there, so their number does not show this fault. With `fov` the contours reached the top of the brain and the result had 95 structures. Mean Dice `auto` / `fov`: 0.842 / 0.845. A first long image had almost no brain in the part that `auto` cuts and gave 0.846 / 0.845.
+- Each of the three view models takes in at most 320 mm in its plane. In the image of 330 mm this left out only air below the head. A real T1 series longer than 256 mm was not tested.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
 
 ### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
