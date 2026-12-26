@@ -294,6 +294,21 @@ We gave the old and the new preparation one click in each of 18 structures. The 
 - **The results stay weak with one click.** 13 of 18 had a Dice below 0.5. The publisher trained the model on tumours, so organs are outside its purpose. We did not test more clicks.
 - The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability. PET was not tested.
 
+#### MedSAM ViT-B: another grey scale
+
+`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The modality comes from the DICOM series.
+
+One box in each of 18 structures, Dice on the slice of the box:
+
+| Structures | Mean Dice before | Mean Dice after |
+| --- | --- | --- |
+| CT, 4 tumours and lymph nodes | 0.74 | 0.84 |
+| CT, 10 organs | 0.94 | 0.94 |
+| MR, 3 prostates and a prostate lesion | 0.90 | 0.89 |
+| All 18 | 0.89 | 0.91 |
+
+5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.
@@ -1192,7 +1207,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `bamf_liver_lesions_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `lnctvseg_nnunet_v1` | `run_lnctvseg.py`, `case_0000.nii.gz` | `nonCT` mean and standard deviation after crop and resampling. |
 | `medical_sam3_3d_prompted` | `run_medical_sam3.py`, `input.nii.gz` | Per-frame finite-pixel percentiles. |
-| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Boxed-slice finite-pixel percentiles. |
+| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Minimum and maximum of the boxed slice after the window from -160 to 240 HU. |
 | `monai_whole_body_ct` | `monai.bundle run`, `input.nii.gz` | Nonzero-voxel mean and standard deviation, then image min/max. |
 | `mrsegmentator` | `mrsegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `myeloma_spine_verse20_early_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |

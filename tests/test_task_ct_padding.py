@@ -147,6 +147,8 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
     assert 'model' in seen
     for option in ('--slice-first', '--predict-each'):  # v1.0 keeps its axis order and its one prediction
         assert (option in seen['model']) == (task == 'nninteractive_v2_prompted')
+    if task == 'medsam_vit_b_box_2d':
+        assert seen['model'][seen['model'].index('--modality') + 1] == 'CT'
     assert source.read_bytes() == b'synthetic source sentinel'
     assert fixture.read_bytes() == original_bytes
 

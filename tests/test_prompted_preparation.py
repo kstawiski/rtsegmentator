@@ -167,3 +167,48 @@ def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest,
     # Seen from the right, column 9 comes before the point in column 7, column 5 and the air in column 3 after it.
     seen = [crop[x, 64, 64] for x in (62, 64, 66, 68)] + [crop[0, 0, 0]]
     np.testing.assert_allclose(seen, (np.array([60, 900, -100, lowest, 0]) - above.mean()) / above.std(), rtol=1e-4)
+
+
+MEDSAM = """
+import os
+import numpy as np
+import torch
+class Model:
+    def __init__(self, checkpoint): self.prompt_encoder = Boxes()
+    def cuda(self): return self
+    def eval(self): return self
+    def state_dict(self): return {}
+    def image_encoder(self, image): np.save(os.environ["SEEN"], image); return image
+    def mask_decoder(self, **_): return torch.tensor(np.ones((1, 1, 1024, 1024))), None
+class Boxes:
+    def __call__(self, points, boxes, masks): return None, None
+    def get_dense_pe(self): return None
+sam_model_registry = {"vit_b": Model}
+"""
+# Overshoots at edges, as the cubic interpolation does.
+SKIMAGE = """
+import numpy as np
+def resize(image, size, **_):
+    rows, columns = (np.arange(new) * old // new for new, old in zip(size, image.shape))
+    return image[rows][:, columns] * 1.1 - 10.0
+"""
+
+
+@pytest.mark.parametrize("modality, values, expected", [
+    ("CT", [-1000, -160, 40, 240, 1000], [0, 0, 0.5, 1, 1]),   # level 40, width 400
+    ("MR", [0, 1000, 1500, 2000, 9000], [0, 0, 0.5, 1, 1])])  # percentiles of the voxels above zero
+def test_medsam_gets_the_publishers_range(tmp_path, modality, values, expected):
+    image = np.zeros((40, 40, 3), np.int16) + values[0]
+    image[4:36, 4:36] = np.repeat(np.linspace(values[1], values[3], 32).astype(np.int16), 32).reshape(32, 32)[..., None]
+    image[4, 4, 0] = values[4]
+    image[20, 30] = values[2]
+    image[30, 30, 1] = values[4]
+    seen, mask = run(tmp_path, "run_medsam.py", image, {"box": [[2, 3, 1], [30, 30, 1]]}, {
+        "torch/__init__.py": TORCH + "def sigmoid(values): return 1 / (1 + np.exp(-values))\n", "torch/nn/__init__.py": "",
+        "torch/nn/functional.py": "import torch, numpy as np\ndef interpolate(values, size, **_): return torch.tensor(np.ones((1, 1, *size)))\n",
+        "skimage/__init__.py": "", "skimage/transform.py": SKIMAGE, "segment_anything/build_sam.py": MEDSAM},
+        "--modality", modality, "--source", str(tmp_path / "site"), "--checkpoint", "unused")
+    assert mask[:, :, 1].all() and not mask[:, :, [0, 2]].any()
+    assert (seen.min(), seen.max()) == (0, 1)
+    at = lambda column, row: seen[0, 0, int((row + 0.5) * 25.6), int((column + 0.5) * 25.6)]
+    np.testing.assert_allclose([at(0, 0), at(4, 10), at(20, 30), at(35, 10), at(30, 30)], expected, atol=0.02)

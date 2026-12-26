@@ -1148,7 +1148,7 @@ try:
         elif task == "medsam_vit_b_box_2d":
             run([str(RUNTIME_ROOT / "envs/pam/bin/python"),
                  str(APP_ROOT / "run_medsam.py"),
-                 "--input", str(nifti), "--output", str(prediction),
+                 "--input", str(nifti), "--output", str(prediction), "--modality", modality,
                  "--prompt", str(model_prompt),
                  "--source", str(MODEL_ROOT / "sources/MedSAM"),
                  "--checkpoint", str(MODEL_ROOT / "weights/medlsam/medsam_vit_b.pth")])
