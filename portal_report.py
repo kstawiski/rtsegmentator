@@ -66,6 +66,14 @@ def measure(series, index):
             for s in sets for roi in s["rois"] if (volume := totals.get(roi["key"]))]
 
 
+def with_doubts(result, job):
+    """Mark the pairs that the check after the job found on exchanged sides. The stored volumes do not know them."""
+    exchanged = {(model, name) for model, pairs in (job.get("exchanged_sides") or {}).items()
+                 for pair in pairs for name in pair.values()}
+    return {"structures": [s | ({"exchanged": True} if (s["model"], s["name"]) in exchanged else {})
+                           for s in result["structures"]]}
+
+
 def report_router(viewer, llm):
     router = APIRouter(prefix="/api/v1", tags=["automation"], route_class=PrivateRoute)
     measuring = Lock()
@@ -89,7 +97,7 @@ def report_router(viewer, llm):
             with suppress(OSError, ValueError):
                 stored = json.loads(path.read_text())
                 if stored.pop("version", None) == VOLUMES_VERSION:
-                    return stored
+                    return with_doubts(stored, job)
             _, _, key, series = viewer.job_series(jid)
             index = viewer.overlay_result(viewer.overlays(root, key, series))
             if index is None:
@@ -102,6 +110,6 @@ def report_router(viewer, llm):
                 path.write_text(json.dumps(dict(version=VOLUMES_VERSION, **result)))
                 if "created" not in job:  # Retention then counts from the folder's own time.
                     os.utime(root, ns=(before.st_atime_ns, before.st_mtime_ns))
-            return result
+            return with_doubts(result, job)
 
     return router

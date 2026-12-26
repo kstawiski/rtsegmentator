@@ -240,11 +240,12 @@ it can still supply the high-b-value images for another series. An image that wa
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
 left out of the job.
 
-A series whose slices are not evenly spaced gets a `spacing_warning`. It names the images
-beside a gap, or the images with another slice distance, and counts them from 1 as the viewer
-does. Deviations up to 0.2 mm are ignored. The models read one slice distance for the whole
-scan, the mean, so structures there can be wrong. The job still starts. Its `input_notes`
-repeat the warning, also for a paired CT or another input series, and so do the job status,
+A series whose slices are not evenly spaced gets a `spacing_warning`. It names the
+images beside a gap, or the images with another slice distance, and counts them from 1
+as the viewer does. An entry of `hbv_options` has its own `spacing_warning`. Deviations
+up to 0.2 mm are ignored. The models read one slice distance for the whole scan, the
+mean, so structures there can be wrong. The job still starts. Its `input_notes` repeat
+the warning, also for a paired CT or another input series, and so do the job status,
 `CONVERSION_NOTES.txt` and the `notes` of the result manifest.
 
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
@@ -326,7 +327,8 @@ that the examination does not contain.
 `ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
 
 The volume route returns `{"structures":[{"model":"total","name":"liver","volume_ml":1512.4}]}`. A structure under
-0.05 mL also has `"small":true`. It can be false or real, so check it on the images.
+0.05 mL also has `"small":true`. It can be false or real, so check it on the images. A structure in `exchanged_sides`
+of the job has `"exchanged":true`. Do not use its volume.
 Each volume counts the voxels inside or on the contour, as the target engine does, and uses the acquired slice
 positions. Built guideline targets, structures without a contour on the series, structures with a self-intersecting
 contour and single-slice series are left out.

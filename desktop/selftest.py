@@ -313,12 +313,13 @@ class Checks:
         return self.js("document.getElementById('assessment').textContent")
 
     def window_crop(self):
-        self.js("location.hash = '#tools'")
+        # A study from an earlier version may already have results.
+        self.js("window.oldResults = [...document.querySelectorAll('#jobs a[href$=\"/result\"]')].map(a => a.href); location.hash = '#tools'")
         self.js("document.getElementById('chooseCropFolder').click()")
         self.shown("document.getElementById('cropSelection').textContent.includes('file')"
                    " && !document.getElementById('chooseCropFolder').disabled", 120)
         self.js("document.getElementById('cropMargin').value = '3'; document.getElementById('cropForm').requestSubmit()")
-        done = "[...document.querySelectorAll('#jobs a[href$=\"/result\"]')].find(a => !a.hidden)"
+        done = "[...document.querySelectorAll('#jobs a[href$=\"/result\"]')].find(a => !a.hidden && !oldResults.includes(a.href))"
         self.js("location.hash = '#jobs'")
         self.shown(done, 180)
         self.screenshot("3-jobs")
