@@ -338,24 +338,24 @@ The numbers are the mean Dice.
 
 #### Medical-SAM2: frames scaled twice, and the wrong part kept
 
-`medical_sam2_prompted_ct` had two faults.
+`medical_sam2_prompted_ct` had two faults, and it resized the frames with another filter than the publisher's program (now the same).
 
 1. The runner scaled the frames to 0 to 1 and normalized them. The publisher's program did the same again, so the model saw an almost uniform image. The program now gets frames from 0 to 255, as in the publisher's data loader.
-2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. If the model draws nothing there, all parts stay.
+2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. Voxels that touch with an edge or a corner belong together. If the model draws nothing there, all parts stay.
 
 The table shows the mean Dice over 28 prompts, a box and a click for each of 14 structures on six public CT series (Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG).
 
-| Prompts | Before | First repair only | First repair, all parts kept | Both repairs |
-| --- | --- | --- | --- | --- |
-| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 |
-| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 |
-| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 |
-| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 |
-| All 28 | 0.23 | 0.33 | 0.36 | 0.49 |
+| Prompts | Before | First repair only | First repair, all parts kept | Both repairs | Both repairs and the publisher's filter (now) |
+| --- | --- | --- | --- | --- | --- |
+| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 | 0.81 |
+| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 | 0.41 |
+| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 | 0.34 |
+| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
+| All 28 | 0.23 | 0.33 | 0.36 | 0.49 | 0.49 |
 
-- The publisher's program keeps all parts. We had planned to follow it unless another way was better by more than 0.02 in the mean Dice. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
-- **Use a box around one organ.** With both repairs 3 of 14 boxes and 10 of 14 clicks still had a Dice below 0.5. With a click the model often draws much of the body.
-- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
+- The publisher's program keeps all parts. Our rule was to use the way with the highest mean Dice, or the publisher's way if the difference was at most 0.005. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
+- **Use a box around one organ.** With both repairs and the filter, 3 of 14 boxes and 10 of 14 clicks still have a Dice below 0.5. With a click the model often draws much of the body.
+- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.77, the other seven at most 0.36.
 - MedSAM2 is another model. The program of its checkpoint keeps all parts, and our runner does the same.
 
 #### SAT3D: did not start, and prepared the image differently

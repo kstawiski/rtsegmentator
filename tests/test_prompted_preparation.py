@@ -101,9 +101,9 @@ def test_medsam2_gets_normalized_frames(tmp_path):
     np.testing.assert_allclose(frames[0, :, 256, 400], (127 / 255 - np.array([0.485, 0.456, 0.406])) / [0.229, 0.224, 0.225], atol=1e-5)
 
 
-@pytest.mark.parametrize("implementation", ["wanglab"])
+@pytest.mark.parametrize("implementation", ["wanglab", "imprintlab"])
 def test_medsam2_frames_are_resized_with_the_publishers_filter(tmp_path, implementation):
-    """The program resizes an RGB frame without naming a filter."""
+    """Both programs resize an RGB frame without naming a filter."""
     frames, _ = medsam2(tmp_path, implementation, {"box": [[8, 3, 2], [14, 9, 2]]})
     frame = np.zeros((20, 30), np.uint8)
     frame[5:15, 5:25] = 127
@@ -132,6 +132,7 @@ def test_medsam2_prompt_at_the_edge_stays_in_the_image(tmp_path, prompt):
 
 @pytest.mark.parametrize("elsewhere, implementation, voxels", [
     ("0 20", "imprintlab", {"box": 49, "point": 1}),             # away from the prompt
+    ("3 15", "imprintlab", {"box": 49 + 300, "point": 1 + 300}),  # touches the part at the prompt with its edges
     ("0 20", "wanglab", {"box": 147 + 200, "point": 3 + 200})])
 @pytest.mark.parametrize("prompt", [{"box": [[8, 3, 2], [14, 9, 2]]}, {"positive_points": [[14, 9, 2]]}])
 def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, elsewhere, implementation, voxels, prompt):
