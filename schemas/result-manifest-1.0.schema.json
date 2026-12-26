@@ -90,6 +90,11 @@
                              "at_scan_end": {"type": "boolean"}}
             }
           },
+          "exchanged_sides": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "object", "required": ["left", "right"],
+                      "properties": {"left": {"type": "string"}, "right": {"type": "string"}}}
+          },
           "sidecars": {"type": "array", "items": {"type": "string"}},
           "requested": {"type": "boolean"},
           "execution_backend": {"enum": ["local", "server", "colab"]},

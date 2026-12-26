@@ -2440,7 +2440,7 @@ if (typeof document !== 'undefined') {
         addSet(row);
         const cell = row.insertCell();
         cell.textContent = DicomUI.roiLabel(roi);
-        if (roi.partial || roi.small) cell.className = 'target-warning';
+        if (roi.partial || roi.small || roi.exchanged) cell.className = 'target-warning';
         row.insertCell().textContent = roi.slices.length ? roi.slices[0] + '–' + roi.slices.at(-1) : 'No matching slices';
         row.insertCell().textContent = Number.isFinite(volume) ? volume : '—';
       }

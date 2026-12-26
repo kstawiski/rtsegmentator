@@ -68,7 +68,7 @@ def test_a_very_small_structure_stays_and_is_named_everywhere(portal, synthetic_
 def test_many_small_structures_keep_the_status_line_short(portal, synthetic_ct):
     job = make_job(portal, synthetic_ct)
     (job / "output/total_RTSTRUCT.dcm").write_bytes(b"synthetic result")
-    line = lambda names: "RTSTRUCT_SMALL_STRUCTURES " + json.dumps({"output": "total_RTSTRUCT.dcm", "structures": [
+    line = lambda names: "RTSTRUCT_DOUBTS " + json.dumps({"output": "total_RTSTRUCT.dcm", "small": [
         {"name": name, "volume_ml": .0004, "at_scan_end": False} for name in names]}) + "\n"
     (job / "total.log").write_text(line(["spleen"]) + "Automatic stall retry 1 for total\n" + line([f"rib_{i}" for i in range(7)]))
     portal.finalize_results(job)

@@ -1503,7 +1503,8 @@ def is_empty_prediction(exc: Exception) -> bool:
 
 def converter_log(job: Path) -> dict:
     """What the converters said in the retained local/SSH/Colab worker logs, for each model:
-    (structures dropped from a non-empty mask, structures it did not predict, very small structures)."""
+    (structures dropped from a non-empty mask, structures it did not predict, very small structures,
+    pairs with exchanged sides)."""
     notes = {}
     # Only a task's last attempt counts: a newer log or a stall retry replaces what the task reported before.
     for path in sorted(job.glob("*.log"), key=lambda path: path.stat().st_mtime):
@@ -1512,15 +1513,16 @@ def converter_log(job: Path) -> dict:
             for line in log:
                 if line.startswith("Automatic stall retry "):
                     notes.pop(path.stem, None)
-                if not line.startswith(("RTSTRUCT_CONVERSION_NOTE ", "RTSTRUCT_SMALL_STRUCTURES ")):
+                if not line.startswith(("RTSTRUCT_CONVERSION_NOTE ", "RTSTRUCT_DOUBTS ")):
                     continue
                 try:
                     record = json.loads(line.partition(" ")[2])
                     model = record["output"].removesuffix("_RTSTRUCT.dcm")
-                    omitted, absent, small = notes.setdefault(model, ([], [], []))
-                    for roi in record.get("structures", ()):
+                    omitted, absent, small, exchanged = notes.setdefault(model, ([], [], [], []))
+                    for roi in record.get("small", ()):
                         small.append({"name": str(roi["name"]), "volume_ml": float(roi["volume_ml"]),
                                       "at_scan_end": bool(roi["at_scan_end"])})
+                    exchanged += [{"left": str(left), "right": str(right)} for left, right in record.get("exchanged", ())]
                     for roi in record.get("omitted_rois", ()):
                         voxels, name = int(roi["voxels"]), str(roi["name"])
                         if roi["reason"] == "the model wrote no mask":  # Not a finding: the structure is unknown.
@@ -1539,8 +1541,15 @@ def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
     """Structures dropped from a non-empty mask, then one line per model listing the structures it did not predict.
     Only the first kind belongs in the job status line."""
     notes = sorted(converter_log(job).items())
-    return ([note for _, (omitted, _, _) in notes for note in omitted],
-            [f"{model}: not present in the prediction: {', '.join(absent)}." for model, (_, absent, _) in notes if absent])
+    return ([note for _, (omitted, *_) in notes for note in omitted],
+            [f"{model}: not present in the prediction: {', '.join(absent)}." for model, (_, absent, *_) in notes if absent])
+
+def exchanged_side_notes(exchanged: dict) -> list[str]:
+    return [f"Left and right look exchanged in {model}: {', '.join(pair['left'] for pair in pairs)} "
+            + ("lies further to the patient's right than its right counterpart" if len(pairs) == 1 else
+               "lie further to the patient's right than their right counterparts")
+            + ". Do not use these structures. A rare exception is a patient with mirrored organs."
+            for model, pairs in exchanged.items()]
 
 def small_structure_notes(small: dict) -> tuple[list[str], list[str]]:
     """Ask for a check of the very small structures: all with their volumes for the package, the first few for the page."""
@@ -1607,14 +1616,16 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         members.append(("NO_STRUCTURES_FOUND.txt",
                         ("These models ran to completion but found no structures in the selected series, "
                          "so no RTSTRUCT was created for them:\n" + "".join(f"- {name}\n" for name in empty)).encode()))
-    small = {model: rois for model, (_, _, rois) in sorted(converter_log(job).items())
-             if rois and any(result.name == f"{model}_RTSTRUCT.dcm" for result in results)}
-    small_notes, small_summary = small_structure_notes(small)
+    small, exchanged = ({model: found[kind] for model, found in sorted(converter_log(job).items())
+                         if found[kind] and any(result.name == f"{model}_RTSTRUCT.dcm" for result in results)}
+                        for kind in (2, 3))
+    side_notes, (small_notes, small_summary) = exchanged_side_notes(exchanged), small_structure_notes(small)
     record = metadata(job)
     about_input = record.get("input_notes", [])
-    if about_input or omissions or absent or small:
-        members.append(("CONVERSION_NOTES.txt", ("\n".join(about_input + omissions + absent + small_notes) + "\n").encode()))
-    manifest_notes = about_input + record.get("postprocess_notes", []) + omissions + absent + small_notes
+    if side_notes or about_input or omissions or absent or small:
+        members.append(("CONVERSION_NOTES.txt",
+                        ("\n".join(side_notes + about_input + omissions + absent + small_notes) + "\n").encode()))
+    manifest_notes = side_notes + about_input + record.get("postprocess_notes", []) + omissions + absent + small_notes
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
@@ -1624,7 +1635,7 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
         structure_catalog=STRUCTURE_CATALOG, empty_models=empty, notes=manifest_notes, created=time.time(),
-        small_structures=small)
+        small_structures=small, exchanged_sides=exchanged)
     levels = level_notes(manifest)
     manifest["notes"] += levels
     with zipfile.ZipFile(job/"rtstruct-results.zip","w",zipfile.ZIP_DEFLATED) as z:
@@ -1650,15 +1661,15 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     conversion_note = job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if conversion_note.is_file():
         omissions = omissions + [conversion_note.read_text().strip()]
-    notes = [note.rstrip(".") for note in about_input] + metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
+    notes = [note.rstrip(".") for note in side_notes + about_input] + metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
         save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
                       progress=None, no_structures_found=empty, conversion_notes=omissions + absent,
-                      small_structures=small, partial_results=True)
+                      small_structures=small, exchanged_sides=exchanged, partial_results=True)
         return
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
-                  conversion_notes=omissions + absent, small_structures=small)
+                  conversion_notes=omissions + absent, small_structures=small, exchanged_sides=exchanged)
 
 def settle_cancelled(job: Path, remote=None):
     """End a cancelled job. Finished models stay downloadable, and the input stays for a retry."""

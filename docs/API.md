@@ -417,6 +417,7 @@ slice count, when present).
 | `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
 | `partial_results` | True when a cancelled job has downloadable results. |
 | `small_structures` | Object keyed by task that lists written structures under 0.05 mL with `name`, `volume_ml` and `at_scan_end` (on the first or last slice). The viewer route repeats the last two as `small` of the structure. |
+| `exchanged_sides` | Object keyed by task that lists pairs of written structures whose `left` one lies further to the patient's right than its `right` one. The viewer route marks both with `exchanged`. |
 | `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |
 | `task_backends` | Desktop app only. Object that gives `local`, `server` or `colab` for each finished task. |
 | `empty_models` | Desktop app only. Finished tasks that found no structures. |

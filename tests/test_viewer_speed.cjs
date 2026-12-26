@@ -12,10 +12,11 @@ const info = {series:{modality:'CT',slices:100,rows:32,columns:32,orientation:'a
     {id:'soft-tissue',label:'Soft tissue',center:40,width:400},{id:'lung',label:'Lung',center:-600,width:1500}],default_window:'soft-tissue'},
   contours_ready:true,structure_sets:[{model:'test',label:'Synthetic',rois:[{key:'roi',name:'ROI',color:'#112233',slices:[50]}]}]};
 
-test('a very small structure shows its volume and asks for a check',()=>{
+test('a doubtful structure says what is wrong with it',()=>{
   assert.equal(roiLabel({name:'pancreas'}),'pancreas');
   assert.equal(roiLabel({name:'pancreas',small:{volume_ml:.031,at_scan_end:true}}),'pancreas · 0.031 mL, check');
   assert.equal(roiLabel({name:'pancreas',small:{volume_ml:.0002}}),'pancreas · under 0.001 mL, check');
+  assert.equal(roiLabel({name:'lung_left',exchanged:true}),'lung_left · left and right look exchanged');
 });
 
 function fixture(t, metadata = info) {

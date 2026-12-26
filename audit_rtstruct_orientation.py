@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 import pydicom
 
+from rtstruct_geometry import SMALL_STRUCTURE_ML, contour_areas, contour_centre, exchanged_sides
+
 p=argparse.ArgumentParser()
 p.add_argument("--task",required=True); p.add_argument("--dicom",required=True)
 p.add_argument("--rtstruct",required=True); p.add_argument("--output",required=True)
@@ -25,21 +27,31 @@ if str(getattr(ds,"StructureSetLabel","")) != a.task[:16]: raise SystemExit("wro
 if str(getattr(ds,"StructureSetName","")) != expected: raise SystemExit("wrong StructureSetName")
 if str(getattr(ds,"SeriesDescription","")) != expected: raise SystemExit("wrong SeriesDescription")
 
-refs=set(); points=[]
+origins=np.asarray(positions)
+gaps=np.linalg.norm(np.diff(np.unique(origins.round(2),axis=0),axis=0),axis=1)
+names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
+refs=set(); points=[]; centres={}
 for roi in getattr(ds,"ROIContourSequence",[]):
+    first=len(points)
     for contour in getattr(roi,"ContourSequence",[]):
         values=np.asarray(contour.ContourData,dtype=float).reshape(-1,3); points.append(values)
         for image in getattr(contour,"ContourImageSequence",[]): refs.add(str(image.ReferencedSOPInstanceUID))
+    pieces=points[first:]
+    # A false speck can lie anywhere, so it says nothing about the sides.
+    if pieces and (not len(gaps) or contour_areas(pieces).sum()*np.median(gaps)/1000>=SMALL_STRUCTURE_ML):
+        centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)
 if not points or not refs or not refs.issubset(images): raise SystemExit("empty or foreign contour references")
-points=np.concatenate(points); origins=np.asarray(positions)
+points=np.concatenate(points)
 # A generous patient-space envelope catches axis/sign catastrophes without
 # assuming anatomy or requiring contours to touch the DICOM volume boundary.
 lo=origins.min(0)-1000; hi=origins.max(0)+1000
 if np.any(points.min(0)<lo) or np.any(points.max(0)>hi): raise SystemExit("contours lie outside source patient-space envelope")
+exchanged,pairs=exchanged_sides(centres)
+if exchanged: raise SystemExit("left and right are exchanged: "+", ".join(" and ".join(pair) for pair in exchanged))
 payload={"task":a.task,"result":"passed","orientation_fix":"direct_column_row_slice_mapping",
          "structure_set_label":str(ds.StructureSetLabel),"structure_set_name":str(ds.StructureSetName),
          "series_description":str(ds.SeriesDescription),"rois":len(getattr(ds,"StructureSetROISequence",[])),
-         "referenced_images":len(refs),"contour_min_lps":points.min(0).tolist(),
+         "side_pairs_checked":pairs,"referenced_images":len(refs),"contour_min_lps":points.min(0).tolist(),
          "contour_max_lps":points.max(0).tolist(),"source_origin_min_lps":origins.min(0).tolist(),
          "source_origin_max_lps":origins.max(0).tolist(),"artifact_bytes":result.stat().st_size,
          "artifact_sha256":hashlib.sha256(result.read_bytes()).hexdigest()}

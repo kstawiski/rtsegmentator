@@ -19,7 +19,7 @@ from pydicom.dataelem import RawDataElement
 from pydicom.tag import Tag
 from pydicom.valuerep import format_number_as_ds
 
-from structure_labels import roi_name, unique_roi_names
+from structure_labels import roi_name, side_pairs, unique_roi_names
 
 
 def slice_geometry(ds):
@@ -433,14 +433,42 @@ def mask_bounds(mask, slices, *, offset=(0, 0, 0)):
 SMALL_STRUCTURE_ML = 0.05
 
 
-def report_small_structures(output, written, affine, slices):
-    """Log the structures below SMALL_STRUCTURE_ML; written maps each name to its voxel count and range of slices."""
+# A model can exchange left and right although every contour lies exactly on its mask. The two centres then lie on the
+# wrong sides of each other. Two halves that touch the midline, or lie one in front of the other, can do that by a few
+# millimetres without a fault. So the distance has to be 5 mm and the direction within 60 degrees of the left-right axis.
+EXCHANGED_SIDES_MM = 5
+
+
+def contour_areas(pieces):
+    """Area in square mm of each contour, given as an array of points in patient coordinates."""
+    return np.array([np.linalg.norm(np.cross(points - points[0], np.roll(points, -1, 0) - points[0]).sum(0)) / 2
+                     for points in pieces])
+
+
+def contour_centre(pieces):
+    """Centre of an ROI in patient coordinates from its contours, weighted by their area."""
+    return np.average([(points.min(0) + points.max(0)) / 2 for points in pieces], axis=0,
+                      weights=contour_areas(pieces) + 1e-3)  # A line or a single point has no area.
+
+
+def exchanged_sides(centres):
+    """(pairs with exchanged sides, number of pairs). In DICOM +x is the patient's left in every patient position."""
+    pairs = side_pairs(centres)
+    apart = [centres[left] - centres[right] for left, right in pairs]
+    return [pair for pair, d in zip(pairs, apart) if d[0] <= -max(EXCHANGED_SIDES_MM, np.linalg.norm(d) / 2)], len(pairs)
+
+
+def report_doubts(output, written, centres, affine, slices):
+    """Log very small structures and exchanged sides. written maps each name to its voxel count and range of slices."""
     voxel_ml = abs(float(np.linalg.det(np.asarray(affine)[:3, :3]))) / 1000
     small = [{"name": name, "volume_ml": float(f"{count * voxel_ml:.3g}"),
               "at_scan_end": planes.start == 0 or planes.stop == slices}
              for name, (count, planes) in written.items() if count * voxel_ml < SMALL_STRUCTURE_ML]
-    if small:
-        print("RTSTRUCT_SMALL_STRUCTURES " + json.dumps({"output": Path(output).name, "structures": small}),
+    # A false speck can lie anywhere, so it says nothing about the sides.
+    exchanged, _ = exchanged_sides({name: centre for name, centre in centres.items()
+                                    if name not in {roi["name"] for roi in small}})
+    if small or exchanged:
+        print("RTSTRUCT_DOUBTS " + json.dumps({"output": Path(output).name, "small": small, "exchanged": exchanged}),
               file=sys.stderr, flush=True)
 
 
