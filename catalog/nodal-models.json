@@ -523,7 +523,7 @@
   "medical_sam2_prompted_ct": {
     "code_license": "Apache-2.0 in the licence file, GPL in the README",
     "weights_license": "Checkpoint terms unresolved",
-    "description": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in two lymph nodes were poor: use another model.",
+    "description": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in tumours and lymph nodes were poor: use another model.",
     "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
     "evidence_note": "Dice 0.01 to 0.18 with a click or a box in two mediastinal lymph nodes on public CT (2026-12-26). The publisher states no licence for the checkpoint.",
     "evidence_sources": [

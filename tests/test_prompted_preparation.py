@@ -102,6 +102,12 @@ def test_medsam2_prompt_stays_in_place_when_the_image_is_not_512_wide(tmp_path, 
     np.testing.assert_array_equal(mask, expected)
 
 
+@pytest.mark.parametrize("prompt", [{"box": [[29.9, 10, 2], [27, 15, 2]]}, {"positive_points": [[29.9, 10, 2]]}])
+def test_medsam2_prompt_at_the_edge_stays_in_the_image(tmp_path, prompt):
+    _, mask = medsam2(tmp_path, "imprintlab", prompt)
+    assert mask[29, 10, 2] == 1
+
+
 @pytest.mark.parametrize("implementation, voxels", [("imprintlab", {"box": 49, "point": 1}), ("wanglab", {"box": 600, "point": 600})])
 @pytest.mark.parametrize("prompt", [{"box": [[8, 3, 2], [14, 9, 2]]}, {"positive_points": [[14, 9, 2]]}])
 def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, implementation, voxels, prompt):

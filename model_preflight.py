@@ -296,7 +296,7 @@ REQUIREMENTS = {
     "totalspineseg": ["@labels/totalspineseg.json", "envs/totalspineseg/bin/totalspineseg", *[path for step in ("Dataset101_TotalSpineSeg_step1", "Dataset102_TotalSpineSeg_step2") for path in nnunet_v2(f"weights/totalspineseg/nnUNet/results/r20260730/{step}/*__*", "fold_0", checkpoint="checkpoint_*.pth")], "validation/totalspineseg.json"],
     "pam_prompted": ["@run_pam.py", "envs/pam/bin/python", "sources/PAM/tutorials/3d-propagation.ipynb", "weights/pam/propmask.pth"],
     "sam_med2d_prompted": ["@run_sam_med2d.py", "envs/pam/bin/python", "sources/SAM-Med2D/segment_anything/build_sam.py", "weights/sam-med2d/sam-med2d_b.pth"],
-    "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
+    "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
     "hnlnl_2d3d": ["envs/nnunet-v1/bin/nnUNet_predict", "envs/nnunet-v1/bin/nnUNet_ensemble",
                    *[path for mode in ("2d", "3d_fullres") for path in nnunet_v1(f"weights/hnlnl/model/nnUNet/{mode}/Task110_HNLNFixed_MirrorBest/nnUNetTrainerV2__nnUNetPlansv2.1")],
                    "weights/hnlnl/model/ensembles/Task110_HNLNFixed_MirrorBest/ensemble_3d_fullres__nnUNetTrainerV2__nnUNetPlansv2.1--2d__nnUNetTrainerV2__nnUNetPlansv2.1/postprocessing.json", "validation/hnlnl_2d3d.json"],

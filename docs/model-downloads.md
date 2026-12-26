@@ -7,7 +7,7 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
 The [table](#models) lists 231 models. The command can download 213 of them, 6 models fetch their files
-themselves, and 12 cannot be downloaded. The addresses were checked on 24 December 2026.
+themselves, and 12 cannot be downloaded. The addresses were checked on 26 December 2026.
 
 ## Download a model
 

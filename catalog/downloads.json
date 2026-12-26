@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "checked": "2026-12-24",
+ "checked": "2026-12-26",
  "runtimes": {
   "envs/segmentation-modern": {
    "what": "Shared Python environment, versions in requirements-segmentation-modern.txt",

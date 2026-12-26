@@ -1008,7 +1008,7 @@
       "vista3d_prompted_ct": "VISTA3D: at least one positive CT point; negatives can exclude adjacent tissue. No text contract.",
       "sam_med3d_turbo_prompted": "SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.",
       "medsam2_ct_lesion_prompted": "MedSAM2: points or a box on one axial slice. A box overrides points; only the largest 3D component is retained.",
-      "medical_sam2_prompted_ct": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in two lymph nodes were poor: use another model.",
+      "medical_sam2_prompted_ct": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in tumours and lymph nodes were poor: use another model.",
       "sam_med2d_prompted": "SAM-Med2D: prompt every intended slice; no propagation to other slices.",
       "medsam_vit_b_box_2d": "MedSAM ViT-B: one box on one slice; no volume propagation.",
       "biomedparse_prompted": "BiomedParse v2: one supported CT, MR or PET target. An empty result can mean object not detected."

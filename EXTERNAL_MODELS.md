@@ -1283,7 +1283,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `bamf_liver_lesions_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `lnctvseg_nnunet_v1` | `run_lnctvseg.py`, `case_0000.nii.gz` | `nonCT` mean and standard deviation after crop and resampling. |
 | `medical_sam3_3d_prompted` | `run_medical_sam3.py`, `input.nii.gz` | Per-frame finite-pixel percentiles. |
-| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Minimum and maximum of the boxed slice after the window from -160 to 240 HU. |
+| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Minimum and maximum of the whole CT after the window from -160 to 240 HU, then of the resized slice. |
 | `monai_whole_body_ct` | `monai.bundle run`, `input.nii.gz` | Nonzero-voxel mean and standard deviation, then image min/max. |
 | `mrsegmentator` | `mrsegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `myeloma_spine_verse20_early_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
