@@ -450,8 +450,11 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   labelled spine/cord/canal ROIs on cervical T2 MRI and a strictly valid
   RTSTRUCT referencing 69 source images. This was
   measured with version 20260807. The shared runtime now installs 20261119, which
-  uses the same models and no longer needs `auglab` and Kornia. Archive hashes and
-  the acceptance result are recorded in `models/manifests/totalspineseg.json`.
+  uses the same models and no longer needs `auglab` and Kornia. Both versions gave the
+  same result on 2026-12-26 on a sagittal T2 MRI of the thoracic spine (CMB-CRC
+  MSB-03808, The Cancer Imaging Archive, CC BY 4.0): 33 structures from C6 to the
+  disc L1/L2, Dice at least 0.998. One of them is a wrong speck below 0.1 mL named
+  Sacrum at the lower image edge. Archive hashes and the acceptance results are recorded in `models/manifests/totalspineseg.json`.
 - All ten exposed MOOSE clinical-CT groups are installed from the official
   release registry and enabled: body, cardiac, digestive, lungs, muscles,
   organs, peripheral bones, ribs, vertebrae, and body composition. Every group
@@ -484,13 +487,19 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   all 208 source images and passed strict validation. The upstream CLI help
   currently says 68 structures, but its distributed `dataset.json` contains
   62 foreground labels, so the portal reports the checkpoint-owned value.
+  Repeated on 2026-12-26 with nnU-Net 2.8.1 on an abdominal VIBE MRI (CPTAC-CCRCC
+  C3N-01808, The Cancer Imaging Archive, CC BY 4.0): 53 structures on 104 images,
+  left and right correct, Dice at least 0.99 against nnU-Net 2.8.0.
 - `vibesegmentator` dataset 100 is installed from all three official release
   archives/folds and runs through an explicit offline model root. Its 72-class
   output produced 33 non-empty ROIs on the 208-slice MRI fixture. The resulting
   37,750,432-byte RTSTRUCT references all source images and passed strict
   validation. Source commit, checkpoint-tree hash, and output hash are recorded
   in `models/manifests/vibesegmentator.json`. This was measured with TPTBox 0.7.6.
-  The shared runtime now installs TPTBox 1.1.1.
+  The shared runtime now installs TPTBox 1.1.1. Both versions gave the same result on
+  2026-12-26 on an abdominal VIBE MRI (CPTAC-CCRCC C3N-01808, The Cancer Imaging
+  Archive, CC BY 4.0): 43 structures on 104 images, left and right correct, Dice at
+  least 0.99.
 - `dentalsegmentator` is installed through the MOOSE-compatible distribution
   of the public DentalSegmentator checkpoint. All five checkpoint-owned labels
   (upper skull, mandible, upper/lower teeth and mandibular canal) were nonempty
