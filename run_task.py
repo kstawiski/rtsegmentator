@@ -859,7 +859,8 @@ try:
         run([str(RUNTIME_ROOT / "envs/rano2/bin/python"), str(APP_ROOT / "run_rano2.py"),
              "--input", str(nifti), "--work", str(work / "pipeline"), "--output", str(prediction),
              "--source", str(source), "--task-dir", str(task_dir),
-             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")])
+             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")],
+            env={**os.environ, "HOME": str(MODEL_ROOT / "runtime-homes/hd-bet")})
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
