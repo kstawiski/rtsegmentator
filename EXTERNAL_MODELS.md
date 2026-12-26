@@ -238,6 +238,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 - SIAM accepts MRI contrasts and CT, but the acceptance fixture was T1 MRI.
   Its anomaly output is retained as `Anomaly_Candidate`; it is not presented as
   a definitive tumour, lesion diagnosis, GTV or CTV.
+- Repeated on 2026-12-26 with nnU-Net 2.8.1 on a T1 MRI of the head (UPENN-GBM-00001,
+  The Cancer Imaging Archive, CC BY 4.0): all 17 structures in the right place, Dice at
+  least 0.999 against nnU-Net 2.8.0.
 - SIAM v0.4 (2026-12-15) is another product with 11 models, about 370 labels and
   20.4 GB of weights. The publisher states no licence for these weights, so the
   portal keeps the v0.3 model.
