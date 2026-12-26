@@ -16,9 +16,9 @@
   "mrannotator_pelvis_prostate_mr": {
     "model_folder": "weights/mrannotator/mrannotator_weights/Dataset003_PelvisProstate/nnUNetTrainerNoMirroring__nnUNetPlans__3d_fullres",
     "modality": "MR", "description": "MRAnnotator pelvis and prostate MRI model",
-    "structures": "Femoral heads, ilium, sacrum and prostate",
+    "structures": "Upper femora, pelvic bones, sacrum and prostate",
     "reference": "https://github.com/lzl199704/MRAnnotator",
-    "labels": {"1":"FemoralHeads","2":"Ilium","3":"Sacrum","4":"Prostate"}
+    "labels": {"1":"Femora_Upper","2":"Bone_Pelvic","3":"Sacrum","4":"Prostate"}
   },
   "mrannotator_spine_mr": {
     "model_folder": "weights/mrannotator/mrannotator_weights/Dataset004_Spine/nnUNetTrainerNoMirroring__nnUNetPlans__3d_fullres",

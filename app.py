@@ -412,7 +412,7 @@ for _name, (_model, _structures) in LUNGMASK_TASKS.items():
 
 EXTERNAL_TASKS["mrisegmentator"] = {
     "modality": "MR",
-    "description": "MRISegmentator abdominal and thoracic T1-weighted MRI model",
+    "description": "MRISegmentator model for T1-weighted abdominal MRI",
     "structures": "Organs, vessels, muscles, bones and vertebral/rib levels",
     "reference": "https://github.com/rsummers11/MRISegmenter",
 }

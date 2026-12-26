@@ -278,6 +278,7 @@ REQUIREMENTS = {
         "validation/siam_v3_head_mr_ct.json"],
     "lungtumormask_ct": ["@run_lungtumormask.py", "@labels/lung-tumor.json",
                            "envs/lnq/bin/python", "envs/segmentation-modern/bin/lungmask",
+                           "sources/LungTumorMask/lungtumormask/dataprocessing.py",
                            "weights/lungtumormask/dc_student.pth",
                            "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],
@@ -311,8 +312,7 @@ REQUIREMENTS = {
     "lnq_axillary_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "lnq_mediastinal_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "raidionics_mediastinal_lymphnodes": ["envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"), *raidionics("CT_LymphNodes")],
-    "pediatric_thoracic_lymphoma": ["@crop_to_mask.py", "@resample_label_to_reference.py", "envs/raidionics/bin/raidionicsseg",
-                                    "envs/nnunet-v1/bin/nnUNet_predict", *raidionics("CT_Lungs"),
+    "pediatric_thoracic_lymphoma": ["envs/nnunet-v1/bin/nnUNet_predict",
                                     *nnunet_v1("weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma/nnUNetTrainerV2__nnUNetPlansv2.1")],
     "uwlair_hntsmrg_pre_t2": ["@run_uwlair_pre.py", "envs/lnq/bin/python", "sources/HNTS-MRG24-UWLAIR/inference/Task1_preRT/segmenter.py", *[f"weights/hntsmrg-uwlair/extracted/preRT_models/model_{i}.pt" for i in range(10)]],
 }
@@ -326,9 +326,8 @@ REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130/monai/networks
                                       "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"]
 for task, architecture, source in (("isrt_ct_resunet", "ResUNet", "ResUNet"), ("isrt_ct_segresnet", "SegResNet", "SegResNet"),
                                    ("isrt_ct_swinunetr", "SwinUNETR", "SwinUNTER")):
-    REQUIREMENTS[task] = ["@average_probabilities.py", "@crop_to_mask.py", "@resample_label_to_reference.py",
-                          "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
-                          "envs/lnq/bin/python", "envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"),
+    REQUIREMENTS[task] = ["@average_probabilities.py", "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
+                          "envs/lnq/bin/python",
                           f"sources/ISRT-CTV-AutoSeg/CT_only/{source}/run.py",
                           *[f"weights/isrt/CT_only/{architecture}/model_{i}.pt" for i in range(1, 4)]]
 for fusion in ("early", "late"):
@@ -367,6 +366,8 @@ for task, details in NNUNET_V2_TASKS.items():
         REQUIREMENTS[task] += nnunet_v2(details["lowres_model_folder"], *details.get("folds", []), checkpoint=checkpoint)
     if "masks" in details:
         REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
     if details.get("preprocessing") == "hd_bet_percentile":
         REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "@resample_label_to_reference.py", "envs/segmentation-modern/bin/hd-bet",
                                *HD_BET_FILES]
@@ -510,6 +511,8 @@ for task, details in CERR_TASKS.items():
             f"sources/cerr/{details['upstream_model']}/{entrypoint}",
             details["checkpoint"], f"validation/{task}.json",
         ]
+        if details["upstream_model"] == "MR_HN_Nodule_SMIT":
+            REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_mrrn":
         REQUIREMENTS[task] = [
             "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python",

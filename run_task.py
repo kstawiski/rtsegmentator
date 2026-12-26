@@ -547,7 +547,7 @@ try:
              str(APP_ROOT / "run_lungtumormask.py"), "--input", str(nifti),
              "--lung-mask", str(lungs), "--checkpoint",
              str(MODEL_ROOT / "weights/lungtumormask/dc_student.pth"),
-             "--output", str(prediction)])
+             "--source", str(MODEL_ROOT / "sources/LungTumorMask"), "--output", str(prediction)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
@@ -930,8 +930,13 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         original_nifti = work / "original.nii.gz"
         labels = work / "labels.json"
+        reference_nifti = original_nifti if spec.get("preprocessing") or spec.get("input_axcodes") else nifti
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
-             str(job / "input"), str(original_nifti if spec.get("preprocessing") else nifti)])
+             str(job / "input"), str(reference_nifti)])
+        if spec.get("input_axcodes"):
+            # nnU-Net predicts on the stored array. Give the model the storage of its training images.
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(original_nifti), str(nifti),
+                 spec["input_axcodes"]])
         if spec.get("preprocessing") == "hd_bet_percentile":
             bet = work / "brain.nii.gz"
             env = os.environ.copy()
@@ -956,8 +961,7 @@ try:
         prediction = prediction_dir / "case.nii.gz"
         if not prediction.is_file():
             raise SystemExit(f"{task} did not create case.nii.gz")
-        reference_nifti = original_nifti if spec.get("preprocessing") else nifti
-        if spec.get("preprocessing"):
+        if reference_nifti != nifti:
             restored = work / "restored.nii.gz"
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(reference_nifti), str(restored)])
@@ -1485,7 +1489,7 @@ try:
              "--dicom", str(job / "input"), "--output", str(output),
              "--labels", str(repo_label_path(task, APP_ROOT))])
         shutil.rmtree(work, ignore_errors=True)
-    elif task in {"raidionics_mediastinal_lymphnodes", "pediatric_thoracic_lymphoma", *isrt_tasks}:
+    elif task == "raidionics_mediastinal_lymphnodes":
         root = MODEL_ROOT
         work = job / "external" / task
         nifti_dir = work / "input"
@@ -1533,23 +1537,31 @@ test_time_augmentation_iteration=0
         lungs_mask = lungs_dir / "labels_Lungs.nii.gz"
         if not lungs_mask.exists():
             raise SystemExit("Raidionics lung prerequisite did not create its expected mask")
-        if task == "raidionics_mediastinal_lymphnodes":
-            nodes_config = work / "nodes.ini"
-            nodes_config.write_text(common.format(
-                inputs=nifti_dir, outputs=nodes_dir,
-                model=raidionics_model("CT_LymphNodes"))
-                + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
-            run([raidionics, str(nodes_config)])
-            prediction = nodes_dir / "labels_LymphNodes.nii.gz"
-            if not prediction.exists():
-                raise SystemExit("Raidionics lymph-node inference did not create its expected mask")
-            labels = repo_label_path(task, APP_ROOT)
-        elif task == "pediatric_thoracic_lymphoma":
-            cropped_input = work / "lymphoma-input" / "case_0000.nii.gz"
-            cropped_output = work / "lymphoma-output"
-            cropped_output.mkdir(parents=True, exist_ok=True)
-            run([sys.executable, str(APP_ROOT / "crop_to_mask.py"), str(nifti),
-                 str(lungs_dir / "labels_Lungs.nii.gz"), str(cropped_input), "32", "32", "16"])
+        nodes_config = work / "nodes.ini"
+        nodes_config.write_text(common.format(
+            inputs=nifti_dir, outputs=nodes_dir,
+            model=raidionics_model("CT_LymphNodes"))
+            + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
+        run([raidionics, str(nodes_config)])
+        prediction = nodes_dir / "labels_LymphNodes.nii.gz"
+        if not prediction.exists():
+            raise SystemExit("Raidionics lymph-node inference did not create its expected mask")
+        labels = repo_label_path(task, APP_ROOT)
+        run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
+             "--prediction", str(prediction), "--model-input", str(nifti),
+             "--dicom", str(job / "input"), "--output", str(output),
+             "--labels", str(labels)])
+        shutil.rmtree(work, ignore_errors=True)
+    elif task == "pediatric_thoracic_lymphoma" or task in isrt_tasks:
+        root = MODEL_ROOT
+        work = job / "external" / task
+        nifti_dir = work / "input"
+        nifti_dir.mkdir(parents=True, exist_ok=True)
+        nifti = nifti_dir / "case_0000.nii.gz"
+        run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
+        if task == "pediatric_thoracic_lymphoma":
+            prediction_dir = work / "prediction"
+            prediction_dir.mkdir(exist_ok=True)
             nn_env = os.environ.copy()
             results = work / "nnunet-results"
             shutil.rmtree(results, ignore_errors=True)
@@ -1557,30 +1569,25 @@ test_time_augmentation_iteration=0
             writable_mirror(root / "weights/lymphoma/results" / relative, results / relative)
             nn_env["RESULTS_FOLDER"] = str(results)
             run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
-                 "-i", str(cropped_input.parent), "-o", str(cropped_output),
+                 "-i", str(nifti_dir), "-o", str(prediction_dir),
                  "-t", "Task066_Lymphoma", "-m", "3d_fullres",
                  "-chk", "model_final_checkpoint"], env=nn_env)
-            if not (cropped_output / "case.nii.gz").exists():
+            prediction = prediction_dir / "case.nii.gz"
+            if not prediction.exists():
                 raise SystemExit("Lymphoma inference did not create its expected mask")
-            prediction = work / "lymphoma-full.nii.gz"
-            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
-                 str(cropped_output / "case.nii.gz"), str(nifti), str(prediction)])
             labels = repo_label_path(task, APP_ROOT)
         else:
             architecture, source_name = isrt_tasks[task]
-            cropped_input = work / "isrt-data" / "case.nii.gz"
-            run([sys.executable, str(APP_ROOT / "crop_to_mask.py"), str(nifti),
-                 str(lungs_mask), str(cropped_input), "32", "32", "16"])
-            datalist = work / "isrt-data" / "datalist.json"
+            datalist = nifti_dir / "datalist.json"
             datalist.write_text(json.dumps({
                 "labels": {"0": "background", "1": "CTV"},
                 "modality": {"image": "CT"},
-                "testing": [{"image": "case.nii.gz"}], "training": []}))
+                "testing": [{"image": nifti.name}], "training": []}))
             bundle = work / "bundle"
             checkpoint_dir = bundle / "ckpt_f1"
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
             template = (APP_ROOT / f"isrt_ct_{architecture}.yaml").read_text()
-            template = template.replace("__DATA_ROOT__", str(cropped_input.parent))
+            template = template.replace("__DATA_ROOT__", str(nifti_dir))
             template = template.replace("__BUNDLE_ROOT__", str(bundle))
             config = work / "config.yaml"
             config.write_text(template)
@@ -1594,7 +1601,7 @@ test_time_augmentation_iteration=0
                 shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
                 run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                      f"--config_file={config}"], cwd=str(source))
-                generated = bundle / "prediction_f1" / "case.nii.gz"
+                generated = bundle / "prediction_f1" / nifti.name
                 if not generated.exists():
                     raise SystemExit(f"ISRT {architecture} fold {fold} did not create its probability map")
                 saved = work / f"fold-{fold}-prob.nii.gz"
@@ -1603,12 +1610,9 @@ test_time_augmentation_iteration=0
             probability = work / "ensemble-prob.nii.gz"
             run([sys.executable, str(APP_ROOT / "average_probabilities.py"), str(probability),
                  *map(str, probabilities)])
-            cropped_label = work / "ensemble-label.nii.gz"
+            prediction = work / "ensemble-label.nii.gz"
             run([sys.executable, str(APP_ROOT / "threshold_probability.py"),
-                 str(probability), str(cropped_label), "0.5"])
-            prediction = work / "ensemble-full.nii.gz"
-            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
-                 str(cropped_label), str(nifti), str(prediction)])
+                 str(probability), str(prediction), "0.5"])
             labels = repo_label_path(task, APP_ROOT)
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),

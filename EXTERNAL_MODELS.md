@@ -51,7 +51,7 @@ The poor LNCTVSeg and HNLNL results on the public head-and-neck example (LNCTVSe
 
 A shared lossless input contract now supplies standard HFS storage for the acquisition plane: axial LPS, coronal LIP, sagittal PIR. Oblique images follow the closest-axis rule without resampling. Standard HFS arrays, affines and NIfTI files are left untouched. Both RTSTRUCT writers invert the storage transform against the original DICOM grid; prompt coordinates follow the image transform. Existing physical round-trip thresholds remain unchanged. There is no separate LNCTVSeg or HNLNL orientation shim. MRAnnotator's documented LAS input and LNQ's physical atlas requirements remain in place.
 
-Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Since 2026-12-26 this task is not offered, because it also needs an alignment to a template. Labels are mapped back to the original grid exactly.
+Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Since 2026-12-26 this task is not offered, because it also needs an alignment to a template. Labels are mapped back to the original grid exactly. The three vertebra models of Spinal-Multiple-Myeloma-SEG also receive R,A,S since 2026-12-26.
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
@@ -116,6 +116,81 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - The [publisher's program](https://github.com/MATTO-GBM-TRANSCAN/Segmentation/tree/faace05ef907d83b70d298d12a679b989cb2f5a0) registers the image to the BraTS atlas (rigid, ANTs), extracts the brain there, takes the 0.1 and 99.9 percentiles of the whole atlas image and brings the labels back. RTsegmentator extracts the brain in the series itself and takes the percentiles inside the brain. nnU-Net v2 then resamples to 1 mm by itself.
 - Both ways were compared on the same UPENN-GBM series as above. Dice of the enhancing tumour, RTsegmentator / publisher's way: 0.878 / 0.881 in the 8 main series, 0.901 / 0.905 on 5 mm slices and 0.905 / 0.894 in sagittal series. The largest loss in one series was 0.008.
 - The runner therefore stays as it is.
+
+## Preparation of the images as the publishers do it (2026-12-26)
+
+A comparison of the model programs with the code and the instructions of each publisher found steps that RTsegmentator left out or did in another way. A valid RTSTRUCT did not show these faults. All of them are in versions 1.0.0 to 1.2.0. We ran the old and the new program through `run_task.py` on a data centre GPU with 47 GB, from DICOM to RTSTRUCT, on public images. We wrote down the cases and the rule before the first result: a repair is taken if the mean Dice is not worse by more than 0.02 and no structure is on the wrong side.
+
+### Vertebrae on CT, Spinal-Multiple-Myeloma-SEG
+
+`myeloma_spine_verse20_early_ct`, `myeloma_spine_verse20_stable_ct` and `myeloma_spine_verse20_mm_ct` need the image in R,A,S storage, as the [publisher writes](https://zenodo.org/records/18598645). RTsegmentator gave them its standard storage. For an axial series this is a mirror image in two directions, which changes nothing, because nnU-Net averages the results of all mirrored images. For a sagittal or a coronal series the axes have another order, and the models marked the wrong vertebrae or almost nothing. The three tasks now receive R,A,S and the labels return to the original image.
+
+Test: the reference contours of [VerSe20](https://github.com/anjany/verse) (CC BY-SA 4.0) from patients that the models did not see in training.
+
+| Mean Dice over the vertebrae | Before | After |
+| --- | --- | --- |
+| Axial series sub-gl017, final model | 0.943 | 0.943 |
+| Sagittal series sub-verse572, final model | 0.083 | 0.877 |
+| Sagittal series sub-verse558, final model | 0.027 | 0.917 |
+| Sagittal series sub-verse647, final model | 0.079 | 0.909 |
+| Sagittal series sub-verse572, early model | 0.008 | 0.909 |
+| Sagittal series sub-verse572, stable model | 0.001 | 0.942 |
+
+Two larger sagittal series, sub-verse607 (512 × 1524 pixels, 157 slices) and sub-verse649 (512 × 1346 pixels, 162 slices), passed our limit of 32 GB of memory before they had a result. They are not in the table.
+
+### CERR head and neck nodule on MR
+
+`cerr_mr_hn_nodule_smit` gave the stored MR intensities to the network. The publisher runs `preprocess.py` first, which scales each image between percentiles 1 and 99 of its positive voxels. RTsegmentator now runs the same program. The [example of the publisher](https://github.com/cerr/pyCERR-Notebooks/blob/main/03_autosegmentation/MR_HN_Nodule_SMIT_demo.ipynb) asks for an axial T2 image, and the description now says so.
+
+Test: the first ten patients of [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) with an involved node on the T2 image before radiotherapy. The mean Dice with the involved nodes was 0.020 before and 0.497 after the repair (0.60, 0.43, 0.84, 0.27, 0.13, 0.37, 0.87, 0.68, 0.00 and 0.77). Before the repair, seven of ten contours or empty results did not touch a node. After it one did not: the model marked 2.5 mL on the left side of the neck, and the nodes of 2.0 mL were on the right. The contours follow the nodes rather than the primary tumour: with both together as the reference, the mean Dice was 0.354.
+
+### Lung tumour on CT, LungTumorMask
+
+`lungtumormask_ct` used our own copy of the image preparation. It scaled each lung by its own mean and spread, while the publisher scales the whole CT first. It also cut the lungs at other limits, padded the image on one side only, closed gaps with a square instead of a disk of radius 1, and deleted every voxel outside the lung mask, which the publisher's command does only with the option `--lung-filter`. RTsegmentator now calls the functions of the publisher's `dataprocessing.py`. Given the same files, the original program with MONAI 0.8 and ours drew the same volumes on the three cases that we compared (lung_005, lung_006 and lung_014).
+
+Test: the first ten labelled cases of [Medical Segmentation Decathlon](http://medicaldecathlon.com/) Task06 (CC BY-SA 4.0).
+
+| Dice, lung_ | 001 | 003 | 004 | 005 | 006 | 009 | 010 | 014 | 015 | 016 | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 0.29 | 0.36 | 0.48 | 0.66 | 0.66 | 0.33 | 0.77 | 0.79 | 0.73 | 0.54 | 0.561 |
+| After | 0.52 | 0.44 | 0.68 | 0.52 | 0.00 | 0.82 | 0.81 | 0.53 | 0.74 | 0.75 | 0.582 |
+
+Seven cases became better and three worse. In lung_006 the model now misses the tumour of 4.2 mL and marks 21.5 mL of the chest wall. In lung_005 and lung_014 the contour is almost three times as large as the reference. The publisher's program does the same in these cases, so they are errors of the model. The result is a list of candidates that a physician has to check, not a target volume.
+
+### Names of the pelvic bones, MRAnnotator
+
+`mrannotator_pelvis_prostate_mr` called class 1 "FemoralHeads" and class 2 "Ilium". The [class table of the publisher](https://github.com/lzl199704/MRAnnotator#readme) says "upper_femora" and "pelvis". On a public axial T2 series ([TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU), CC BY 3.0) class 1 reached from the femoral head into the shaft, and class 2 held the ischium and the acetabulum as well as the ilium. The names are now `Femora_Upper` and `Bone_Pelvic`. The contours did not change.
+
+### Names of the CERR head and neck organs on CT
+
+`cerr_ct_hn_smit` numbered its 16 structures, because the repository of the model does not name them. The publisher names them in a [notebook](https://github.com/cerr/pyCERR-Notebooks/blob/main/03_autosegmentation/autosegment_CT_HN_SMIT.ipynb). We compared each class with the reference contours of the first five cases of [HaN-Seg](https://doi.org/10.5281/zenodo.7442914) (CC BY-NC-ND 4.0) and looked at the pictures. Left was left in every pair of every case.
+
+- Twelve names of the publisher fit. Mean Dice with the reference: brainstem 0.80, left and right parotid gland 0.78 and 0.76, left and right submandibular gland 0.78 and 0.71, mandible 0.84, oral cavity 0.83. HaN-Seg has no masseter, no brachial plexus and no whole larynx. For these five the pictures and the side fit.
+- Class 13 is the thyroid gland (Dice 0.78), not the thyroid cartilage.
+- Classes 9 and 10 are the medial pterygoid muscles, not the lateral ones. On two of the cases the `head_muscles` model of TotalSegmentator agreed with a Dice of 0.80 to 0.84, against 0.04 or less for the lateral muscles.
+- Class 8 fills the spinal canal, not only the cord (Dice with the cord 0.33). It is called `SpinalCanal`.
+
+The publisher trained the model on planning CT in head-first supine position and warns of poorer results on diagnostic CT and in other positions. The description now says so.
+
+### CERR rectal tumour on MR
+
+pyCERR keeps the largest part of the mask of `cerr_mr_rectum_gtv_smit` and fills its holes. RTsegmentator exported the mask as it came from the network. It now does what pyCERR does. The description asks for an axial oblique T2 image, as the publisher does.
+
+We found no public T2 series with a reference contour of a rectal tumour. We looked at three axial T2 series of one patient of [TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU) (CC BY 3.0). On the pelvic series without fat suppression the old mask had 25.1 mL, with parts in the wall of the rectum, in other bowel loops and in the penis. Only the part of 15.4 mL in the rectum remained. Two series with fat suppression, one of the pelvis and one of the upper abdomen, gave a false contour before and after the repair. The model does not refuse such an image.
+
+### Whole CT for the lymphoma models
+
+`isrt_ct_resunet`, `isrt_ct_segresnet`, `isrt_ct_swinunetr` and `pediatric_thoracic_lymphoma` got only a box around the lungs, with 32 pixels and 16 slices around it. The publishers have no such step. Lymphoma in the neck or below the lungs could not be drawn there. The four tasks now get the whole CT and no longer need the lung model of Raidionics.
+
+These models have no public reference contours. We compared run time, memory, volumes and pictures on the CT of the first test patient of [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) (CC BY 3.0).
+
+| Task | Before | After | Dice between both | GPU memory |
+| --- | --- | --- | --- | --- |
+| `isrt_ct_resunet` | 663 mL, 172 s | 616 mL, 254 s | 0.91 | 22.3 GiB |
+| `isrt_ct_segresnet` | 604 mL, 205 s | 643 mL, 271 s | 0.84 | 16.6 GiB |
+| `isrt_ct_swinunetr` | 689 mL, 162 s | 653 mL, 157 s | 0.92 | 22.5 GiB |
+
+The memory is the same before and after, because the network always gets eight windows of 192 × 192 × 96 voxels at once. A card with 16 GB is too small for all three models.
 
 ## TotalSegmentator 3 (2026-12-25)
 
@@ -726,7 +801,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   not supplied by the release. Exact upstream label strings are retained (the
   ambiguous `CP` and `tumsomething` names are not silently reinterpreted).
 - `mrisegmentator` 0.4.2 and its official five-fold Box checkpoint are
-  installed and portal-integrated. On the 208-slice MRI fixture it produced
+  installed and portal-integrated. The publisher made it for
+  [T1-weighted abdominal MRI](https://github.com/rsummers11/MRISegmenter). On the 208-slice MRI fixture it produced
   16 non-empty structures from its 62-class label map; the RTSTRUCT references
   all 208 source images and passed strict validation. The upstream CLI help
   currently says 68 structures, but its distributed `dataset.json` contains

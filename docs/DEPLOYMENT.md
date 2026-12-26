@@ -113,9 +113,8 @@ Keep the preceding image and configuration until the replacement passes import, 
 
 ### From 1.2.0 to 1.3.0
 
-- Do not use lung lobes that the task `moose_clin_ct_lungs` made with an earlier version. Left and right were exchanged. Run the job again from the images.
-- Check central gland contours that the task `monai_prostate_anatomy_mr` made with an earlier version. They could lie outside the prostate. The task `monai_whole_brain_unest_mr` is no longer offered.
-- Do not use contours that an earlier version made with `fastsurfervinn_t1_mr` or `rano2_assist_t1c_mr` on thick slices, with `mars_brainstem_t1_mr` on sagittal images, or with `synthseg_v1_brain` on CT. The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) gives the reasons. `synthseg_v1_brain` now accepts only MRI.
+- Several models gave wrong contours in versions 1.0.0 to 1.2.0. The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists them under "Do not use these earlier results". Run those jobs again from the images.
+- `monai_whole_brain_unest_mr` is no longer offered. `synthseg_v1_brain` now accepts only MRI.
 - Install moosez 4.0.1 in the environment `envs/moose` before you use a MOOSE task. The tasks refuse version 3.
 - Install Spinal Cord Toolbox 7.4 in `runtime-homes/sct/sct_7.4` before you use a `sct_*` task. The tasks no longer use version 7.3. The [model ledger](external-models.md) says which model folders you can copy from version 7.3.
 - Move these files in the model folder, or download them again with `rtseg-models`:
@@ -131,10 +130,12 @@ Keep the preceding image and configuration until the replacement passes import, 
 - Renew the acceptance of these tasks on each GPU worker that runs them. The catalog keeps the tasks with a bound marker disabled until then:
     - Marker bound to source files that changed: `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri`, `umambamtl_cspca_bpmri`.
     - New program or model version: all `moose_clin_ct_*`, `dentalsegmentator`, `lungmask_*`, `lungtumormask_ct`, `totalspineseg`, `vibesegmentator`, `gouhfi_v2_*`, all `sct_*`, `raidionics_mediastinal_lymphnodes`, `pediatric_thoracic_lymphoma`, `isrt_ct_*`, `monai_multi_organ_ct`, `monai_pancreas_dints_ct`, `monai_prostate_anatomy_mr`, `voxtell_v1_1_text_prompted`, and every task of the environment `envs/segmentation-modern` when you rebuild it.
-    - Changed preparation of the images: `fastsurfervinn_t1_mr`, `rano2_assist_t1c_mr`, `mars_brainstem_t1_mr`.
+    - Changed preparation of the images or of the result: `fastsurfervinn_t1_mr`, `rano2_assist_t1c_mr`, `mars_brainstem_t1_mr`, `myeloma_spine_verse20_*`, `cerr_mr_hn_nodule_smit`, `cerr_mr_rectum_gtv_smit`, `cerr_ct_hn_smit`, `mrannotator_pelvis_prostate_mr`, `medsam2_ct_lesion_prompted`, `medical_sam2_prompted_ct`, `medsam_vit_b_box_2d`, `sat3d_prompted`.
     - New tasks: `urinary_oars_t2_mr`, `nninteractive_v2_prompted`.
 - Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
 - Scripts that read ROI names: two structures of `cads_open_557_brain_tissues` and `cads_research_557_brain_tissues` have new names. `blood` is now `head_vessels`, and `head_muscles` is now `rectus_eye_muscles`.
+- More new ROI names: `cerr_ct_hn_smit` now names its 16 structures instead of `HN_Class_01` to `HN_Class_16`. In `mrannotator_pelvis_prostate_mr`, `FemoralHeads` is now `Femora_Upper` and `Ilium` is now `Bone_Pelvic`.
+- The `isrt_ct_*` tasks and `pediatric_thoracic_lymphoma` no longer need the environment `envs/raidionics` or the lung model of Raidionics. The three `isrt_ct_*` tasks need a graphics card with 24 GB of memory.
 - An upload through the API can now send up to 100 files in one request. The older requests still work.
 
 ### From 1.1.0 to 1.2.0
