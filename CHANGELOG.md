@@ -32,6 +32,24 @@ or clinically correct.
   (Dice) of the central gland rose from 0.78 to 0.81. In one image it rose from 0.01 to 0.74.
   The peripheral zone stayed at 0.67.
 
+### Repeat earlier contours of four brain models
+
+We compared how the portal prepares the images for each model with the program of its authors. Four
+brain models could give seriously wrong contours in versions 1.0.0 to 1.2.0:
+
+- **FastSurfer (`fastsurfervinn_t1_mr`) on thick slices.** Most structures were missing or wrong in
+  our tests with slices of 3 and 5 mm. All are now drawn, but coarsely. The mean overlap (Dice)
+  with reference contours rose from 0.13 to 0.82 for slices of 3 mm.
+- **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices.** With slices of 5 mm, most of a tumour
+  could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
+  authors require. The mean overlap of the enhancing tumour rose from 0.51 to 0.83.
+- **MARS brainstem (`mars_brainstem_t1_mr`) on sagittal T1 images.** The medulla oblongata could be
+  missing. Sagittal images now give the same contours as axial images.
+- **SynthSeg (`synthseg_v1_brain`) on CT.** Almost all structures were missing. With a repair, large
+  parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
+
+Do not use such contours. Run the first three models again with this version.
+
 ### New checks of the results
 
 - The portal compares the position of structures that have a left and a right partner. If a

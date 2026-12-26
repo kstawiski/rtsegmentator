@@ -220,11 +220,10 @@ EXTERNAL_TASKS = {
         "reference": "https://github.com/VemundFredriksen/LungTumorMask",
     },
     "synthseg_v1_brain": {
-        "modality": "MR", "modalities": ["MR", "CT"],
-        "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation (CPU-isolated legacy runtime)",
+        "modality": "MR",
+        "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation on MRI (CPU-isolated legacy runtime)",
         "structures": "Bilateral cortical, white-matter, deep-gray, ventricular, cerebellar, hippocampal, amygdala and brainstem labels",
         "reference": "https://github.com/BBillot/SynthSeg",
-        "limitations": "On CT, large parts of the brain can be missing. Check every structure.",
     },
     "mrsegmentator": {
         "modality": "MR", "modalities": ["MR", "CT"],

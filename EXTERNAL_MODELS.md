@@ -82,13 +82,13 @@ An audit compared the brain runners with the code of each publisher. The faults 
 
 - Four series of [ReMIND](https://www.cancerimagingarchive.net/collection/remind/) (CC BY 4.0) with other geometry served as a check by eye, because their reference contours mean something else. In a sagittal series with voxels of 0.5 x 0.5 x 0.7 mm the old runner outlined 19 mL of a large resection cavity and the new one 34 mL, which fills the cavity.
 
-### SynthSeg 1.0 on CT (`synthseg_v1_brain`)
+### SynthSeg 1.0 on CT (`synthseg_v1_brain`): no longer offered
 
-- For CT the [publisher asks for the flag `--ct`](https://github.com/BBillot/SynthSeg/blob/master/README.md), which clips the image to 0 to 80 HU. The runner did not set it, so air and bone took up the whole intensity range of the network input. The runner now reads the modality from the series and sets the flag for CT.
+- For CT the [publisher asks for the flag `--ct`](https://github.com/BBillot/SynthSeg/blob/master/README.md), which clips the image to 0 to 80 HU. The runner did not set it, so air and bone took up the whole intensity range of the network input. We tested a runner that sets the flag.
 - Test: CT and T1 MRI of the same head for 6 patients of [SynthRAD2023](https://zenodo.org/records/7260705) (CC BY-NC 4.0), the first two of each centre. The reference is the SynthSeg result on the MRI, so the numbers show agreement between CT and MRI and not accuracy.
 - The old runner produced almost nothing usable on CT. In five patients it returned 1 to 4 of 31 structures. The mean Dice of all structures above 1 mL was 0.00 in these five and 0.49 in the sixth.
 - With the flag the means are 0.80, 0.83, 0.77 and 0.67 in four patients and 0.35 and 0.32 in the two patients of centre B. The mean of the six rose from 0.08 to 0.62. No structure lay on the wrong side.
-- **SynthSeg can still miss large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The catalogue now says so.
+- **Also with the flag, SynthSeg missed large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The portal therefore offers the task for MRI only since 1.3.0. **Do not use contours that an earlier version made with it on CT.**
 - The result on MRI does not change.
 
 ### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
@@ -104,6 +104,12 @@ An audit compared the brain runners with the code of each publisher. The faults 
 
 - **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
+
+### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
+
+- By default the [publisher](https://github.com/CAAI/HD-CTBET) averages five models with mirroring (`-mode accurate -tta 1`). RTsegmentator uses one model without mirroring (`-mode fast -tta 0`), which the publisher offers for computers without a graphics card.
+- Test: the CTs of the same 6 patients of SynthRAD2023. The reference is HD-BET on the T1 MRI of the same head. The mean Dice was 0.974 both ways, and the volume changed by at most 6 mL. A run took 2 to 4.5 minutes instead of about 1 minute, and the download would grow from 361 MB to 1.8 GB.
+- The runner therefore stays as it is.
 
 ### MATTO enhancing tumour (`matto_gbm_enhancing_t1ce_mr`): registration measured and not added
 
@@ -1112,7 +1118,6 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `sam_med2d_prompted` | `run_sam_med2d.py`, `input.nii.gz` | Prompted-slice finite-pixel percentiles. |
 | `segvol_prompted_ct` | `run_segvol.py`, `input.nii.gz` | Whole-image mean used to select foreground before selected-voxel statistics. |
 | `siam_v3_head_mr_ct` | `SIAMpred.entry_point`, `case.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
-| `synthseg_v1_brain` | `SynthSeg_predict.py`, `input.nii.gz` | Whole-image percentiles after the upstream clip to 0 to 80 HU. |
 | `teeth` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation of a box 10 mm around the predicted teeth. In a small field of view the box can reach the fill. |
 | `thigh_shoulder_muscles` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop; one model serves CT and MR. |
 | `totalspineseg` | `totalspineseg`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop, in both steps. |

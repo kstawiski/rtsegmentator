@@ -26,7 +26,7 @@ def interpreter(path):
     path.chmod(0o755)
 
 
-def head(tmp_path, plane, modality='MR', step=(2, 2, 2)):
+def head(tmp_path, plane, step=(2, 2, 2)):
     """A series with one bright box in the upper left front part of the head; its corners in patient millimetres."""
     data = np.full((24, 28, 32), 20, np.int16)  # R, A, S
     data[4:9, 15:22, 20:26] = 60
@@ -38,7 +38,7 @@ def head(tmp_path, plane, modality='MR', step=(2, 2, 2)):
     source = tmp_path / 'head.nii.gz'
     nib.save(image, source)
     subprocess.run([sys.executable, str(ROOT / 'nifti_to_reference_dicom.py'), str(source), str(tmp_path / 'job/input'),
-                    '--modality', modality, '--preserve-storage'], check=True, capture_output=True)
+                    '--modality', 'MR', '--preserve-storage'], check=True, capture_output=True)
     corners = nib.affines.apply_affine(affine, [[4, 15, 20], [8, 21, 25]]) * [-1, -1, 1]
     return np.sort(corners, axis=0)
 
@@ -93,21 +93,6 @@ out.parent.mkdir(parents=True)
 nib.save(nib.Nifti1Image((np.asarray(image.dataobj) > 40).astype(np.uint8) * 3, image.affine), out)
 ''')
     found = box(run_task(tmp_path, 'rano2_assist_t1c_mr'))
-    assert np.abs(found - expected).max() <= 1.01
-
-
-@pytest.mark.parametrize('modality', ['CT', 'MR'])
-def test_synthseg_gets_its_ct_flag_only_for_ct(tmp_path, modality):
-    # The publisher's flag clips to 0..80 HU before the percentiles of the whole image are taken.
-    expected = head(tmp_path, 'axial', modality)
-    interpreter(tmp_path / 'runtimes/envs/synthseg/bin/python')
-    program(tmp_path / 'models/sources/SynthSeg/scripts/commands/SynthSeg_predict.py', f'''
-if ('--ct' in sys.argv) != ({modality!r} == 'CT'): sys.exit(f'wrong flag: {{sys.argv}}')
-image = nib.load(sys.argv[sys.argv.index('--i') + 1])
-labels = (np.asarray(image.dataobj) > 40).astype(np.uint8) * 16
-nib.save(nib.Nifti1Image(labels, image.affine), sys.argv[sys.argv.index('--o') + 1])
-''')
-    found = box(run_task(tmp_path, 'synthseg_v1_brain'))
     assert np.abs(found - expected).max() <= 1.01
 
 
