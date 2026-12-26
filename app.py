@@ -1129,6 +1129,8 @@ def execute_job_task(job, task, index, total, remote=None):
     data = metadata(job)
     if task in data.get("completed_models", []) and task_result(job, task).is_file():
         return
+    # An earlier attempt may have finished this task. Until it finishes again, it has no result.
+    save_metadata(job, **{key: [name for name in data.get(key, []) if name != task] for key in ("completed_models", "empty_models")})
     reset_task_output(job, task, remote)
     if task == REPORT_TASK: save_metadata(job, report_status="running", report_reason="")
     if remote is not None:
@@ -1676,15 +1678,17 @@ def finalize_results(job: Path, empty=(), unfinished=(), error=None):
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
                   conversion_notes=omissions + absent, small_structures=small, exchanged_sides=exchanged)
 
+UNFETCHED_RESULTS = "The results could not be fetched from the worker. They are still on the worker."
+
 def settle_stopped(job: Path, remote=None, error=None):
     """End a cancelled job, or a failed one with its error. Finished models stay downloadable, and the input stays for a retry."""
     data = metadata(job)
     recorded_empty = data.get("empty_models", [])
     # A failed job whose results could not be fetched keeps the worker copy.
     if WORKER_MODE == "ssh" and remote and not (error and data.get("remote_results_retained")):
-        finished = [task for task in data.get("completed_models", []) if task not in recorded_empty]
+        finished = data.get("completed_models", [])  # A model that found nothing can still leave a record of why.
         try:
-            if finished: recover_remote_results(job, remote, finished=finished)
+            if finished: recover_remote_results(job, remote, finished=[task for task in finished if task not in recorded_empty])
             else: remove_worker_job(job, remote)
         except Exception:
             save_metadata(job, remote_results_retained=True)
@@ -2345,7 +2349,7 @@ def process(job: Path):
                 run_colab_job(job)
             return
         prepare_worker_job(job, remote, tasks_to_run)
-        save_metadata(job,status="processing",detail="GPU segmentation in progress",progress=None)
+        save_metadata(job,status="processing",detail="GPU segmentation in progress",progress=None,remote_results_retained=False)
         for i,task in enumerate(tasks_to_run,1):
             run_completed_task(task, i, remote=remote)
         save_metadata(job,status="retrieving",detail="Retrieving RTSTRUCT results from GPU worker",progress=None)
@@ -3669,7 +3673,8 @@ def retry_job(jid: str):
                       completed_models=completed, empty_models=[task for task in data.get("empty_models", []) if task in settled],
                       cancel_requested=None, cancel_reason="", partial_results=False, app_closed=False,
                       recovery_count=0 if compute else int(data.get("recovery_count",0)), fallback_reason=None,
-                      execution_backend=None, gpu_release_attempted=False, postprocess_notes=[])
+                      execution_backend=None, gpu_release_attempted=False, postprocess_notes=[], current_task=None,
+                      no_structures_found=[], conversion_notes=[], small_structures={}, exchanged_sides={})
         # Durations and automatic stall retries start again; models with a kept result keep their timing.
         save_metadata(job, stall_events=[], task_timings={name: timing for name, timing in data.get("task_timings", {}).items()
                                                           if task_result(job, name).is_file()})
@@ -4007,14 +4012,15 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 stop_remote_task(remote, active_remote)
                 try: recover_remote_results(job, remote, active_remote)
                 except Exception:
-                    save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
-                                  error="Could not recover remote results; retained on worker")
+                    settle_stopped(job, error=UNFETCHED_RESULTS)
                     continue
             if data.get("cancel_requested") and not is_tool:
                 remote = f"{REMOTE_BASE}/{job.name}"
                 if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
                 settle_stopped(job, remote)
                 continue
+            recovery_count = int(data.get("recovery_count",0)) + (not data.get("app_closed"))
+            worker_copy = None
             if not is_tool and (WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker")):
                 remote = f"{REMOTE_BASE}/{job.name}"
                 # Cleanup is best effort: an unreachable worker must not keep the portal from starting.
@@ -4026,21 +4032,22 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
                     except Exception:
-                        save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
-                                      error="Could not recover remote results; retained on worker")
+                        settle_stopped(job, error=UNFETCHED_RESULTS)
                         continue
                 else:
                     # The model outlives the SSH client of a stopped portal and would keep the GPU.
                     if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
-                    answers(remote_command("rm", "-rf", "--", remote), 30)
+                    if WORKER_MODE == "ssh" and recovery_count > 3: worker_copy = remote  # Its finished results are fetched below.
+                    else: answers(remote_command("rm", "-rf", "--", remote), 30)
             elif not active_remote and not is_tool and WORKER_MODE in {"auto", "colab"} and COLAB_ORCHESTRATOR == "nfs":
                 session = f"rtseg-{job.name[-12:]}"
                 answers(colab_command("stop", "-s", session), 60)
                 shutil.rmtree(job / "colab-stage", ignore_errors=True)
-            data = metadata(job); recovery_count = int(data.get("recovery_count",0)) + (not data.get("app_closed"))
+            data = metadata(job)
             has_input = input_manifest_complete(job, data)
             if not has_input:
                 fail_input_preparation(job)
+                if worker_copy: answers(remote_command("rm", "-rf", "--", worker_copy), 30)
                 save_metadata(job, recovery_count=recovery_count, interrupted_status=previous_status)
                 continue
             if has_input and recovery_count <= 3:
@@ -4057,15 +4064,19 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 reason = "worker stopped unexpectedly" if orphaned else "service interruption"
                 detail = ("Continuing after the app was closed" if data.get("app_closed")
                           else f"Restarting after {reason} ({recovery_count}/3)")
+                if not compute:  # A result that was only on the worker is gone.
+                    known_empty = data.get("empty_models", [])
+                    save_metadata(job, completed_models=[task for task in completed if task in known_empty or task_result(job, task).is_file()])
                 save_metadata(job,status="queued",detail=detail,app_closed=False,
                               error=None,progress=0,model_index=0,recovery_count=recovery_count,
                               interrupted_status=previous_status)
                 retry.append(job)
             else:
                 detail = "Job worker stopped unexpectedly" if orphaned else "Processing was interrupted by a portal service restart"
-                save_metadata(job,status="failed",detail=detail,
-                              error="Could not restart automatically because automatic recovery limit was reached.",
-                              recovery_count=recovery_count,interrupted_status=previous_status)
+                error = "Could not restart automatically because automatic recovery limit was reached."
+                save_metadata(job, recovery_count=recovery_count, interrupted_status=previous_status)
+                if is_tool: save_metadata(job, status="failed", detail=detail, error=error)
+                else: settle_stopped(job, worker_copy, f"{detail}. {error}")
         segmentation_jobs = [job for job in retry if not metadata(job).get("tool")]
         if segmentation_jobs:
             enqueue_jobs(segmentation_jobs, recovery=True)
