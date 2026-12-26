@@ -73,3 +73,18 @@ nib.save(nib.Nifti1Image(labels, image.affine), Path(sys.argv[sys.argv.index('-o
 ''')
     found = box(run_task(tmp_path, 'mars_brainstem_t1_mr'))
     assert np.abs(found - expected).max() <= 1.01  # contours run along the voxel edges
+
+
+@pytest.mark.parametrize('modality', ['CT', 'MR'])
+def test_synthseg_gets_its_ct_flag_only_for_ct(tmp_path, modality):
+    # The publisher's flag clips to 0..80 HU before the percentiles of the whole image are taken.
+    expected = head(tmp_path, 'axial', modality)
+    interpreter(tmp_path / 'runtimes/envs/synthseg/bin/python')
+    program(tmp_path / 'models/sources/SynthSeg/scripts/commands/SynthSeg_predict.py', f'''
+if ('--ct' in sys.argv) != ({modality!r} == 'CT'): sys.exit(f'wrong flag: {{sys.argv}}')
+image = nib.load(sys.argv[sys.argv.index('--i') + 1])
+labels = (np.asarray(image.dataobj) > 40).astype(np.uint8) * 16
+nib.save(nib.Nifti1Image(labels, image.affine), sys.argv[sys.argv.index('--o') + 1])
+''')
+    found = box(run_task(tmp_path, 'synthseg_v1_brain'))
+    assert np.abs(found - expected).max() <= 1.01

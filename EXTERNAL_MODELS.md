@@ -68,6 +68,15 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - With the new runner the axial, coronal and sagittal series of one head give the same three structures (Dice 1.00). With the old runner the mesencephalon of the sagittal series agreed with the other two only to 0.35 to 0.51.
 - Axial series were not affected. In the four coronal series the old result was already close to the new one (0.84 to 0.86 against 0.83 to 0.85).
 
+### SynthSeg 1.0 on CT (`synthseg_v1_brain`)
+
+- For CT the [publisher asks for the flag `--ct`](https://github.com/BBillot/SynthSeg/blob/master/README.md), which clips the image to 0 to 80 HU. The runner did not set it, so air and bone took up the whole intensity range of the network input. The runner now reads the modality from the series and sets the flag for CT.
+- Test: CT and T1 MRI of the same head for 6 patients of [SynthRAD2023](https://zenodo.org/records/7260705) (CC BY-NC 4.0), the first two of each centre. The reference is the SynthSeg result on the MRI, so the numbers show agreement between CT and MRI and not accuracy.
+- The old runner produced almost nothing usable on CT. In five patients it returned 1 to 4 of 31 structures. The mean Dice of all structures above 1 mL was 0.00 in these five and 0.49 in the sixth.
+- With the flag the means are 0.80, 0.83, 0.77 and 0.67 in four patients and 0.35 and 0.32 in the two patients of centre B. The mean of the six rose from 0.08 to 0.62. No structure lay on the wrong side.
+- **SynthSeg can still miss large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The catalogue now says so.
+- The result on MRI does not change.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
@@ -899,7 +908,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `sam_med2d_prompted` | `run_sam_med2d.py`, `input.nii.gz` | Prompted-slice finite-pixel percentiles. |
 | `segvol_prompted_ct` | `run_segvol.py`, `input.nii.gz` | Whole-image mean used to select foreground before selected-voxel statistics. |
 | `siam_v3_head_mr_ct` | `SIAMpred.entry_point`, `case.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
-| `synthseg_v1_brain` | `SynthSeg_predict.py`, `input.nii.gz` | Whole-image percentiles; the runner does not use the upstream CT clip. |
+| `synthseg_v1_brain` | `SynthSeg_predict.py`, `input.nii.gz` | Whole-image percentiles after the upstream clip to 0 to 80 HU. |
 | `teeth` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation of a box 10 mm around the predicted teeth. In a small field of view the box can reach the fill. |
 | `thigh_shoulder_muscles` | `TotalSegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop; one model serves CT and MR. |
 | `totalspineseg` | `totalspineseg`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop, in both steps. |

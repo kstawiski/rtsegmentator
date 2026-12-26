@@ -224,6 +224,7 @@ EXTERNAL_TASKS = {
         "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation (CPU-isolated legacy runtime)",
         "structures": "Bilateral cortical, white-matter, deep-gray, ventricular, cerebellar, hippocampal, amygdala and brainstem labels",
         "reference": "https://github.com/BBillot/SynthSeg",
+        "limitations": "On CT, large parts of the brain can be missing. Check every structure.",
     },
     "mrsegmentator": {
         "modality": "MR", "modalities": ["MR", "CT"],

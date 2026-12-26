@@ -559,9 +559,13 @@ try:
         restored = work / "restored.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(model_input)])
         source = MODEL_ROOT / "sources/SynthSeg"
+        from dicom_series import ordered_dicom_files
+        modality = str(pydicom.dcmread(ordered_dicom_files(job / "input")[0], stop_before_pixels=True,
+                                       specific_tags=["Modality"]).Modality)
         run([str(RUNTIME_ROOT / "envs/synthseg/bin/python"),
              str(source / "scripts/commands/SynthSeg_predict.py"),
-             "--i", str(model_input), "--o", str(prediction), "--v1", "--cpu", "--threads", "8"],
+             "--i", str(model_input), "--o", str(prediction), "--v1", "--cpu", "--threads", "8",
+             *(["--ct"] if modality == "CT" else [])],  # Clips to 0..80 HU; without it bone and air hide the brain.
             cwd=source)
         run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
              str(prediction), str(model_input), str(restored)])
