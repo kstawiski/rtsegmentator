@@ -462,11 +462,11 @@ try:
         work.mkdir(parents=True, exist_ok=True)
         nifti, prediction, labels = work / "input.nii.gz", work / "combined.nii.gz", work / "labels.json"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
-        sct_root = Path(os.environ.get("RTSEG_SCT_ROOT", MODEL_ROOT / "runtime-homes/sct/sct_7.3"))
+        sct_root = Path(os.environ.get("RTSEG_SCT_ROOT", MODEL_ROOT / "runtime-homes/sct/sct_7.4"))
         # SCT's relocatable install leaves console-script shebangs pointing at
         # the staging prefix. Invoke the bundled interpreter explicitly and
         # provide its relocated package/binary roots.
-        sct_python = sct_root / "python/envs/venv_sct/bin/python3.10"
+        sct_python = sct_root / "python/envs/venv_sct/bin/python3.11"
         command = [str(sct_python), str(sct_root / "bin/sct_deepseg"),
                    spec["sct_task"], "-i", str(nifti),
                    "-o", str(work / "prediction.nii.gz")]
@@ -476,6 +476,8 @@ try:
                    PYTHONPATH=str(sct_root),
                    PATH=f"{sct_root / 'bin'}:{sct_root / 'python/envs/venv_sct/bin'}:{env.get('PATH', '')}")
         run(command, env=env)
+        # SCT 7.4 writes the box that it cropped beside the masks. It is not a structure.
+        (work / "prediction_cropbox.nii.gz").unlink(missing_ok=True)
         written = list(work.glob(spec.get("output_glob", "prediction*.nii.gz")))
         if written and not (spec.get("multiclass_labels") or spec.get("labels_file")):
             names = spec["output_names"]
