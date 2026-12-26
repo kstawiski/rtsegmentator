@@ -512,6 +512,8 @@ for task, details in CERR_TASKS.items():
             f"sources/cerr/{details['upstream_model']}/run_inference_lung_oars.py",
             details["checkpoint"], f"validation/{task}.json",
         ]
+        if details["upstream_model"] == "MR_HN_Nodule_SMIT":
+            REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_prostate":
         REQUIREMENTS[task] = [
             "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python", "runtime-homes/cerr/env6-prostate/bin/python",

@@ -83,7 +83,7 @@
    "what": "Spinal Cord Toolbox 7.3, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.3. Run its installer before you download the models"
   },
   "runtime-homes/cerr/monai08-overlay": {
-   "what": "Python folder with MONAI 0.8 for the CERR programs"
+   "what": "Python folder for the CERR programs with monai 0.8.0, numpy 1.26.4, ml-collections 0.1.1, absl-py and contextlib2"
   },
   "runtime-homes/cerr/env6-prostate": {
    "what": "Python 3.5 environment with TensorFlow, published by CERR as a conda-pack archive. scripts/install-cerr-models.sh downloads the archive but does not unpack it"

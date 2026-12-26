@@ -55,6 +55,16 @@ Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. 
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
+## Preparation of the images as the publishers do it (2026-12-26)
+
+A comparison of the model programs with the code and the instructions of each publisher found steps that RTsegmentator left out or did in another way. A valid RTSTRUCT did not show these faults. All of them are in versions 1.0.0 to 1.2.0. We ran the old and the new program through `run_task.py` on a data centre GPU with 47 GB, from DICOM to RTSTRUCT, on public images. We wrote down the cases and the rule before the first result: a repair is taken if the mean Dice is not worse by more than 0.02 and no structure is on the wrong side.
+
+### CERR head and neck nodule on MR
+
+`cerr_mr_hn_nodule_smit` gave the stored MR intensities to the network. The publisher runs `preprocess.py` first, which scales each image between percentiles 1 and 99 of its positive voxels. RTsegmentator now runs the same program. The [example of the publisher](https://github.com/cerr/pyCERR-Notebooks/blob/main/03_autosegmentation/MR_HN_Nodule_SMIT_demo.ipynb) asks for an axial T2 image, and the description now says so.
+
+Test: the first ten patients of [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) with an involved node on the T2 image before radiotherapy. The mean Dice with the involved nodes was 0.020 before and 0.497 after the repair (0.60, 0.43, 0.84, 0.27, 0.13, 0.37, 0.87, 0.68, 0.00 and 0.77). Before the repair, seven of ten contours or empty results did not touch a node. After it one did not: the model marked 2.5 mL on the left side of the neck, and the nodes of 2.0 mL were on the right. The contours follow the nodes rather than the primary tumour: with both together as the reference, the mean Dice was 0.354.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.

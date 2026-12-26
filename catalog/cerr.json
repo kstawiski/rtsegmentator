@@ -57,7 +57,7 @@
     "runner": "smit",
     "upstream_model": "MR_HN_Nodule_SMIT",
     "checkpoint": "weights/cerr/MR_HN_Nodule_SMIT/trained_weights/MRI_HN_nodule.pt",
-    "description": "CERR SMIT head-and-neck nodule model for MRI",
+    "description": "CERR SMIT head-and-neck nodule model for axial T2-weighted MRI",
     "structures": "Head-and-neck nodule or lesion candidate",
     "clinical_tag_ids": ["head_neck_cancer"],
     "labels": {"1":"Head_Neck_Nodule"},

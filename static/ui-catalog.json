@@ -202,7 +202,8 @@
     },
     "cerr_mr_hn_nodule_smit": {
       "title": "Head and neck lesion · CERR SMIT (MR)",
-      "group": "tumour"
+      "group": "tumour",
+      "purpose": "Lymph nodes and other nodules on axial T2-weighted MR. Often misses the primary tumour."
     },
     "cerr_mr_brainmets_smitplus": {
       "title": "Brain metastases · CERR SMIT+",

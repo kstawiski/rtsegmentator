@@ -121,7 +121,12 @@ def main():
     case_dir.mkdir(parents=True, exist_ok=True)
     result_dir.mkdir(parents=True, exist_ok=True)
     model_input = case_dir / "case.nii.gz"
-    shutil.copyfile(args.input, model_input)
+    if args.model == "MR_HN_Nodule_SMIT":
+        # The publisher runs this program before the network. It scales the image between percentiles 1 and 99.
+        subprocess.run([sys.executable, str(args.source / "preprocess.py"), str(args.input), str(case_dir)], check=True)
+        (case_dir / f"preproc_{args.input.name}").rename(model_input)
+    else:
+        shutil.copyfile(args.input, model_input)
     (case_dir / "data.json").write_text(
         json.dumps({"val": [{"image": model_input.name}]}, indent=2) + "\n"
     )

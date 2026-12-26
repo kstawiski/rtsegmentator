@@ -331,7 +331,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `runtime-envs/umamba` | Python environment for U-MambaMTL, see docs/PROSTATE_MODELS.md |  |
 | `runtime-envs/umu-nnunetv2` | Python environment for the Umea model, see docs/PROSTATE_MODELS.md |  |
 | `runtime-homes/cerr/env6-prostate` | Python 3.5 environment with TensorFlow, published by CERR as a conda-pack archive. scripts/install-cerr-models.sh downloads the archive but does not unpack it |  |
-| `runtime-homes/cerr/monai08-overlay` | Python folder with MONAI 0.8 for the CERR programs |  |
+| `runtime-homes/cerr/monai08-overlay` | Python folder for the CERR programs with monai 0.8.0, numpy 1.26.4, ml-collections 0.1.1, absl-py and contextlib2 |  |
 | `runtime-homes/fastsurfer-python` | Python folder with h5py 3.16 |  |
 | `runtime-homes/hippunfold-v2-overlay-dir` | Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md |  |
 | `runtime-homes/medical-sam3-site` | Python folder with ftfy and pycocotools |  |
