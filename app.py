@@ -1583,8 +1583,8 @@ def level_notes(manifest) -> list[str]:
             for model in manifest["models"] if model["name"] == "total_v3"
             and "vertebrae_L6" in model.get("rtstruct", {}).get("roi_names", [])]
 
-def finalize_results(job: Path, empty=(), unfinished=()):
-    """Package the results. unfinished: the models of a cancelled job that did not finish."""
+def finalize_results(job: Path, empty=(), unfinished=(), error=None):
+    """Package the results. unfinished: the models of a cancelled or failed job that did not finish."""
     empty = list(empty)
     clear_staging(job)
     # Only the structure set and its export record go: an empty run's own lesion tables, maps and
@@ -1639,7 +1639,7 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
     if unfinished:
-        manifest_notes.append("The job was cancelled before these models finished: " + ", ".join(unfinished))
+        manifest_notes.append(f"The job {'failed' if error else 'was cancelled'} before these models finished: " + ", ".join(unfinished))
     manifest = result_manifest.build_manifest(
         {**record, "unfinished_models": unfinished}, members, version=__version__,
         catalog=manifest_catalog(record.get("requested_models") or record.get("models", [])),
@@ -1656,7 +1656,7 @@ def finalize_results(job: Path, empty=(), unfinished=()):
         z.writestr(result_manifest.MANIFEST_NAME, result_manifest.dumps(manifest))
     # Retain the selected input for the viewer until job retention or explicit deletion.
     for name in input_directories(metadata(job)):
-        if name != 'input' and not unfinished:  # A cancelled job can be retried.
+        if name != 'input' and not unfinished:  # An unfinished job can be retried.
             shutil.rmtree(job / name, ignore_errors=True)
     if not results:
         detail = f"No structures found by {', '.join(empty)}; no RTSTRUCT was created"
@@ -1673,18 +1673,20 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     notes = [note.rstrip(".") for note in side_notes + about_input] + metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
-        save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
+        save_metadata(job, status="failed" if error else "cancelled", error=error,
+                      detail=f"{'Failed' if error else 'Cancelled'} before {', '.join(unfinished)} finished. {detail}",
                       progress=None, no_structures_found=empty, conversion_notes=omissions + absent,
                       small_structures=small, exchanged_sides=exchanged, partial_results=True)
         return
     save_metadata(job,status="complete",detail=detail,progress=100,no_structures_found=empty,
                   conversion_notes=omissions + absent, small_structures=small, exchanged_sides=exchanged)
 
-def settle_cancelled(job: Path, remote=None):
-    """End a cancelled job. Finished models stay downloadable, and the input stays for a retry."""
+def settle_stopped(job: Path, remote=None, error=None):
+    """End a cancelled job, or a failed one with its error. Finished models stay downloadable, and the input stays for a retry."""
     data = metadata(job)
     recorded_empty = data.get("empty_models", [])
-    if WORKER_MODE == "ssh" and remote:
+    # A failed job whose results could not be fetched keeps the worker copy.
+    if WORKER_MODE == "ssh" and remote and not (error and data.get("remote_results_retained")):
         finished = [task for task in data.get("completed_models", []) if task not in recorded_empty]
         try:
             if finished: recover_remote_results(job, remote, finished=finished)
@@ -1693,17 +1695,20 @@ def settle_cancelled(job: Path, remote=None):
             save_metadata(job, remote_results_retained=True)
     completed = [task for task in data.get("completed_models", []) if task in recorded_empty or task_result(job, task).is_file()]
     unfinished = [task for task in data["models"] if task not in completed]
-    save_metadata(job, completed_models=completed, error=None,
-                  **({"report_status": "cancelled", "report_reason": ""} if REPORT_TASK in unfinished else {}))
-    problem = None
+    save_metadata(job, completed_models=completed, error=error,
+                  **({"report_status": "failed", "report_reason": "The job failed; see the error details"}
+                     if error and REPORT_TASK in data["models"] else
+                     {"report_status": "cancelled", "report_reason": ""} if REPORT_TASK in unfinished else {}))
+    problem = error
     try:
-        for task in unfinished: reset_task_output(job, task)
-        if completed:
-            return finalize_results(job, [task for task in recorded_empty if task in completed], unfinished)
+        if unfinished or not error:
+            for task in unfinished: reset_task_output(job, task)
+            if completed:
+                return finalize_results(job, [task for task in recorded_empty if task in completed], unfinished, error)
     except Exception as exc:
-        problem = f"The finished results could not be packaged. {exc}"
-    save_metadata(job, status="cancelled", detail=" ".join(filter(None, ("Cancelled.", data.get("cancel_reason")))),
-                  progress=None, stall_warning=False, error=problem)
+        problem = "\n".join(filter(None, (error, f"The finished results could not be packaged. {exc}")))
+    save_metadata(job, status="failed" if error else "cancelled", progress=None, stall_warning=False, error=problem,
+                  detail="Processing failed" if error else " ".join(filter(None, ("Cancelled.", data.get("cancel_reason")))))
 
 def manifest_catalog(models) -> dict:
     """Descriptive model fields for the result manifest, from static metadata and the cached catalog.
@@ -2353,21 +2358,15 @@ def process(job: Path):
         finalize_results(job, empty)
     except Exception as exc:
         if job_stop(job).is_set():
-            settle_cancelled(job, remote)
+            settle_stopped(job, remote)
             return
-        report_job = REPORT_TASK in metadata(job).get("models", [])
-        if WORKER_MODE == "ssh" and report_job:
-            try: recover_remote_results(job, remote)
-            except Exception: pass
-        elif ((WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker"))
-              and not metadata(job).get("remote_results_retained")):
+        if WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker" and not metadata(job).get("remote_results_retained"):
             try: remove_worker_job(job, remote)
             except Exception: save_metadata(job, remote_results_retained=True)
-        changes = {"report_status": "failed", "report_reason": "The job failed; see the error details"} if report_job else {}
-        error = str(exc)
+        error = str(exc) or type(exc).__name__
         if isinstance(exc, subprocess.TimeoutExpired) and exc.timeout == TASK_TIME_LIMIT_SECONDS:
             error = f"The model was stopped at the time limit of {TASK_TIME_LIMIT_SECONDS / 3600:g} hours for one model."
-        save_metadata(job,status="failed",detail="Processing failed",error=error, **changes)
+        settle_stopped(job, remote, error)
 
 @app.get("/",response_class=HTMLResponse)
 def home(): return FileResponse(STATIC_DIR / "index.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
@@ -3708,13 +3707,13 @@ def cancel_job(jid: str):
         if waiting: update_queue_details()
         elif job_is_live(job, data): return {"id": jid, "status": "cancelling"}
         else: recover_interrupted_jobs([job])  # Nobody runs it any more.
-    if waiting: settle_cancelled(job)
+    if waiting: settle_stopped(job)
     job_stops.pop(jid, None)
     return {"id": jid, "status": metadata(job)["status"]}
 
 
 def has_results(job, data):
-    return ((data["status"] == "complete" or data["status"] == "cancelled" and bool(data.get("partial_results")))
+    return ((data["status"] == "complete" or data["status"] in {"cancelled", "failed"} and bool(data.get("partial_results")))
             and (job / "rtstruct-results.zip").exists())
 
 
@@ -4019,7 +4018,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
             if data.get("cancel_requested") and not is_tool:
                 remote = f"{REMOTE_BASE}/{job.name}"
                 if WORKER_MODE == "ssh" and data.get("current_task"): stop_remote_task(remote, data["current_task"])
-                settle_cancelled(job, remote)
+                settle_stopped(job, remote)
                 continue
             if not is_tool and (WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker")):
                 remote = f"{REMOTE_BASE}/{job.name}"

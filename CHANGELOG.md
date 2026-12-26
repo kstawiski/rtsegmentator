@@ -29,6 +29,8 @@ or clinically correct.
   rule and which structures it cannot check.
 - Structures under 0.05 mL are now named with their volume. They can be false or real, so
   check them on the images.
+- If one model of a job fails, you can now view and download the results of the models that had
+  finished. Before, the job offered no results.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
 

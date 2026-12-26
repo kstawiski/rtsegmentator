@@ -271,7 +271,7 @@ function groupBatchJobs(jobs) {
 }
 // Only the desktop app writes compute_note. A server that uses Colab calls it the worker.
 function ownRemote(job) { return job.compute_note===undefined?'':{server:'your compute server',colab:'Google Colab'}[job.execution_backend]||''; }
-function hasResults(job) { return job.status === 'complete' || (job.status === 'cancelled' && Boolean(job.partial_results)); }
+function hasResults(job) { return job.status === 'complete' || (['cancelled', 'failed'].includes(job.status) && Boolean(job.partial_results)); }
 function canRetry(job) { return ['failed', 'cancelled'].includes(job.status); }
 function cancelling(job) { return Boolean(job.cancel_requested) && !TERMINAL.has(job.status); }
 function canDeleteJob(job) { return !!job && TERMINAL.has(job.status); }
@@ -432,7 +432,7 @@ function modelChecklist(job, now = Date.now()/1000, title = name => name) {
     const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
-    const status=done?'done':running?'running':failed?'failed':job.status==='cancelled'?'not finished':'waiting';
+    const status=done?'done':running?'running':failed?'failed':['cancelled','failed'].includes(job.status)?'not finished':'waiting';
     const place=(job.task_backends||{})[name],where={local:'this computer',server:'your compute server',colab:'Google Colab'}[place];
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
     return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}${where?' · '+where:''}`};
