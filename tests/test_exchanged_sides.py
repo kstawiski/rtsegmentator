@@ -147,3 +147,20 @@ def test_very_small_structures_say_nothing_about_the_sides(portal, synthetic_ct,
                            capture_output=True, text=True)
     assert audit.returncode == 0, audit.stderr
     assert json.loads((tmp_path / "audit.json").read_text())["side_pairs_checked"] == 0
+
+
+def test_the_audit_measures_small_structures_like_the_exporter(synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source)
+    mask = np.zeros((48, 32, 6), np.uint8)
+    mask[4:9, 8:14, 2], mask[34:39, 8:14, 2] = 1, 2  # 0.060 mL each, but 0.040 mL inside their contours
+    image, prediction, _ = inputs(source, tmp_path, mask)
+    result, output = convert(source, tmp_path, image, prediction, labels={"1": "OAR_Eye_AL", "2": "OAR_Eye_AR"})
+    assert '"exchanged": [["OAR_Eye_AL", "OAR_Eye_AR"]]' in result.stderr, result.stderr
+    ds = pydicom.dcmread(output)
+    ds.StructureSetLabel, ds.StructureSetName, ds.SeriesDescription = "total", "RTSEG: total", "RTSEG: total"
+    ds.save_as(output)
+    audit = subprocess.run([sys.executable, str(ROOT / "audit_rtstruct_orientation.py"), "--task", "total", "--dicom",
+                            str(source), "--rtstruct", str(output), "--output", str(tmp_path / "audit.json")],
+                           capture_output=True, text=True)
+    assert audit.returncode and "left and right are exchanged: OAR_Eye_AL and OAR_Eye_AR" in audit.stderr

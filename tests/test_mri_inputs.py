@@ -557,7 +557,7 @@ def test_remote_archive_and_result_sidecar_cleanup(mri, monkeypatch):
     members = []
     def run(command, **kwargs):
         if command[0] == 'tar': return actual_run(command, **kwargs)
-        return SimpleNamespace(returncode=0)
+        return SimpleNamespace(returncode=0, stdout='')
     def transfer(job, archive, remote):
         with tarfile.open(archive) as stream:
             members.extend(stream.getnames())

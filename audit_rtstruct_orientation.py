@@ -20,6 +20,7 @@ for f in source.iterdir():
         uid=str(ds.SOPInstanceUID); images[uid]=f
         if hasattr(ds,"ImagePositionPatient"):
             positions.append([float(x) for x in ds.ImagePositionPatient]); axes=np.asarray(ds.ImageOrientationPatient,float)
+            pixel=max(map(float,ds.PixelSpacing))
     except Exception: pass
 if not images or not positions: raise SystemExit("source DICOM geometry is unavailable")
 ds=pydicom.dcmread(result)
@@ -38,8 +39,11 @@ for roi in getattr(ds,"ROIContourSequence",[]):
         values=np.asarray(contour.ContourData,dtype=float).reshape(-1,3); points.append(values)
         for image in getattr(contour,"ContourImageSequence",[]): refs.add(str(image.ReferencedSOPInstanceUID))
     pieces=points[first:]
+    # The exporter draws through the centres of the outer pixels, so the area lacks half of them (Pick's theorem).
+    outline=[np.linalg.norm(p-np.roll(p,1,0),axis=1).sum() for p in pieces]
+    volume=(contour_areas(pieces)+np.array(outline)*pixel/2+pixel**2).sum()*np.median(gaps)/1000 if pieces and len(gaps) else np.inf
     # A false speck can lie anywhere, so it says nothing about the sides.
-    if pieces and (not len(gaps) or contour_areas(pieces).sum()*np.median(gaps)/1000>=SMALL_STRUCTURE_ML):
+    if pieces and volume>=SMALL_STRUCTURE_ML:
         centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)
 if not points or not refs or not refs.issubset(images): raise SystemExit("empty or foreign contour references")
 points=np.concatenate(points)

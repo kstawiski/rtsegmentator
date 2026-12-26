@@ -114,13 +114,14 @@ Keep the preceding image and configuration until the replacement passes import, 
 ### From 1.2.0 to 1.3.0
 
 - Several models gave wrong contours in versions 1.0.0 to 1.2.0. The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists them under "Do not use these earlier results". Run those jobs again from the images.
-- `monai_whole_brain_unest_mr` and `medlsam_structseg_han_oars` are no longer offered. `synthseg_v1_brain` now accepts only MRI.
+- `monai_whole_brain_unest_mr` and `medlsam_structseg_han_oars` are no longer offered. `synthseg_v1_brain` now accepts only MRI, and `sat3d_prompted` only CT.
 - Copy the new program files to every GPU worker together with the portal. The portal now compares the versions. If the worker has another version, the portal offers none of its models and says so in the model list.
 - Update compute servers together with the apps. The app still accepts an older server, but the contours from that server can have the errors of its version.
+- If a worker sends models to Colab, delete the old archives in `runtime-homes/colab-bundles` of its model folder. Version 1.3.0 makes new ones.
 - If you retry a job from an earlier version, all its models run again. A job with a model that is no longer offered for its images cannot be retried. Start a new job without that model.
 - Compare your Python environments with the [environment list](model-downloads.md#environments). It gives the program versions that we tested. `requirements-segmentation-modern.txt` has new versions, so rebuild `envs/segmentation-modern` from it. The new task `nninteractive_v2_prompted` needs its own folder `runtime-homes/nninteractive-2.9.0-site`.
 - Install moosez 4.0.1 in the environment `envs/moose` before you use a MOOSE task. The tasks refuse version 3.
-- Install Spinal Cord Toolbox 7.4 in `runtime-homes/sct/sct_7.4` before you use a `sct_*` task. The tasks no longer use version 7.3. The [model ledger](external-models.md) says which model folders you can copy from version 7.3.
+- Install Spinal Cord Toolbox 7.4 in `runtime-homes/sct/sct_7.4` before you use a `sct_*` task. The tasks no longer use version 7.3. If you set `RTSEG_SCT_ROOT`, change it to the new folder. The [model ledger](external-models.md) says which model folders you can copy from version 7.3.
 - Move these files in the model folder, or download them again with `rtseg-models`:
 
     | Model | Old place | New place |

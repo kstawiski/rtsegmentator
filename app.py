@@ -1005,11 +1005,18 @@ def worker_archive_members(job, tasks):
     return members
 
 
+def require_worker_version():
+    """A job that waited during an update did not pass the model list, so the version is compared again before it runs."""
+    check_version_file(subprocess.run(remote_command("cat", f"{REMOTE_APP_ROOT}/rtseg_version.py"),
+                                      capture_output=True, text=True, timeout=30).stdout)
+
+
 def prepare_worker_job(job, remote, tasks):
     data = metadata(job)
     if data.get('input_roles') and not input_manifest_complete(job, data):
         raise ValueError(INPUT_PREPARATION_ERROR)
     save_metadata(job, status="transferring", detail="Preparing selected DICOM series", progress=0)
+    require_worker_version()
     subprocess.run(remote_command("mkdir", "-p", f"{remote}/input", f"{remote}/output"), check=True, timeout=30)
     archive = job / "selected-series.tar"
     try:
@@ -1433,6 +1440,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
     session = f"rtseg-{job.name[-12:]}"
     remote = f"{REMOTE_BASE}/{job.name}"
     archive = job / "selected-series.tar"
+    require_worker_version()
     members = [name for name in input_directories(metadata(job)) if (job / name).is_dir()] + ["job.json"]
     if (job / "prompt.json").is_file(): members.append("prompt.json")
     try:
@@ -1690,6 +1698,7 @@ UNFETCHED_RESULTS = "The results could not be fetched from the worker. They are 
 
 def settle_stopped(job: Path, remote=None, error=None):
     """End a cancelled job, or a failed one with its error. Finished models stay downloadable, and the input stays for a retry."""
+    drop_results_of_another_version(job)
     data = metadata(job)
     recorded_empty = data.get("empty_models", [])
     # A failed job whose results could not be fetched keeps the worker copy.
@@ -2249,7 +2258,7 @@ def process(job: Path):
             fail_input_preparation(job)
             return
         tasks_to_run = ordered_tasks(data["models"])
-        drop_results_of_another_version(job, data)
+        drop_results_of_another_version(job)
         if withdrawn := withdrawn_models(data):
             raise RuntimeError(WITHDRAWN.format(", ".join(withdrawn)))
         if compute:
@@ -2275,6 +2284,8 @@ def process(job: Path):
             return True
 
         if WORKER_MODE == "auto":
+            version_file = Path(REMOTE_APP_ROOT) / "rtseg_version.py"
+            if version_file.is_file(): check_version_file(version_file.read_text())
             prior = metadata(job)
             if prior.get("fallback_reason") == "gpu_oom":
                 # The worker GPU settled some tasks before it ran out of memory; one of these without a file was empty.
@@ -2459,16 +2470,22 @@ def tasks():
 
 class WorkerVersionError(RuntimeError):
     """The worker runs the program files of another version."""
+    def __init__(self, version):
+        # An older worker makes contours with the faults that this version corrected.
+        super().__init__(f"The program files on the worker are from {'version ' + version if version else 'a version before 1.3.0'}, "
+                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+
+
+def check_version_file(text):
+    found = re.search(r'^__version__ = "([^"]+)"', text or "", re.M)
+    if found and found[1] != __version__: raise WorkerVersionError(found[1])
 
 
 def read_preflight(output):
     result = json.loads(output.strip().splitlines()[-1])
     if not isinstance(result, dict): raise ValueError("Preflight did not return an object")
     version = result.pop("@version", None)
-    if version != __version__:
-        # An older worker makes contours with the faults that this version corrected.
-        raise WorkerVersionError(f"The program files on the worker are from {'version ' + str(version) if version else 'a version before 1.3.0'}, "
-                                 f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+    if version != __version__: raise WorkerVersionError(version)
     return result
 
 
@@ -2539,11 +2556,12 @@ def build_catalog():
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
             environment = model_environment()
-            app_root = REMOTE_APP_ROOT if COLAB_ORCHESTRATOR == "nfs" else str(Path(LOCAL_RUNNER).parent)
-            python = REMOTE_PYTHON if COLAB_ORCHESTRATOR == "nfs" else LOCAL_PYTHON
+            worker_local = WORKER_MODE != "local"  # As run_local_task() does.
+            app_root = REMOTE_APP_ROOT if worker_local else str(Path(LOCAL_RUNNER).parent)
+            python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
             environment.setdefault("RTSEG_APP_ROOT", app_root)
-            environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if COLAB_ORCHESTRATOR == "nfs" else "/models")
-            environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if COLAB_ORCHESTRATOR == "nfs" else environment["RTSEG_MODEL_ROOT"])
+            environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if worker_local else "/models")
+            environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if worker_local else environment["RTSEG_MODEL_ROOT"])
             cp = subprocess.run([python, str(Path(app_root) / "model_preflight.py")],
                                 env=environment, capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True,
                                 **NO_WINDOW)
@@ -2554,7 +2572,8 @@ def build_catalog():
             raise RuntimeError("No persistent Colab runtime for model preflight")
         if cp is not None: preflight = read_preflight(cp.stdout)
     except WorkerVersionError as exc:
-        version_error = str(exc)
+        # Without an orchestrator on a worker, Colab gets the program files of this portal.
+        if WORKER_MODE != "colab" or COLAB_ORCHESTRATOR != "direct": version_error = str(exc)
     except Exception:
         pass
     routed_preflight = {}
@@ -2777,7 +2796,7 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
     """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
     with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
-        total = data["received_bytes"]
+        total, again = data["received_bytes"], [key for key in contents if key in data["files"]]
         for key, content in contents.items():
             record = data["files"].get(key)
             if record and (record["size"] != len(content) or record["name"] != names[key]):
@@ -2789,6 +2808,8 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
         data["received_bytes"] = total
         # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
         save_session(session, data)
+        # The same holds for files that are sent again, so none of the earlier ones may stay.
+        for key in again: (session / "files" / key).unlink(missing_ok=True)
         for key, path in paths.items(): replace_file(path, session / "files" / key)
         return {"files":len(contents), "received_bytes":total}
 
@@ -3105,14 +3126,15 @@ def withdrawn_models(data) -> list[str]:
 WITHDRAWN = "This version no longer offers these models for this series: {}. Start a new job without them."
 
 
-def drop_results_of_another_version(job, data):
+def drop_results_of_another_version(job):
     """A job from before an update runs completely again: its finished results can hold faults that were corrected since."""
+    data = metadata(job)
     if data.get("app_version") != __version__:
         for task in data["models"]: reset_task_output(job, task)
         # Results that wait on the GPU worker are old too. They must not be fetched; they are deleted with the job.
-        kept = bool(data.get("remote_results_retained"))
-        save_metadata(job, app_version=__version__, completed_models=[], empty_models=[], remote_results_retained=False,
-                      remote_cleanup_pending=kept or bool(data.get("remote_cleanup_pending")))
+        kept = any(data.get(key) for key in ("remote_results_retained", "remote_task_active", "remote_cleanup_pending"))
+        save_metadata(job, app_version=__version__, completed_models=[], empty_models=[], fallback_reason=None,
+                      remote_results_retained=False, remote_task_active=None, remote_cleanup_pending=kept)
 
 
 def validate_job_selection(models, catalog, *, assessed=False, batch=False):
@@ -3719,6 +3741,9 @@ def retry_job(jid: str):
             require_compute(data["models"])
         settled = []
         try:
+            if not data.get("tool"):
+                drop_results_of_another_version(job)
+                data = metadata(job)
             if compute and not data.get("tool"): settled = compute.reset_for_retry(job, data)
             else: reset_job_output(job, data)
         except ValueError as exc: raise HTTPException(409, str(exc)) from exc

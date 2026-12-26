@@ -52,8 +52,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - **SynthSeg (`synthseg_v1_brain`) on CT:** almost all structures were missing. With a repair, large
   parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
 - **MedLSAM (`medlsam_structseg_han_oars`):** the model received a wrong grey scale. After the
-  repair, the spinal cord (overlap at most 0.23) and the mandible (at most 0.47) were still clearly
-  wrong in eight CTs. The task is no longer offered.
+  repair, the spinal cord (mean overlap at most 0.17) and the mandible (at most 0.42) were still
+  clearly wrong in eight CTs. The task is no longer offered.
 - **MONAI whole brain (`monai_whole_brain_unest_mr`):** it drew labels in the air around the head. It
   needs a head that is aligned to a template, and the portal does not do this. The task is no longer
   offered.
@@ -148,8 +148,9 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
   better in large organs, but worse in lesions and lymph nodes.
 - Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
-  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). The same two
-  changed in `cads_research_557_brain_tissues`.
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). In
+  `cads_research_557_brain_tissues`, the new names are `head vessels` and `rectus eye muscles`, with
+  spaces.
 - TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
   We compared its preliminary version on public CT and MR images. The
   [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.

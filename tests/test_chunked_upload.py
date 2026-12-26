@@ -104,6 +104,24 @@ def test_small_files_travel_together_with_one_record_per_request(portal, synthet
     assert state["result"]["series"][0]["slices"] == len(files)
 
 
+def test_an_interrupted_second_batch_leaves_no_mixture(portal, monkeypatch):
+    client = TestClient(portal.app, raise_server_exceptions=False)
+    sid = client.post("/api/v1/upload-sessions").json()["session_id"]
+    url = f"/api/v1/upload-sessions/{sid}"
+    assert client.put(url + "/files", content=batch((0, "a.dcm", b"old"), (1, "b.dcm", b"old"))).status_code == 200
+    replace_file, moved = portal.replace_file, []
+    def interrupted(source, target):
+        if target.parent.name == "files": moved.append(target)
+        if len(moved) == 2: raise OSError("Synthetic interruption")
+        replace_file(source, target)
+    with monkeypatch.context() as patch:
+        patch.setattr(portal, "replace_file", interrupted)
+        assert client.put(url + "/files", content=batch((0, "a.dcm", b"new"), (1, "b.dcm", b"new"))).status_code == 500
+    assert client.post(url + "/assess").status_code == 409
+    assert client.put(url + "/files", content=batch((0, "a.dcm", b"new"), (1, "b.dcm", b"new"))).status_code == 200
+    assert {p.read_bytes() for p in (portal.BASE / sid / "files").iterdir()} == {b"new"}
+
+
 def test_a_batch_keeps_the_checks_of_single_files(portal, monkeypatch):
     client = TestClient(portal.app)
     sid = client.post("/api/v1/upload-sessions").json()["session_id"]

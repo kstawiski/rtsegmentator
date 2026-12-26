@@ -20,6 +20,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from rtseg_version import __version__
+
 
 p = argparse.ArgumentParser()
 p.add_argument("job", type=Path)
@@ -196,7 +198,8 @@ try:
         roots.extend(task_roots)
         if task_roots:
             asset_tasks.append(task)
-    cache_key = hashlib.sha256("\0".join(sorted(asset_tasks)).encode()).hexdigest()[:16]
+    # An update can change the models and environments, so each version packs them again.
+    cache_key = hashlib.sha256("\0".join([__version__, *sorted(asset_tasks)]).encode()).hexdigest()[:16]
     asset_archive = cache_root / f"{cache_key}.tar.gz"
     if roots and not asset_archive.is_file():
         incoming = asset_archive.with_suffix(".tar.gz.incoming")
@@ -252,7 +255,10 @@ try:
                 raise RuntimeError("Unsafe Colab result archive")
         archive.extractall(a.job / "output")
 finally:
-    subprocess.run([a.colab, "--auth=oauth2", "stop", "-s", a.session], timeout=60,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        subprocess.run([a.colab, "--auth=oauth2", "stop", "-s", a.session], timeout=60,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as exc:  # Must not discard results that are already here.
+        print(f"The Colab session {a.session} may still run: {exc}", flush=True)
     shutil.rmtree(work, ignore_errors=True)
     progress_file.unlink(missing_ok=True)

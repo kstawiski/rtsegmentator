@@ -383,6 +383,7 @@ def test_ssh_report_crash_retrieves_existing_results(tmp_path, monkeypatch):
     def command_runs(command, **kw):
         commands.append(command)
         if command[0] == 'scp': Path(command[-1], 'total_RTSTRUCT.dcm').write_bytes(b'finished')
+        return SimpleNamespace(returncode=0, stdout='')
     monkeypatch.setattr(mod.subprocess, 'run', command_runs)
     monkeypatch.setattr(mod, 'transfer_to_worker', lambda *a: None)
     def run(job, remote, task, *args):
@@ -408,7 +409,7 @@ def test_retry_report_preserves_finished_segmentation(tmp_path, monkeypatch):
     (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'finished')
     # A job from this version records its complete input; retry checks it before requeueing.
     (job / 'job.json').write_text(json.dumps({'id':job.name,'status':'failed','models':['total',TASK],
-                                            'completed_models':['total'],
+                                            'completed_models':['total'], 'app_version': mod.__version__,
                                             'input_manifest': mod.job_input_manifest(job)}))
     with TestClient(api) as client:
         assert client.post('/api/v1/jobs/retry-report/retry').status_code == 202
