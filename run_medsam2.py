@@ -86,9 +86,9 @@ def main() -> None:
     target_size = 512 if args.implementation == "wanglab" else 1024
     frames = np.empty((depth, 3, target_size, target_size), dtype=np.float32)
     for index, frame in enumerate(scaled):
-        # Pillow's default filter, as in the publisher's program.
+        # Both programs use Pillow's default filter.
         frames[index] = np.asarray(Image.fromarray(frame).resize(
-            (target_size, target_size), Image.Resampling.BICUBIC if args.implementation == "wanglab" else Image.Resampling.BILINEAR
+            (target_size, target_size), Image.Resampling.BICUBIC
         ))
     if args.implementation == "wanglab":  # Medical-SAM2 scales and normalizes the 0-255 frames itself.
         means = np.asarray([0.485, 0.456, 0.406], dtype=np.float32)[None, :, None, None]
@@ -135,7 +135,7 @@ def main() -> None:
         predictor.reset_state(state)
     if np.any(output_zyx) and args.implementation == "imprintlab":
         # Medical-SAM2 often adds a larger part elsewhere: keep the part at the prompt.
-        components, _ = ndimage.label(output_zyx)
+        components, _ = ndimage.label(output_zyx, np.ones((3, 3, 3)))
         if box_xyxy is not None:
             sizes = np.bincount(components[z, y0:y1 + 1, x0:x1 + 1].ravel()); sizes[0] = 0
             keep = [sizes.argmax()] if sizes.any() else []
