@@ -1,4 +1,5 @@
 """The runners prepare the images and finish the masks in the way that the publisher of each model does."""
+import importlib
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
+from unittest import mock
 
 import nibabel as nib
 import numpy as np
@@ -144,6 +147,27 @@ def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monke
 
     dispatch(tmp_path, monkeypatch, synthetic_ct, 'lungtumormask_ct', model)
     assert len(sources) == 1 and sources[0].as_posix() in model_preflight.REQUIREMENTS['lungtumormask_ct']
+
+
+def test_lung_tumour_model_does_not_call_a_ct_without_lungs_clear(tmp_path, monkeypatch):
+    torch = mock.MagicMock()
+    torch.nn.Module = object
+    modules = ['monai', 'monai.transforms', 'monai.networks', 'monai.networks.blocks', 'monai.networks.layers',
+               'monai.networks.layers.factories', 'monai.networks.layers.simplelayers']
+    for name in modules: monkeypatch.setitem(sys.modules, name, mock.MagicMock())
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    monkeypatch.delitem(sys.modules, 'run_lungtumormask', raising=False)
+    runner = importlib.import_module('run_lungtumormask')
+    monkeypatch.delitem(sys.modules, 'run_lungtumormask')
+    publisher = SimpleNamespace(calculate_extremes=lambda mask, label: [(4, 0), (4, 0), (4, 0)])
+    monkeypatch.setattr(runner, 'publisher_functions', lambda source: publisher)
+    nib.save(nib.Nifti1Image(np.zeros((4, 4, 4), np.uint8), np.eye(4)), tmp_path / 'empty.nii.gz')
+    empty = str(tmp_path / 'empty.nii.gz')
+    monkeypatch.setattr(sys, 'argv', ['run_lungtumormask.py', '--input', empty, '--lung-mask', empty, '--checkpoint', 'x',
+                                      '--source', 'x', '--output', str(tmp_path / 'result.nii.gz')])
+    with pytest.raises(SystemExit, match='No lung was found'):
+        runner.main()
+    assert not (tmp_path / 'result.nii.gz').exists()
 
 
 def test_pelvic_mr_model_uses_the_class_names_of_the_publisher():

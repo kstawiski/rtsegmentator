@@ -16,7 +16,7 @@ def mock_catalog(portal, monkeypatch, blocked=None):
     monkeypatch.setattr(portal, 'enabled_external_models', lambda: enabled)
     def run(command, **kwargs):
         if any('model_preflight.py' in str(arg) for arg in command):
-            checks = {name: {'ready': True, 'orientation_ready': True, 'acceptance_ready': True}
+            checks = {'@version': portal.__version__} | {name: {'ready': True, 'orientation_ready': True, 'acceptance_ready': True}
                       for name in enabled}
             if blocked:
                 checks[blocked] = {'ready': False, 'orientation_ready': False,

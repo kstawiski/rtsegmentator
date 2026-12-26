@@ -435,7 +435,7 @@ SMALL_STRUCTURE_ML = 0.05
 
 # A model can exchange left and right although every contour lies exactly on its mask. The two centres then lie on the
 # wrong sides of each other. Two halves that touch the midline, or lie one in front of the other, can do that by a few
-# millimetres without a fault. So the distance has to be 5 mm and the direction within 60 degrees of the left-right axis.
+# millimetres without a fault. So the distance along the left-right axis has to be 5 mm and the direction within 60 degrees of the left-right axis.
 EXCHANGED_SIDES_MM = 5
 
 

@@ -1117,11 +1117,11 @@ def run_remote_gpu_task(job, task, index, total):
             empty = exc
         save_metadata(job, status="retrieving", detail=f"Retrieving {task} results", progress=None)
         recover_remote_results(job, remote, task, finished)
-    except Exception:
+    except Exception as exc:
         # Preserve local contours. If retrieval cannot finish, retain the remote copy for recovery.
         try: recover_remote_results(job, remote, task, finished)
-        except Exception: pass
-        raise
+        except Exception: raise exc
+        if not finished and empty is None: raise  # Else the model had finished, and the second transfer brought its result.
     if empty is not None:
         raise empty
 
@@ -1494,6 +1494,11 @@ def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, final
         finalize_results(job)
     progress_file.unlink(missing_ok=True)
 
+def record_fallback_results(job: Path, tasks):
+    """The Colab orchestrator returns all models at once. A later failure must not delete what it brought."""
+    done = [task for task in tasks if task_result(job, task).is_file()]
+    save_metadata(job, completed_models=list(dict.fromkeys([*metadata(job).get("completed_models", []), *done])))
+
 def colab_capable(task: str) -> bool:
     """Colab has the portable TotalSegmentator runtime, not the NFS model bundle."""
     if task == REPORT_TASK: return False  # The portable Colab worker does not carry this runtime.
@@ -1546,10 +1551,10 @@ def converter_log(job: Path) -> dict:
                     logger.warning("Could not parse an RTSTRUCT conversion note in %s", path.name)
     return notes
 
-def conversion_notes(job: Path) -> tuple[list[str], list[str]]:
+def conversion_notes(job: Path, unfinished=()) -> tuple[list[str], list[str]]:
     """Structures dropped from a non-empty mask, then one line per model listing the structures it did not predict.
-    Only the first kind belongs in the job status line."""
-    notes = sorted(converter_log(job).items())
+    Only the first kind belongs in the job status line. The log of an unfinished model can be from an earlier attempt."""
+    notes = sorted((model, found) for model, found in converter_log(job).items() if model not in unfinished)
     return ([note for _, (omitted, *_) in notes for note in omitted],
             [f"{model}: not present in the prediction: {', '.join(absent)}." for model, (_, absent, *_) in notes if absent])
 
@@ -1598,7 +1603,7 @@ def finalize_results(job: Path, empty=(), unfinished=(), error=None):
     report = json.loads(report_path.read_text()) if report_path.is_file() else None
     if not results and not empty and report is None:
         raise RuntimeError("Worker completed without producing an RTSTRUCT file")
-    omissions, absent = conversion_notes(job)
+    omissions, absent = conversion_notes(job, unfinished)
     if "biomedparse_prompted" in empty:
         sidecar = job / "output" / biomedparse_artifact_names("biomedparse_prompted")[0]
         if sidecar.is_file():
@@ -2244,6 +2249,9 @@ def process(job: Path):
             fail_input_preparation(job)
             return
         tasks_to_run = ordered_tasks(data["models"])
+        drop_results_of_another_version(job, data)
+        if withdrawn := withdrawn_models(data):
+            raise RuntimeError(WITHDRAWN.format(", ".join(withdrawn)))
         if compute:
             finalize_results(job, compute.run_job(job, tasks_to_run))
             return
@@ -2281,7 +2289,9 @@ def process(job: Path):
                 save_metadata(job, status="transferring",
                               detail="Resuming Colab fallback after previously confirmed worker GPU OOM",
                               progress=0, execution_backend="colab")
-                if pending: run_colab_job_on_nfs_worker(job, tasks=pending, finalize=False)
+                if pending:
+                    run_colab_job_on_nfs_worker(job, tasks=pending, finalize=False)
+                    record_fallback_results(job, pending)
                 for index, task in enumerate(tasks_to_run, 1):
                     if task_uses_remote(task): run_completed_task(task, index)
                 finalize_results(job, empty)
@@ -2322,6 +2332,7 @@ def process(job: Path):
                                   detail=f"Worker GPU out of memory during {task}; escalating remaining models to Colab",
                                   progress=0, execution_backend="colab", fallback_reason="gpu_oom")
                     run_colab_job_on_nfs_worker(job, tasks=remaining, finalize=False)
+                    record_fallback_results(job, remaining)
                     for remote_index, remote_task in enumerate(tasks_to_run[index - 1:], index):
                         if task_uses_remote(remote_task):
                             run_completed_task(remote_task, remote_index)
@@ -2446,14 +2457,27 @@ def tasks():
         refresh_catalog_in_background()
     return catalog_state["value"]
 
+class WorkerVersionError(RuntimeError):
+    """The worker runs the program files of another version."""
+
+
+def read_preflight(output):
+    result = json.loads(output.strip().splitlines()[-1])
+    if not isinstance(result, dict): raise ValueError("Preflight did not return an object")
+    version = result.pop("@version", None)
+    if version != __version__:
+        # An older worker makes contours with the faults that this version corrected.
+        raise WorkerVersionError(f"The worker has {'version ' + str(version) if version else 'a version before 1.3.0'} of the "
+                                 f"program files, and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+    return result
+
+
 def remote_preflight():
     selected = ["--tasks", *sorted(REMOTE_GPU_TASKS)] if WORKER_MODE in {"local", "auto"} and REMOTE_GPU_TASKS else []
     cp = subprocess.run(remote_command(*remote_environment(), REMOTE_PYTHON,
                         str(Path(REMOTE_APP_ROOT) / "model_preflight.py"), *selected),
                         capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True)
-    result = json.loads(cp.stdout.strip().splitlines()[-1])
-    if not isinstance(result, dict): raise ValueError("Remote preflight did not return an object")
-    return result
+    return read_preflight(cp.stdout)
 
 
 def apply_model_gates(item, check, enabled):
@@ -2511,7 +2535,7 @@ def build_catalog():
         internal={"test","total_highres_test","total_v1","vertebrae_pp","vertebrae_pp_refined"}
         names=[n for n in remote["tasks"] if n not in internal and not n.endswith("_auxiliary")]
     except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute else (FALLBACK_TASKS,set())
-    preflight = {}
+    preflight, version_error = {}, None
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
             environment = model_environment()
@@ -2528,13 +2552,16 @@ def build_catalog():
             cp = None
         else:
             raise RuntimeError("No persistent Colab runtime for model preflight")
-        if cp is not None: preflight = json.loads(cp.stdout.strip().splitlines()[-1])
+        if cp is not None: preflight = read_preflight(cp.stdout)
+    except WorkerVersionError as exc:
+        version_error = str(exc)
     except Exception:
         pass
     routed_preflight = {}
     routed_error = None
     if WORKER_MODE in {"local", "auto"} and REMOTE_GPU_TASKS:
         try: routed_preflight = remote_preflight()
+        except WorkerVersionError as exc: routed_error = str(exc)
         except Exception as exc: routed_error = type(exc).__name__
         # A local marker must never stand in for evidence on the remote worker.
         for name in REMOTE_GPU_TASKS:
@@ -2594,6 +2621,8 @@ def build_catalog():
                     structure_source=contract["source"])
         if contract["kind"] == "unresolved" and item.get("enabled"):
             item.update(enabled=False, status="structure_metadata_unavailable")
+        if version_error and not (REMOTE_GPU_TASKS and task_uses_remote(item["name"])):
+            item.update(enabled=False, status="worker_has_another_version", remote_preflight_error=version_error)
         item["clinical_tags"] = clinical_tags(item)
     return {"tasks":catalog, "clinical_tags":[{"id": key, "label": value["label"]}
                                                 for key, value in CLINICAL_TAGS.items()]}
@@ -3062,6 +3091,28 @@ def preview_slice(uid: str, series_key: str, index: int = 0):
 
 def model_details(name: str) -> dict:
     return EXTERNAL_TASKS.get(name) or INFORMATIONAL_MODELS.get(name, {})
+
+
+def withdrawn_models(data) -> list[str]:
+    """Models of a stored job that this version no longer offers, or not for images of this kind."""
+    modality = (data.get("series") or {}).get("modality")
+    def withdrawn(model):
+        accepted = model.get("modalities") or [model.get("modality", modality)]
+        return model.get("blocked_status") or modality and modality not in accepted
+    return [name for name in data["models"] if withdrawn(model_details(name))]
+
+
+WITHDRAWN = "This version no longer offers these models for this series: {}. Start a new job without them."
+
+
+def drop_results_of_another_version(job, data):
+    """A job from before an update runs completely again: its finished results can hold faults that were corrected since."""
+    if data.get("app_version") != __version__:
+        for task in data["models"]: reset_task_output(job, task)
+        # Results that wait on the GPU worker are old too. They must not be fetched; they are deleted with the job.
+        kept = bool(data.get("remote_results_retained"))
+        save_metadata(job, app_version=__version__, completed_models=[], empty_models=[], remote_results_retained=False,
+                      remote_cleanup_pending=kept or bool(data.get("remote_cleanup_pending")))
 
 
 def validate_job_selection(models, catalog, *, assessed=False, batch=False):
@@ -3663,7 +3714,9 @@ def retry_job(jid: str):
         if data.get("status") not in {"failed", "cancelled"}: raise HTTPException(409,"Only failed or cancelled jobs can be retried")
         if not input_manifest_complete(job, data):
             raise HTTPException(409,"The retained input series is unavailable or incomplete; upload it again")
-        if not data.get("tool"): require_compute(data["models"])
+        if not data.get("tool"):
+            if withdrawn := withdrawn_models(data): raise HTTPException(409, WITHDRAWN.format(", ".join(withdrawn)))
+            require_compute(data["models"])
         settled = []
         try:
             if compute and not data.get("tool"): settled = compute.reset_for_retry(job, data)

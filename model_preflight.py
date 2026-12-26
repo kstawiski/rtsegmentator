@@ -45,6 +45,7 @@ from gtrc_models import (
     verify_runtime_cuda_compatibility as gtrc_verify_cuda,
     verify_weight_inventory as gtrc_verify_weights,
 )
+from rtseg_version import __version__
 from structure_labels import REPO_LABEL_FILES
 
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
@@ -880,5 +881,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tasks", nargs="+", help="Audit only these external or native tasks")
     args = parser.parse_args()
-    json.dump(audit(args.tasks), sys.stdout, sort_keys=True)
+    json.dump({"@version": __version__, **audit(args.tasks)}, sys.stdout, sort_keys=True)
     print()

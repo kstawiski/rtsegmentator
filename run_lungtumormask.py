@@ -87,6 +87,11 @@ def main() -> None:
     if source.shape != lungs.shape:
         raise SystemExit(f"Input/lung-mask shape mismatch: {source.shape} != {lungs.shape}")
 
+    boxes = [publisher.calculate_extremes(lungs, label) for label in (1, 2)]
+    boxes = [box for box in boxes if all(start < stop for start, stop in box)]
+    if not boxes:  # An empty result would say that the lungs hold no tumour.
+        raise SystemExit("No lung was found in this CT, so the model could not look for tumours.")
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = DoubleUNet().to(device)
     state = torch.load(args.checkpoint, map_location=device, weights_only=True)
@@ -94,10 +99,7 @@ def main() -> None:
     model.eval()
 
     result = np.zeros(source.shape, dtype=np.float32)
-    for label in (1, 2):
-        extremes = publisher.calculate_extremes(lungs, label)
-        if any(start >= stop for start, stop in extremes):  # The scan does not show this lung.
-            continue
+    for extremes in boxes:
         lung, _ = publisher.process_lung_scan({"image": str(args.input), "image_meta_dict": {"affine": None}}, extremes)
         with torch.inference_mode():
             probability = model(torch.as_tensor(np.asarray(lung))[None].to(device)).squeeze().cpu().numpy()

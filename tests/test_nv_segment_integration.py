@@ -74,7 +74,7 @@ def test_local_catalog_gate(portal, monkeypatch, mode, state):
     monkeypatch.setattr(portal, 'ORIENTATION_VALIDATION', ROOT / 'absent-test-markers')
     def run(command, **kwargs):
         if any('model_preflight.py' in str(arg) for arg in command):
-            result = {} if state == 'no_preflight' else {mode: dict(
+            result = {'@version': portal.__version__} if state == 'no_preflight' else {'@version': portal.__version__, mode: dict(
                 ready=state != 'no_acceptance', acceptance_ready=state != 'no_acceptance',
                 orientation_ready=state != 'no_orientation', missing=['acceptance'] if state == 'no_acceptance' else [])}
         else:
@@ -97,7 +97,7 @@ def test_remote_catalog_uses_remote_markers(portal, monkeypatch, mode):
     remote = {mode: dict(ready=False, orientation_ready=False, missing=['remote acceptance'])}
     monkeypatch.setattr(portal, 'remote_preflight', lambda: remote)
     def run(command, **kwargs):
-        value = ({mode: dict(ready=True, orientation_ready=True, missing=[])}
+        value = ({'@version': portal.__version__, mode: dict(ready=True, orientation_ready=True, missing=[])}
                  if any('model_preflight.py' in str(x) for x in command) else {'tasks': ['total'], 'licensed': []})
         return SimpleNamespace(stdout=json.dumps(value))
     monkeypatch.setattr(portal.subprocess, 'run', run)

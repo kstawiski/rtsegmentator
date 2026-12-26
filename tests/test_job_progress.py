@@ -135,7 +135,7 @@ def test_silent_cpu_busy_task_is_not_stalled(portal, monkeypatch):
 
 
 def test_idle_task_killed_retried_once_then_failed_without_rerunning_completed(portal, monkeypatch):
-    job = make_job(portal, ('already', 'total'), completed_models=['already'])
+    job = make_job(portal, ('already', 'total'), completed_models=['already'], app_version=portal.__version__)
     retained = job / 'output/already_RTSTRUCT.dcm'; retained.write_text('completed')
     partial = job / 'output/total_RTSTRUCT.dcm'; partial.write_text('partial')
     work = job / 'external/total'; work.mkdir(parents=True); (work / 'partial.txt').write_text('partial')
