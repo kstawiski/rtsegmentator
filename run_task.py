@@ -66,8 +66,8 @@ APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
 _venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
-TOTAL_SEGMENTATOR = (str(_venv_totalsegmentator) if _venv_totalsegmentator.is_file()
-                     else shutil.which("TotalSegmentator") or str(_venv_totalsegmentator))
+TOTAL_SEGMENTATOR = ([sys.executable, str(APP_ROOT / "run_totalsegmentator.py")] if _venv_totalsegmentator.is_file()
+                     else [shutil.which("TotalSegmentator") or str(_venv_totalsegmentator)])
 DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"  # Used by the TotalSegmentator tasks.
 if DEVICE not in {"gpu", "mps", "cpu"}: raise SystemExit("RTSEG_DEVICE must be gpu, mps or cpu")
 logger = logging.getLogger(__name__)
@@ -1314,7 +1314,7 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(full_nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(full_nifti), "-o", str(lung_dir), "--roi_subset",
              "lung_lower_lobe_left", "lung_upper_lobe_left", "lung_lower_lobe_right",
              "lung_upper_lobe_right", "lung_middle_lobe_right"])
@@ -1606,7 +1606,7 @@ test_time_augmentation_iteration=0
         labels.write_text(json.dumps({str(k): v for k, v in class_map[task].items()}, indent=2))
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(nifti), "-o", str(prediction), "--task", task,
              "--ml", "--device", DEVICE, "--nr_thr_saving", "1"])
         # TotalSegmentator strips auxiliary training labels only for tasks with a "<task>_auxiliary" class map;
