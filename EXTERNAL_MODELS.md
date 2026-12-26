@@ -89,16 +89,26 @@ Before a switch to version 3.1:
 - Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
 - The publisher withdrew v2.1 one day after its release. It is not used here.
 
-The comparison of the two versions is **not finished**. So far both ran through `run_task.py` on a GeForce RTX 2080 Ti with two public CT series ([Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706), CC BY 4.0). The table shows the Dice against the published liver contour for identical prompts.
+We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. For the Dice we repeated the prompts directly with the models, because the masks can then be compared without the contour step. The table shows the Dice against the published contour as v1.0 / v2.0.
 
-| Liver, public CT | v1.0, scan 1 | v2.0, scan 1 | v1.0, scan 2 | v2.0, scan 2 |
-| --- | --- | --- | --- | --- |
-| One click | below 0.01 | below 0.01 | below 0.01 | below 0.01 |
-| Second click on the largest error of v1.0 | 0.817 | 0.934 | 0.962 | 0.965 |
-| Second click on the largest error of v2.0 | 0.109 | 0.937 | open | open |
-| One box | 0.789 | 0.866 | open | open |
+| Structure | One point | Second point on the error of v1.0 | Second point on the error of v2.0 | Box | Mean |
+| --- | --- | --- | --- | --- | --- |
+| Liver, CT | 0.00 / 0.01 | 0.81 / 0.94 | 0.11 / 0.94 | 0.82 / 0.86 | 0.44 / 0.69 |
+| Gallbladder, CT | 0.81 / 0.89 | 0.84 / 0.87 | 0.81 / 0.79 | 0.86 / 0.89 | 0.83 / 0.86 |
+| Mediastinal lymph-node mass, CT | 0.49 / 0.47 | 0.57 / 0.64 | 0.57 / 0.64 | 0.50 / 0.52 | 0.53 / 0.57 |
+| Prostate, T2 MR | 0.61 / 0.89 | 0.81 / 0.89 | 0.78 / 0.87 | 0.82 / 0.73 | 0.75 / 0.85 |
+| Peripheral zone of the prostate, T2 MR | 0.32 / 0.40 | 0.22 / 0.71 | 0.17 / 0.68 | 0.36 / 0.57 | 0.26 / 0.59 |
+| Prostate lesion, T2 MR | 0.10 / 0.09 | 0.36 / 0.43 | 0.33 / 0.44 | 0.15 / 0.22 | 0.24 / 0.29 |
+| Mean of the six | | | | | 0.51 / 0.64 |
 
-In scan 1 the first click lay beside a hepatic vein, and both versions drew only the vessel. Small organs, lesions, lymph nodes, MR and the memory need are open. The task needs its own acceptance record before the portal offers it.
+Each structure comes from one public case, so the table is a technical comparison and says nothing about clinical accuracy. The images are from [Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706), [Mediastinal-Lymph-Node-SEG](https://doi.org/10.7937/QVAZ-JA09), [Prostate-MRI-US-Biopsy](https://doi.org/10.7937/TCIA.2020.A61IOC1A) and [QIN-PROSTATE-Repeatability](https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND), all CC BY 4.0.
+
+- **v2.0 was not better with every prompt.** After a box on the prostate it drew 80 mL and v1.0 64 mL. The reference has 48 mL.
+- **A single point is not enough for a large organ.** We set 26 single points in the livers of two public CT series, directly with the models. Each version reached a Dice of 0.8 with 10 of them. None of the 5 points within 5 mm of a contrast-filled vessel reached it. Often the model drew only a vessel or a small part.
+- **A single point can also select too much.** One point in the lesion or in the peripheral zone gave most of the prostate with both versions.
+- **Axis order.** The runner passes the image as column, row, slice. The example of the publisher uses slice, row, column. In that order v2.0 reached a Dice of 0.8 with 14 of the 26 points, but the mean of the six structures stayed at 0.64. The runner keeps its order.
+
+The orientation audit of `nninteractive_v2_prompted` is still open. The task needs its acceptance and orientation records before the portal offers it.
 
 ### Other prompted models
 
@@ -110,7 +120,7 @@ We compared every pin with the publisher's pages on 2026-12-26.
 | NV-Segment-CT (VISTA3D) | The weights are the newest. Later program commits do not change inference. |
 | UniverSeg | One later commit changes only the README. |
 | BiomedParse v2 | The weights are unchanged. A later commit removes a dependency and adds training code. The weights need an account, so we did not test it. |
-| VoxTell | v1.1 is the newest model. Program release 0.1.2 repairs a leak of graphics memory after errors and needs less main memory. We have not tested it, so the pin stays. |
+| VoxTell | v1.1 is the newest model. Program release 0.1.2 repairs a leak of graphics memory after errors and needs less main memory. The pin moved to it (commit `ebeec23a5d10d003b39dac64548e5f7b824a9588`). On 2026-12-26 the old and the new program gave the same contours for five prompts of the embedding bank on two CT and one MR series (Dice between them at least 0.9994). Other free text was not repeated. |
 
 ## NVIDIA NV-Segment automatic tasks (2026-10-15)
 
@@ -676,7 +686,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   3-D mask and a one-ROI RTSTRUCT referencing 18 source images; strict
   orientation validation passed. The runner records and applies a one-line
   MONAI 1.6 tensor compatibility repair without modifying upstream source.
-- VoxTell source commit `8ef0332aec5d5dff925d6f6370386c00334b57ab`
+- VoxTell source commit `ebeec23a5d10d003b39dac64548e5f7b824a9588`
+  (release 0.1.2; `8ef0332aec5d5dff925d6f6370386c00334b57ab` until December 2026)
   and Hugging Face revision `0809ac94c5ed594198bf4e85d63245cf222464d7`
   are installed on NFS with the official v1.1 checkpoint, its 14,194-label
   embedding bank, and the Qwen3-Embedding-4B fallback for unseen free text.

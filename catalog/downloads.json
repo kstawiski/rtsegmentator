@@ -107,7 +107,7 @@
    "what": "Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows"
   },
   "runtime-homes/voxtell-env": {
-   "what": "Python environment with transformers for VoxTell and SegVol"
+   "what": "Python environment with transformers and voxtell for VoxTell and SegVol"
   },
   "runtime-homes/ts2d-venv": {
    "what": "Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1"
@@ -8276,14 +8276,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/8ef0332aec5d5dff925d6f6370386c00334b57ab",
-     "bytes": 1151593,
-     "tree_sha256": "822386b6946cb523a9a1b4f638eddd0c28011a9bbe02403108a1b9373e30e8a3",
+     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/ebeec23a5d10d003b39dac64548e5f7b824a9588",
+     "bytes": 1295289,
+     "tree_sha256": "3d8d280c21467b0cd76c3f828b112e1c1e5ba8368d01b3c5cd267ba11a92bdb5",
      "unpack": "tar",
      "place": {
       "": "sources/VoxTell"
      },
-     "unpacked": 1671883,
+     "unpacked": 2149235,
      "name": "VoxTell.tar.gz"
     }
    ],
@@ -8292,10 +8292,10 @@
    ],
    "write": {
     "sources/VoxTell/RTSEG_MANIFEST.json": {
-     "commit": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+     "commit": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
     }
    },
-   "version": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+   "version": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
   },
   "structseg-support": {
    "title": "StructSeg 2019 head and neck support cases",
