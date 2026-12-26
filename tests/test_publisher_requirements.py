@@ -3,6 +3,7 @@ import importlib
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ from unittest import mock
 
 import nibabel as nib
 import numpy as np
+import pydicom
 import pytest
 
 import model_preflight
@@ -243,16 +245,40 @@ def test_head_and_neck_ct_model_names_the_organs_that_it_draws():
 
 
 @linux
-def test_lymphoma_network_gets_the_whole_ct(tmp_path, monkeypatch, synthetic_ct):
+@pytest.mark.parametrize('sagittal', [False, True])
+@pytest.mark.parametrize('task', ['pediatric_thoracic_lymphoma', 'isrt_ct_resunet', 'isrt_ct_segresnet', 'isrt_ct_swinunetr'])
+def test_lymphoma_networks_get_the_whole_ct_with_the_slices_last(tmp_path, monkeypatch, synthetic_ct, task, sagittal):
+    if sagittal:
+        for path in synthetic_ct.iterdir():
+            slice_ = pydicom.dcmread(path)
+            slice_.ImageOrientationPatient = [0, 1, 0, 0, 0, -1]
+            slice_.ImagePositionPatient = [2 * (slice_.InstanceNumber - 1), 0, 0]
+            slice_.save_as(path)
     (tmp_path / 'weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma').mkdir(parents=True)
+    for name in model_preflight.REQUIREMENTS[task]:
+        if name.endswith('.pt'):
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).touch()
 
     def model(command):  # a command of the lung model would fail here
-        assert Path(command[0]).name == 'nnUNet_predict'
-        option = lambda name: Path(command[command.index(name) + 1])
-        image = nib.load(option('-i') / 'case_0000.nii.gz')
-        assert image.shape == (32, 32, 12)
-        nib.save(nib.Nifti1Image(np.ones(image.shape, np.uint8), image.affine), option('-o') / 'case.nii.gz')
+        if task == 'pediatric_thoracic_lymphoma':
+            assert Path(command[0]).name == 'nnUNet_predict'
+            option = lambda name: Path(command[command.index(name) + 1])
+            source, target = option('-i') / 'case_0000.nii.gz', option('-o') / 'case.nii.gz'
+        else:
+            config = Path(command[2].split('=', 1)[1]).read_text()
+            assert '\nresample: true\nresample_resolution: [1.0, 1.0, 2.5]\n' in config  # the publisher's README, "Preprocessing"
+            assert "sw_batch_size: 4, overlap: 0.625, mode: gaussian" in config
+            folder = lambda name: Path(re.search(rf'^{name}: (.*)$', config, re.M)[1])
+            source = folder('dataroot') / 'case_0000.nii.gz'
+            target = folder('bundle_root') / 'prediction_f1/case_0000.nii.gz'
+            target.parent.mkdir()
+        image = nib.load(source)
+        assert ''.join(nib.aff2axcodes(image.affine)) == 'LPS'
+        assert image.shape == ((12, 32, 32) if sagittal else (32, 32, 12))
+        nib.save(nib.Nifti1Image((image.get_fdata() >= 6).astype(np.float32), image.affine), target)
 
-    exported = dispatch(tmp_path, monkeypatch, synthetic_ct, 'pediatric_thoracic_lymphoma', model)
-    assert exported['mask'][0].all()
-    assert not any('raidionics' in name for name in model_preflight.REQUIREMENTS['pediatric_thoracic_lymphoma'])
+    exported = dispatch(tmp_path, monkeypatch, synthetic_ct, task, model)
+    assert np.array_equal(exported['mask'][0], exported['image'][0] >= 6) and exported['mask'][0].any()
+    assert np.allclose(exported['mask'][1], exported['image'][1])
+    assert not any('raidionics' in name for name in model_preflight.REQUIREMENTS[task])

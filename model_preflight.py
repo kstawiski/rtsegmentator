@@ -313,7 +313,7 @@ REQUIREMENTS = {
     "lnq_axillary_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "lnq_mediastinal_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "raidionics_mediastinal_lymphnodes": ["envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"), *raidionics("CT_LymphNodes")],
-    "pediatric_thoracic_lymphoma": ["envs/nnunet-v1/bin/nnUNet_predict",
+    "pediatric_thoracic_lymphoma": ["@reorient_nifti.py", "@resample_label_to_reference.py", "envs/nnunet-v1/bin/nnUNet_predict",
                                     *nnunet_v1("weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma/nnUNetTrainerV2__nnUNetPlansv2.1")],
     "uwlair_hntsmrg_pre_t2": ["@run_uwlair_pre.py", "envs/lnq/bin/python", "sources/HNTS-MRG24-UWLAIR/inference/Task1_preRT/segmenter.py", *[f"weights/hntsmrg-uwlair/extracted/preRT_models/model_{i}.pt" for i in range(10)]],
 }
@@ -327,7 +327,8 @@ REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130/monai/networks
                                       "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"]
 for task, architecture, source in (("isrt_ct_resunet", "ResUNet", "ResUNet"), ("isrt_ct_segresnet", "SegResNet", "SegResNet"),
                                    ("isrt_ct_swinunetr", "SwinUNETR", "SwinUNTER")):
-    REQUIREMENTS[task] = ["@average_probabilities.py", "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
+    REQUIREMENTS[task] = ["@reorient_nifti.py", "@resample_label_to_reference.py",
+                          "@average_probabilities.py", "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
                           "envs/lnq/bin/python",
                           f"sources/ISRT-CTV-AutoSeg/CT_only/{source}/run.py",
                           *[f"weights/isrt/CT_only/{architecture}/model_{i}.pt" for i in range(1, 4)]]

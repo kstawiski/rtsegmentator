@@ -141,7 +141,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 - Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
 - Scripts that read ROI names: two structures of the CADS brain models have new names. In `cads_open_557_brain_tissues`, `blood` is now `head_vessels` and `head_muscles` is now `rectus_eye_muscles`. In `cads_research_557_brain_tissues`, `blood` is now `head vessels` and `head muscles` is now `rectus eye muscles`, with spaces.
 - More new ROI names: `cerr_ct_hn_smit` now names its 16 structures instead of `HN_Class_01` to `HN_Class_16`. In `mrannotator_pelvis_prostate_mr`, `FemoralHeads` is now `Femora_Upper` and `Ilium` is now `Bone_Pelvic`.
-- The `isrt_ct_*` tasks and `pediatric_thoracic_lymphoma` no longer need the environment `envs/raidionics` or the lung model of Raidionics. The three `isrt_ct_*` tasks need a graphics card with 24 GB of memory.
+- The `isrt_ct_*` tasks and `pediatric_thoracic_lymphoma` no longer need the environment `envs/raidionics` or the lung model of Raidionics. The three `isrt_ct_*` tasks used up to 14.4 GiB of graphics memory in our tests. They need a graphics card with 16 GB.
 - An upload through the API can now send up to 100 files in one request. The older requests still work.
 
 ### From 1.1.0 to 1.2.0

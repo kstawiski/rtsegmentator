@@ -175,6 +175,13 @@ def stop_child(*_):
         stop_group(child, 20)
     raise SystemExit(143)
 
+def link_checkpoint(link: Path, checkpoint: Path) -> None:
+    """Point the program of ISRT to the weights of the next fold. Without the file it would go on with an untrained network."""
+    if not checkpoint.is_file():
+        raise SystemExit(f"The model file {checkpoint.relative_to(MODEL_ROOT)} is missing. Please download the model again.")
+    link.unlink(missing_ok=True)
+    link.symlink_to(checkpoint)
+
 def writable_mirror(source: Path, target: Path) -> Path:
     """Mirror immutable files with symlinks, but materialize every directory.
 
@@ -1433,9 +1440,7 @@ try:
         probabilities = []
         checkpoint_link = checkpoint_dir / "model.pt"
         for fold in range(1, 4):
-            checkpoint_link.unlink(missing_ok=True)
-            checkpoint_link.symlink_to(
-                root / "weights/isrt" / weight_family / fusion / f"model_{fold}.pt")
+            link_checkpoint(checkpoint_link, root / "weights/isrt" / weight_family / fusion / f"model_{fold}.pt")
             shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
             run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                  f"--config_file={config}"], cwd=str(source))
@@ -1568,8 +1573,11 @@ test_time_augmentation_iteration=0
         work = job / "external" / task
         nifti_dir = work / "input"
         nifti_dir.mkdir(parents=True, exist_ok=True)
+        original = work / "original.nii.gz"
         nifti = nifti_dir / "case_0000.nii.gz"
-        run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
+        run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(original)])
+        # The networks and the 1 x 1 x 2.5 mm of ISRT expect the slices on the last axis, also for a sagittal series.
+        run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(original), str(nifti), "LPS"])
         if task == "pediatric_thoracic_lymphoma":
             prediction_dir = work / "prediction"
             prediction_dir.mkdir(exist_ok=True)
@@ -1607,8 +1615,7 @@ test_time_augmentation_iteration=0
             probabilities = []
             checkpoint_link = checkpoint_dir / "model.pt"
             for fold in range(1, 4):
-                checkpoint_link.unlink(missing_ok=True)
-                checkpoint_link.symlink_to(root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
+                link_checkpoint(checkpoint_link, root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
                 shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
                 run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                      f"--config_file={config}"], cwd=str(source))
@@ -1625,8 +1632,11 @@ test_time_augmentation_iteration=0
             run([sys.executable, str(APP_ROOT / "threshold_probability.py"),
                  str(probability), str(prediction), "0.5"])
             labels = repo_label_path(task, APP_ROOT)
+        restored = work / "restored.nii.gz"
+        run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
+             str(prediction), str(original), str(restored)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
-             "--prediction", str(prediction), "--model-input", str(nifti),
+             "--prediction", str(restored), "--model-input", str(original),
              "--dicom", str(job / "input"), "--output", str(output),
              "--labels", str(labels)])
         shutil.rmtree(work, ignore_errors=True)

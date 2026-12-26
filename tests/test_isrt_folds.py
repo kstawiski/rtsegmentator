@@ -3,6 +3,7 @@ import configparser
 import json
 import os
 import runpy
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -26,6 +27,7 @@ def run_task(tmp_path, monkeypatch, task, program):
 
         def __init__(self, cmd, **kwargs):
             if Path(cmd[1]).name == 'dicom_series_to_nifti.py': nib.save(IMAGE, cmd[3])
+            elif Path(cmd[1]).name == 'reorient_nifti.py': shutil.copyfile(cmd[2], cmd[3])
             else: program(Path(cmd[1]).name, cmd)
 
         def wait(self, timeout=None): return 0
@@ -44,7 +46,14 @@ def run_task(tmp_path, monkeypatch, task, program):
         os.close(fd)
 
 
+def weights(tmp_path, folds):
+    folder = tmp_path / 'weights/isrt/CT_only/ResUNet'
+    folder.mkdir(parents=True)
+    for fold in folds: (folder / f'model_{fold}.pt').write_bytes(b'weights')
+
+
 def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeypatch):
+    weights(tmp_path, (1, 2, 3))
     folds = []
 
     def program(script, cmd):
@@ -61,6 +70,23 @@ def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeyp
     with pytest.raises(SystemExit, match='fold 2 did not create its probability map'):
         run_task(tmp_path, monkeypatch, 'isrt_ct_resunet', program)
     assert len(folds) == 2
+
+
+def test_ct_fold_without_its_weights_stops(tmp_path, monkeypatch):
+    # The program of the publisher only warns and goes on with an untrained network.
+    weights(tmp_path, (1, 3))
+    folds = []
+
+    def program(script, cmd):
+        assert script == 'run.py'
+        folds.append(cmd)
+        work = Path(cmd[2].split('=', 1)[1]).parent
+        (work / 'bundle/prediction_f1').mkdir(parents=True)
+        nib.save(IMAGE, work / 'bundle/prediction_f1/case_0000.nii.gz')
+
+    with pytest.raises(SystemExit, match='weights/isrt/CT_only/ResUNet/model_2.pt is missing'):
+        run_task(tmp_path, monkeypatch, 'isrt_ct_resunet', program)
+    assert len(folds) == 1
 
 
 def test_raidionics_gets_a_network_folder_that_every_version_reads(tmp_path, monkeypatch):

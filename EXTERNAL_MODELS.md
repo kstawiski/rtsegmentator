@@ -178,19 +178,30 @@ pyCERR keeps the largest part of the mask of `cerr_mr_rectum_gtv_smit` and fills
 
 We found no public T2 series with a reference contour of a rectal tumour. We looked at three axial T2 series of one patient of [TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU) (CC BY 3.0). On the pelvic series without fat suppression the old mask had 25.1 mL, with parts in the wall of the rectum, in other bowel loops and in the penis. Only the part of 15.4 mL in the rectum remained. Two series with fat suppression, one of the pelvis and one of the upper abdomen, gave a false contour before and after the repair. The model does not refuse such an image.
 
-### Whole CT for the lymphoma models
+### Lymphoma models on CT
 
-`isrt_ct_resunet`, `isrt_ct_segresnet`, `isrt_ct_swinunetr` and `pediatric_thoracic_lymphoma` got only a box around the lungs, with 32 pixels and 16 slices around it. The publishers have no such step. Lymphoma in the neck or below the lungs could not be drawn there. The four tasks now get the whole CT and no longer need the lung model of Raidionics.
+Two steps differed from the publishers.
 
-These models have no public reference contours. We compared run time, memory, volumes and pictures on the CT of the first test patient of [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) (CC BY 3.0).
+- **Part of the CT:** `isrt_ct_resunet`, `isrt_ct_segresnet`, `isrt_ct_swinunetr` and `pediatric_thoracic_lymphoma` got only a box around the lungs, with 32 pixels and 16 slices around it. The publishers have no such step. Lymphoma in the neck or below the lungs could not be drawn there. The four tasks now get the whole CT and no longer need the lung model of Raidionics.
+- **Voxel size of the ISRT models:** the networks learned from images with voxels of 1 × 1 × 2.5 mm, as the [README of the publisher](https://github.com/xtie97/ISRT-CTV-AutoSeg) says under "Preprocessing". RTsegmentator gave them the voxels of the CT. The publisher's own program now resamples the CT and brings the result back to it.
 
-| Task | Before | After | Dice between both | GPU memory |
-| --- | --- | --- | --- | --- |
-| `isrt_ct_resunet` | 663 mL, 172 s | 616 mL, 254 s | 0.91 | 22.3 GiB |
-| `isrt_ct_segresnet` | 604 mL, 205 s | 643 mL, 271 s | 0.84 | 16.6 GiB |
-| `isrt_ct_swinunetr` | 689 mL, 162 s | 653 mL, 157 s | 0.92 | 22.5 GiB |
+The networks now also get axial slices when the series is sagittal or coronal. One CT, stored as an axial and as a sagittal series, gave a Dice of 0.97 between both results of `isrt_ct_resunet`. An ISRT task stops with a message if one of its three model files is missing.
 
-The memory is the same before and after, because the network always gets eight windows of 192 × 192 × 96 voxels at once. A card with 16 GB is too small for all three models.
+**Test with lymphoma contours.** We used the first three CTs of a [public set of children with lymphoma](https://doi.org/10.5281/zenodo.7075320) (CC BY 4.0). Radiology residents contoured the lymphoma, not a target volume. The table gives the part of this lymphoma that lies inside the contour of the ISRT model.
+
+| Lymphoma inside the contour, before / after | Case 001 (48 mL) | Case 002 (378 mL) | Case 003 (148 mL) |
+| --- | --- | --- | --- |
+| `isrt_ct_resunet` | 0.66 / 0.98 | 0.09 / 0.82 | 0.15 / 0.98 |
+| `isrt_ct_segresnet` | 0.73 / 0.99 | 0.22 / 0.82 | 0.01 / 0.98 |
+| `isrt_ct_swinunetr` | 0.65 / 0.98 | 0.10 / 0.85 | 0.05 / 0.98 |
+
+In case 001 the whole CT without the right voxel size gave only 0.62 for `isrt_ct_resunet`, so the voxel size was the main fault. The contours became larger, for example from 92 to 275 mL in this case. A CTV is larger than the visible lymphoma, and we have no reference to say how large it should be.
+
+**Test with thick slices.** On a CT with slices of 5 mm ([Mediastinal-Lymph-Node-SEG](https://doi.org/10.7937/qvaz-ja09), CC BY 4.0, case 0002) the old contours were wrong. They included 169 mL (`isrt_ct_resunet`), 1018 mL (`isrt_ct_segresnet`) and 165 mL (`isrt_ct_swinunetr`) of breast tissue. The new contours lie in the mediastinum and the hila only.
+
+**Graphics memory.** The publisher's program calculates 8 windows of the image at once. This needed more than 24 GiB for `isrt_ct_swinunetr`. RTsegmentator now calculates 4 at once. On the first test patient of [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) (CC BY 3.0) this changed 10 of 217,322 voxels for `isrt_ct_resunet` and 3 of 225,110 for `isrt_ct_segresnet`, from rounding. The highest use in 14 runs was 14.3 GiB (`isrt_ct_resunet`), 13.9 GiB (`isrt_ct_segresnet`) and 14.4 GiB (`isrt_ct_swinunetr`). A card with 16 GB is enough for a CT like these, with up to 425 slices. One run took 3 to 9 minutes.
+
+**`pediatric_thoracic_lymphoma`:** the model learned from these 30 CTs, so its Dice here is higher than in a new patient. The test only compares the two programs. The Dice before / after was 0.884 / 0.885, 0.934 / 0.933, 0.938 / 0.938 in cases 001 to 003. A run with the whole CT took 8 to 11 minutes instead of 6 to 8 minutes, and 2.6 GiB of graphics memory.
 
 ### Heart on cine MR, M&Ms Challenge
 
