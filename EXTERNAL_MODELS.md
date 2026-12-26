@@ -3,6 +3,46 @@
 This ledger distinguishes automatic models from prompted tools and records whether a release can be reproduced. The records below describe historical integration runs. Current selection depends on runtime preflight, segmentation orientation evidence or separate report acceptance, and the enabled-model policy. Research use only; execution and geometry results do not establish clinical accuracy.
 
 
+## Urinary and pelvic organs on T2 MRI (2026-12-25)
+
+- `urinary_oars_t2_mr` uses the checkpoint of Zenodo record 17749634 with the
+  plans and the label file of the publisher's repository. The plans in the
+  repository are identical to the plans inside the checkpoint.
+- The model ran through `run_task.py` on an RTX 2080 Ti with 11 GB on four 3-D T2
+  series of the public collection Prostate-MRI-US-Biopsy (CC BY 4.0): 0001, 0002, 0003
+  and 1106. Each run took less than three minutes. All four RTSTRUCT files passed the
+  round trip and the orientation audit, with 8, 8, 9 and 9 non-empty structures.
+- The label file of the publisher calls label 6 the bladder neck and label 7 the
+  trigone. The publisher's script `prepare_data/merge_masks.py`, which writes the
+  training labels, uses the opposite order. In all test images, label 7 lay
+  at the bladder outlet against the prostate, and label 6 lay behind and above it.
+  RTsegmentator therefore exports label 6 as `Bladder_Trigone` and label 7 as
+  `Bladder_Neck`. Label 10, their common part, belongs to both.
+- The publisher's label map gives each voxel one label. Labels 6, 7 and 10 are therefore
+  cut out of the bladder (label 1), and the urethra (label 3) is cut out of the
+  prostate (label 2). RTsegmentator exports whole organs: `Bladder` is labels 1, 6, 7
+  and 10, and `Prostate` is labels 2 and 3. The smaller structures overlap them.
+- In these four series, labels 6, 7 and 10 were strips of the bladder wall at the
+  outlet, 0.8 to 4.8 mL together. Without them, the outline of the bladder followed
+  the inner side of the wall there.
+- The bladder of TotalSegmentator `total_mr` served as a comparison within 5 mm of these
+  strips. Label 1 alone missed 0.16 to 2.37 mL of it, and the whole `Bladder` missed
+  0.00 to 0.31 mL. The Dice coefficient of the full organ hardly changed (0.73 to 0.89
+  with both definitions), because `total_mr` follows the inner side of the wall. In
+  series 0001 it also leaves out a part of the lumen.
+- The prostate contours published with the images served as a comparison for
+  `Prostate`. The Dice coefficient was 0.90, 0.88 and 0.83 without the urethra and 0.91,
+  0.90 and 0.84 with it (series 0001, 0002 and 0003). Series 1106 has missing slices,
+  so the comparison with its published contour is not reliable and is left out here.
+- At most 7 percent of label 7 and 3 percent of label 10 lay inside the published
+  prostate contours, so the bladder neck is not a part of `Prostate`. The ureters lay
+  outside the outline of the bladder.
+- The ureters and the urethra below the prostate were small or missing where the
+  image did not cover them. On a PROSTATEx series with 3 mm slices, the model
+  found only a part of the bladder.
+- The publisher matches the image intensities to an unpublished reference image
+  before training and interpolates the urethra afterwards. RTsegmentator does neither.
+
 ## Input-storage correction (2026-10-15)
 
 Stored DICOM orientation previously reached array-based models unchanged, so prone and feet-first series gave those models differently stored arrays than standard head-first-supine series. A synthetic matrix (fake lateral model) reversed a lateral label for HFP and FFS storage in every plane. Most public test fixtures converted from NIfTI are stored R,A,S or L,A,I, while the internal clinical fixtures are L,P,S.
@@ -14,6 +54,29 @@ A shared lossless input contract now supplies standard HFS storage for the acqui
 Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Labels are mapped back to the original grid exactly.
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
+
+## TotalSegmentator 3 (2026-12-25)
+
+RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
+
+We ran the three versions through `run_task.py` on a GeForce RTX 2080 Ti with one public pelvic CT and 14 public MR series: eight of the abdomen ([CHAOS](https://doi.org/10.5281/zenodo.3431873), CC BY-NC-SA 4.0), three of the lumbar spine ([SPIDER](https://doi.org/10.5281/zenodo.10159290), CC BY 4.0) and three of the pelvis (Imaging Data Commons, [CC-Tumor-Heterogeneity](https://doi.org/10.7937/erz5-qz59) and [CPTAC-UCEC](https://doi.org/10.7937/k9/tcia.2018.3r3juisw), CC BY).
+
+| Mean Dice against the published contours | 2.18.0 | 3.0.1 | 3.1 development |
+| --- | --- | --- | --- |
+| Liver, kidneys and spleen, 4 T1 series | 0.850 | 0.851 | 0.865 |
+| Liver, kidneys and spleen, 4 T2 series | 0.892 | 0.914 | 0.918 |
+| Intervertebral discs, 3 lumbar series | 0.630 | 0.629 | no such structure |
+
+- **CT:** `total_v3` of 2.18.0 and `total` of 3.0.1 are the same model. With the same resampling of the image, 271 of 3.3 million segmented voxels differed. Version 3 resamples with order 3 instead of 1. With that default, the Dice between the two versions was at least 0.97 for every structure above 1 mL.
+- **MR of the pelvis:** in all three series, every version drew part of the uterus or tumour as bladder or colon. The two newer models covered more of the gluteus maximus.
+- **MR of the spine:** `vertebrae` of the present `total_mr` holds the vertebral bodies only. The model for 3.1 draws each vertebra with its arch under its own name (mean Dice 0.885 for all vertebrae together).
+
+Before a switch to version 3.1:
+
+1. Wait until it is on PyPI. It needs Python 3.11 and nnU-Net 2.9. The container has Python 3.10.
+2. `total` and `total_mr` become other models with other structures (119 and 73), and `total_v3` disappears. Keep the names of the portal on their present models: `total` runs `total_v2`, `total_v3` runs `total_5parts_LEGACY`, and `total_mr` runs `total_v2_mr`. Give the new models new names. `target_engine/models.py` and the check for a sixth lumbar vertebra in `app.py` depend on these names.
+3. The new weights are `.safetensors` files. `local_runtime.py` deletes a weight folder without a `.pth` file as an incomplete download.
+4. `thigh_shoulder_muscles`, `thigh_shoulder_muscles_mr`, `aortic_dissection` and `renal_arteries` no longer need a licence key. Update the lists in `portal_compute.py` and `colab_backend.py`.
 
 ## NVIDIA NV-Segment automatic tasks (2026-10-15)
 

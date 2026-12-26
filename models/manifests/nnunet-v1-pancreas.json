@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task007_Pancreas",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task007_Pancreas.zip",
   "archive_bytes": 5002701016,
   "archive_md5": "f8983162ffb28664221e74bc63dc5c99",

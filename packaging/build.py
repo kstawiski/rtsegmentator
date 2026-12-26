@@ -1,9 +1,9 @@
-"""Build the desktop app for this computer: python packaging/build.py
+"""Build the desktop app for this computer: python packaging/build.py [app] [package]
 
+`app` builds the app folder and `package` makes the files for the release from it. Without an argument both run.
 Installs nothing. The packages of packaging/requirements.txt must be present. The results are in
-dist/desktop. Signing runs only when its environment variables are set (docs/desktop.md).
+dist/desktop. Signing runs only when its environment variables are set (docs/PUBLIC_RELEASE_CHECKLIST.md).
 """
-import base64
 import compileall
 import hashlib
 import io
@@ -32,6 +32,7 @@ MACOS = "14.0"  # Also MACOSX_DEPLOYMENT_TARGET in .github/workflows/desktop.yml
 WINDOWS, MAC = sys.platform == "win32", sys.platform == "darwin"
 UV = WORK / ("uv.exe" if WINDOWS else "uv")
 UV_LICENCE = WORK / "uv-licences.txt"
+SSIGN = ("ssign", "--name", "RTsegmentator", "--url", "https://github.com/kstawiski/rtsegmentator")
 # Not needed to run the portal. Everything else that Git tracks goes into the app.
 LEFT_OUT = {".github", "deploy", "desktop", "docker", "docs", "packaging", "scripts", "tests", "Dockerfile", "conftest.py",
             "compose.yaml", "compose.remote-worker.yaml", "compose.compute.yaml", "compute_server.py", "compute_job.py",
@@ -125,20 +126,26 @@ def zip_folder(folder, target):
 
 
 # Windows ------------------------------------------------------------------------------------
+def signed(path):
+    """True if the entry for signatures in the header of a Windows program or library is not empty."""
+    with path.open("rb") as file:
+        head = file.read(4096)
+    start = int.from_bytes(head[60:64], "little") + 24
+    entry = start + (144 if head[start:start + 2] == b"\x0b\x02" else 128)  # 64 or 32 bit
+    return any(head[entry:entry + 8])
+
+
 def sign_windows(*files):
-    """WINDOWS_CERTIFICATE_PFX (base64) and WINDOWS_CERTIFICATE_PASSWORD."""
-    certificate = os.environ.get("WINDOWS_CERTIFICATE_PFX")
-    if not certificate:
-        return
-    pfx = WORK / "certificate.pfx"
-    pfx.write_bytes(base64.b64decode(certificate))
-    tools = sorted(Path(r"C:\Program Files (x86)\Windows Kits\10\bin").glob("10.*/x64/signtool.exe"))
-    try:
-        for file in files:
-            subprocess.run([str(tools[-1]), "sign", "/f", str(pfx), "/p", os.environ["WINDOWS_CERTIFICATE_PASSWORD"], "/fd",
-                            "SHA256", "/tr", "http://timestamp.digicert.com", "/td", "SHA256", str(file)], check=True)
-    finally:
-        pfx.unlink()
+    """Sign what has no signature yet with the certificate in Certum's cloud. ssign reads CERTUM_EMAIL and CERTUM_OTP."""
+    failures = 0
+    while left := [file for file in files if not signed(file)][:50]:
+        try:
+            run(*SSIGN, *left)
+        except subprocess.CalledProcessError:
+            failures += 1
+            if failures == 5:
+                raise
+            time.sleep(40)  # Each login code works once and is replaced after 30 seconds.
 
 
 def package_windows(folder):
@@ -146,12 +153,15 @@ def package_windows(folder):
     (folder / "RTsegmentator.exe.config").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<configuration><runtime><loadFromRemoteSources enabled="true"/></runtime>'
         "</configuration>\n", encoding="utf-8")
-    sign_windows(folder / "RTsegmentator.exe", folder / "rtseg-python.exe")
+    signing = bool(os.environ.get("CERTUM_OTP"))
+    if signing:
+        sign_windows(*(path for path in sorted(folder.rglob("*")) if path.suffix.lower() in (".exe", ".dll", ".pyd")))
     zip_folder(folder, OUT / f"RTsegmentator-{VERSION}-windows-x64-portable.zip")
     compiler = shutil.which("ISCC") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
     installer = f"RTsegmentator-{VERSION}-windows-x64-setup"
-    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DSource={folder}", f"/DIcon={WORK / 'icon.ico'}", f"/O{OUT}", f"/F{installer}", HERE / "installer.iss")
-    sign_windows(OUT / f"{installer}.exe")
+    options = ["/DSign", f"/Sssign={shutil.which('ssign')} {' '.join(SSIGN[1:])} $f"] if signing else []
+    run(compiler, "/Qp", f"/DVersion={VERSION}", f"/DSource={folder}", f"/DIcon={WORK / 'icon.ico'}", f"/O{OUT}", f"/F{installer}",
+        *options, HERE / "installer.iss")
 
 
 # macOS --------------------------------------------------------------------------------------
@@ -188,25 +198,32 @@ def package_macos(app):
             time.sleep(10)
     if os.environ.get("CODESIGN_IDENTITY"):
         run("codesign", "--force", "--timestamp", "--sign", os.environ["CODESIGN_IDENTITY"], image)
-    if os.environ.get("NOTARY_KEYCHAIN_PROFILE"):
-        run("xcrun", "notarytool", "submit", image, "--keychain-profile", os.environ["NOTARY_KEYCHAIN_PROFILE"], "--wait")
+    if profile := os.environ.get("NOTARY_KEYCHAIN_PROFILE"):
+        answer = json.loads(run("xcrun", "notarytool", "submit", image, "--keychain-profile", profile, "--wait",
+                                "--output-format", "json", stdout=subprocess.PIPE).stdout)
+        print(answer, flush=True)
+        if answer["status"] != "Accepted":
+            run("xcrun", "notarytool", "log", answer["id"], "--keychain-profile", profile)
+            sys.exit("Apple did not accept the app")
         run("xcrun", "stapler", "staple", image)
 
 
-def main():
-    prepare()
-    run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", WORK / "dist", "--workpath",
-        WORK / "pyinstaller", HERE / "rtsegmentator.spec")
+def main(steps):
     folder = WORK / "dist/RTsegmentator"
-    size = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file() and not path.is_symlink())
-    print(f"Installed size: {size / 1e6:.0f} MB")
-    if WINDOWS:
-        package_windows(folder)
-    elif MAC:
-        package_macos(WORK / "dist/RTsegmentator.app")
-    for path in sorted(OUT.iterdir()):
-        print(f"{path.name}: {path.stat().st_size / 1e6:.0f} MB")
+    if "app" in steps:
+        prepare()
+        run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--distpath", WORK / "dist", "--workpath",
+            WORK / "pyinstaller", HERE / "rtsegmentator.spec")
+        size = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file() and not path.is_symlink())
+        print(f"Installed size: {size / 1e6:.0f} MB")
+    if "package" in steps:
+        if WINDOWS:
+            package_windows(folder)
+        elif MAC:
+            package_macos(WORK / "dist/RTsegmentator.app")
+        for path in sorted(OUT.iterdir()):
+            print(f"{path.name}: {path.stat().st_size / 1e6:.0f} MB")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or ("app", "package"))

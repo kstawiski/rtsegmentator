@@ -933,6 +933,7 @@ try:
              "--checkpoint", spec.get("checkpoint", "checkpoint_final.pth"),
              *(["--keep-label", str(spec["keep_label"]), "--keep-name", spec["keep_name"]]
                if "keep_label" in spec else []),
+             *(["--masks", json.dumps(spec["masks"])] if "masks" in spec else []),
              *(["--lowres-model-folder", str(MODEL_ROOT / spec["lowres_model_folder"])]
                if "lowres_model_folder" in spec else [])])
         prediction = prediction_dir / "case.nii.gz"
@@ -944,10 +945,15 @@ try:
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(reference_nifti), str(restored)])
             prediction = restored
-        run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
-             "--prediction", str(prediction), "--model-input", str(reference_nifti),
-             "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(labels)])
+        if "masks" in spec:
+            run([sys.executable, str(APP_ROOT / "convert_masks_validate_rtstruct.py"),
+                 "--masks-json", str(labels), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output)])
+        else:
+            run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
+                 "--prediction", str(prediction), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output),
+                 "--labels", str(labels)])
         shutil.rmtree(work, ignore_errors=True)
     elif task.startswith("moose_") or task == "dentalsegmentator":
         work = job / "external" / task

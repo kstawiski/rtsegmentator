@@ -3,6 +3,7 @@
 They use a synthetic study and the app's own server, dialogs and helper interpreter, so they
 show what is missing from a build. They say nothing about any segmentation model.
 """
+import io
 import json
 import logging
 import os
@@ -40,6 +41,7 @@ def synthetic_study(folder):
         image = np.full((128, 128), -1000, dtype=np.int16)
         image[x * x / 0.5 + y * y / 0.8 < 1] = 40
         image[(x - 0.4) ** 2 + y * y < 0.03] = 700
+        image[x * x + (y - 0.5) ** 2 < 0.02] = 200  # On the patient's left.
         if 25 <= k < 35:
             mask[:, :, k] = x * x + y * y < 0.04
             image[mask[:, :, k]] = 90
@@ -200,6 +202,46 @@ class Checks:
         assert not self.ask("/api/v1/compute")["server"]["connected"]
         if sys.platform != "linux":
             self.python("-c", "import truststore")  # Without it, the certificates of an IT department do not count.
+
+    def remote_job(self):
+        """A job on the compute server of packaging/stand_in_server.py, from the access key to the contours."""
+        import numpy as np
+        import pydicom
+
+        def connect(key):
+            body = json.dumps({"url": os.environ["RTSEG_TEST_SERVER"], "key": key}).encode()
+            return self.request("/api/v1/compute/server", body, "PUT", Content_Type="application/json")
+        status, content = connect("not-the-key-of-this-server")
+        assert status == 400 and b"does not accept the access key" in content, (status, content[:500])
+        status, content = connect(os.environ["RTSEG_TEST_KEY"])
+        assert status == 200 and json.loads(content)["server"]["connected"], (status, content[:500])
+        self.ask("/api/v1/compute", b'{"backend": "server"}', "PUT", Content_Type="application/json")
+        copied = self.shell.files.import_folder(self.folder / "ct", {})
+        job = self.ask(f"/api/v1/upload-sessions/{copied['session_id']}/jobs", b"models=total",
+                       Content_Type="application/x-www-form-urlencoded")["id"]
+        state = wait(lambda: (lambda s: s["status"] in ("complete", "failed") and s)(self.ask(f"/api/v1/jobs/{job}")),
+                     180, "job on the compute server")
+        assert state["status"] == "complete" and state["task_backends"] == {"total": "server"}, state
+        self.ask("/api/v1/compute", b'{"backend": "auto"}', "PUT", Content_Type="application/json")
+        self.ask("/api/v1/compute/server", method="DELETE")
+
+        with zipfile.ZipFile(io.BytesIO(self.request(f"/api/v1/jobs/{job}/result")[1])) as archive:
+            name = next(name for name in archive.namelist() if name.endswith("total_RTSTRUCT.dcm"))
+            contours = pydicom.dcmread(io.BytesIO(archive.read(name)))
+        images = [pydicom.dcmread(path, stop_before_pixels=True) for path in (self.folder / "ct").iterdir()]
+        used = {str(item.ReferencedSOPInstanceUID) for roi in contours.ROIContourSequence for contour in roi.ContourSequence
+                for item in contour.ContourImageSequence}
+        assert used == {str(image.SOPInstanceUID) for image in images}, "The contours belong to other images"
+        assert (contours.PatientID, contours.StudyInstanceUID) == (images[0].PatientID, images[0].StudyInstanceUID)
+        centres, names = {}, {roi.ROINumber: roi.ROIName for roi in contours.StructureSetROISequence}
+        for roi in contours.ROIContourSequence:
+            points = np.concatenate([np.reshape(contour.ContourData, (-1, 3)).astype(float) for contour in roi.ContourSequence])
+            centres[names[roi.ReferencedROINumber]] = (points.min(0) + points.max(0)) / 2
+        # The shapes of synthetic_study in millimetres. Left is +x, back is +y and head is +z.
+        expected = {"prostate": (-1.5, -1.5, 88.5), "kidney_left": (93.75, -1.5, 88.5), "vertebrae_L5": (-1.5, 74.7, 88.5)}
+        assert centres.keys() == expected.keys(), centres
+        assert all(np.abs(centres[name] - expected[name]).max() < 3 for name in expected), centres
+        return f"RTSTRUCT with {len(centres)} structures in the right place"
 
     def scripts(self):
         """The converter and the target builder run as files in the bundled interpreter."""
@@ -443,7 +485,8 @@ def run(shell, choice):
         for path in (folder / "study").glob("IM*.dcm"):
             (folder / "ct" / path.name).write_bytes(path.read_bytes())
         if choice.self_test:
-            for name in ("refusals", "page", "catalog", "viewer", "crop", "compute_server", "scripts", "bundle"):
+            remote = ("remote_job",) if "RTSEG_TEST_SERVER" in os.environ else ()
+            for name in ("refusals", "page", "catalog", "viewer", "crop", "compute_server", *remote, "scripts", "bundle"):
                 checks.step(name, getattr(checks, name))
             return checks.finish()
 
