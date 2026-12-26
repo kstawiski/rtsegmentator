@@ -568,7 +568,7 @@ INFORMATIONAL_MODELS = {
         "reference":"https://github.com/MIC-DKFZ/TractSeg"},
     "sct_tumor_edema_cavity_t1_t2": {"modality":"MR", "enabled":False, "status":"requires_registered_t1_t2_spine_mr",
         "structures":"Spinal cord tumor, edema and cavity",
-        "description":"The official SCT 7.3 source and checkpoint are installed. This task requires separate co-registered T1- and T2-weighted spine-MR volumes in a fixed two-channel contract; the current portal selects one DICOM series.",
+        "description":"The official SCT 7.4 source and checkpoint are installed. This task requires separate co-registered T1- and T2-weighted spine-MR volumes in a fixed two-channel contract; the current portal selects one DICOM series.",
         "reference":"https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html"},
     "matto_gbm_remaining_models": {"modality":"MR", "modalities":["MR","PT"], "enabled":False, "status":"installed_input_contracts_pending",
         "structures":"Edema, MR/PET PTV and rPTV, PET uptake, brain, brainstem, eyes, hippocampi, lenses and retinas",
@@ -1493,7 +1493,8 @@ def colab_capable(task: str) -> bool:
 EMPTY_PREDICTION_MARKERS = ("empty prediction: no RTSTRUCT created",
                             "all supplied masks are empty: no RTSTRUCT created",
                             "no contourable structures: no RTSTRUCT created",
-                            "object not detected: no RTSTRUCT created")
+                            "object not detected: no RTSTRUCT created",
+                            "No spinal cord detected: the image could not be cropped")  # Spinal Cord Toolbox 7.4
 
 def is_empty_prediction(exc: Exception) -> bool:
     """Recognize completed empty predictions or explicitly reported un-contourable ROIs."""

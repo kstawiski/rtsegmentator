@@ -134,7 +134,21 @@ Known limitations:
 
 TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an ROI subset; `RTSEG_NV_REASON_CT_COVERAGE_MODE=full` restores full resolution. On three test series (chest, abdomen, pelvis), fast and full coverage gave identical region decisions and per-organ statuses; fast took 140–270 s and full 223–378 s on the H100. Report availability uses `validation/nv_reason_ct_report.json`, independently of segmentation orientation markers. Radiologist review is required; technical acceptance and local drafting do not establish clinical or manuscript readiness.
 
-## Spinal Cord Toolbox 7.3 (2026-08-13)
+## Spinal Cord Toolbox 7.4 (2026-12-26)
+
+- The runner and the download catalog use SCT 7.4 of 5 December 2026, in `runtime-homes/sct/sct_7.4`. SCT 7.3
+  can stay installed beside it.
+- Four tasks have a new model. `sct_spinalcord` uses version 4.0 of the contrast-agnostic model.
+  `sct_lesion_ms` uses release r20260703. `sct_sc_canal_t2` uses the SCT task `canal`, release r20260406, which
+  accepts all MRI contrasts. `sct_spine` uses the models r20260730 of TotalSpineSeg 20261119, with the same labels.
+  `sct_spinalcord` and `sct_lesion_ms` also need the detector `sc-crop` r20261113, which crops the image to the
+  spinal cord.
+- The other tasks keep their models. You can copy these model folders from
+  `runtime-homes/sct/sct_7.3/data/deepseg_models` instead of downloading them again.
+- SCT 7.4 installs `ultralytics` for the detector, which has the licence AGPL-3.0.
+- The acceptance results below are from SCT 7.3. Every SCT task needs a new acceptance test with 7.4.
+
+### Acceptance with SCT 7.3 (2026-08-13)
 
 - The official SCT 7.3 runtime and all 15 requested catalog-task checkpoint sets are installed.
 - Fourteen single-series tasks are represented in `catalog/sct.json`. The T1+T2

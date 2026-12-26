@@ -79,8 +79,8 @@
   "runtime-envs/lnq-atlas-total-v1": {
    "what": "Python environment with TotalSegmentator 1.5.7, see docs/LNQ_ATLAS_ADAPTER.md"
   },
-  "runtime-homes/sct/sct_7.3": {
-   "what": "Spinal Cord Toolbox 7.3, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.3. Run its installer before you download the models"
+  "runtime-homes/sct/sct_7.4": {
+   "what": "Spinal Cord Toolbox 7.4, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.4. Run its installer before you download the models"
   },
   "runtime-homes/cerr/monai08-overlay": {
    "what": "Python folder with MONAI 0.8 for the CERR programs"
@@ -5994,23 +5994,51 @@
      "tree_sha256": "6c1fcd9a55f30092a8da683a06dd725e4bb546fab1d015b1c0636b4804a9002f",
      "unpack": "tar",
      "place": {
-      "": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d"
      },
      "unpacked": 19463030,
      "name": "r20211012.tar.gz"
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_7t_multiclass_gm_sc_unet2d/source.json": {
      "model_name": "model_7t_multiclass_gm_sc_unet2d",
      "model_urls": "https://github.com/ivadomed/model_seg_gm-wm_t2star_7t_unet3d-multiclass/archive/refs/tags/r20211012.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
+  },
+  "sct-crop-detector": {
+   "title": "SCT spinal-cord detector sc-crop",
+   "licence": {
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://github.com/ivadomed/sc-crop/releases/download/r20261113/model_detect_canal_sc.pt",
+     "bytes": 52936293,
+     "sha256": "facbf6dcad1cfe37c837cc6021f0ca1046a084579d99620c025fc3f8988b4647",
+     "path": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_detect_canal_sc_r20261113/model_detect_canal_sc.pt"
+    }
+   ],
+   "targets": [
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_detect_canal_sc_r20261113"
+   ],
+   "write": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_detect_canal_sc_r20261113/source.json": {
+     "model_name": "model_sc_crop",
+     "model_urls": [
+      "https://github.com/ivadomed/sc-crop/releases/download/r20261113/model_detect_canal_sc.pt"
+     ]
+    }
+   },
+   "version": "SCT 7.4"
   },
   "sct-findcord-tumor": {
    "title": "SCT findcord_tumor",
@@ -6026,26 +6054,26 @@
      "tree_sha256": "9215463780a1bcdaec9c480bb760d0d5266fecdf467c898932cda7d5bc6fb71b",
      "unpack": "tar",
      "place": {
-      "": "runtime-homes/sct/sct_7.3/data/deepseg_models/findcord_tumor"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/findcord_tumor"
      },
      "unpacked": 7163478,
      "name": "r20201215.tar.gz"
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/findcord_tumor"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/findcord_tumor"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/findcord_tumor/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/findcord_tumor/source.json": {
      "model_name": "findcord_tumor",
      "model_urls": "https://github.com/ivadomed/findcord_tumor/archive/r20201215.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
-  "sct-seg-canal-t2w": {
-   "title": "SCT model_seg_canal_t2w",
+  "sct-seg-canal": {
+   "title": "SCT model_seg_canal",
    "licence": {
     "name": "MIT",
     "url": "https://opensource.org/license/mit",
@@ -6053,27 +6081,27 @@
    },
    "parts": [
     {
-     "url": "https://github.com/ivadomed/model-canal-seg/releases/download/r20241126/model-canal-seg_r20241126.zip",
-     "bytes": 227346428,
-     "sha256": "e68c7d540295e1ae94e474adc276d288bcb6fd76ca7c454c56245df995d0cb11",
+     "url": "https://github.com/ivadomed/model-canal-seg/releases/download/r20260406/model-canal-seg-r20260406-inference.zip",
+     "bytes": 1052325318,
+     "sha256": "e55f66a7746bc1ce734347ccb370c444b444078dd6c1c9d946282f5a5a430002",
      "unpack": "zip",
      "place": {
-      "model-canal-seg_r20241126": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_canal_t2w"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_canal"
      },
-     "unpacked": 245079044
+     "unpacked": 1130502409
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_canal_t2w"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_canal"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_canal_t2w/source.json": {
-     "model_name": "model_seg_canal_t2w",
-     "model_urls": "https://github.com/ivadomed/model-canal-seg/releases/download/r20241126/model-canal-seg_r20241126.zip",
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_canal/source.json": {
+     "model_name": "model_seg_canal",
+     "model_urls": "https://github.com/ivadomed/model-canal-seg/releases/download/r20260406/model-canal-seg-r20260406-inference.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-epfl-t2w-lumbar-sc": {
    "title": "SCT model_seg_epfl_t2w_lumbar_sc",
@@ -6089,22 +6117,22 @@
      "sha256": "ede70ea724d27671bb8c97e28145f937252b7d84d8cdf83b14656cf33437f3b4",
      "unpack": "zip",
      "place": {
-      "model_seg_epfl_t2w_lumbar_sc": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc"
+      "model_seg_epfl_t2w_lumbar_sc": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc"
      },
      "unpacked": 14308028
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_epfl_t2w_lumbar_sc/source.json": {
      "model_name": "model_seg_epfl_t2w_lumbar_sc",
      "model_urls": "https://github.com/ivadomed/lumbar_seg_EPFL/releases/download/r20231004/model_seg_epfl_t2w_lumbar_sc.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-exvivo-gm-wm-t2-unet2d-multichannel-softseg": {
    "title": "SCT model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg",
@@ -6120,23 +6148,23 @@
      "tree_sha256": "7e42849f46f1bed80af9a83312ca3a4e5fbda1237e23ece3a05863a9b221cecd",
      "unpack": "tar",
      "place": {
-      "": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg"
      },
      "unpacked": 78550487,
      "name": "r20210401_v2.tar.gz"
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg/source.json": {
      "model_name": "model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg",
      "model_urls": "https://github.com/ivadomed/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg/archive/r20210401_v2.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-gm-contrast-region-agnostic": {
    "title": "SCT model_seg_gm_contrast_region_agnostic",
@@ -6152,22 +6180,22 @@
      "sha256": "f4185dc3d0aeb0008564b8893783422eb101918288a5fa6553a4cdc679dd4f0f",
      "unpack": "zip",
      "place": {
-      "Dataset820_gm-seg": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_gm_contrast_region_agnostic"
+      "Dataset820_gm-seg": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_gm_contrast_region_agnostic"
      },
      "unpacked": 269393656
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_gm_contrast_region_agnostic"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_gm_contrast_region_agnostic"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_gm_contrast_region_agnostic/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_gm_contrast_region_agnostic/source.json": {
      "model_name": "model_seg_gm_contrast_region_agnostic",
      "model_urls": "https://github.com/ivadomed/model-gm-contrast-region-agnostic/releases/download/r20250420/Dataset820_gm-seg.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-ms-lesion": {
    "title": "SCT model_seg_ms_lesion",
@@ -6178,85 +6206,103 @@
    },
    "parts": [
     {
-     "url": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold0.zip",
-     "bytes": 780930687,
-     "sha256": "c00a9ca88d8ee0105043d00c14424255b77c0f2a786e170141185dbf518a79f5",
+     "url": "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold0.zip",
+     "bytes": 774403403,
+     "sha256": "20ef069660539dac5281d3ff5b605894d134399231468333e61ca19822a06dda",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion"
      },
-     "unpacked": 830372952
+     "unpacked": 829781025
     },
     {
-     "url": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold1.zip",
-     "bytes": 777759612,
-     "sha256": "26787a991d2b6386d04b840942930247592bcfae7debe1c8309c0debee92b6a4",
+     "url": "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold1.zip",
+     "bytes": 776170627,
+     "sha256": "12f395c272a2e93f7c2d30f3bea1b538300ff5f856f3535f8dbebb8d122d434d",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres",
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/plans.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset.json": null
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion",
+      "crop_metadata.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/plans.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/trainer_class.py": null
      },
-     "unpacked": 827958003
+     "unpacked": 829707963
     },
     {
-     "url": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold2.zip",
-     "bytes": 778532547,
-     "sha256": "9fdbf5176905804d6d907fcde92107f68028e01981e96f1c338c108eab06a2e0",
+     "url": "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold2.zip",
+     "bytes": 776602709,
+     "sha256": "54576d8a9717cec2c5fbea9b881c9285a05acd97edb451c097613557f2005493",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres",
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/plans.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset.json": null
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion",
+      "crop_metadata.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/plans.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/trainer_class.py": null
      },
-     "unpacked": 828079351
+     "unpacked": 829778189
     },
     {
-     "url": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold3.zip",
-     "bytes": 771847725,
-     "sha256": "c83eb91bc8208ca83b29f58d3b6a4fff3d66afa14bba2d59c6f7f67631861f8e",
+     "url": "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold3.zip",
+     "bytes": 774668196,
+     "sha256": "6ad1b124b6a29344f3f746e82c46414d7d7d5c7919c1a779eb026fda32aeb5d3",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres",
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/plans.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset.json": null
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion",
+      "crop_metadata.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/plans.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/trainer_class.py": null
      },
-     "unpacked": 827853132
+     "unpacked": 829733179
     },
     {
-     "url": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold4.zip",
-     "bytes": 777787465,
-     "sha256": "89830b0bdfca4fca2424ae9bcc747e145cc8da96b9d6666a1e4c1da0868a5b42",
+     "url": "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold4.zip",
+     "bytes": 776579693,
+     "sha256": "41c66ccff635811bc705049a9d41cae1a93acd8f0dcb1fc2eab4564fa0f3cf1c",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres",
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/plans.json": null,
-      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs_fromScratch__nnUNetResEncUNetL1x1x1_Model2_Plans__3d_fullres/dataset.json": null
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion",
+      "crop_metadata.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/dataset_fingerprint.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/plans.json": null,
+      "nnUNetTrainerDiceCELoss_noSmooth_4000epochs__nnUNetResEncUNetL0p5x0p5x0p5_Model2_Plans__3d_fullres/trainer_class.py": null
      },
-     "unpacked": 828784912
+     "unpacked": 829736396
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion/source.json": {
      "model_name": "model_seg_ms_lesion",
      "model_urls": {
-      "model_fold0": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold0.zip",
-      "model_fold1": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold1.zip",
-      "model_fold2": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold2.zip",
-      "model_fold3": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold3.zip",
-      "model_fold4": "https://github.com/ivadomed/ms-lesion-agnostic/releases/download/r20250909/model_fold4.zip"
+      "model_fold0": [
+       "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold0.zip"
+      ],
+      "model_fold1": [
+       "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold1.zip"
+      ],
+      "model_fold2": [
+       "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold2.zip"
+      ],
+      "model_fold3": [
+       "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold3.zip"
+      ],
+      "model_fold4": [
+       "https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/download/r20260703/model_fold4.zip"
+      ]
      },
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-ms-lesion-mp2rage": {
    "title": "SCT model_seg_ms_lesion_mp2rage",
@@ -6272,22 +6318,22 @@
      "sha256": "d9a5770d6941bd4bfe715a5752b5255152e3cfdec94f7d804ea133fd43325363",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainer_seg_ms_lesion_mp2rage__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion_mp2rage/nnUNetTrainer_seg_ms_lesion_mp2rage__nnUNetPlans__3d_fullres"
+      "nnUNetTrainer_seg_ms_lesion_mp2rage__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion_mp2rage/nnUNetTrainer_seg_ms_lesion_mp2rage__nnUNetPlans__3d_fullres"
      },
      "unpacked": 134112471
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion_mp2rage"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion_mp2rage"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_lesion_mp2rage/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_lesion_mp2rage/source.json": {
      "model_name": "model_seg_ms_lesion_mp2rage",
      "model_urls": "https://github.com/ivadomed/model_seg_ms_mp2rage/releases/download/r20240610/nnUNetTrainer_seg_ms_lesion_mp2rage__nnUNetPlans__3d_fullres.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-ms-sc-lesion-bavaria-quebec-nnunet": {
    "title": "SCT model_seg_ms_sc_lesion_bavaria_quebec_nnunet",
@@ -6303,22 +6349,22 @@
      "sha256": "9d3f6454dcafcc416edd9f1855956c77817d22be065aec2624108b9e1d12e7de",
      "unpack": "zip",
      "place": {
-      "model_bavaria_quebec_axial_t2w_ms": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet"
+      "model_bavaria_quebec_axial_t2w_ms": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet"
      },
      "unpacked": 269950479
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_ms_sc_lesion_bavaria_quebec_nnunet/source.json": {
      "model_name": "model_seg_ms_sc_lesion_bavaria_quebec_nnunet",
      "model_urls": "https://github.com/ivadomed/model-seg-ms-axial-t2w/releases/download/r20241111/model_bavaria_quebec_axial_t2w_ms.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-sc-contrast-agnostic-nnunet": {
    "title": "SCT model_seg_sc_contrast_agnostic_nnunet",
@@ -6329,27 +6375,27 @@
    },
    "parts": [
     {
-     "url": "https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/download/v3.0/model_contrast_agnostic_20250123.zip",
-     "bytes": 230992336,
-     "sha256": "82508e12393be16af925c6d931fb118487b123de4a3cddee1d1ad60167d9a707",
+     "url": "https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/download/v4.0/model_contrast_agnostic_20260628.zip",
+     "bytes": 226569472,
+     "sha256": "0b7e5cbea6ceb63d6e8cae4583af8fd91371d8235816d104e20837685b92bc52",
      "unpack": "zip",
      "place": {
-      "model_contrast_agnostic_20250123": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet"
+      "model_contrast_agnostic_20260628": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet"
      },
-     "unpacked": 254867181
+     "unpacked": 253098937
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_contrast_agnostic_nnunet/source.json": {
      "model_name": "model_seg_sc_contrast_agnostic_nnunet",
-     "model_urls": "https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/download/v3.0/model_contrast_agnostic_20250123.zip",
+     "model_urls": "https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/download/v4.0/model_contrast_agnostic_20260628.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-sc-epi-nnunet": {
    "title": "SCT model_seg_sc_epi_nnunet",
@@ -6365,22 +6411,22 @@
      "sha256": "86efc3bb19bdc9da8f5176d85d1b7f0ccf6675b6f8f641112a572b9347ad29f3",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainer_seg_sc_epi__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_epi_nnunet/nnUNetTrainer_seg_sc_epi__nnUNetPlans__3d_fullres"
+      "nnUNetTrainer_seg_sc_epi__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_epi_nnunet/nnUNetTrainer_seg_sc_epi__nnUNetPlans__3d_fullres"
      },
      "unpacked": 487094447
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_epi_nnunet"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_epi_nnunet"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sc_epi_nnunet/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sc_epi_nnunet/source.json": {
      "model_name": "model_seg_sc_epi_nnunet",
      "model_urls": "https://github.com/sct-pipeline/fmri-segmentation/releases/download/v0.2/model-fmri-segmentation-v0.2_nnUNetTrainer.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-sci-multiclass-sc-lesion-nnunet": {
    "title": "SCT model_seg_sci_multiclass_sc_lesion_nnunet",
@@ -6396,22 +6442,22 @@
      "sha256": "da9134b238271a268807940070591a71c4ba48ae760fa2919a2c0fa290bf8175",
      "unpack": "zip",
      "place": {
-      "Dataset501_allSCIsegV2RegionSeed710": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet"
+      "Dataset501_allSCIsegV2RegionSeed710": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet"
      },
      "unpacked": 248236021
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sci_multiclass_sc_lesion_nnunet/source.json": {
      "model_name": "model_seg_sci_multiclass_sc_lesion_nnunet",
      "model_urls": "https://github.com/ivadomed/model_seg_sci/releases/download/r20240729/model_SCIsegV2_r20240729.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-sctumor-edema-cavity-t2-t1-unet3d-multichannel": {
    "title": "SCT model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel",
@@ -6427,23 +6473,23 @@
      "tree_sha256": "3b226a7c79d32b76b26fee032e650fd7c24541a3fb68553791e7141394705950",
      "unpack": "tar",
      "place": {
-      "": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel"
      },
      "unpacked": 28707515,
      "name": "r20201215.tar.gz"
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel/source.json": {
      "model_name": "model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel",
      "model_urls": "https://github.com/ivadomed/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel/archive/r20201215.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-seg-spinal-rootlets-nnunet": {
    "title": "SCT model_seg_spinal_rootlets_nnunet",
@@ -6459,22 +6505,22 @@
      "sha256": "26fb80f1eb811b69b208c2442d14c324e57af1600572fdcff7c2e34da0247fd1",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainer_2000epochs__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spinal_rootlets_nnunet/nnUNetTrainer_2000epochs__nnUNetPlans__3d_fullres"
+      "nnUNetTrainer_2000epochs__nnUNetPlans__3d_fullres": "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_spinal_rootlets_nnunet/nnUNetTrainer_2000epochs__nnUNetPlans__3d_fullres"
      },
      "unpacked": 248916854
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spinal_rootlets_nnunet"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_spinal_rootlets_nnunet"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spinal_rootlets_nnunet/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_spinal_rootlets_nnunet/source.json": {
      "model_name": "model_seg_spinal_rootlets_nnunet",
      "model_urls": "https://github.com/ivadomed/model-spinal-rootlets/releases/download/r20250318/model-spinal-rootlets-multicon-r20250318.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "sct-t2-tumor": {
    "title": "SCT t2_tumor",
@@ -6490,23 +6536,23 @@
      "tree_sha256": "d81a10a2580b6c8b478bb06b886de8b8d7a142ec2bd246910fe9803d30b8ba9e",
      "unpack": "tar",
      "place": {
-      "": "runtime-homes/sct/sct_7.3/data/deepseg_models/t2_tumor"
+      "": "runtime-homes/sct/sct_7.4/data/deepseg_models/t2_tumor"
      },
      "unpacked": 28543529,
      "name": "r20201215.tar.gz"
     }
    ],
    "targets": [
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/t2_tumor"
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/t2_tumor"
    ],
    "write": {
-    "runtime-homes/sct/sct_7.3/data/deepseg_models/t2_tumor/source.json": {
+    "runtime-homes/sct/sct_7.4/data/deepseg_models/t2_tumor/source.json": {
      "model_name": "t2_tumor",
      "model_urls": "https://github.com/ivadomed/t2_tumor/archive/r20201215.zip",
      "custom": false
     }
    },
-   "version": "SCT 7.3"
+   "version": "SCT 7.4"
   },
   "segvol": {
    "title": "SegVol",
@@ -10425,7 +10471,7 @@
     "sct-7t-multiclass-gm-sc-unet2d"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_gm_wm_exvivo_t2": {
@@ -10433,7 +10479,7 @@
     "sct-seg-exvivo-gm-wm-t2-unet2d-multichannel-softseg"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_graymatter": {
@@ -10441,15 +10487,16 @@
     "sct-seg-gm-contrast-region-agnostic"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_lesion_ms": {
    "files": [
-    "sct-seg-ms-lesion"
+    "sct-seg-ms-lesion",
+    "sct-crop-detector"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_lesion_ms_axial_t2": {
@@ -10457,7 +10504,7 @@
     "sct-seg-ms-sc-lesion-bavaria-quebec-nnunet"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_lesion_ms_mp2rage": {
@@ -10465,7 +10512,7 @@
     "sct-seg-ms-lesion-mp2rage"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_lesion_sci_t2": {
@@ -10473,7 +10520,7 @@
     "sct-seg-sci-multiclass-sc-lesion-nnunet"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_rootlets": {
@@ -10481,15 +10528,15 @@
     "sct-seg-spinal-rootlets-nnunet"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_sc_canal_t2": {
    "files": [
-    "sct-seg-canal-t2w"
+    "sct-seg-canal"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_sc_epi": {
@@ -10497,7 +10544,7 @@
     "sct-seg-sc-epi-nnunet"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_sc_lumbar_t2": {
@@ -10505,21 +10552,22 @@
     "sct-seg-epfl-t2w-lumbar-sc"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_spinalcord": {
    "files": [
-    "sct-seg-sc-contrast-agnostic-nnunet"
+    "sct-seg-sc-contrast-agnostic-nnunet",
+    "sct-crop-detector"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "sct_spine": {
    "files": [],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ],
    "note": "SCT downloads this model itself. Run \"sct_deepseg spine -install\" with a writable model folder."
   },
@@ -10535,7 +10583,7 @@
     "sct-t2-tumor"
    ],
    "runtimes": [
-    "runtime-homes/sct/sct_7.3"
+    "runtime-homes/sct/sct_7.4"
    ]
   },
   "segrap2023_gtv": {

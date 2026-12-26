@@ -248,7 +248,7 @@ def resolve(task, details, ns, bundle, maps, map_path, root=ROOT):
             # SCT keeps the requested file name when its model has one target, so the
             # combiner sees a single prediction.nii.gz, not one file per alias.
             model = SCT_SINGLE_TARGET_MODELS[task]
-            config = bundle / "runtime-homes/sct/sct_7.3/data/deepseg_models" / model / f"{model}.json"
+            config = bundle / "runtime-homes/sct/sct_7.4/data/deepseg_models" / model / f"{model}.json"
             targets = json.loads(config.read_text())["loader_parameters"]["target_suffix"]
             if len(targets) != 1:
                 raise ValueError(f"SCT model {model} now has {len(targets)} targets; update the SCT export contract.")

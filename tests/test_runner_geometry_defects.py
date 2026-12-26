@@ -10,6 +10,7 @@ import zipfile
 
 import nibabel as nib
 import numpy as np
+import pydicom
 import pytest
 from fastapi.testclient import TestClient
 
@@ -171,6 +172,34 @@ def test_missing_sct_mask_is_reported_on_the_job(portal, synthetic_ct, tmp_path,
     note, = portal.metadata(job)["conversion_notes"]
     missing, = set(namespace["names"].values()) - {"Spinal_Cord"}
     assert output.is_file() and note == f"{task}: the model wrote no mask for {missing}."
+
+
+def test_the_crop_box_of_sct_is_not_drawn(portal, synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source)
+    job = job_at(portal, ["sct_spinalcord"])
+    shutil.rmtree(job / "input", ignore_errors=True)
+    shutil.copytree(source, job / "input")
+    output = job / "output/sct_spinalcord_RTSTRUCT.dcm"
+    branch = next(node for node in ast.walk(ast.parse((ROOT / "run_task.py").read_text()))
+                  if isinstance(node, ast.If) and ast.unparse(node.test) == "task in SCT_TASKS")
+    def run(command, env=None):
+        if "sct_deepseg" in command[1]:
+            work = job / "external/sct_spinalcord"
+            image = nib.load(work / "input.nii.gz")
+            mask = make_mask().transpose(1, 0, 2).astype(np.uint8)
+            nib.save(nib.Nifti1Image(mask, image.affine), work / "prediction.nii.gz")
+            nib.save(nib.Nifti1Image(np.ones_like(mask), image.affine), work / "prediction_cropbox.nii.gz")
+        else:
+            subprocess.run(command, check=True)
+    namespace = dict(job=job, task="sct_spinalcord", output=output, APP_ROOT=ROOT, MODEL_ROOT=tmp_path, os=os, sys=sys,
+                     shutil=shutil, json=json, Path=Path, run=run, sct_matched_name=structure_labels.sct_matched_name,
+                     sct_output_name=structure_labels.sct_output_name,
+                     SCT_TASKS=json.loads((ROOT / "catalog/sct.json").read_text()))
+    exec(compile(ast.Module(body=branch.body, type_ignores=[]), "run_task.py", "exec"), namespace)
+    drawn = pydicom.dcmread(output)
+    assert [str(roi.ROIName) for roi in drawn.StructureSetROISequence] == ["Spinal_Cord"]
+    assert portal.is_empty_prediction(RuntimeError("RuntimeError: No spinal cord detected: the image could not be cropped."))
 
 
 @pytest.mark.skipif(os.name == "nt", reason="HD-CTBET runs in its own Linux environment")

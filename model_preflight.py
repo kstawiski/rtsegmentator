@@ -370,13 +370,13 @@ SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
 DOWNLOADS = json.loads((APP_ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
 for task, details in SCT_TASKS.items():
     REQUIREMENTS[task] = ["@combine_sct_outputs.py", "@convert_masks_validate_rtstruct.py",
-                          "runtime-homes/sct/sct_7.3/bin/sct_deepseg",
-                          "runtime-homes/sct/sct_7.3/python/envs/venv_sct/bin/python3.10",
+                          "runtime-homes/sct/sct_7.4/bin/sct_deepseg",
+                          "runtime-homes/sct/sct_7.4/python/envs/venv_sct/bin/python3.11",
                           f"validation/{task}.json"]
     # SCT would download a missing model during the job. It installs the spine model itself.
     REQUIREMENTS[task] += [target for name in DOWNLOADS["models"][task]["files"]
                            for target in DOWNLOADS["files"][name]["targets"]] or [
-                           "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spine_contrast_agnostic"]
+                           "runtime-homes/sct/sct_7.4/data/deepseg_models/model_seg_spine_contrast_agnostic"]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
 

@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 326.8 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 327.7 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -253,15 +253,15 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `sct_gm_sc_7t_t2star` | 18.0 MB | [No licence stated](https://github.com/ivadomed/model_seg_gm-wm_t2star_7t_unet3d-multiclass) | [ivadomed/model_seg_gm-wm_t2star_7t_unet3d-multiclass](https://github.com/ivadomed/model_seg_gm-wm_t2star_7t_unet3d-multiclass/tree/r20211012) | `get` |
 | `sct_gm_wm_exvivo_t2` | 72.9 MB | [No licence stated](https://github.com/ivadomed/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg) | [ivadomed/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg](https://github.com/ivadomed/model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg/tree/r20210401_v2) | `get` |
 | `sct_graymatter` | 249.6 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model-gm-contrast-region-agnostic](https://github.com/ivadomed/model-gm-contrast-region-agnostic/releases/tag/r20250420) | `get` |
-| `sct_lesion_ms` | 3.9 GB | [MIT](https://opensource.org/license/mit) | [ivadomed/ms-lesion-agnostic](https://github.com/ivadomed/ms-lesion-agnostic/releases/tag/r20250909) | `get` |
+| `sct_lesion_ms` | 3.9 GB | [MIT](https://opensource.org/license/mit) | [ivadomed/seg-sc-ms-lesion-multicontrast](https://github.com/ivadomed/seg-sc-ms-lesion-multicontrast/releases/tag/r20260703), [ivadomed/sc-crop](https://github.com/ivadomed/sc-crop/releases/tag/r20261113) | `get` |
 | `sct_lesion_ms_axial_t2` | 250.5 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model-seg-ms-axial-t2w](https://github.com/ivadomed/model-seg-ms-axial-t2w/releases/tag/r20241111) | `get` |
 | `sct_lesion_ms_mp2rage` | 124.8 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model_seg_ms_mp2rage](https://github.com/ivadomed/model_seg_ms_mp2rage/releases/tag/r20240610) | `get` |
 | `sct_lesion_sci_t2` | 230.5 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model_seg_sci](https://github.com/ivadomed/model_seg_sci/releases/tag/r20240729) | `get` |
 | `sct_rootlets` | 232.0 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model-spinal-rootlets](https://github.com/ivadomed/model-spinal-rootlets/releases/tag/r20250318) | `get` |
-| `sct_sc_canal_t2` | 227.3 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/model-canal-seg](https://github.com/ivadomed/model-canal-seg/releases/tag/r20241126) | `get` |
+| `sct_sc_canal_t2` | 1.1 GB | [MIT](https://opensource.org/license/mit) | [ivadomed/model-canal-seg](https://github.com/ivadomed/model-canal-seg/releases/tag/r20260406) | `get` |
 | `sct_sc_epi` | 459.6 MB | [MIT](https://opensource.org/license/mit) | [sct-pipeline/fmri-segmentation](https://github.com/sct-pipeline/fmri-segmentation/releases/tag/v0.2) | `get` |
 | `sct_sc_lumbar_t2` | 13.2 MB | [MIT](https://opensource.org/license/mit) | [ivadomed/lumbar_seg_EPFL](https://github.com/ivadomed/lumbar_seg_EPFL/releases/tag/r20231004) | `get` |
-| `sct_spinalcord` | 231.0 MB | [MIT](https://opensource.org/license/mit) | [sct-pipeline/contrast-agnostic-softseg-spinalcord](https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/tag/v3.0) | `get` |
+| `sct_spinalcord` | 279.5 MB | [MIT](https://opensource.org/license/mit) | [sct-pipeline/contrast-agnostic-softseg-spinalcord](https://github.com/sct-pipeline/contrast-agnostic-softseg-spinalcord/releases/tag/v4.0), [ivadomed/sc-crop](https://github.com/ivadomed/sc-crop/releases/tag/r20261113) | `get` |
 | `sct_spine` |  |  |  | SCT downloads this model itself. Run "sct_deepseg spine -install" with a writable model folder. |
 | `sct_tumor_edema_cavity_t1_t2` | 33.2 MB | [No licence stated](https://github.com/ivadomed/findcord_tumor); [No licence stated](https://github.com/ivadomed/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel) | [ivadomed/findcord_tumor](https://github.com/ivadomed/findcord_tumor/tree/r20201215), [ivadomed/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel](https://github.com/ivadomed/model_seg_sctumor-edema-cavity_t2-t1_unet3d-multichannel/tree/r20201215) | `get` |
 | `sct_tumor_t2` | 33.1 MB | [No licence stated](https://github.com/ivadomed/findcord_tumor); [No licence stated](https://github.com/ivadomed/t2_tumor) | [ivadomed/findcord_tumor](https://github.com/ivadomed/findcord_tumor/tree/r20201215), [ivadomed/t2_tumor](https://github.com/ivadomed/t2_tumor/tree/r20201215) | `get` |
@@ -337,7 +337,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `runtime-homes/medsam2-site` | Python folder with hydra and iopath |  |
 | `runtime-homes/nninteractive-site` | Python folder with nninteractive 2.5.1 |  |
 | `runtime-homes/nv-segment/synthstrip-1.8` | Files of the container image freesurfer/synthstrip:1.8 |  |
-| `runtime-homes/sct/sct_7.3` | Spinal Cord Toolbox 7.3, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.3. Run its installer before you download the models |  |
+| `runtime-homes/sct/sct_7.4` | Spinal Cord Toolbox 7.4, https://github.com/spinalcordtoolbox/spinalcordtoolbox/releases/tag/7.4. Run its installer before you download the models |  |
 | `runtime-homes/segvol-site` | Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows |  |
 | `runtime-homes/ts2d-venv` | Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1 |  |
 | `runtime-homes/voxtell-env` | Python environment with transformers for VoxTell and SegVol |  |
