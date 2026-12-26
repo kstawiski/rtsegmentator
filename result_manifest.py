@@ -153,7 +153,7 @@ def build_manifest(job: Mapping, members: Iterable[tuple[str, bytes | Path]], *,
             for key, found in (("small_structures", small_structures), ("exchanged_sides", exchanged_sides)):
                 if (found or {}).get(name):
                     entry[key] = found[name]
-        elif details.get("output") == "report":
+        elif details.get("output") == "report" and name not in (job.get("unfinished_models") or ()):
             entry["outcome"] = "report"
         else:
             entry["outcome"] = "no_rtstruct"

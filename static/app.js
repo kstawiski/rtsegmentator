@@ -429,7 +429,7 @@ function jobProgress(job, now = Date.now()/1000, title = name => name) {
 }
 function modelChecklist(job, now = Date.now()/1000, title = name => name) {
   return (job.models||[]).map(name=>{
-    const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
+    const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||(timing.status==='done'&&!['cancelled','failed'].includes(job.status));
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
     const status=done?'done':running?'running':failed?'failed':['cancelled','failed'].includes(job.status)?'not finished':'waiting';

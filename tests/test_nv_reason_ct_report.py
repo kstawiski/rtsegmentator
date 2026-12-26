@@ -392,6 +392,9 @@ def test_ssh_report_crash_retrieves_existing_results(tmp_path, monkeypatch):
     data = mod.metadata(job)
     assert (data['status'], data['error'], data['report_status']) == ('failed', 'report crashed', 'failed')
     assert data['completed_models'] == ['total'] and data['partial_results']
+    with zipfile.ZipFile(job / 'rtstruct-results.zip') as package:
+        report = json.loads(package.read(mod.result_manifest.MANIFEST_NAME))['models'][1]
+    assert (report['name'], report['outcome'], report['finished']) == (TASK, 'no_rtstruct', False)
     retrieval = next(i for i,c in enumerate(commands) if c[0] == 'scp')
     deletion = next(i for i,c in enumerate(commands) if c[0] == 'ssh' and 'rm -rf' in c[-1]
                     and c[-1].endswith('/remote-crash'))

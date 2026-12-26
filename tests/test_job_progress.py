@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 import pytest
 import platform_support
-from job_progress import LOG_BYTE_CAP, TaskActivity, log_lines, parse_progress, tail_log
+from job_progress import LOG_BYTE_CAP, TaskActivity, log_error, log_lines, parse_progress, tail_log
 from task_progress import Progress, command_stage
 
 
@@ -270,6 +270,23 @@ def test_result_packaging_publishes_export_phase_without_stale_counts(portal, mo
     assert observed[0]['stage'] == 'Exporting results'
     assert observed[0]['stage_done'] is observed[0]['stage_total'] is None
     assert portal.metadata(job)['status'] == 'complete'
+
+
+def test_error_of_a_failed_task_shows_the_reason_and_no_progress(tmp_path):
+    log = tmp_path / 'total.log'
+    first = 'an earlier attempt\n'
+    bars = '\r'.join(f'{n / 10:3.0f}%|{"█" * 9} | {n}/1000 [00:27<00:10, 19.84it/s]' for n in range(1001))
+    log.write_text(first + bars + '\nPredicting...\nRTSEG_PROGRESS {"stage":"inference"}\nTraceback\nValueError: 90% | bad input\n', encoding='utf-8')
+    assert log_error(log, 'total', 1, len(first)) == 'total exited with status 1.\nPredicting...\nTraceback\nValueError: 90% | bad input'
+    log.write_text('  0%|          | 0/5 [00:00<?, ?it/s]\rA:  50%|#####     | 5/10 [00:01<00:01,  4.9it/s]empty prediction: no RTSTRUCT created\n'
+                   '100%|##########| 1.2G/1.2G [00:10<00:00, 118MB/s]\n 40%|####      | 2/5 CUDA error\n')
+    assert log_error(log, 'total', 1) == 'total exited with status 1.\nempty prediction: no RTSTRUCT created\nCUDA error'
+    log.write_text('')
+    assert log_error(log, 'total', 137) == ('total exited with status 137. The system stopped it, usually because the main memory was full.')
+    log.write_text('total wrote nothing for 20 minutes and was stopped.\n')
+    assert log_error(log, 'total', 'stalled') == 'total wrote nothing for 20 minutes and was stopped.'
+    log.write_text('x' * (2 * LOG_BYTE_CAP))
+    assert len(log_error(log, 'total', 1)) < 6100
 
 
 def test_retry_error_does_not_reuse_prior_attempt_oom_text(portal, monkeypatch):

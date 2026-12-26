@@ -31,6 +31,7 @@ or clinically correct.
   check them on the images.
 - If one model of a job fails, you can now view and download the results of the models that had
   finished. Before, the job offered no results.
+- The error of a failed job starts with the reason. Before, it could show only progress bars.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
 
