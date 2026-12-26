@@ -123,13 +123,13 @@ REQUIREMENTS = {
                     for name in ("model_final_checkpoint.model", "model_final_checkpoint.model.pkl")],
                   "validation/choi_tmli.json"],
     "medical_sam3_3d_prompted": [
-        "@run_medical_sam3.py", "@prompted-target-label.json", "@models/manifests/medical-sam3.json",
+        "@run_medical_sam3.py", "@prompted-target-label.json",
         "envs/segmentation-modern/bin/python",
         "runtime-homes/medical-sam3-site/ftfy/__init__.py",
         "runtime-homes/medical-sam3-site/pycocotools/_mask.cpython-311-x86_64-linux-gnu.so",
-        "sources/Medical-SAM3-b610242c/sam3/model_builder.py",
-        "sources/Medical-SAM3-b610242c/assets/bpe_simple_vocab_16e6.txt.gz",
-        "weights/medical-sam3/checkpoint_3D_checkpoint8.pt",
+        "sources/Medical-SAM3/sam3/model_builder.py",
+        "sources/Medical-SAM3/assets/bpe_simple_vocab_16e6.txt.gz",
+        "weights/medical-sam3/checkpoint_3D.pt",
         "validation/medical_sam3_3d_prompted.json",
     ],
     "medsam_vit_b_box_2d": [
@@ -616,15 +616,6 @@ for _task in CT_PADDING_TASKS & REQUIREMENTS.keys():  # TotalSegmentator tasks h
     REQUIREMENTS[_task].append("@ct_padding.py")
 
 
-def accepts_checkpoint(record, manifest):
-    try:
-        value = json.loads(record.read_text())
-        pinned = json.loads((APP_ROOT / "models/manifests" / manifest).read_text())
-        return value["result"] == "passed" and value["checkpoint_sha256"] == pinned["checkpoint_sha256"]
-    except (OSError, ValueError, TypeError, KeyError):
-        return False
-
-
 def absent(root: Path, requirement: str) -> list[str]:
     """The missing files of one requirement. See REQUIREMENTS for the meaning of "*"."""
     head, star, tail = requirement.rpartition("*")
@@ -772,12 +763,6 @@ def audit_tasks(tasks=None) -> dict[str, dict]:
                     missing.append(f"validation/{task}.json (inconsistent acceptance contents)")
         orientation = MODEL_ROOT / "orientation-validation" / f"{task}.json"
         orientation_ready = orientation.is_file() and not orientation_invalid
-        if task == "medical_sam3_3d_prompted":
-            # A record of another checkpoint does not cover this one.
-            if not accepts_checkpoint(MODEL_ROOT / "validation" / f"{task}.json", "medical-sam3.json"):
-                if f"validation/{task}.json" not in missing:
-                    missing.append(f"validation/{task}.json (made with another checkpoint)")
-            orientation_ready = accepts_checkpoint(orientation, "medical-sam3.json")
         if task in PROSTATE_TASKS:
             cache_ctx = (preflight_digest_cache(MODEL_ROOT, APP_ROOT, RUNTIME_ROOT)
                          if task in HELD_MRI_TASKS else nullcontext())

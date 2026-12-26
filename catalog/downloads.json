@@ -2914,7 +2914,7 @@
    "version": "0197acaea6c400b283361b60e7fdb2f99481bef5"
   },
   "medical-sam3": {
-   "title": "Medical SAM3, 3D checkpoint 8",
+   "title": "Medical SAM3, 3D checkpoint",
    "licence": {
     "name": "MIT on the model page, SAM License in the program",
     "url": "https://huggingface.co/ChongCong/Medical-SAM3",
@@ -2922,16 +2922,16 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/ChongCong/Medical-SAM3/resolve/3a1470a76be7beb5ba7e713ae55a1bfc7d09318b/checkpoint_3D_checkpoint8.pt",
-     "bytes": 10302254109,
-     "sha256": "31fd6a05995800dd1de888d71249d8357d0804a471266343f43d104eda49440e",
-     "path": "weights/medical-sam3/checkpoint_3D_checkpoint8.pt"
+     "url": "https://huggingface.co/ChongCong/Medical-SAM3/resolve/fdc32741b5435168797d2c906559b4de4b3c853a/checkpoint_3D.pt",
+     "bytes": 10306235253,
+     "sha256": "6e40bbaa739ac44e3e47dc6355ef6dedc560a30411377ad891f8af9e6df0dbd6",
+     "path": "weights/medical-sam3/checkpoint_3D.pt"
     }
    ],
    "targets": [
-    "weights/medical-sam3/checkpoint_3D_checkpoint8.pt"
+    "weights/medical-sam3/checkpoint_3D.pt"
    ],
-   "version": "3a1470a76be7beb5ba7e713ae55a1bfc7d09318b"
+   "version": "fdc32741b5435168797d2c906559b4de4b3c853a"
   },
   "medlam": {
    "title": "MedLAM anatomy detection",
@@ -7403,26 +7403,26 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/AIM-Research-Lab/Medical-SAM3/tar.gz/b610242cf814016191403986f2f58483b4d707fc",
-     "bytes": 6753110,
-     "tree_sha256": "d8d9b813551bee3106e74059e56d5c3fcad432bd6657245c46874ec2d8f1b5e8",
+     "url": "https://codeload.github.com/AIM-Research-Lab/Medical-SAM3/tar.gz/4164d261b5a8c9fc1015a2e21537280a19c972c5",
+     "bytes": 6743507,
+     "tree_sha256": "cce7656ae769c77638c79adac41dea330f1fa7f26b9fa1455ef0600d90163a8b",
      "unpack": "tar",
      "place": {
-      "": "sources/Medical-SAM3-b610242c"
+      "": "sources/Medical-SAM3"
      },
-     "unpacked": 10306001,
+     "unpacked": 10272951,
      "name": "Medical-SAM3.tar.gz"
     }
    ],
    "targets": [
-    "sources/Medical-SAM3-b610242c"
+    "sources/Medical-SAM3"
    ],
    "write": {
-    "sources/Medical-SAM3-b610242c/RTSEG_MANIFEST.json": {
-     "commit": "b610242cf814016191403986f2f58483b4d707fc"
+    "sources/Medical-SAM3/RTSEG_MANIFEST.json": {
+     "commit": "4164d261b5a8c9fc1015a2e21537280a19c972c5"
     }
    },
-   "version": "b610242cf814016191403986f2f58483b4d707fc"
+   "version": "4164d261b5a8c9fc1015a2e21537280a19c972c5"
   },
   "source-medlsam": {
    "title": "Program MedLSAM",

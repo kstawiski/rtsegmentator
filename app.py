@@ -460,10 +460,10 @@ EXTERNAL_TASKS["medlsam_structseg_han_oars"] = {
 # "not assessed" and gives users the exact upstream model and output meaning.
 INFORMATIONAL_MODELS = {
     "medical_sam3_3d_prompted": {"modality":"CT", "modalities":["CT","MR","PT"],
-        "enabled":True, "licensed":False, "prompt":"text_and_box", "status":"acceptance_required",
+        "enabled":True, "licensed":False, "prompt":"text_and_box", "status":"validated_research",
         "clinical_tag_ids":["lung_cancer","prostate_cancer","bladder_cancer","glioblastoma_glioma","brain_metastases","head_neck_cancer","breast_cancer","liver_cancer","pancreatic_cancer","kidney_cancer","colorectal_cancer","cervical_cancer","lymphoma","spine_tumors","neuroendocrine_tumors","sarcoma_soft_tissue","whole_body_metastatic"],
         "structures":"One medical text-concept and box-selected object over the released eight-slice 3-D window",
-        "description":"Official Medical-SAM3 3-D checkpoint 8 and bundled SAM3 implementation. It uses the publisher's eight-frame train/evaluation protocol centered on a boxed seed slice. Checkpoint 8 is not yet tested here. The earlier checkpoint 5 reached Dice 0.967 across the eight output slices of a public spleen CT.",
+        "description":"Official Medical-SAM3 full 3-D checkpoint and bundled SAM3 implementation. It uses the publisher's eight-frame train/evaluation protocol centered on a boxed seed slice. Public MSD spleen acceptance achieved Dice 0.967 across all eight output slices.",
         "reference":"https://huggingface.co/ChongCong/Medical-SAM3"},
     "sam_med3d_original_unreleased": {"modality":"CT", "modalities":["CT","MR","PT"],
         "enabled":False, "status":"original_checkpoint_not_released",

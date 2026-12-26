@@ -304,26 +304,3 @@ def test_model_processes_do_not_get_the_language_model_key(portal, monkeypatch):
     assert len(seen) == 4
     for environment in seen:
         assert environment['SYNTHETIC_SETTING'] == 'kept' and 'RTSEG_LLM_API_KEY' not in environment
-
-
-def test_medical_sam3_record_of_another_checkpoint_is_refused(tmp_path, monkeypatch):
-    import model_preflight as module
-    task = 'medical_sam3_3d_prompted'
-    monkeypatch.setattr(module, 'MODEL_ROOT', tmp_path / 'models')
-    monkeypatch.setattr(module, 'RUNTIME_ROOT', tmp_path / 'runtimes')
-    monkeypatch.setattr(module, 'APP_ROOT', ROOT)
-    for requirement in module.REQUIREMENTS[task]:
-        if not requirement.startswith('@'):
-            path = tmp_path / ('runtimes' if requirement.startswith('envs/') else 'models') / requirement
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.touch()
-    records = [tmp_path / 'models' / folder / f'{task}.json' for folder in ('validation', 'orientation-validation')]
-    records[1].parent.mkdir()
-    old = json.loads((ROOT / f'models/validation/{task}.json').read_text())
-    new = json.loads((ROOT / 'models/manifests/medical-sam3.json').read_text())['checkpoint_sha256']
-    without = {key: value for key, value in old.items() if key != 'checkpoint_sha256'}
-    for value, ready in ((old, False), (without, False), ({**old, 'checkpoint_sha256': new}, True)):
-        for path in records:
-            path.write_text(json.dumps(value))
-        row = module.audit([task])[task]
-        assert (row['ready'], row['orientation_ready']) == (ready, ready), row

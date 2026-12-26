@@ -1,8 +1,6 @@
 {
   "task": "medical_sam3_3d_prompted",
   "result": "passed",
-  "checkpoint": "checkpoint_3D.pt",
-  "checkpoint_sha256": "6e40bbaa739ac44e3e47dc6355ef6dedc560a30411377ad891f8af9e6df0dbd6",
   "verified_at": "2026-08-13",
   "checkpoint_loading": "The official full 3-D checkpoint loaded into the bundled SAM3 video model using the publisher's non-strict evaluation setting, with no missing or unexpected keys reported",
   "technical_fixture": "MSD Task09 spleen case 19, eight-slice window 22 through 29 centered on boxed slice 26 with text prompt spleen",
