@@ -685,8 +685,8 @@
       "eye_balls",
       "compact_bone",
       "spongy_bone",
-      "blood",
-      "head_muscles"
+      "head_vessels",
+      "rectus_eye_muscles"
     ],
     "count": 9,
     "source": "Exporter registry label map",
@@ -924,8 +924,8 @@
       "eye balls",
       "compact bone",
       "spongy bone",
-      "blood",
-      "head muscles"
+      "head vessels",
+      "rectus eye muscles"
     ],
     "count": 9,
     "source": "Exporter registry label map",
