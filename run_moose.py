@@ -5,6 +5,8 @@ from structure_labels import dataset_labels
 
 import argparse
 import json
+import os
+from importlib.metadata import version
 from pathlib import Path
 
 
@@ -17,13 +19,14 @@ def main() -> None:
     parser.add_argument("--model-root", required=True)
     args = parser.parse_args()
 
-    from moosez import models
-    from moosez.moosez import moose
+    if int(version("moosez").split(".")[0]) < 4:
+        raise SystemExit("MOOSE needs moosez 4.0.1. Version 3 exchanges the left and right lung lobes")
+    os.environ["MOOSE_MODELS_DIR"] = args.model_root  # Read when moosez is imported.
+    from moosez import models, moose
 
-    # MOOSE binds its package-local model directory as a default argument at
-    # import time. Override that bound default so checkpoints remain in the
-    # separately mounted private model bundle.
-    models.Model.__init__.__defaults__ = (str(Path(args.model_root)),)
+    # MOOSE deletes a model folder without its own version file and downloads it again. The files of the
+    # model bundle are already verified, so use them as they are.
+    models.Model._Model__download = lambda self, output_manager: None
     outputs, used_models = moose(
         args.input, args.model, output_dir=str(Path(args.output).parent), accelerator="cuda"
     )

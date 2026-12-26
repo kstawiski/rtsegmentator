@@ -21,7 +21,3 @@ RTSEG_MODEL_ROOT=/models RTSEG_RUNTIME_ROOT=/runtimes \
 Every requested model must report `"ready": true`. This is an installation
 check; it complements, but does not replace, the model-specific inference and
 RTSTRUCT validation recorded in `EXTERNAL_MODELS.md`.
-
-The current shared modern runtime additionally pins `kornia==0.7.4` for
-TotalSpineSeg/auglab compatibility. Do not upgrade Kornia independently without
-rerunning the TotalSpineSeg two-stage acceptance test.
