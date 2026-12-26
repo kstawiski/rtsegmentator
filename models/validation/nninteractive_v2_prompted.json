@@ -1,0 +1,73 @@
+{
+  "task": "nninteractive_v2_prompted",
+  "result": "passed",
+  "verified_at": "2026-12-26",
+  "package_version": "2.9.0",
+  "source_commit": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863",
+  "checkpoint_revision": "363751c68475583a239472aa9fbcf1dc3e8b2ff7",
+  "checkpoint_sha256": "72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a",
+  "model_axis_order": "slice,row,column",
+  "technical_fixtures": [
+    {
+      "modality": "CT",
+      "collection": "pediatric_ct_seg",
+      "case": "Pediatric-CT-SEG-7FF0293F",
+      "licence": "CC BY 4.0",
+      "structure": "Liver",
+      "prompt": {
+        "positive_points": [
+          [
+            187,
+            227,
+            118
+          ],
+          [
+            139,
+            291,
+            119
+          ]
+        ],
+        "negative_points": []
+      },
+      "reference_voxels": 2057700,
+      "prediction_voxels": 2040274,
+      "intersection_voxels": 1922901,
+      "dice": 0.938464226468982,
+      "positive_points_inside_contour": true,
+      "orientation_audit": "passed",
+      "rtstruct_sha256": "218396f8b056a47502d1a03bbdb1015bfdacd944b7f49dfba822d37056d2fe14"
+    },
+    {
+      "modality": "MR",
+      "collection": "prostate_mri_us_biopsy",
+      "case": "Prostate-MRI-US-Biopsy-0304",
+      "licence": "CC BY 4.0",
+      "structure": "Prostate",
+      "prompt": {
+        "positive_points": [
+          [
+            129,
+            121,
+            37
+          ],
+          [
+            138,
+            133,
+            26
+          ]
+        ],
+        "negative_points": []
+      },
+      "reference_voxels": 72608,
+      "prediction_voxels": 83299,
+      "intersection_voxels": 69873,
+      "dice": 0.8963420500683099,
+      "positive_points_inside_contour": true,
+      "orientation_audit": "passed",
+      "rtstruct_sha256": "5b258214ec912f76c80c90816fd81cc36715981300d2b2e0b47fc91217a3267e"
+    }
+  ],
+  "end_to_end_runs": "24 prompts on six structures of four public CT and MR series, DICOM to RTSTRUCT, all with contours",
+  "warning": "A single point can select only a vessel or a small part of a large organ, or much more than a small lesion. An added point can also make a good result worse. Treat output as a contour proposal that needs review.",
+  "orientation_evidence": "orientation-validation/nninteractive_v2_prompted.json"
+}

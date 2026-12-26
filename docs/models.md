@@ -222,7 +222,7 @@ terms behind each entry.
 | `myeloma_spine_verse20_stable_ct` | CT | fixed (28) | Apache-2.0 | [link](https://zenodo.org/records/18598645) | segmentation task |
 | `nci_monai_prostate_lesion_bpmri` | MR | variable | NIH/NVIDIA non-commercial research licence | [link](https://pubmed.ncbi.nlm.nih.gov/40753327/) | segmentation task |
 | `nninteractive_v1_prompted` | CT | prompted | Code: Apache-2.0; weights: CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/MIC-DKFZ/nnInteractive) | informational: validated |
-| `nninteractive_v2_prompted` | CT | prompted | Code: Apache-2.0; weights: CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/MIC-DKFZ/nnInteractive) | informational: acceptance_required |
+| `nninteractive_v2_prompted` | CT | prompted | Code: Apache-2.0; weights: CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/MIC-DKFZ/nnInteractive) | informational: validated |
 | `nnunetv1_acdc_cardiac` | MR | fixed (3) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
 | `nnunetv1_btcv_abdomen` | CT | fixed (13) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
 | `nnunetv1_colon_tumor` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
