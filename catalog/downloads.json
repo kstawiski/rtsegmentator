@@ -1707,54 +1707,6 @@
      "bytes": 477012,
      "sha256": "1fe0f60c70ce5336682654d6a169e995c9ca7f7cf13224ba39f66294e8bd054f",
      "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_0.model.pkl"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_1.model?download=1",
-     "bytes": 360282611,
-     "sha256": "15b13b21b77f43f8c68b2580859f882f031c5847cf47568b666fcb196ee62697",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_1.model"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_1.model.pkl?download=1",
-     "bytes": 477012,
-     "sha256": "cbe139ef72c1694a42f55caab81d9c50fafbc37a631b6eee3964b750ec28142a",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_1.model.pkl"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_2.model?download=1",
-     "bytes": 360282675,
-     "sha256": "3956a1676bb82399e0721eb2d5fcb42a80fa41b47eaa507f43a290392ecb013d",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_2.model"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_2.model.pkl?download=1",
-     "bytes": 477012,
-     "sha256": "72077375ca2a357703df248cc397d2c350e110d9332acaa09507644933c34f49",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_2.model.pkl"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_3.model?download=1",
-     "bytes": 360282483,
-     "sha256": "8e84b99e860983cb553f9ecee6f6e76a2dea8a1bf42e84bc0c52b1dbfaf3248b",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_3.model"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_3.model.pkl?download=1",
-     "bytes": 477012,
-     "sha256": "b37c90d68e8e21f4cd5fb87f8d1757de056fe50ec86b37279b6fb24814d03a62",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_3.model.pkl"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_4.model?download=1",
-     "bytes": 360287847,
-     "sha256": "63cb786b430482899af0a91fd2e1f93f0455a07b149b93b2d4ef648899daaca7",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_4.model"
-    },
-    {
-     "url": "https://zenodo.org/records/7973721/files/CT_4.model.pkl?download=1",
-     "bytes": 477012,
-     "sha256": "96cca0b774ed4fb9bc0569ac813ece03067ec1d879c75678bec33802e5eb6f36",
-     "path": "runtime-homes/hd-ctbet/hd-bet_params/CT_4.model.pkl"
     }
    ],
    "targets": [

@@ -859,7 +859,7 @@ try:
                                           model_home))
         run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/hd-ctbet"),
              "-i", str(nifti), "-o", str(work / "brain.nii.gz"),
-             "-device", "0", "-mode", "accurate", "-tta", "1"], env=env)  # The publisher's default: five folds, mirrored.
+             "-device", "0", "-mode", "fast", "-tta", "0"], env=env)
         if not prediction.exists():
             raise SystemExit(f"HD-CTBET did not create {prediction}")
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),

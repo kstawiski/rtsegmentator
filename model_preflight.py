@@ -542,8 +542,8 @@ REQUIREMENTS["hd_ctbet_ct"] = ["@labels/hd-bet.json",
                                 "@models/patches/hd-ctbet-export-shape.patch",
                                 "envs/nnunet-v1/bin/hd-ctbet",
                                 "sources/HD-CTBET/HD_CTBET/data_loading.py",
-                                *[f"runtime-homes/hd-ctbet/hd-bet_params/CT_{fold}.model{suffix}"
-                                  for fold in range(5) for suffix in ("", ".pkl")],
+                                "runtime-homes/hd-ctbet/hd-bet_params/CT_0.model",
+                                "runtime-homes/hd-ctbet/hd-bet_params/CT_0.model.pkl",
                                 "validation/hd_ctbet_ct.json"]
 REQUIREMENTS["hecktor2020_petct_gtvt"] = ["@validate_hecktor_checkpoints.py",
     "sources/hecktor/src/models.py",

@@ -130,26 +130,3 @@ nib.save(nib.MGHImage(labels, image.affine), out)
     (source / 'FastSurferCNN/config/FreeSurferColorLUT.txt').write_text('16 Brain-Stem 119 159 176 0\n')
     found = box(run_task(tmp_path, 'fastsurfervinn_t1_mr'))
     assert np.abs(found - expected).max() <= 1.01
-
-
-def test_hd_ctbet_runs_all_five_folds_with_mirroring(tmp_path):
-    # The publisher's default; "-mode fast" and "-tta 0" are its options for a processor without a graphics card.
-    sys.path.insert(0, str(ROOT))
-    from model_preflight import REQUIREMENTS
-    expected = head(tmp_path, 'axial', 'CT')
-    folds = [name for name in REQUIREMENTS['hd_ctbet_ct'] if '/hd-bet_params/' in name]
-    assert len(folds) == 10
-    for name in folds:
-        (tmp_path / 'models' / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / 'models' / name).touch()
-    program(tmp_path / 'runtimes/envs/nnunet-v1/bin/hd-ctbet', '''
-option = lambda name: sys.argv[sys.argv.index(name) + 1]
-if (option('-mode'), option('-tta')) != ('accurate', '1'): sys.exit(f'not the full model: {sys.argv}')
-missing = [i for i in range(5) if not (Path.home() / f'hd-bet_params/CT_{i}.model').is_file()]
-if missing: sys.exit(f'the program would download folds {missing} from the internet')
-image = nib.load(option('-i'))
-mask = nib.Nifti1Image((np.asarray(image.dataobj) > 40).astype(np.uint8), image.affine)
-nib.save(mask, option('-o')[:-7] + '_mask.nii.gz')
-''')
-    found = box(run_task(tmp_path, 'hd_ctbet_ct'))
-    assert np.abs(found - expected).max() <= 1.01

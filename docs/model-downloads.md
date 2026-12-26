@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 331.9 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.5 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -130,7 +130,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `hd_bet_mr` | 114.7 MB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 14445620](https://zenodo.org/records/14445620) | `get` |
 | `hd_bm_four_sequence_mr` | 4.6 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7024601](https://zenodo.org/records/7024601) | `get` |
 | `hd_bm_slim_two_sequence_mr` | 4.6 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7024601](https://zenodo.org/records/7024601) | `get` |
-| `hd_ctbet_ct` | 1.8 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7973721](https://zenodo.org/records/7973721), [CAAI/HD-CTBET](https://github.com/CAAI/HD-CTBET/tree/78da973bb23a1264eec00183fb9c455dd219a677) | `get` |
+| `hd_ctbet_ct` | 360.8 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7973721](https://zenodo.org/records/7973721), [CAAI/HD-CTBET](https://github.com/CAAI/HD-CTBET/tree/78da973bb23a1264eec00183fb9c455dd219a677) | `get` |
 | `hd_glio_auto_four_sequence_mr` | 226.5 MB | [No licence stated](https://github.com/NeuroAI-HD/HD-GLIO-AUTO); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 4014850](https://zenodo.org/records/4014850), [NeuroAI-HD/HD-GLIO-AUTO](https://github.com/NeuroAI-HD/HD-GLIO-AUTO/tree/6acaad894c818b81e897e556415ba27f3bb5f4dc) | `get` |
 | `hecktor2020_petct_gtvt` | 696.9 MB | [MIT](https://opensource.org/license/mit); [No licence stated](https://github.com/iantsen/hecktor) | [www.dropbox.com](https://www.dropbox.com/sh/kkvqwn0bpnt1ynk/AABGNdpzTSiIKjiGV5K2ta0Na?dl=1), [iantsen/hecktor](https://github.com/iantsen/hecktor/tree/5ebc6774d178139b52abebbe926b4cafabe3e29d) | `get` |
 | `hippunfold_adni_t1_subfields_mr` | 2.5 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [BSD-3-Clause](https://osf.io/v8acf/) | [Zenodo 15297857](https://zenodo.org/records/15297857), [OSF v8acf](https://osf.io/v8acf/) | `get` |
