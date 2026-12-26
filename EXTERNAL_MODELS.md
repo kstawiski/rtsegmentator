@@ -51,13 +51,26 @@ The poor LNCTVSeg and HNLNL results on the public head-and-neck example (LNCTVSe
 
 A shared lossless input contract now supplies standard HFS storage for the acquisition plane: axial LPS, coronal LIP, sagittal PIR. Oblique images follow the closest-axis rule without resampling. Standard HFS arrays, affines and NIfTI files are left untouched. Both RTSTRUCT writers invert the storage transform against the original DICOM grid; prompt coordinates follow the image transform. Existing physical round-trip thresholds remain unchanged. There is no separate LNCTVSeg or HNLNL orientation shim. MRAnnotator's documented LAS input and LNQ's physical atlas requirements remain in place.
 
-Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Labels are mapped back to the original grid exactly.
+Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Labels are mapped back to the original grid exactly. The three vertebra models of Spinal-Multiple-Myeloma-SEG also receive R,A,S since 2026-12-26.
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
 ## Preparation of the images as the publishers do it (2026-12-26)
 
 A comparison of the model programs with the code and the instructions of each publisher found steps that RTsegmentator left out or did in another way. A valid RTSTRUCT did not show these faults. All of them are in versions 1.0.0 to 1.2.0. We ran the old and the new program through `run_task.py` on a data centre GPU with 47 GB, from DICOM to RTSTRUCT, on public images. We wrote down the cases and the rule before the first result: a repair is taken if the mean Dice is not worse by more than 0.02 and no structure is on the wrong side.
+
+### Vertebrae on CT, Spinal-Multiple-Myeloma-SEG
+
+`myeloma_spine_verse20_early_ct`, `myeloma_spine_verse20_stable_ct` and `myeloma_spine_verse20_mm_ct` need the image in R,A,S storage, as the [publisher writes](https://zenodo.org/records/18598645). RTsegmentator gave them its standard storage. For an axial series this is a mirror image in two directions, which changes nothing, because nnU-Net averages the results of all mirrored images. For a sagittal or a coronal series the axes have another order, and the models marked the wrong vertebrae or almost nothing. The three tasks now receive R,A,S and the labels return to the original image.
+
+Test: the reference contours of [VerSe20](https://github.com/anjany/verse) (CC BY-SA 4.0) from patients that the models did not see in training.
+
+| Mean Dice over the vertebrae | Before | After |
+| --- | --- | --- |
+| Axial series sub-gl017, final model | 0.943 | 0.943 |
+| Sagittal series sub-verse572, final model | 0.083 | 0.877 |
+| Sagittal series sub-verse572, early model | 0.009 | 0.909 |
+| Sagittal series sub-verse572, stable model | 0.001 | 0.942 |
 
 ### CERR head and neck nodule on MR
 

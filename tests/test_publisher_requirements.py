@@ -12,6 +12,8 @@ import nibabel as nib
 import numpy as np
 import pytest
 
+import model_preflight
+
 ROOT = Path(__file__).resolve().parents[1]
 RUN, POPEN = subprocess.run, subprocess.Popen
 linux = pytest.mark.skipif(not hasattr(os, 'O_DIRECTORY'), reason='these models run on Linux')
@@ -56,6 +58,27 @@ def dispatch(tmp_path, monkeypatch, synthetic_ct, task, model):
     return exported
 
 
+@linux
+@pytest.mark.parametrize('task', ['myeloma_spine_verse20_early_ct', 'myeloma_spine_verse20_stable_ct',
+                                  'myeloma_spine_verse20_mm_ct'])
+def test_spine_models_get_ras_storage_and_labels_return_to_the_image(tmp_path, monkeypatch, synthetic_ct, task):
+    seen = []
+
+    def model(command):
+        option = lambda name: Path(command[command.index(name) + 1])
+        image = nib.load(option('--input-dir') / 'case_0000.nii.gz')
+        seen.append(''.join(nib.aff2axcodes(image.affine)))
+        mask = np.zeros(image.shape, np.uint8)
+        mask[1, 2, 3] = 5
+        nib.save(nib.Nifti1Image(mask, image.affine), option('--output-dir') / 'case.nii.gz')
+        option('--labels').write_text('{"5": "Vertebra"}')
+
+    exported = dispatch(tmp_path, monkeypatch, synthetic_ct, task, model)
+    assert seen == ['RAS']
+    assert np.allclose(exported['mask'][1], exported['image'][1])
+    assert np.argwhere(exported['mask'][0] == 5).tolist() == [[30, 29, 3]]  # 32 x 32 pixels, L,P,S
+
+
 def run_smit(tmp_path, monkeypatch, model, program, prediction):
     """Run run_cerr_smit.py with a stand-in for the publisher's network that saves prediction(image)."""
     import run_cerr_smit
@@ -91,3 +114,4 @@ def test_head_and_neck_nodule_model_gets_the_image_of_the_publishers_preprocessi
     program = {'preprocess.py': preprocess, 'run_segmentation.py': 'from monai.handlers.utils import from_engine\n'}
     image, seen, _ = run_smit(tmp_path, monkeypatch, 'MR_HN_Nodule_SMIT', program, np.zeros((4, 5, 6), np.uint8))
     assert np.allclose(seen, image / image.max())
+    assert 'sources/cerr/MR_HN_Nodule_SMIT/preprocess.py' in model_preflight.REQUIREMENTS['cerr_mr_hn_nodule_smit']

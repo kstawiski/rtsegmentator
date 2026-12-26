@@ -913,8 +913,13 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         original_nifti = work / "original.nii.gz"
         labels = work / "labels.json"
+        reference_nifti = original_nifti if spec.get("preprocessing") or spec.get("input_axcodes") else nifti
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
-             str(job / "input"), str(original_nifti if spec.get("preprocessing") else nifti)])
+             str(job / "input"), str(reference_nifti)])
+        if spec.get("input_axcodes"):
+            # nnU-Net predicts on the stored array. Give the model the storage of its training images.
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(original_nifti), str(nifti),
+                 spec["input_axcodes"]])
         if spec.get("preprocessing") == "hd_bet_percentile":
             bet = work / "brain.nii.gz"
             env = os.environ.copy()
@@ -939,8 +944,7 @@ try:
         prediction = prediction_dir / "case.nii.gz"
         if not prediction.is_file():
             raise SystemExit(f"{task} did not create case.nii.gz")
-        reference_nifti = original_nifti if spec.get("preprocessing") else nifti
-        if spec.get("preprocessing"):
+        if reference_nifti != nifti:
             restored = work / "restored.nii.gz"
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(reference_nifti), str(restored)])

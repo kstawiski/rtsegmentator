@@ -94,6 +94,13 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
                 seen.update(path=path, sidecar=sidecar, stat=path.stat())
             elif cmd[1] == str(ROOT / 'orientation_contract.py'):
                 assert cmd[cmd.index('--model-input') + 1] == str(seen['path'])
+            elif cmd[1] == str(ROOT / 'reorient_nifti.py'):  # The same voxels in the storage of the training images.
+                assert cmd[2] == str(seen['path'])
+                image = nib.load(cmd[2])
+                assert np.array_equal(np.asanyarray(image.dataobj), expected)
+                assert padded or seen['path'].read_bytes() == original_bytes
+                seen['model'] = cmd
+                raise ModelReached
             else:
                 if '--input-dir' in cmd:
                     path = Path(cmd[cmd.index('--input-dir') + 1]) / 'case_0000.nii.gz'

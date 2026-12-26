@@ -367,6 +367,8 @@ for task, details in NNUNET_V2_TASKS.items():
         REQUIREMENTS[task] += nnunet_v2(details["lowres_model_folder"], *details.get("folds", []), checkpoint=checkpoint)
     if "masks" in details:
         REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
     if details.get("preprocessing") == "hd_bet_percentile":
         REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "@resample_label_to_reference.py", "envs/segmentation-modern/bin/hd-bet",
                                *HD_BET_FILES]
@@ -506,14 +508,14 @@ for task, details in CERR_TASKS.items():
             f"sources/cerr/{details['upstream_model']}/{entrypoint}",
             details["checkpoint"], f"validation/{task}.json",
         ]
+        if details["upstream_model"] == "MR_HN_Nodule_SMIT":
+            REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_mrrn":
         REQUIREMENTS[task] = [
             "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python",
             f"sources/cerr/{details['upstream_model']}/run_inference_lung_oars.py",
             details["checkpoint"], f"validation/{task}.json",
         ]
-        if details["upstream_model"] == "MR_HN_Nodule_SMIT":
-            REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_prostate":
         REQUIREMENTS[task] = [
             "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python", "runtime-homes/cerr/env6-prostate/bin/python",
