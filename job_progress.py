@@ -14,6 +14,7 @@ STAGES = {
 }
 LOG_BYTE_CAP = 256 * 1024
 ANSI = re.compile(r'\x1b\[[0-?]*[ -/]*[@-~]')
+PROGRESS_BAR = re.compile(r'\d%\|.*\|')
 
 
 def log_lines(text):
@@ -53,6 +54,17 @@ def tail_log(path, lines=40):
         data = stream.read(LOG_BYTE_CAP)
     if start: data = data.partition(b'\n')[2]
     return log_lines(data.decode('utf-8', errors='replace'))[-min(200, max(1, lines)):]
+
+
+def log_error(path, name, code, start=0):
+    """Why a program failed: its exit status and the end of its log, without progress output."""
+    with path.open('rb') as stream:
+        stream.seek(max(start, stream.seek(0, 2) - LOG_BYTE_CAP))
+        lines = log_lines(stream.read(LOG_BYTE_CAP).decode('utf-8', errors='replace'))
+    text = '\n'.join(line for line in lines if not line.startswith('RTSEG_PROGRESS ') and not PROGRESS_BAR.search(line))
+    reason = f'{name} exited with status {code}.' if isinstance(code, int) else ''
+    if code in (-9, 137): reason += ' The system stopped it, usually because the main memory was full.'
+    return f'{reason}\n{text[-6000:]}'.strip()
 
 
 class TaskActivity:
