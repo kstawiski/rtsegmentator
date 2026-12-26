@@ -524,6 +524,43 @@ def test_the_app_contains_the_portal_and_nothing_private(build):
     assert not [name for name in names if re.search(r"(^|/)(quotes|tests|\.git|docs|deploy)(/|$)", name)]
 
 
+def test_only_programs_without_a_signature_are_signed(build, monkeypatch, tmp_path):
+    def program(name, magic, table, entry):
+        header = bytearray(512)
+        header[60] = 128
+        header[152:154] = magic
+        header[152 + table + 32:152 + table + 40] = entry
+        (tmp_path / name).write_bytes(header)
+        return tmp_path / name
+    signed, none = b"\0\x10\0\0\x80\x20\0\0", bytes(8)
+    files = [program(*parts) for parts in (("a.exe", b"\x0b\x02", 112, none), ("b.dll", b"\x0b\x01", 96, none),
+                                           ("c.dll", b"\x0b\x02", 112, signed), ("d.dll", b"\x0b\x01", 96, signed))]
+    calls = []
+
+    def run(*command):
+        calls.append([path.name for path in command[len(build.SSIGN):]])
+        if len(calls) == 1:  # The service refuses a login code that was already used.
+            raise subprocess.CalledProcessError(1, "ssign")
+        program("a.exe", b"\x0b\x02", 112, signed), program("b.dll", b"\x0b\x01", 96, signed)
+    monkeypatch.setattr(build, "run", run)
+    monkeypatch.setattr(build.time, "sleep", lambda seconds: None)
+    build.sign_windows(*files)
+    assert calls == [["a.exe", "b.dll"]] * 2
+
+    # Every batch can meet a login code that was already used, however many batches there are.
+    files, tries = [program(f"{number}.pyd", b"\x0b\x02", 112, none) for number in range(301)], []
+
+    def run_every_second_time(*command):
+        tries.append(command)
+        if len(tries) % 2:
+            raise subprocess.CalledProcessError(1, "ssign")
+        for path in command[len(build.SSIGN):]:
+            program(path.name, b"\x0b\x02", 112, signed)
+    monkeypatch.setattr(build, "run", run_every_second_time)
+    build.sign_windows(*files)
+    assert len(tries) == 14 and all(map(build.signed, files))
+
+
 def locked():
     text = (ROOT / "packaging/requirements.txt").read_text(encoding="utf-8")
     return {name.lower().replace("_", "-"): version for name, version in re.findall(r"^([\w.-]+)==([^ ;\\]+)", text, re.M)}

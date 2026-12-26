@@ -66,8 +66,8 @@ APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
 _venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
-TOTAL_SEGMENTATOR = (str(_venv_totalsegmentator) if _venv_totalsegmentator.is_file()
-                     else shutil.which("TotalSegmentator") or str(_venv_totalsegmentator))
+TOTAL_SEGMENTATOR = ([sys.executable, str(APP_ROOT / "run_totalsegmentator.py")] if _venv_totalsegmentator.is_file()
+                     else [shutil.which("TotalSegmentator") or str(_venv_totalsegmentator)])
 DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"  # Used by the TotalSegmentator tasks.
 if DEVICE not in {"gpu", "mps", "cpu"}: raise SystemExit("RTSEG_DEVICE must be gpu, mps or cpu")
 logger = logging.getLogger(__name__)
@@ -743,8 +743,7 @@ try:
              str(job / "input"), str(nifti)])
         env = os.environ.copy()
         results = work / "nnunet-results"
-        configuration = Path("nnUNet") / spec["configuration"]
-        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / configuration
+        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
         task_name = str(spec["task"])
         if task_name.isdigit():
             candidates = [p.name for p in source.iterdir()
@@ -753,7 +752,7 @@ try:
                 raise ValueError(f"Expected one nnU-Net task for {task_name}: {candidates}")
             task_name = candidates[0]
         shutil.rmtree(results, ignore_errors=True)
-        writable_mirror(source / task_name, results / configuration / task_name)
+        writable_mirror(source / task_name, results / "nnUNet" / spec["configuration"] / task_name)
         env["RESULTS_FOLDER"] = str(results)
         command = [str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
                    "-i", str(input_dir), "-o", str(prediction_dir), "-t", spec["task"],
@@ -862,7 +861,8 @@ try:
         run([str(RUNTIME_ROOT / "envs/rano2/bin/python"), str(APP_ROOT / "run_rano2.py"),
              "--input", str(nifti), "--work", str(work / "pipeline"), "--output", str(prediction),
              "--source", str(source), "--task-dir", str(task_dir),
-             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")])
+             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")],
+            env={**os.environ, "HOME": str(MODEL_ROOT / "runtime-homes/hd-bet")})
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
@@ -1106,7 +1106,7 @@ try:
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
         if os.environ.get("RTSEG_BIOMEDPARSE_ACCEPTANCE_AUDIT") != "1":
             shutil.rmtree(work, ignore_errors=True)
-    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
+    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
         root = MODEL_ROOT
         work = job / "external" / task
         work.mkdir(parents=True, exist_ok=True)
@@ -1178,14 +1178,16 @@ try:
                  "--checkpoint", str(MODEL_ROOT / "weights/vista3d/NV-Segment-CT/model.pt"),
                  "--runtime-python", str(RUNTIME_ROOT / "envs/lnq/bin/python"),
                  "--work", str(work / "pipeline")])
-        elif task == "nninteractive_v1_prompted":
+        elif task in {"nninteractive_v1_prompted", "nninteractive_v2_prompted"}:
+            latest = task == "nninteractive_v2_prompted"
             run([str(RUNTIME_ROOT / "envs/segmentation-modern/bin/python"),
                  str(APP_ROOT / "run_nninteractive.py"),
                  "--input", str(nifti), "--output", str(prediction),
                  "--prompt", str(model_prompt),
-                 "--model-dir", str(MODEL_ROOT / "weights/nninteractive/nnInteractive_v1.0"),
-                 "--source", str(MODEL_ROOT / "sources/nnInteractive"),
-                 "--site-packages", str(MODEL_ROOT / "runtime-homes/nninteractive-site")])
+                 "--model-dir", str(MODEL_ROOT / ("weights/nninteractive/nnInteractive_v2.0" if latest else "weights/nninteractive/nnInteractive_v1.0")),
+                 "--source", str(MODEL_ROOT / ("sources/nnInteractive-2.9.0" if latest else "sources/nnInteractive")),
+                 "--site-packages", str(MODEL_ROOT / ("runtime-homes/nninteractive-2.9.0-site" if latest else "runtime-homes/nninteractive-site")),
+                 *(["--slice-first"] if latest else [])])
         elif task == "pam_prompted":
             modality = json.loads(model_prompt.read_text()).get("modality")
             if modality not in {"CT", "MR", "PT"}:
@@ -1316,7 +1318,7 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(full_nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(full_nifti), "-o", str(lung_dir), "--roi_subset",
              "lung_lower_lobe_left", "lung_upper_lobe_left", "lung_lower_lobe_right",
              "lung_upper_lobe_right", "lung_middle_lobe_right"])
@@ -1452,6 +1454,8 @@ try:
                 str(root / "results/ln-seg-fm/nnunet251"),
                 env.get("PYTHONPATH", ""),
             ])
+            # nnU-Net 2.5.1 opens its own checkpoint without this option, which PyTorch 2.6 or later refuses.
+            env["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
         run([str(RUNTIME_ROOT / "envs/lnq/bin/nnUNetv2_predict_from_modelfolder"),
              "-i", str(input_dir), "-o", str(prediction_dir), "-m", str(model),
              "-f", "0", "-chk", "checkpoint_final.pth", "-npp", "1", "-nps", "1"], env=env)
@@ -1461,7 +1465,7 @@ try:
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(root / "results/ln-seg-fm/labels.json")])
+             "--labels", str(repo_label_path(task, APP_ROOT))])
         shutil.rmtree(work, ignore_errors=True)
     elif task in {"raidionics_mediastinal_lymphnodes", "pediatric_thoracic_lymphoma", *isrt_tasks}:
         root = MODEL_ROOT
@@ -1487,10 +1491,25 @@ reconstruction_method=thresholding
 reconstruction_order=resample_first
 test_time_augmentation_iteration=0
 """
+
+        def raidionics_model(name):
+            # raidionicsseg 1.4 and later read the network from the folder "0" and need deep_supervision=True.
+            # The publisher changed only these two things for the same networks in v1.3.0-rc.
+            folder = work / "models" / name / "hr"
+            shutil.rmtree(folder, ignore_errors=True)
+            writable_mirror(root / "weights/raidionics/lymphnodes" / name / "hr", folder)
+            if not (folder / "0").exists():
+                (folder / "0").mkdir()
+                (folder / "0/model.onnx").symlink_to((folder / "model.onnx").resolve())
+            settings = (folder / "pre_processing.ini").read_text()
+            (folder / "pre_processing.ini").unlink()
+            (folder / "pre_processing.ini").write_text(
+                settings.replace("deep_supervision=False", "deep_supervision=True"))
+            return folder
+
         lungs_config = work / "lungs.ini"
         lungs_config.write_text(common.format(
-            inputs=nifti_dir, outputs=lungs_dir,
-            model=root / "weights/raidionics/lymphnodes/CT_Lungs/hr"))
+            inputs=nifti_dir, outputs=lungs_dir, model=raidionics_model("CT_Lungs")))
         raidionics = str(RUNTIME_ROOT / "envs/raidionics/bin/raidionicsseg")
         run([raidionics, str(lungs_config)])
         lungs_mask = lungs_dir / "labels_Lungs.nii.gz"
@@ -1500,7 +1519,7 @@ test_time_augmentation_iteration=0
             nodes_config = work / "nodes.ini"
             nodes_config.write_text(common.format(
                 inputs=nifti_dir, outputs=nodes_dir,
-                model=root / "weights/raidionics/lymphnodes/CT_LymphNodes/hr")
+                model=raidionics_model("CT_LymphNodes"))
                 + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
             run([raidionics, str(nodes_config)])
             prediction = nodes_dir / "labels_LymphNodes.nii.gz"
@@ -1593,7 +1612,7 @@ test_time_augmentation_iteration=0
         labels.write_text(json.dumps({str(k): v for k, v in class_map[task].items()}, indent=2))
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(nifti), "-o", str(prediction), "--task", task,
              "--ml", "--device", DEVICE, "--nr_thr_saving", "1"])
         # TotalSegmentator strips auxiliary training labels only for tasks with a "<task>_auxiliary" class map;

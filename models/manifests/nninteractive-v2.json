@@ -1,0 +1,22 @@
+{
+  "family": "nnInteractive",
+  "task": "nninteractive_v2_prompted",
+  "source": "https://github.com/MIC-DKFZ/nnInteractive",
+  "source_commit": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863",
+  "package_version": "2.9.0",
+  "checkpoint_source": "https://huggingface.co/nnInteractive/nnInteractive",
+  "checkpoint_revision": "363751c68475583a239472aa9fbcf1dc3e8b2ff7",
+  "checkpoint": "nnInteractive_v2.0/fold_0/checkpoint_final.pth",
+  "checkpoint_sha256": "72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a",
+  "checkpoint_bytes": 410830829,
+  "source_license": "Apache-2.0",
+  "checkpoint_license": "CC-BY-NC-SA-4.0",
+  "input_contract": "one 3D DICOM series plus at least one positive point or 2D box prompt",
+  "accepted_prompts": ["positive_points", "negative_points", "boxes_2d"],
+  "status": "validated",
+  "validation": "validation/nninteractive_v2_prompted.json",
+  "orientation_validation": "orientation-validation/nninteractive_v2_prompted.json",
+  "geometry_mapping": "direct [DICOM column,row,slice] to rt-utils [row,column,slice]",
+  "model_axis_order": "slice,row,column",
+  "verified_at": "2026-12-26"
+}

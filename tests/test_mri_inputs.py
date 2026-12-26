@@ -32,7 +32,7 @@ def mri(portal, monkeypatch):
     monkeypatch.setattr(portal, 'tasks', lambda: {'tasks': [MODEL, {'name': 'total_mr', 'modality': 'MR', 'enabled': True}]})
     monkeypatch.setattr(portal, 'enqueue_jobs', lambda jobs, **kwargs: enqueued.extend(jobs))
 
-    def add(name, values=(None, None, None), image_type=None, **changes):
+    def add(name, values=(None, None, None), image_type=None, heights=None, **changes):
         series_uid = generate_uid()
         for k, value in enumerate(values):
             path = root / 'input' / f'{name}-{k}.dcm'
@@ -49,7 +49,7 @@ def mri(portal, monkeypatch):
             ds.ImageType = image_type or ['ORIGINAL', 'PRIMARY']
             ds.Rows = ds.Columns = 8
             ds.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]
-            ds.ImagePositionPatient = [0, 0, 3 * (k % 3)]
+            ds.ImagePositionPatient = [0, 0, heights[k] if heights else 3 * (k % 3)]
             ds.PixelSpacing, ds.SliceThickness, ds.SpacingBetweenSlices = [0.5, 0.5], 3, 3
             ds.SamplesPerPixel, ds.PhotometricInterpretation = 1, 'MONOCHROME2'
             ds.BitsAllocated = ds.BitsStored = 16
@@ -76,6 +76,20 @@ def mri(portal, monkeypatch):
 
     return SimpleNamespace(portal=portal, root=root, add=add, assess=assess, submit=submit,
                            enqueued=enqueued, study=study, frame=frame)
+
+
+@pytest.mark.parametrize('b_value', [800, 1400])
+def test_missing_slices_of_the_chosen_diffusion_volume_are_named(mri, b_value):
+    t2, adc = mri.add('T2 axial'), mri.add('Diffusion map', image_type=['DERIVED', 'PRIMARY', 'ADC'])
+    hbv = mri.add('DWI', (0,) * 5 + (800,) * 5 + (1400,) * 5, heights=[0, 3, 6, 9, 12] * 2 + [0, 3, 6, 12, 15])
+    rows = mri.assess()
+    complete, gap = [next(o for o in rows['DWI']['hbv_options'] if o['b_value'] == b) for b in (800, 1400)]
+    assert 'spacing_warning' not in complete and 'spacing_warning' not in rows['DWI']
+    assert gap['spacing_warning'].startswith('Slices are missing, between images 3 and 4 (6 mm apart')
+    response = mri.submit([t2], {t2: {'adc': adc, 'hbv': {'series_key': hbv, 'b_value': b_value}}})
+    assert response.status_code == 202, response.text
+    notes = mri.portal.metadata(mri.portal.BASE / response.json()['ids'][0])['input_notes']
+    assert notes == (['hbv: ' + gap['spacing_warning']] if b_value == 1400 else [])
 
 
 def standard_exam(mri, second=False):

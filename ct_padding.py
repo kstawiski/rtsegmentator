@@ -24,6 +24,7 @@ CT_PADDING_TASKS = frozenset({
     "myeloma_spine_verse20_mm_ct",
     "myeloma_spine_verse20_stable_ct",
     "nninteractive_v1_prompted",
+    "nninteractive_v2_prompted",
     "sam_med2d_prompted",
     "segvol_prompted_ct",
     "siam_v3_head_mr_ct",

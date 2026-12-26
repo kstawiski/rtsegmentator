@@ -1,6 +1,6 @@
 {
   "family": "TotalSpineSeg",
-  "package_version": "20260807",
+  "package_version": "20261119",
   "model_release": "r20260730",
   "repository": "https://github.com/neuropoly/totalspineseg",
   "verified_at": "2026-08-10",
@@ -16,11 +16,8 @@
       "sha256": "494c640ab8cb25475bd0fc4338c0931d37079af9dd19403879335c3908c06b46"
     }
   ],
-  "runtime_compatibility": {
-    "kornia": "0.7.4",
-    "reason": "auglab 20260109 imports Tensor and Module from kornia.core; Kornia 0.8.3 removed those exports"
-  },
   "acceptance": {
+    "package_version": "20260807",
     "input": "82-slice cervical T2 MRI synthetic DICOM series",
     "nonempty_rois": 16,
     "referenced_images": 69,

@@ -72,3 +72,110 @@ def test_report_session_cbct_rejected_after_staging(portal, synthetic_ct, monkey
     assert response.status_code == 202
     job=client.get('/api/v1/jobs/'+response.json()['id']).json()
     assert job['status'] == 'failed' and 'CBCT' in job['error']
+
+
+def batch(*files):
+    head = json.dumps([{"index": i, "name": name, "size": len(content)} for i, name, content in files])
+    return head.encode() + b"\n" + b"".join(content for *_, content in files)
+
+
+def test_small_files_travel_together_with_one_record_per_request(portal, synthetic_ct, monkeypatch):
+    # Each file used to cost six slow file operations on a network drive: 6 minutes for 179 images.
+    client = TestClient(portal.app)
+    created = client.post("/api/v1/upload-sessions").json()
+    files = [(i, path.name, path.read_bytes()) for i, path in enumerate(sorted(synthetic_ct.iterdir()))]
+    assert created["max_batch_files"] >= len(files)
+    url = f"/api/v1/upload-sessions/{created['session_id']}"
+    opened, saved = [], []
+    read_text, save_session = portal.read_text, portal.save_session
+    monkeypatch.setattr(portal, "read_text", lambda path: opened.append(path) or read_text(path))
+    monkeypatch.setattr(portal, "save_session", lambda *args: saved.append(args) or save_session(*args))
+    total = sum(len(content) for *_, content in files)
+    for _ in range(2):  # A lost reply: the same request again changes nothing.
+        reply = client.put(url + "/files", content=batch(*files))
+        assert reply.json() == {"files": len(files), "received_bytes": total}
+    assert len(saved) == 2 and not opened
+    session = portal.BASE / created["session_id"]
+    assert {p.name: p.read_bytes() for p in (session / "files").iterdir()} == {str(i): c for i, _, c in files}
+    assert sorted(p.name for p in session.iterdir()) == ["files", "session.json"]
+    assert client.post(url + "/assess").status_code == 202
+    deadline = time.monotonic() + 5
+    while (state := client.get(url).json())["status"] == "assessing" and time.monotonic() < deadline: time.sleep(.01)
+    assert state["result"]["series"][0]["slices"] == len(files)
+
+
+def test_a_batch_keeps_the_checks_of_single_files(portal, monkeypatch):
+    client = TestClient(portal.app)
+    sid = client.post("/api/v1/upload-sessions").json()["session_id"]
+    url, session = f"/api/v1/upload-sessions/{sid}", portal.BASE / sid
+    send = lambda content, url=url: client.put(url + "/files", content=content)
+    record = lambda: json.loads((session / "session.json").read_text())
+    good = batch((0, "a.dcm", b"abc"), (1, "b.dcm", b""))
+    for wrong in (b"", b"[]\n", b"{}\n", good + b"x", good[:-1], batch((0, "a", b"a"), (0, "b", b"b")), b'[{"index":-1,"name":"a","size":0}]\n',
+                  b'[{"index":true,"name":"a","size":0}]\n', b'[{"index":1,"name":7,"size":0}]\n', b'[{"index":1,"size":0}]\n'):
+        assert send(wrong).status_code == 400, wrong
+    assert send(batch(*[(i, "a", b"") for i in range(portal.MAX_BATCH_FILES + 1)])).status_code == 400
+    assert send(good, "/api/v1/upload-sessions/session-20990101-000000-00").status_code == 404
+    assert record()["files"] == {} and not list((session / "files").iterdir())
+    assert send(batch((0, "../../a.dcm", b"abc"), (1, "..", b""))).status_code == 200
+    assert [item["name"] for item in record()["files"].values()] == ["a.dcm", "upload"]
+    assert send(batch((0, "other.dcm", b"abc"))).status_code == 400
+    assert send(batch((0, "a.dcm", b"abcd"))).status_code == 400
+    with monkeypatch.context() as patch:
+        patch.setattr(portal, "MAX_BYTES", 5)
+        assert send(batch((2, "c.dcm", b"abc"))).status_code == 413
+        patch.setattr(portal, "MAX_REQUEST_BYTES", 10)
+        assert send(batch((2, "c.dcm", b"abc"))).status_code == 413
+    assert record()["received_bytes"] == 3 and len(record()["files"]) == 2
+    # A large file in slices and a batch can share a session.
+    for offset, part in ((0, b"de"), (2, b"fg")):
+        assert client.put(url + "/files/2", params={"name": "c.zip", "offset": offset, "size": 4}, content=part).status_code == 200
+    assert record()["received_bytes"] == 7
+    client.post(url + "/assess")
+    assert send(good).status_code == 409
+    assert not list(session.glob("incoming-*"))
+
+
+def test_an_interrupted_commit_is_repaired_by_sending_the_files_again(portal, monkeypatch):
+    client = TestClient(portal.app, raise_server_exceptions=False)
+    sid = client.post("/api/v1/upload-sessions").json()["session_id"]
+    url, session = f"/api/v1/upload-sessions/{sid}", portal.BASE / sid
+    files = batch((0, "a.dcm", b"abc"), (1, "b.dcm", b"de"))
+    replace = portal.replace_file
+    def stop(source, target):
+        if target.name == "1": raise RuntimeError("stopped")
+        replace(source, target)
+    with monkeypatch.context() as patch:
+        patch.setattr(portal, "replace_file", stop)
+        assert client.put(url + "/files", content=files).status_code == 500
+    assert client.post(url + "/assess").status_code == 409  # b.dcm is missing, and the portal knows it.
+    assert client.put(url + "/files", content=files).json()["received_bytes"] == 5
+    assert (session / "files/1").read_bytes() == b"de"
+
+
+def test_a_session_changed_by_another_process_is_read_again(portal):
+    client = TestClient(portal.app)
+    sid = client.post("/api/v1/upload-sessions").json()["session_id"]
+    assert client.get(f"/api/v1/upload-sessions/{sid}").json()["status"] == "receiving"
+    session = portal.BASE / sid
+    data = json.loads((session / "session.json").read_text())
+    (session / "other").write_text(json.dumps({**data, "status": "failed", "error": "elsewhere"}))
+    (session / "other").replace(session / "session.json")
+    assert client.get(f"/api/v1/upload-sessions/{sid}").json()["error"] == "elsewhere"
+
+
+def test_a_zip_in_a_batch_is_unpacked_and_damaged_images_are_reported(portal, synthetic_ct):
+    import io, zipfile
+    paths = sorted(synthetic_ct.iterdir())
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w") as archive:
+        for path in paths[:6]: archive.write(path, path.name)
+    client = TestClient(portal.app)
+    url = "/api/v1/upload-sessions/" + client.post("/api/v1/upload-sessions").json()["session_id"]
+    files = [(0, "study.zip", packed.getvalue()), *((i, p.name, p.read_bytes()) for i, p in enumerate(paths[6:], 1)),
+             (20, "notes.txt", b"no image")]
+    assert client.put(url + "/files", content=batch(*files)).status_code == 200
+    client.post(url + "/assess")
+    deadline = time.monotonic() + 5
+    while (state := client.get(url).json())["status"] == "assessing" and time.monotonic() < deadline: time.sleep(.01)
+    assert state["result"]["series"][0]["slices"] == 12 and state["result"]["ignored"] == 1

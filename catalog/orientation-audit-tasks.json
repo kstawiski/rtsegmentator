@@ -114,6 +114,7 @@
   "nnunetv1_hippocampus",
   "nnunetv1_kits_kidney_tumor",
   "nninteractive_v1_prompted",
+  "nninteractive_v2_prompted",
   "vista3d_prompted_ct",
   "nnunetv1_left_atrium",
   "nnunetv1_lits_liver_tumor",

@@ -86,6 +86,8 @@ def test_paired_tasks_require_assessed_companion(portal, monkeypatch, synthetic_
     ('pam_prompted', {'positive_points': [[2, 3, 0]]}),
     ('medsam_vit_b_box_2d', {'box': [[2, 3, 0], [8, 9, 0]]}),
     ('voxtell_v1_1_text_prompted', {'text': 'spleen'}),
+    ('nninteractive_v1_prompted', {'positive_points': [[2, 3, 0]]}),
+    ('nninteractive_v2_prompted', {'positive_points': [[2, 3, 0]], 'negative_points': [[8, 9, 0]]}),
 ])
 def test_assessed_valid_prompt_is_preserved(portal, monkeypatch, synthetic_ct, model, prompt):
     expose(portal, monkeypatch, [model])
@@ -102,7 +104,8 @@ def test_assessed_rejects_malformed_prompt(portal, monkeypatch, synthetic_ct, pr
                   'pam_prompted', prompt).status_code == 400
 
 
-@pytest.mark.parametrize('model', ['sam_med3d_turbo_prompted', 'medsam2_ct_lesion_prompted', 'medical_sam2_prompted_ct'])
+@pytest.mark.parametrize('model', ['sam_med3d_turbo_prompted', 'medsam2_ct_lesion_prompted', 'medical_sam2_prompted_ct',
+                                   'nninteractive_v1_prompted', 'nninteractive_v2_prompted'])
 def test_coordinate_models_reject_text_only(portal, monkeypatch, synthetic_ct, model):
     expose(portal, monkeypatch, [model])
     response = submit(TestClient(portal.app), 'assessed', next(synthetic_ct.iterdir()), model, {'text': 'spleen'})

@@ -111,6 +111,28 @@ The command asks for the password twice. The password needs at least 12 characte
 
 Keep the preceding image and configuration until the replacement passes import, health, upload and synthetic geometry checks. Wait for active jobs and uploads to finish before recreation. Retain model/runtime checksums separately. If startup or verification fails, restore the previous image/configuration and inspect retained job state. Do not overwrite the model bundle while a job is using it.
 
+### From 1.2.0 to 1.3.0
+
+- Do not use lung lobes that the task `moose_clin_ct_lungs` made with an earlier version. Left and right were exchanged. Run the job again from the images.
+- Install moosez 4.0.1 in the environment `envs/moose` before you use a MOOSE task. The tasks refuse version 3.
+- Move these files in the model folder, or download them again with `rtseg-models`:
+
+    | Model | Old place | New place |
+    | --- | --- | --- |
+    | HD-BET, also for `gouhfi_v2_*` and `rano2_assist_t1c_mr` | `weights/hd-bet/release_2.0.0` | `runtime-homes/hd-bet/hd-bet_params/release_2.0.0` |
+    | HippUnfold | `weights/hippunfold` | `runtime-homes/hippunfold-cache/model`, see [HippUnfold](HIPPUNFOLD.md) |
+    | nnU-Net version 1 | `weights/nnunet-v1/model-zoo/nnUNet/CONFIGURATION` | `weights/nnunet-v1/model-zoo/CONFIGURATION` |
+
+- `rtseg-models` never replaces files that are there. To use a newer model, delete or rename its old folder first. The [model list](model-downloads.md) gives the versions.
+- Models that were installed by hand with only some of their folds are no longer ready. Install the missing folds.
+- Renew the acceptance of these tasks on each GPU worker that runs them. The catalog keeps the tasks with a bound marker disabled until then:
+    - Marker bound to source files that changed: `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri`, `umambamtl_cspca_bpmri`.
+    - New program or model version: all `moose_clin_ct_*`, `dentalsegmentator`, `lungmask_*`, `lungtumormask_ct`, `totalspineseg`, `vibesegmentator`, `gouhfi_v2_*`, `raidionics_mediastinal_lymphnodes`, `pediatric_thoracic_lymphoma`, `isrt_ct_*`, `monai_multi_organ_ct`, `monai_pancreas_dints_ct`, `voxtell_v1_1_text_prompted`, and every task of the environment `envs/segmentation-modern` when you rebuild it.
+    - New tasks: `urinary_oars_t2_mr`, `nninteractive_v2_prompted`.
+- Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
+- Scripts that read ROI names: two structures of `cads_open_557_brain_tissues` and `cads_research_557_brain_tissues` have new names. `blood` is now `head_vessels`, and `head_muscles` is now `rectus_eye_muscles`.
+- An upload through the API can now send up to 100 files in one request. The older requests still work.
+
 ### From 1.1.0 to 1.2.0
 
 - Renew the acceptance markers of `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri` and `umambamtl_cspca_bpmri` on each GPU worker that runs them. The markers are bound to source files that changed in this release. The catalog keeps these tasks disabled until the technical acceptance passes again.

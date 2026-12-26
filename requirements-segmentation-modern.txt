@@ -1,19 +1,18 @@
 # Shared Python 3.11 runtime used by the modern packaged segmentation families.
 # Install a CUDA-compatible torch/torchvision pair first; local acceptance used
 # torch 2.8.0+cu128 and torchvision 0.23.0+cu128 on the H100 worker.
-auglab==20260109
+# moosez needs nnU-Net 2.9.0 and mrsegmentator accepts nnU-Net only up to 2.8.0.
+# Install them in envs/moose and envs/mrsegmentator, where run_task.py looks for them.
 dill==0.3.9
-kornia==0.7.4
-lungmask==0.2.21
-moosez==3.2.2
+lungmask==0.2.22
 MRISegmentator==0.4.2
-mrsegmentator==2.0.0
-multiprocess==0.70.19
+multiprocess==0.70.17
 nibabel==5.4.2
-nnunetv2==2.8.0
+# 2.8.0 never ends after the graphics card ran out of memory.
+nnunetv2==2.8.1
 p-tqdm==1.4.2
-pathos==0.3.5
+pathos==0.3.3
 SimpleITK==2.5.6
-totalspineseg==20260807
-tptbox==0.7.6
+totalspineseg==20261119
+tptbox==1.1.1
 hd-bet==2.0.1

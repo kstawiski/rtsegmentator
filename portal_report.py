@@ -14,12 +14,13 @@ import numpy as np
 
 from clinical_llm.transport import parse
 from clinical_llm.writing import draft_record, finding_sources
+from rtstruct_geometry import SMALL_STRUCTURE_ML
 from target_engine.contours import rasterize
 from target_http import PrivateRoute
 from viewer import contained
 
 MAX_BYTES = 262144
-VOLUMES_VERSION = 2  # Raise it when the measurement changes, so that stored volumes are measured again.
+VOLUMES_VERSION = 3  # Raise it when the measurement changes, so that stored volumes are measured again.
 
 
 async def submitted(request: Request):
@@ -60,8 +61,17 @@ def measure(series, index):
                 del totals[roi["key"]]
                 continue
             totals[roi["key"]] += float(np.count_nonzero(plane) * pixel_ml)
-    return [dict(model=s["model"], name=roi["name"], volume_ml=round(volume, 1 if volume >= 1 else 3))
+    return [dict(model=s["model"], name=roi["name"], volume_ml=round(volume, 1 if volume >= 1 else 3),
+                 **({"small": True} if volume < SMALL_STRUCTURE_ML else {}))
             for s in sets for roi in s["rois"] if (volume := totals.get(roi["key"]))]
+
+
+def with_doubts(result, job):
+    """Mark the pairs that the check after the job found on exchanged sides. The stored volumes do not know them."""
+    exchanged = {(model, name) for model, pairs in (job.get("exchanged_sides") or {}).items()
+                 for pair in pairs for name in pair.values()}
+    return {"structures": [s | ({"exchanged": True} if (s["model"], s["name"]) in exchanged else {})
+                           for s in result["structures"]]}
 
 
 def report_router(viewer, llm):
@@ -87,7 +97,7 @@ def report_router(viewer, llm):
             with suppress(OSError, ValueError):
                 stored = json.loads(path.read_text())
                 if stored.pop("version", None) == VOLUMES_VERSION:
-                    return stored
+                    return with_doubts(stored, job)
             _, _, key, series = viewer.job_series(jid)
             index = viewer.overlay_result(viewer.overlays(root, key, series))
             if index is None:
@@ -100,6 +110,6 @@ def report_router(viewer, llm):
                 path.write_text(json.dumps(dict(version=VOLUMES_VERSION, **result)))
                 if "created" not in job:  # Retention then counts from the folder's own time.
                     os.utime(root, ns=(before.st_atime_ns, before.st_mtime_ns))
-            return result
+            return with_doubts(result, job)
 
     return router

@@ -135,12 +135,13 @@ def program(tmp_path, monkeypatch):
     """The files that a job process uses, with the stand-ins for run_task.py and TotalSegmentator."""
     root = tmp_path / "app"
     (root / "totalsegmentator").mkdir(parents=True)
-    for name in ("compute_job", "colab_vm_worker", "local_runtime", "platform_support", "job_progress"):
+    for name in ("compute_job", "colab_vm_worker", "local_runtime", "platform_support", "run_totalsegmentator", "job_progress"):
         shutil.copy(ROOT / f"{name}.py", root)
     (root / "run_task.py").write_text(RUN_TASK)
     (root / "totalsegmentator/__init__.py").touch()
     (root / "totalsegmentator/map_tasks_config.py").write_text("TASK_ID_WEIGHTS_CONFIGS = " + repr({
-        number: {"foldername": f"Dataset_{task}"} for number, task in enumerate(("body", "teeth", "total", "lung_nodules"))}))
+        **{number: {"foldername": f"Dataset_{task}"} for number, task in enumerate(("body", "teeth", "total", "lung_nodules"))},
+        **{name: {"rel_path": "lightning_models", "foldername": name} for name in ("body_stats", "cut_off")}}))
     monkeypatch.setattr(compute_server, "APP_ROOT", root)
     monkeypatch.setenv("RTSEG_DEVICE", "cpu")
     monkeypatch.setenv("RTSEG_COMPUTE_KEY", KEY)
@@ -410,19 +411,17 @@ def test_unpacked_size_is_limited(tmp_path, monkeypatch, limit, message):
         compute_job.Job(root).extract(archive)
 
 
-def test_unfinished_and_outdated_weights_are_removed(client, images):
+def test_only_complete_weights_that_this_version_uses_stay(client, images):
     weights = client.app.state.server.folder.parent / "weights"
-    for name in ("Dataset_body", "Dataset_of_an_older_version", "__MACOSX"):
+    for name in ("Dataset_body", "Dataset_teeth", "Dataset_of_an_older_version", "lightning_models/body_stats",
+                 "lightning_models/cut_off", "new/Dataset_teeth", "__MACOSX"):
         (weights / name).mkdir(parents=True)
-    (weights / "Dataset_of_an_older_version" / compute_job.COMPLETE).touch()
-    (weights / "Dataset_body/cut_off").touch()  # A stopped download left it.
+    for name in ("Dataset_body", "Dataset_of_an_older_version", "lightning_models/body_stats", "new/Dataset_teeth"):
+        (weights / name / compute_job.COMPLETE).touch()
     (weights / "tmp_download_file.zip").touch()
-    # The model finds nothing in the second task, so its weights are complete, unlike those of the failed third one.
-    client.finished(client.upload(images, ["body", "lung_nodules", "teeth"]))
-    assert {path.name for path in weights.glob("*/.rtsegmentator-complete")} == {compute_job.COMPLETE}
-    assert not (weights / "Dataset_body/cut_off").exists()
-    client.finished(client.upload(images, ["body"]))
-    assert {path.name for path in weights.iterdir()} == {"Dataset_body", "Dataset_lung_nodules"}
+    client.finished(client.upload(images, ["body"]))  # A later run, even a failed one, keeps what is complete.
+    assert {str(path.relative_to(weights)) for path in weights.rglob("*") if path.is_dir()} == {
+        "Dataset_body", "lightning_models", "lightning_models/body_stats"}
 
 
 def test_a_restart_deletes_the_jobs_and_keeps_the_key(tmp_path, monkeypatch):

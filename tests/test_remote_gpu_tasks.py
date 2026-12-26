@@ -626,6 +626,8 @@ def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monke
     assert shlex.split(probe[-1])[-1] == f'{remote}/output/total_RTSTRUCT.dcm*'
     copies = [command for command in commands if command[0] == 'scp']
     assert copies[0][3] == f'worker@[::1]:{remote}/output/total_RTSTRUCT.dcm*'
+    # Without this log the user would not see which structures need a check.
+    assert ['scp', '-q', f'worker@[::1]:{remote}/colab.log', str(job / 'colab-models.log')] in copies
     assert portal.worker_rsync_command('a.tar', '/jobs/a.tar')[-1] == 'worker@[::1]:/jobs/a.tar'
 
 

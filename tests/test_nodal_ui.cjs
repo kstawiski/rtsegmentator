@@ -50,7 +50,7 @@ test('presets retain exact blockers, ignore missing tasks, respect modality and 
   const before=JSON.stringify(candidate);
   const r=ui.regionPreset([disabled,candidate],'head_neck',metadata,[ct]);
   assert.deepEqual(r.added,['lnsegfm_resenc_l']);
-  assert.match(r.skipped[0].reason,/orientation_revalidation_pending.*orientation marker/);
+  assert.match(r.skipped[0].reason,/Orientation revalidation pending.*orientation marker/);
   assert.equal(JSON.stringify(candidate),before);
   assert.deepEqual(ui.licenceBadges(candidate),['Licence key required','Non-commercial weights']);
   assert.deepEqual(ui.licenceBadges(details.lnq_atlas),['Checkpoint licence unresolved','Non-commercial code']);

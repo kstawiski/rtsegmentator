@@ -1,6 +1,7 @@
 """Check an installed app from outside: python packaging/check_artifact.py PROGRAM OUTPUT_FOLDER
 
-Runs the app's own tests, then looks for processes that outlived it. Needs only the standard library.
+Runs the app's own tests, then looks for processes that outlived it. Needs only the standard library, except for
+--compute-server.
 """
 import argparse
 import json
@@ -44,6 +45,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--quick", action="store_true", help="only the window test")
     parser.add_argument("--no-keyboard", action="store_true", help="leave out the dialogs that are answered with the keyboard")
+    parser.add_argument("--compute-server", action="store_true", help="let the app run a job on the server of stand_in_server.py")
     options = parser.parse_args()
     program, output = options.program.absolute(), options.output.absolute()
     output.mkdir(parents=True, exist_ok=True)
@@ -54,12 +56,13 @@ def main():
         print("FAIL", text, flush=True)
 
     with tempfile.TemporaryDirectory(prefix="rtseg-check-", ignore_cleanup_errors=True) as temporary:
-        def test(name, *arguments, seconds=400):
+        def test(name, *arguments, seconds=400, environment=None):
             data, started = Path(temporary) / name, time.monotonic()
             command = [str(program), *arguments, "--data", str(data), "--report", str(output / f"{name}.json"),
                        "--screenshots", str(output / "screenshots")]
             try:
-                code = subprocess.run(command, timeout=seconds, stdin=subprocess.DEVNULL).returncode
+                code = subprocess.run(command, timeout=seconds, stdin=subprocess.DEVNULL,
+                                      env={**os.environ, **(environment or {})}).returncode
             except subprocess.TimeoutExpired:
                 code = "timeout"
             print(f"{name}: exit {code} after {time.monotonic() - started:.0f} s", flush=True)
@@ -74,7 +77,11 @@ def main():
             if left := none_left(program):
                 fail(f"{name} left processes: {left}")
 
-        if not options.quick:
+        if options.compute_server:
+            from stand_in_server import compute_server
+            with compute_server(Path(temporary) / "server", output / "compute-server.log") as environment:
+                test("self-test", "--self-test", environment=environment)
+        elif not options.quick:
             test("self-test", "--self-test")
         test("window-test", "--window-test")
         if not options.quick:

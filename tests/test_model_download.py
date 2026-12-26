@@ -334,7 +334,7 @@ def test_the_targets_cover_what_the_readiness_check_requires():
 def test_the_readiness_check_names_every_sct_model():
     import model_preflight
     for task in model_preflight.SCT_TASKS:
-        targets = {target for name in CATALOG["models"][task]["files"] for target in CATALOG["files"][name]["targets"]}
+        targets = {f"{target}/source.json" for name in CATALOG["models"][task]["files"] for target in CATALOG["files"][name]["targets"]}
         models = {path for path in model_preflight.REQUIREMENTS[task] if "/deepseg_models/" in path}
         assert models and targets <= models, task
 

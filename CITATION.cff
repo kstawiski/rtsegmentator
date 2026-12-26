@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: >-
-  If you use RTsegmentator 1.2.0, cite this software by version and by the DOI
+  If you use RTsegmentator 1.3.0, cite this software by version and by the DOI
   archived for its release. Contours come from third-party models: also cite each
   model's own publication and respect its licence, as listed in EXTERNAL_MODELS.md
   and in the rtsegmentator_manifest.json of every result package.
 title: "RTsegmentator: a DICOM RT segmentation portal and API"
 type: software
-version: 1.2.0
-date-released: 2026-12-24
+version: 1.3.0
+date-released: 2026-12-26
 license: Apache-2.0
 authors:
   - name: RTsegmentator contributors

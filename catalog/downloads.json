@@ -20,7 +20,7 @@
    "what": "Python 3.11 with PyTorch 2.13.0, MONAI 1.6.0, nnU-Net 2 and lnq-segmenter"
   },
   "envs/moose": {
-   "what": "Python environment with moosez 3.2.2"
+   "what": "Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0"
   },
   "envs/pam": {
    "what": "Python environment with PyTorch for the prompted models"
@@ -32,7 +32,7 @@
    "what": "Python environment with mrsegmentator 2.0.0"
   },
   "envs/raidionics": {
-   "what": "Python environment with raidionicsseg"
+   "what": "Python environment with raidionicsseg 1.5.2"
   },
   "envs/universal-model": {
    "what": "Python 3.10 with PyTorch 2.6.0, MONAI 0.9.0 and NumPy 1.26.4"
@@ -47,7 +47,7 @@
    "what": "Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1"
   },
   "envs/totalspineseg": {
-   "what": "Python environment with totalspineseg 20260807 and kornia 0.7.4"
+   "what": "Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both"
   },
   "runtime-envs/nv-segment": {
    "what": "Python 3.11 environment for the brain steps of NV-Segment-CTMR"
@@ -100,11 +100,14 @@
   "runtime-homes/nninteractive-site": {
    "what": "Python folder with nninteractive 2.5.1"
   },
+  "runtime-homes/nninteractive-2.9.0-site": {
+   "what": "Python folder with nninteractive 2.9.0. The environment needs blosc2 4.15 or later"
+  },
   "runtime-homes/segvol-site": {
    "what": "Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows"
   },
   "runtime-homes/voxtell-env": {
-   "what": "Python environment with transformers for VoxTell and SegVol"
+   "what": "Python environment with transformers and voxtell for VoxTell and SegVol"
   },
   "runtime-homes/ts2d-venv": {
    "what": "Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1"
@@ -1466,14 +1469,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/2e94e8131e4efaea371deba990b7e0daeee6e9b6",
-     "bytes": 216198086,
-     "tree_sha256": "55415d9f969e74400ba46a6adb09b9be80177284360a7d98287908d1bfb52ce6",
+     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/c62dd08075b35797a43591068df50ba7f1bd4b0f",
+     "bytes": 216203114,
+     "tree_sha256": "bf852aefb4a1bf8a727cd4a7b35f3eb4fd6ee9f2213c0bb36ff731853f102aba",
      "unpack": "tar",
      "place": {
       "": "sources/GOUHFI"
      },
-     "unpacked": 223467562,
+     "unpacked": 223484316,
      "name": "GOUHFI.tar.gz"
     },
     {
@@ -1492,10 +1495,10 @@
    ],
    "write": {
     "sources/GOUHFI/RTSEG_MANIFEST.json": {
-     "commit": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+     "commit": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
     }
    },
-   "version": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+   "version": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
   },
   "gouhfi-parc": {
    "title": "GOUHFI cortex parcellation",
@@ -1649,13 +1652,13 @@
      "md5": "f97a36f89f8eb3071ff05c6f9ac66b56",
      "unpack": "zip",
      "place": {
-      "": "weights/hd-bet/release_2.0.0"
+      "": "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
      },
      "unpacked": 125567432
     }
    ],
    "targets": [
-    "weights/hd-bet/release_2.0.0"
+    "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
    ],
    "version": "Zenodo 14445620"
   },
@@ -4696,6 +4699,50 @@
    ],
    "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
   },
+  "nninteractive-v2": {
+   "title": "nnInteractive v2.0",
+   "licence": {
+    "name": "CC BY-NC-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "terms": "noncommercial"
+   },
+   "parts": [
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/LICENSE",
+     "bytes": 67,
+     "sha256": "4f60f5747c5506020923866690c2a41a3c74ffa85b7371eac2b02e23185f91d5",
+     "path": "weights/nninteractive/nnInteractive_v2.0/LICENSE"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/dataset.json",
+     "bytes": 245,
+     "sha256": "864ce67f2e68c213c42406619e429ff74de60504b66debf0ca8519f41370e1a9",
+     "path": "weights/nninteractive/nnInteractive_v2.0/dataset.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/fold_0/checkpoint_final.pth",
+     "bytes": 410830829,
+     "sha256": "72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a",
+     "path": "weights/nninteractive/nnInteractive_v2.0/fold_0/checkpoint_final.pth"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/inference_info.json",
+     "bytes": 735,
+     "sha256": "67566c5fb3f2c086496279057b46d91a99c8bb5e04255ee067eef37d4b529f6c",
+     "path": "weights/nninteractive/nnInteractive_v2.0/inference_info.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/plans.json",
+     "bytes": 6553,
+     "sha256": "224ce76471e2313caf09364f9561ed04b51ee13190fb57a80a6d85bc5f4a8699",
+     "path": "weights/nninteractive/nnInteractive_v2.0/plans.json"
+    }
+   ],
+   "targets": [
+    "weights/nninteractive/nnInteractive_v2.0"
+   ],
+   "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
+  },
   "nnunet-v1-task001-adiposetissue": {
    "title": "Adipose tissue Dixon MR",
    "licence": {
@@ -7606,6 +7653,36 @@
    },
    "version": "bbe12fdccc876cb2d4e0a47133811e362608e000"
   },
+  "source-nninteractive-2.9.0": {
+   "title": "Program nnInteractive 2.9.0",
+   "licence": {
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://codeload.github.com/MIC-DKFZ/nnInteractive/tar.gz/cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863",
+     "bytes": 4992547,
+     "tree_sha256": "d6878addf73bc38b91ee6bd2a081c8cf550376fc965f670c492d19b9b7d3027c",
+     "unpack": "tar",
+     "place": {
+      "": "sources/nnInteractive-2.9.0"
+     },
+     "unpacked": 6000510,
+     "name": "nnInteractive-2.9.0.tar.gz"
+    }
+   ],
+   "targets": [
+    "sources/nnInteractive-2.9.0"
+   ],
+   "write": {
+    "sources/nnInteractive-2.9.0/RTSEG_MANIFEST.json": {
+     "commit": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
+    }
+   },
+   "version": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
+  },
   "source-nv-segment-ct": {
    "title": "Program NV-Segment-CTMR",
    "licence": {
@@ -8245,14 +8322,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/8ef0332aec5d5dff925d6f6370386c00334b57ab",
-     "bytes": 1151593,
-     "tree_sha256": "822386b6946cb523a9a1b4f638eddd0c28011a9bbe02403108a1b9373e30e8a3",
+     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/ebeec23a5d10d003b39dac64548e5f7b824a9588",
+     "bytes": 1295289,
+     "tree_sha256": "3d8d280c21467b0cd76c3f828b112e1c1e5ba8368d01b3c5cd267ba11a92bdb5",
      "unpack": "tar",
      "place": {
       "": "sources/VoxTell"
      },
-     "unpacked": 1671883,
+     "unpacked": 2149235,
      "name": "VoxTell.tar.gz"
     }
    ],
@@ -8261,10 +8338,10 @@
    ],
    "write": {
     "sources/VoxTell/RTSEG_MANIFEST.json": {
-     "commit": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+     "commit": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
     }
    },
-   "version": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+   "version": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
   },
   "structseg-support": {
    "title": "StructSeg 2019 head and neck support cases",
@@ -8907,6 +8984,187 @@
     "weights/voxtell/embeddings/voxtell_v1.1"
    ],
    "version": "0809ac94c5ed594198bf4e85d63245cf222464d7"
+  },
+  "lnsegfm-nnunet": {
+   "title": "LN-Seg-FM nnU-Net",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1iilVRQJkzKhLv5csG6-gUvcG9f3zb94D&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=12ESQxGFnBU2XHQlileIPB_MEbE5nx2NH&export=download&confirm=t",
+     "bytes": 16023,
+     "sha256": "6f228d3444aca2430dd3c6081a143c1302c0e0c5b632406716d79ce5fa17131b",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1hu4G6gqC_V6zPeOn1-wfnM4KwLV1WpR3&export=download&confirm=t",
+     "bytes": 246411774,
+     "sha256": "b7adc28949f608cfd11233e87406cdfe50ea1fed3128e1c55e7666bcb97bee0b",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-resenc-m": {
+   "title": "LN-Seg-FM ResEnc-M",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=109UacNm_52I_jimJ8EibuuWU-2VruL8E&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1DL3JNlT5Ut-jgZAF47VMbvdYErlckgm5&export=download&confirm=t",
+     "bytes": 16072,
+     "sha256": "a94f63963d329c13eb3dceedeeb1b4aa07613b57eb7e7743ce3d201e870d53d6",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1WozV3-xVvnrhXnuMDXy92-oierbOTMic&export=download&confirm=t",
+     "bytes": 815869126,
+     "sha256": "62c0433e26cf7dfeb2dd198b1b2c13ed6ae403b61f30bb274c0e4003a15dc023",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-resenc-l": {
+   "title": "LN-Seg-FM ResEnc-L",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1nXXD-tcdJfc6E20V81I8GFBHMEjw_7Ho&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1uJLGOC9Gkpw5-4ZKOefeW9sJ7QUAGd4H&export=download&confirm=t",
+     "bytes": 10846,
+     "sha256": "08d265cbb0c1978b371b4a971997a9da2b9a84fdc00014a22d3d24681b5365ba",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1k9dQ5S3NUjmCVWN6HmaX8UCVomhUABdZ&export=download&confirm=t",
+     "bytes": 819144710,
+     "sha256": "8685a443939f0433e50d122ec237985929038b5b44070bf78f0d5a7c06183373",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-swinunetr": {
+   "title": "LN-Seg-FM SwinUNETR",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1_hK4ZPRE0EKsK9mqrw8r6fCnNgo2dAPh&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1HocJBxSqdFPPK6Evqu4RPUfxzGE3MZrj&export=download&confirm=t",
+     "bytes": 16206,
+     "sha256": "d80a06718bc8e8db072b36ab2e15b14779f42b1d163230341eef464c3e409c6f",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1kyeEIRPAEZ_VNJ6F4k1ajgZ1n82gdrpr&export=download&confirm=t",
+     "bytes": 505849424,
+     "sha256": "832bd3c9c1813e90582204f1588d18cc88088ae7c18703db2c787bf99e795b51",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-swinunetr-program": {
+   "title": "nnU-Net 2.5.1 with the SwinUNETR trainer of LN-Seg-FM, and MONAI 1.3.0",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://files.pythonhosted.org/packages/89/30/b470a238b140fcd839906a7f92dc880b297ac7e0a5bc0af39395ee5b9d86/nnunetv2-2.5.1.tar.gz",
+     "bytes": 196952,
+     "sha256": "8dca9e6b49a443ad144774245340ada0c6fe84007930c3ba4c4467e12c510cdc",
+     "unpack": "tar",
+     "place": {
+      "nnunetv2-2.5.1/nnunetv2": "results/ln-seg-fm/nnunet251/nnunetv2"
+     },
+     "unpacked": 813312
+    },
+    {
+     "url": "https://raw.githubusercontent.com/HiLab-git/LN-Seg-FM/1e53c67a48987af0a46e1ed837718d3534fbbf40/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py",
+     "bytes": 15027,
+     "sha256": "8f7c5b397649040950e0c5d855b7cbe411ef71af3d2c940b71ab5159161d39f6",
+     "path": "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"
+    },
+    {
+     "url": "https://files.pythonhosted.org/packages/08/94/e8a7ba00dd0c7ce959648b562043bd22125d65f5e519e566c822f71bc437/monai-1.3.0-202310121228-py3-none-any.whl",
+     "bytes": 1334684,
+     "sha256": "6ac93decd6aff4c8272eb095e01c8a734bede07246a952cec3c9e2df5b116267",
+     "unpack": "zip",
+     "place": {
+      "monai": "results/ln-seg-fm/monai130/monai"
+     },
+     "unpacked": 5058912
+    }
+   ],
+   "targets": [
+    "results/ln-seg-fm/nnunet251",
+    "results/ln-seg-fm/monai130"
+   ],
+   "version": "1e53c67"
   }
  },
  "models": {
@@ -9335,6 +9593,7 @@
     "cerr-mr-prostate-deeplab"
    ],
    "runtimes": [
+    "envs/segmentation-modern",
     "runtime-homes/cerr/env6-prostate"
    ]
   },
@@ -9544,28 +9803,34 @@
   "isrt_ct_resunet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_segresnet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_swinunetr": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_pet1_early_deform": {
@@ -9700,25 +9965,34 @@
    "note": "The program lnq-segmenter downloads its files itself at the first use."
   },
   "lnsegfm_nnunet": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-nnunet"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_resenc_l": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-resenc-l"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_resenc_m": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-resenc-m"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_swinunetr": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-swinunetr",
+    "lnsegfm-swinunetr-program"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
@@ -10153,6 +10427,16 @@
    "runtimes": [
     "envs/segmentation-modern",
     "runtime-homes/nninteractive-site"
+   ]
+  },
+  "nninteractive_v2_prompted": {
+   "files": [
+    "source-nninteractive-2.9.0",
+    "nninteractive-v2"
+   ],
+   "runtimes": [
+    "envs/segmentation-modern",
+    "runtime-homes/nninteractive-2.9.0-site"
    ]
   },
   "nnunetv1_acdc_cardiac": {

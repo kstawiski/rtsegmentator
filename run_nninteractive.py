@@ -30,6 +30,8 @@ def main() -> None:
     parser.add_argument("--model-dir", required=True)
     parser.add_argument("--source", required=True)
     parser.add_argument("--site-packages", required=True)
+    parser.add_argument("--slice-first", action="store_true",
+                        help="Give the model slice,row,column, as the publisher's example does")
     args = parser.parse_args()
 
     # The source tree is authoritative; the small NFS site directory supplies
@@ -60,12 +62,16 @@ def main() -> None:
     if not interactions or not (box or positive):
         raise SystemExit("nnInteractive requires a positive point or a 2-D box")
 
+    if args.slice_first:
+        data = np.ascontiguousarray(data.transpose(2, 1, 0))
+        interactions = [(kind, coordinates[::-1], include) for kind, coordinates, include in interactions]
+
     session = nnInteractiveInferenceSession(
         device=torch.device("cuda:0"), use_torch_compile=False, verbose=False,
         torch_n_threads=min(8, os.cpu_count() or 1), do_autozoom=True,
     )
     session.initialize_from_trained_model_folder(args.model_dir, use_fold=0)
-    # nibabel exposes [column,row,slice], matching the portal prompt contract.
+    # nibabel exposes [column,row,slice], matching the portal prompt contract. --slice-first turns both.
     session.set_image(data[None])
     target = torch.zeros(data.shape, dtype=torch.uint8)
     session.set_target_buffer(target)
@@ -78,6 +84,8 @@ def main() -> None:
             session.add_point_interaction(coordinates, include_interaction=include,
                                           run_prediction=predict)
     result = target.numpy().astype(np.uint8, copy=False)
+    if args.slice_first:
+        result = result.transpose(2, 1, 0)
     if not np.any(result):
         raise SystemExit("nnInteractive produced an empty mask")
     header = image.header.copy()
