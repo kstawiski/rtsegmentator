@@ -28,7 +28,7 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   not affected.
 - **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
   portal could keep a wrong part of the result. With a box around an organ the overlap rose from
-  0.41 to 0.81. Results with one click (0.44) and in tumours and lymph nodes are still poor. Use a
+  0.41 to 0.81. Results with one click (0.41) and in tumours and lymph nodes are still poor. Use a
   box around one organ, and use another model for tumours and nodes.
 - **Head and neck nodes on MRI (`cerr_mr_hn_nodule_smit`):** the model received a wrong grey scale.
   The overlap rose from 0.02 to 0.50 in ten patients.
