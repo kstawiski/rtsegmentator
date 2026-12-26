@@ -60,7 +60,8 @@ def run(tmp_path, script, image, prompt, modules, *options):
     (tmp_path / "prompt.json").write_text(json.dumps(prompt))
     done = subprocess.run(
         [sys.executable, str(ROOT / script), "--input", str(tmp_path / "input.nii.gz"),
-         "--output", str(tmp_path / "out.nii.gz"), "--prompt", str(tmp_path / "prompt.json"), *options],
+         "--output", str(tmp_path / "out.nii.gz"),
+         *(["--prompt", str(tmp_path / "prompt.json")] if prompt else []), *options],
         env=dict(os.environ, PYTHONPATH=str(tmp_path / "site"), RTSEG_MODEL_ROOT=str(tmp_path), SEEN=str(tmp_path / "seen.npy")),
         capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
@@ -154,6 +155,19 @@ def sigmoid(values): return 1 / (1 + np.exp(-values))
 """
 
 
+def sat3d(tmp_path, image, prompt, modality="CT", constructor="build_sam3D_swin"):
+    return run(tmp_path, "run_sat3d.py", image, prompt, {
+        "torch/__init__.py": SAT3D_TORCH, "torch/nn/__init__.py": "class Module: pass\nclass init: trunc_normal_ = None\n",
+        "torch/nn/functional.py": "def interpolate(values, size, **_): return values\n",
+        "../sources/SAT3D/networks.py": SAT3D,
+        "../sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py": SAT3D_BUILDER.format(constructor)}, "--modality", modality)
+
+
+def test_sat3d_stops_when_a_positive_point_is_outside_its_cube(tmp_path):
+    with pytest.raises(AssertionError, match="Place the positive points closer together or run one job for each structure"):
+        sat3d(tmp_path, np.zeros((140, 8, 8), np.int16), {"positive_points": [[4, 4, 4], [136, 4, 4]], "negative_points": [[70, 4, 4]]})
+
+
 @pytest.mark.parametrize("modality, lowest, constructor", [("CT", -1000, "build_sam3D_swin"), ("MR", -3000, "build_sam3D_swin2")])
 def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest, constructor):
     """The publisher clips CT to -1000..1000 HU and applies mean and deviation of the voxels above zero to every voxel."""
@@ -161,11 +175,7 @@ def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest,
     image[4:20, 5:18] = -100
     image[6:10, 5:18] = 60
     image[7, 6, 5] = 900
-    crop, mask = run(tmp_path, "run_sat3d.py", image, {"positive_points": [[7, 6, 5]]}, {
-        "torch/__init__.py": SAT3D_TORCH, "torch/nn/__init__.py": "class Module: pass\nclass init: trunc_normal_ = None\n",
-        "torch/nn/functional.py": "def interpolate(values, size, **_): return values\n",
-        "../sources/SAT3D/networks.py": SAT3D,
-        "../sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py": SAT3D_BUILDER.format(constructor)}, "--modality", modality)
+    crop, mask = sat3d(tmp_path, image, {"positive_points": [[7, 6, 5]]}, modality, constructor)
     expected = np.zeros_like(mask)
     expected[7, 6, 5] = 1
     np.testing.assert_array_equal(mask, expected)
@@ -218,3 +228,40 @@ def test_medsam_gets_the_publishers_range(tmp_path, modality, values, expected):
     assert (seen.min(), seen.max()) == (0, 1)
     at = lambda column, row: seen[0, 0, int((row + 0.5) * 25.6), int((column + 0.5) * 25.6)]
     np.testing.assert_allclose([at(0, 0), at(4, 10), at(20, 30), at(35, 10), at(30, 30)], expected, atol=0.02)
+
+
+# Finds every organ in the whole middle slice.
+LOCATOR = """
+class AnatomyDetection:
+    def __init__(self, config): pass
+    def get_extreme_corner(self, path): return None, {c: [[[1, 0, 0], [1, 40, 40]]] for c in range(1, 23)}, (40, 40, 3)
+"""
+MEDLSAM_SAM = MEDSAM.replace("return torch.tensor(np.ones((1, 1, 1024, 1024))), None",
+                             "return torch.tensor(np.ones((1, 1, 256, 256))), None") + """
+Model.preprocess = lambda self, image: (image - 120) / 57.0  # SAM's own normalization, wrong for this checkpoint
+"""
+
+
+def test_medlsam_gives_its_checkpoint_slices_from_0_to_1(tmp_path):
+    image = np.linspace(-1000, 1500, 40 * 40 * 3).astype(np.int16).reshape(40, 40, 3)
+    support = tmp_path / "HaN_OAR"
+    for case in "123":
+        (support / case).mkdir(parents=True)
+        for name in ("data.nii.gz", "label.nii.gz"):
+            (support / case / name).touch()
+    (tmp_path / "weights.pth").touch()
+    seen, mask = run(tmp_path, "run_medlsam.py", image, None, {
+        "torch/__init__.py": TORCH + """
+as_tensor = tensor
+Tensor.clamp = lambda self, min: np.maximum(self, min)
+def sigmoid(values): return 1 / (1 + np.exp(-values))
+from . import nn
+""", "torch/nn/__init__.py": "from . import functional\n",
+        "torch/nn/functional.py": "import numpy as np\ndef interpolate(values, size, **_): return np.ones((1, 1, *size)).view(type(values))\n",
+        "skimage/__init__.py": "", "skimage/transform.py": SKIMAGE,
+        "MedLAM/__init__.py": "", "MedLAM/detection_functions.py": "", "MedLAM/Anatomy_detection.py": LOCATOR,
+        "MedSAM/segment_anything/build_sam.py": MEDLSAM_SAM},
+        "--source", str(tmp_path / "site"), "--medlam", str(tmp_path / "weights.pth"), "--medsam", str(tmp_path / "weights.pth"),
+        "--support-root", str(support), "--work", str(tmp_path / "work"))
+    assert (seen.min(), seen.max()) == (0, 1)
+    assert mask[:, :, 1].all() and not mask[:, :, [0, 2]].any()

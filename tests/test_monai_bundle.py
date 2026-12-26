@@ -220,6 +220,15 @@ def test_whole_brain_bundle_gets_its_training_storage_and_is_not_offered(portal)
         assert item['enabled'] is False and 'MNI305' in item['status']
 
 
+@pytest.mark.parametrize('task', ['monai_whole_brain_unest_mr', 'medlsam_structseg_han_oars'])
+def test_a_withdrawn_model_is_not_offered_and_not_downloaded(portal, task):
+    item = {**portal.EXTERNAL_TASKS[task], 'name': task, 'enabled': True}
+    portal.apply_model_gates(item, {'ready': True, 'orientation_ready': True}, None)
+    assert item['enabled'] is False and item['status'].startswith('Not offered: ')
+    downloads = json.loads((Path(__file__).resolve().parents[1] / 'catalog/downloads.json').read_text())
+    assert list(downloads['models'][task]) == ['unavailable']
+
+
 def test_the_catalog_page_does_not_show_the_runner_fields(portal):
     for task in ('monai_whole_brain_unest_mr', 'monai_prostate_anatomy_mr'):
         assert not {'input_axcodes', 'center_crop', 'nearest_labels'} & set(portal.EXTERNAL_TASKS[task])

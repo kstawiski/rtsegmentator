@@ -367,7 +367,9 @@ We gave the old and the new preparation one click in each of 18 structures. The 
 
 - 10 structures gained more than 0.02 and 3 lost more than 0.02. One kidney fell from 0.57 to 0.16.
 - **The results stay weak with one click.** 13 of 18 had a Dice below 0.5. The publisher trained the model on tumours, so organs are outside its purpose. We did not test more clicks.
+- The cube lies around the middle of the positive points. If they are far apart, a point can lie outside it. The model then saw only the other points, or only a negative one. The job now stops and asks for points closer together or for one job for each structure.
 - The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability. PET was not tested.
+- **`sat3d_prompted` now takes CT only.** A mean Dice of 0.08 on MR is not useful, and PET was not tested. The runner itself still prepares all three as the publisher does.
 
 #### MedSAM ViT-B: another grey scale
 
@@ -383,6 +385,31 @@ One box in each of 18 structures, Dice on the slice of the box:
 | All 18 | 0.89 | 0.91 |
 
 5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
+
+#### MedLSAM: the normalization of an older checkpoint
+
+`medlsam_structseg_han_oars` normalized each slice with the mean and standard deviation of SAM. The publisher's program does this for the first MedSAM checkpoint. We install the newer one, which was trained on slices from 0 to 1, so the runner now gives it slices from 0 to 1.
+
+We ran both ways on eight public head and neck CTs with reference contours: the first five cases of [HaN-Seg](https://doi.org/10.5281/zenodo.7442914) (CC BY-NC-ND 4.0, 11 structures) and cases 4 to 6 of the StructSeg set that the publisher supplies. The runner takes its examples from cases 1 to 3 of this set. We had fixed the rule before the runs: the way with the higher mean Dice is used. The mean rose from 0.35 to 0.41, and it rose in each of the eight cases.
+
+| Structure | HaN-Seg, before | HaN-Seg, after | StructSeg, before | StructSeg, after |
+| --- | --- | --- | --- | --- |
+| Brainstem | 0.65 | 0.66 | 0.66 | 0.66 |
+| Eyes, left / right | 0.59 / 0.63 | 0.71 / 0.68 | 0.61 / 0.59 | 0.70 / 0.71 |
+| Parotids, left / right | 0.43 / 0.32 | 0.63 / 0.60 | 0.48 / 0.37 | 0.64 / 0.56 |
+| Mandible | 0.09 | 0.30 | 0.04 / 0.18 | 0.42 / 0.37 |
+| Spinal cord | 0.03 | 0.07 | 0.16 | 0.17 |
+| Optic nerves, left / right | 0.20 / 0.18 | 0.17 / 0.17 | 0.25 / 0.28 | 0.24 / 0.20 |
+| Chiasm | 0.18 | 0.14 | 0.32 | 0.25 |
+| Pituitary | 0.16 | 0.17 | 0.34 | 0.33 |
+| Lenses, left / right | no reference | no reference | 0.25 / 0.25 | 0.05 / 0.01 |
+| Temporal lobes, left / right | no reference | no reference | 0.66 / 0.70 | 0.57 / 0.56 |
+| Inner ears, left / right | no reference | no reference | 0.64 / 0.41 | 0.49 / 0.43 |
+| Middle ears, left / right | no reference | no reference | 0.61 / 0.52 | 0.79 / 0.73 |
+| TMJs, left / right | no reference | no reference | 0.34 / 0.26 | 0.49 / 0.40 |
+
+- **The task is no longer offered.** The spinal cord and the mandible were clearly wrong in all eight CTs. Lenses, optic nerves, chiasm and pituitary were poor too. Versions 1.0.0 to 1.2.0 offered this model with even lower values: do not use its earlier contours.
+- The runner gives MedSAM one box for each organ on all its slices. The publisher calls this Whole-Patch Localization. One box fits the mandible and the spinal cord badly, because their place changes from slice to slice. The [publication](https://arxiv.org/abs/2306.14752) reports the same: 0.12 for the spinal cord and 0.23 / 0.26 for the mandible with one box, and 0.35 and 0.67 / 0.66 with several boxes along the patient.
 
 ### Other prompted models
 
@@ -644,7 +671,7 @@ models work and where the versions differ, not how accurate they are.
 | LN-Seg-FM variants | H&N CT | Source plus 4.5 GB Google Drive weights for original nnU-Net, ResEnc-M, ResEnc-L, and SwinUNETR downloaded | **PASS:** all four fold-0 automatic checkpoints ran on the 516-slice planning H&N CT and produced nonempty visible-node masks: original 2,649, ResEnc-M 5,881, ResEnc-L 2,561, and SwinUNETR 4,033 voxels. Each produced a valid one-ROI RTSTRUCT referencing respectively 51, 61, 60, and 89 source images. All four are portal-integrated; visible job (private job identifier withheld) completed and returned four downloadable RTSTRUCTs. The Swin release required its documented nnU-Net 2.5.1/MonAI 1.3.0 runtime, isolated from the shared environment. **2026-12-26, 1.3.0:** the downloads of `rtseg-models` ran on the public LNCTVSeg example CT, which covers head, neck and chest (200 slices of 3 mm). Original nnU-Net 16.5 mL, ResEnc-M 16.2 mL, ResEnc-L 20.7 mL, SwinUNETR 18.3 mL; the Dice values between the models are 0.86 to 0.96. All four outline the same nodes on both sides of the neck. ResEnc-L also marks the left eye (1.6 mL) and a spot on the right chest wall (1.5 mL), SwinUNETR the same spot (1.4 mL). Remove contours outside the neck. SwinUNETR needs `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` with PyTorch 2.6 and later, which `run_task.py` sets. These are visible-node candidate contours, not named elective neck levels |
 | PAM | CT/MR/PET + user prompt | Source plus both public checkpoints downloaded; portal-integrated | **PASS:** interactive DICOM slice viewer supplies a positive point or 2D box. On HNTS-MRG24 T2 MR, PAM propagated 83,487 foreground voxels over 51 slices. A geometry bug in the upstream tutorial was corrected by restoring origin and direction, and the resulting one-ROI RTSTRUCT passed strict validation. A portal job completed and is downloadable. |
 | BiomedParse v2 | supported text target on CT/MR/PET | Runner and offline contracts implemented | Weights available; per-device GPU acceptance and final bundle installation required |
-| SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias (the publisher repaired it later, see "Repairs after an audit of the prompted models"), isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |
+| SAT3D | CT + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias (the publisher repaired it later, see "Repairs after an audit of the prompted models"), isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. Since 2026-12-26 the task takes CT only (see "Repairs after an audit of the prompted models"). |
 | SAM-Med2D | CT/MR/PET slices + box/point prompts | Source plus 2.56 GB official checkpoint downloaded; portal-integrated | **PASS, SLICE-WISE:** fixed the upstream eager torchvision/NMS dependency and PyTorch 2.6+ checkpoint-loading incompatibility. A box on MR slice 41 produced 1,720 foreground pixels and a valid one-ROI/one-referenced-image RTSTRUCT. A portal job completed. The portal explicitly states that users must prompt every desired slice; no unvalidated 3D propagation is implied. |
 
 ## Local modality fixtures
