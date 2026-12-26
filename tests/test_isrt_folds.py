@@ -1,4 +1,5 @@
 """Each ISRT fold must supply its own probability map."""
+import configparser
 import json
 import os
 import runpy
@@ -18,6 +19,10 @@ def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeyp
     job, folds = tmp_path / 'job', []
     (job / 'input').mkdir(parents=True)
     image = nib.Nifti1Image(np.ones((8, 8, 8), np.uint8), np.eye(4))
+    lungs = tmp_path / 'weights/raidionics/lymphnodes/CT_Lungs/hr'
+    lungs.mkdir(parents=True)
+    (lungs / 'model.onnx').write_bytes(b'network')
+    (lungs / 'pre_processing.ini').write_text('[Training]\ndeep_supervision=False\n')
 
     class Process:
         pid = -1
@@ -25,7 +30,14 @@ def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeyp
         def __init__(self, cmd, **kwargs):
             script = Path(cmd[1]).name
             if script == 'dicom_series_to_nifti.py': nib.save(image, cmd[3])
-            elif script == 'lungs.ini': nib.save(image, Path(cmd[1]).parent / 'lungs/labels_Lungs.nii.gz')
+            elif script == 'lungs.ini':
+                # raidionicsseg up to 1.3 reads model.onnx, later versions read 0/model.onnx with deep supervision
+                config = configparser.ConfigParser()
+                config.read(cmd[1])
+                model = Path(config['System']['model_folder'])
+                assert (model / 'model.onnx').read_bytes() == (model / '0/model.onnx').read_bytes() == b'network'
+                assert 'deep_supervision=True' in (model / 'pre_processing.ini').read_text()
+                nib.save(image, Path(cmd[1]).parent / 'lungs/labels_Lungs.nii.gz')
             elif script == 'crop_to_mask.py':
                 Path(cmd[4]).parent.mkdir(parents=True, exist_ok=True)
                 nib.save(image, cmd[4])
@@ -53,3 +65,4 @@ def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeyp
     finally:
         os.close(fd)
     assert len(folds) == 2
+    assert 'deep_supervision=False' in (lungs / 'pre_processing.ini').read_text()  # the bundle is unchanged
