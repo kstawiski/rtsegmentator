@@ -23,8 +23,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   was in version 3.2.2 of the MOOSE program. The task now needs moosez 4.0.1 in the environment
   `envs/moose` and refuses version 3. The other MOOSE tasks did not have this error.
 - **MedSAM2 (`medsam2_ct_lesion_prompted`) on CT that is not 512 x 512 pixels:** the contour was in
-  the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.79
-  in CTs of 768 x 768 pixels and 0.60 in CTs cut to 400 x 352 pixels. CT of 512 x 512 pixels was
+  the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.78
+  in CTs of 768 x 768 pixels and 0.61 in CTs cut to 400 x 352 pixels. CT of 512 x 512 pixels was
   not affected.
 - **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
   portal could keep a wrong part of the result. With a box around an organ the overlap rose from
@@ -43,7 +43,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   the prostate. In 32 MR images its mean overlap rose from 0.78 to 0.81, and in one of them from
   0.01 to 0.74. The peripheral zone stayed at 0.67.
 - **FastSurfer (`fastsurfervinn_t1_mr`) on slices of 3 mm and more:** most structures were missing or
-  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.82 for slices of 3 mm.
+  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.83
+  for slices of 3 mm.
 - **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices:** with slices of 5 mm, most of a tumour
   could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
   authors require. The overlap of the enhancing tumour rose from 0.51 to 0.83.
