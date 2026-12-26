@@ -91,10 +91,11 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - **Also with the flag, SynthSeg missed large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The portal therefore offers the task for MRI only since 1.3.0. **Do not use contours that an earlier version made with it on CT.**
 - The result on MRI does not change.
 
-### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
+### FastSurferVINN on thick slices and in long images (`fastsurfervinn_t1_mr`)
 
 - By default [FastSurfer](https://github.com/Deep-MI/FastSurfer) first makes the image isotropic at its smallest voxel size, and at 1 mm if that size is above 0.95 mm. The runner switched this off (`--vox_size any`), so the network received thick slices as they were. The runner now uses the default (`--vox_size min`) and puts the labels back on the voxels of the series.
-- At 1 mm FastSurfer also cuts the image to the middle 256 mm in every direction (`--image_size auto`). In a longer image, for example of head and neck, this can remove the top of the brain. The runner therefore sets `--image_size fov`, which keeps the whole image. Releases 1.0.0 to 1.2.0 did not have this cut, because FastSurfer keeps the whole image with `--vox_size any`.
+- FastSurfer handles only 256 mm in each direction. At 1 mm it cuts the image to its middle 256 mm (`--image_size auto`). With `--image_size fov` it keeps the image, but the deep layers of each view model still see only the first 256 mm of their plane, counted from the right, upper and posterior edge ([`interpol1`](https://github.com/Deep-MI/FastSurfer/blob/cdfccea89e6c2bdbd6a2abb3f033f2e618a54538/FastSurferCNN/models/networks.py), crop position `top_left`).
+- The runner uses `--image_size fov`. If an image is longer than 256 mm, it first cuts a window of 256 mm from the middle. If the brain comes closer than 20 mm to a cut, the window moves to the middle of the brain and the model runs again. The brain is the largest connected group of labels. If there are no labels, or if no window holds the whole brain after five runs, the task stops with a message.
 - Test: 3 heads of the SynthStrip dataset (FSM, 1 mm voxels), as stored and as axial series with 3 mm and 5 mm slices. The reference is the FreeSurfer segmentation of the dataset, an automatic contour, with the parts of the cortex joined.
 
 | Series | Structures found, old / new | Mean Dice, old / new |
@@ -104,9 +105,22 @@ An audit compared the brain runners with the code of each publisher. The faults 
 | 5 mm slices | 29 to 33 / 95 | 0.09 / 0.80 |
 
 - **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one. This series ran before `--image_size fov` was added.
-- `auto` and `fov` were compared on the same nine series. The rule was written down before the results: `fov` is taken if its mean Dice is not lower by more than 0.01 and a long image keeps all 95 structures. Mean Dice `auto` / `fov`: 0.849 / 0.849 at 1 mm (every voxel the same), 0.818 / 0.830 with 3 mm slices, 0.788 / 0.796 with 5 mm slices, 0.818 / 0.825 over all nine. Every run found 95 structures.
-- For the long image, one of the heads was made into a sagittal series of 330 mm, with air added below and the skin 5 mm under the upper edge. With `auto` the contours ended in a straight line 37 mm under the upper edge, and the 35 mL of cerebrum above it had none. All 95 structures were still there, so their number does not show this fault. With `fov` the contours reached the top of the brain and the result had 95 structures. Mean Dice `auto` / `fov`: 0.842 / 0.845. A first long image had almost no brain in the part that `auto` cuts and gave 0.846 / 0.845.
-- At voxels of 1 mm, the deep layers of each view model take in only the first 256 mm of a slice, counted from the upper edge of the image. In the image of 330 mm the whole brain lay in this part. If the brain in a longer series reaches lower than 256 mm from the upper edge, check the lower structures. A real T1 series longer than 256 mm was not tested.
+- `auto` and `fov` were compared on the same nine series, none longer than 256 mm. The rule was written down before the results: `fov` is taken if its mean Dice is not lower by more than 0.01 and a long image keeps all 95 structures. Mean Dice `auto` / `fov`: 0.849 / 0.849 at 1 mm (every voxel the same), 0.818 / 0.830 with 3 mm slices, 0.788 / 0.796 with 5 mm slices, 0.818 / 0.825 over all nine. Every run found 95 structures.
+- Long images: one of the heads (1 mm) was placed in a larger field of view, with air added. The rule, written down before the results: 95 structures, a mean Dice of at least 0.835, no part of the brain cut off, and the same result in every voxel for images that are not longer than 256 mm. Every run found 95 structures, so their number does not show the fault. "Brain without contour" counts only the part of the cerebrum, cerebellum and brainstem that lies beyond the first 256 mm. The images with 130 mm of air and with the head further to the left were added after the first results, because the other images hardly showed the fault. The rule stayed the same.
+
+| Image | Mean Dice, `fov` only / window | Brain without contour, `fov` only / window | Runs of the model |
+| --- | --- | --- | --- |
+| 330 mm sagittal, skin 5 mm under the upper edge | 0.845 / 0.845 | no brain there | 2 |
+| 330 mm sagittal, 80 mm of air above the head | 0.845 / 0.845 | no brain there | 1 |
+| 330 mm sagittal, 130 mm of air above the head | 0.802 / 0.845 | 90 / 9 of 143 mL | 2 |
+| Cube of 320 mm, head in the middle | 0.845 / 0.845 | no brain there | 1 |
+| Cube of 320 mm, head 45 mm further to the front | 0.844 / 0.845 | 4 / 3 of 53 mL | 2 |
+| Cube of 320 mm, head 45 mm further to the left | 0.844 / 0.846 | 14 / 4 of 54 mL | 2 |
+
+- With 130 mm of air above the head, `fov` alone lost most of the lower cerebellum and of the lower brainstem. In the other directions the loss was smaller. The few mL that remain with the window are the usual difference from the reference (49 of 1258 mL in the head as stored). With `auto`, the first image in the table lost 35 mL at the top of the cerebrum.
+- One head as stored and with 3 mm slices gave the same result in every voxel as before the window was added.
+- Releases 1.0.0 to 1.2.0 have the same fault in long images. Their runner gave the same numbers as `fov` alone in the two cubes in which it was tested (head in the middle and further to the front).
+- All long images were made from one head. A real T1 series longer than 256 mm and long images with voxels smaller than 1 mm were not tested.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
 
 ### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
