@@ -1184,7 +1184,8 @@ try:
                  "--prompt", str(model_prompt),
                  "--model-dir", str(MODEL_ROOT / ("weights/nninteractive/nnInteractive_v2.0" if latest else "weights/nninteractive/nnInteractive_v1.0")),
                  "--source", str(MODEL_ROOT / ("sources/nnInteractive-2.9.0" if latest else "sources/nnInteractive")),
-                 "--site-packages", str(MODEL_ROOT / ("runtime-homes/nninteractive-2.9.0-site" if latest else "runtime-homes/nninteractive-site"))])
+                 "--site-packages", str(MODEL_ROOT / ("runtime-homes/nninteractive-2.9.0-site" if latest else "runtime-homes/nninteractive-site")),
+                 *(["--slice-first"] if latest else [])])
         elif task == "pam_prompted":
             modality = json.loads(model_prompt.read_text()).get("modality")
             if modality not in {"CT", "MR", "PT"}:
