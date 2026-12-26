@@ -155,7 +155,7 @@ HTTP `409` with a reason in `detail` means that the job cannot be cancelled:
 - it is a prostate SBRT crop, which ends on its own
 - it is running under `WORKER_MODE=colab` or `auto`, where only queued jobs can be cancelled
 
-`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The same applies to a `failed` job in which other models finished before the error. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
+`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The same applies to a `failed` job in which other models finished before the error, but not under `WORKER_MODE=colab`, where a failed job has no results. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
 
 `POST /api/v1/jobs/{id}/retry` queues a failed or cancelled job again with its retained input. Retention and cleanup can remove those inputs. A server runs every model again, except that a job with the CT report model keeps its finished contours. The desktop app keeps every model that finished.
 

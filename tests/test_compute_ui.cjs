@@ -83,6 +83,8 @@ test('a cancelled or failed job can be retried and offers what finished',()=>{
   assert(ui.cancelling({status:'processing',cancel_requested:5})&&!ui.cancelling({...cancelled,cancel_requested:5})&&!ui.cancelling({status:'queued'}));
   assert.deepEqual(ui.modelChecklist(cancelled).map(row=>row.text),['✓ first · done','second · not finished']);
   assert.deepEqual(ui.modelChecklist({...cancelled,status:'failed',models:['first','second','third'],current_task:'second'}).map(row=>row.status),['done','failed','not finished']);
+  const lost={...cancelled,completed_models:[],task_timings:{first:{status:'done'}}};
+  assert.deepEqual([lost,{...lost,status:'processing'}].map(job=>ui.modelChecklist(job)[0].status),['not finished','done']);
   assert.equal(ui.jobCount([cancelled,{status:'processing'}]).text,'2 · 1 active');
 });
 
