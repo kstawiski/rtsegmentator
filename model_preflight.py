@@ -401,6 +401,8 @@ for task, details in MONAI_BUNDLE_TASKS.items():
     REQUIREMENTS[task] = ["envs/lnq/bin/python", *[f"{bundle}/{name}" for name in files], f"validation/{task}.json"]
     if "input_axcodes" in details:
         REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
+    if "center_crop" in details:
+        REQUIREMENTS[task] += ["@crop_nifti_indices.py", "@resample_label_to_reference.py"]
 
 CADS_OPEN_TASKS = json.loads((APP_ROOT / "catalog/cads-open.json").read_text())
 for task, details in CADS_OPEN_TASKS.items():

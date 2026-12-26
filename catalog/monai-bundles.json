@@ -105,6 +105,7 @@
     "bundle": "wholeBrainSeg_Large_UNEST_segmentation",
     "postprocess_on_cpu": false,
     "input_axcodes": "RAS",
+    "blocked_status": "Not offered: this model needs a head that is aligned to the MNI305 template, and RTsegmentator has no accepted alignment for it. Without the alignment, 22 to 82% of the labelled volume lay outside the head in four public T1 images.",
     "config": "configs/inference.json",
     "run_id": "evaluating",
     "labels_from_metadata": true
@@ -115,6 +116,8 @@
     "structures": "Prostate central gland and peripheral zone",
     "reference": "https://huggingface.co/MONAI/prostate_mri_anatomy",
     "bundle": "prostate_mri_anatomy",
+    "center_crop": 0.2,
+    "nearest_labels": true,
     "postprocess_on_cpu": false,
     "config": "configs/inference.json",
     "labels_from_metadata": true
