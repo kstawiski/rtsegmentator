@@ -24,8 +24,9 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   `envs/moose` and refuses version 3. The other MOOSE tasks did not have this error.
 - **MedSAM2 (`medsam2_ct_lesion_prompted`) on CT that is not 512 x 512 pixels:** the contour was in
   the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.78
-  in CTs of 768 x 768 pixels and 0.61 in CTs cut to 400 x 352 pixels. CT of 512 x 512 pixels was
-  not affected.
+  in CTs of 768 x 768 pixels and 0.61 in CTs cut to 400 x 352 pixels. In CT of 512 x 512 pixels the
+  place was right, but the portal kept only the largest part of the result. The lesion at the prompt
+  could therefore be missing.
 - **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
   portal could keep a wrong part of the result. With a box around an organ the overlap rose from
   0.41 to 0.81. Results with one click (0.41) and in tumours and lymph nodes are still poor. Use a

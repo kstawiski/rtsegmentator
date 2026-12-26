@@ -1007,8 +1007,16 @@ def worker_archive_members(job, tasks):
 
 def require_worker_version():
     """A job that waited during an update did not pass the model list, so the version is compared again before it runs."""
-    check_version_file(subprocess.run(remote_command("cat", f"{REMOTE_APP_ROOT}/rtseg_version.py"),
-                                      capture_output=True, text=True, timeout=30).stdout)
+    cp = subprocess.run(remote_command("cat", f"{REMOTE_APP_ROOT}/rtseg_version.py"), capture_output=True, text=True, timeout=30)
+    if cp.returncode == 255:  # The status of ssh itself. Any other failure means that the worker has no such file.
+        raise RuntimeError("The connection to the worker failed, so the job was not sent. Try again.")
+    check_version_file(cp.stdout)
+
+
+def require_shared_app_version():
+    """Automatic mode and Colab over NFS run the program files of REMOTE_APP_ROOT on this computer."""
+    path = Path(REMOTE_APP_ROOT) / "rtseg_version.py"
+    check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "")
 
 
 def prepare_worker_job(job, remote, tasks):
@@ -1306,7 +1314,8 @@ def run_local_task(job: Path, task: str, index: int, total: int):
     worker_local = WORKER_MODE == "auto"
     runner = REMOTE_RUNNER if worker_local else LOCAL_RUNNER
     python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
-    environment.setdefault("RTSEG_APP_ROOT", REMOTE_APP_ROOT if worker_local else str(Path(runner).parent))
+    if worker_local: environment["RTSEG_APP_ROOT"] = REMOTE_APP_ROOT  # The files whose version was compared.
+    environment.setdefault("RTSEG_APP_ROOT", str(Path(runner).parent))
     environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if worker_local else "/models")
     environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if worker_local else environment["RTSEG_MODEL_ROOT"])
     run_monitored_task(job, task, index, total, [python, runner, str(job), task], environment=environment)
@@ -1431,8 +1440,11 @@ def run_colab_job(job: Path, tasks: list[str] | None = None, finalize: bool = Tr
         job_archive.unlink(missing_ok=True)
         result_archive.unlink(missing_ok=True)
         status_file.unlink(missing_ok=True)
-        subprocess.run(colab_command("stop", "-s", session), timeout=60,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            subprocess.run(colab_command("stop", "-s", session), timeout=60,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError) as exc:  # Must not discard results that are already here.
+            logger.warning("The Colab session %s may still run: %s", session, exc)
 
 def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Stage assets from worker NFS so large models never touch portal storage."""
@@ -1469,12 +1481,14 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
         if finalize: finalize_results(job)
     finally:
         archive.unlink(missing_ok=True)
-        subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=60,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cleanup_worker_job(job, remote)
 
 def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Run the NFS-aware Colab orchestrator directly on the model worker."""
     reject_multirole_colab(job)
+    require_shared_app_version()
+    for task in tasks or metadata(job)["models"]:  # Colab replaces what an earlier attempt reported about these models.
+        if (job / f"{task}.log").is_file(): os.replace(job / f"{task}.log", job / f"{task}.log.earlier")
     session = f"rtseg-{job.name[-12:]}"
     command = [REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
                str(job), "--session", session, "--gpu", COLAB_GPU,
@@ -2284,8 +2298,7 @@ def process(job: Path):
             return True
 
         if WORKER_MODE == "auto":
-            version_file = Path(REMOTE_APP_ROOT) / "rtseg_version.py"
-            if version_file.is_file(): check_version_file(version_file.read_text())
+            if not all(map(task_uses_remote, tasks_to_run)): require_shared_app_version()
             prior = metadata(job)
             if prior.get("fallback_reason") == "gpu_oom":
                 # The worker GPU settled some tasks before it ran out of memory; one of these without a file was empty.
@@ -2478,7 +2491,7 @@ class WorkerVersionError(RuntimeError):
 
 def check_version_file(text):
     found = re.search(r'^__version__ = "([^"]+)"', text or "", re.M)
-    if found and found[1] != __version__: raise WorkerVersionError(found[1])
+    if not found or found[1] != __version__: raise WorkerVersionError(found and found[1])
 
 
 def read_preflight(output):
@@ -2542,7 +2555,7 @@ def build_catalog():
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
             cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True,**NO_WINDOW)
-        elif WORKER_MODE in {"ssh", "colab"}:
+        elif WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker"):
             cp=subprocess.run(remote_command(REMOTE_PYTHON,"-c",code),capture_output=True,text=True,timeout=20,check=True)
         elif compute:
             cp=compute.run_python(code)
@@ -2551,7 +2564,7 @@ def build_catalog():
         remote=json.loads(cp.stdout.strip().splitlines()[-1]); licensed=set(remote["licensed"])
         internal={"test","total_highres_test","total_v1","vertebrae_pp","vertebrae_pp_refined"}
         names=[n for n in remote["tasks"] if n not in internal and not n.endswith("_auxiliary")]
-    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute else (FALLBACK_TASKS,set())
+    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute or WORKER_MODE == "colab" else (FALLBACK_TASKS,set())
     preflight, version_error = {}, None
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
@@ -2559,6 +2572,7 @@ def build_catalog():
             worker_local = WORKER_MODE != "local"  # As run_local_task() does.
             app_root = REMOTE_APP_ROOT if worker_local else str(Path(LOCAL_RUNNER).parent)
             python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
+            if worker_local: environment["RTSEG_APP_ROOT"] = app_root
             environment.setdefault("RTSEG_APP_ROOT", app_root)
             environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if worker_local else "/models")
             environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if worker_local else environment["RTSEG_MODEL_ROOT"])
@@ -2807,10 +2821,13 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
         if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
         data["received_bytes"] = total
         # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
+        # A file that is sent again is marked until all are in place, so that no earlier one stays between the new ones.
+        for key in again: data["files"][key]["replacing"] = True
         save_session(session, data)
-        # The same holds for files that are sent again, so none of the earlier ones may stay.
         for key in again: (session / "files" / key).unlink(missing_ok=True)
         for key, path in paths.items(): replace_file(path, session / "files" / key)
+        for key in again: del data["files"][key]["replacing"]
+        if again: save_session(session, data)
         return {"files":len(contents), "received_bytes":total}
 
 
@@ -2825,6 +2842,9 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
         name = upload_name(name)
         key = str(file_index); record = data["files"].get(key)
         target = session / "files" / key
+        if record and record.pop("replacing", None):  # Sending it again was interrupted: the file can be the earlier one.
+            target.unlink(missing_ok=True)
+            save_session(session, data)
         received = target.stat().st_size if target.exists() else 0
         if record and (record["size"] != size or record["name"] != name):
             raise HTTPException(400, "File name and size must stay the same")
@@ -2922,7 +2942,7 @@ def get_upload_session(session_id: str):
 
 def complete_session_files(session: Path, data: dict):
     if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
-    if not data["files"] or any(not (session / "files" / key).exists() or
+    if not data["files"] or any(item.get("replacing") or not (session / "files" / key).exists() or
             (session / "files" / key).stat().st_size != item["size"] for key, item in data["files"].items()):
         raise HTTPException(409, "Upload session has no files or incomplete files")
 

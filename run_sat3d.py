@@ -65,7 +65,8 @@ points += [(p, 0) for p in prompt.get("negative_points", [])]
 if not any(label == 1 for _, label in points):
     raise SystemExit("SAT3D requires at least one positive point")
 to_canonical = np.linalg.inv(canonical.affine) @ image.affine
-points = [(nib.affines.apply_affine(to_canonical, p), label) for p, label in points]
+# Rounded, because 190.99999999999997 would pass the test of the cube below and then become 191.
+points = [(nib.affines.apply_affine(to_canonical, p).round(3), label) for p, label in points]
 
 anchor = np.mean([p for p, label in points if label == 1], axis=0)
 size = 128

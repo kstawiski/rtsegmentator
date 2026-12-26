@@ -398,6 +398,7 @@ def test_colab_and_download_archive_retain_orientation_record(tmp_path, portal, 
                 with zipfile.ZipFile(target, 'w') as archive:
                     archive.writestr(name, b'synthetic result')
                     archive.writestr(name + '.orientation.json', record)
+        if 'stop' in command: raise subprocess.TimeoutExpired(command, 60)  # Must not discard the results.
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(portal.subprocess, 'run', remote)

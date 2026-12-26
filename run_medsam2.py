@@ -141,8 +141,9 @@ def main() -> None:
             keep = [sizes.argmax()] if sizes.any() else []
         else:
             keep = [part for x, y, _ in points if (part := components[z, y, x])]
-        if keep:
-            output_zyx = np.uint8(np.isin(components, keep))
+        if not keep:
+            raise SystemExit("Medical-SAM2 drew nothing at the prompt, only elsewhere in the CT. Move the prompt or use another model.")
+        output_zyx = np.uint8(np.isin(components, keep))
     if not np.any(output_zyx):
         raise SystemExit("MedSAM2 produced an empty mask")
 

@@ -143,6 +143,14 @@ def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, elsewh
     assert mask[14, 9, 2] == 1
 
 
+def test_medical_sam2_stops_when_it_draws_only_elsewhere(tmp_path, monkeypatch):
+    """The contour would lie in another structure."""
+    monkeypatch.setenv("ELSEWHERE", "0 20")
+    monkeypatch.setitem(globals(), "VIDEO", VIDEO.replace("+ 1] = 1\n        return frame_idx", "+ 1] = -1\n        return frame_idx"))
+    with pytest.raises(AssertionError, match="drew nothing at the prompt"):
+        medsam2(tmp_path, "imprintlab", {"box": [[8, 3, 2], [14, 9, 2]]})
+
+
 SAT3D = """
 import os
 import numpy as np
@@ -190,6 +198,13 @@ def sat3d(tmp_path, image, prompt, modality="CT", constructor="build_sam3D_swin"
 def test_sat3d_stops_when_a_positive_point_is_outside_its_cube(tmp_path):
     with pytest.raises(AssertionError, match="Place the positive points closer together or run one job for each structure"):
         sat3d(tmp_path, np.zeros((140, 8, 8), np.int16), {"positive_points": [[4, 4, 4], [136, 4, 4]], "negative_points": [[70, 4, 4]]})
+
+
+def test_sat3d_measures_its_cube_in_whole_voxels(tmp_path, monkeypatch):
+    """The inverse of this affine puts the second point at 190.99999999999997, just inside a cube that ends at 191."""
+    monkeypatch.setitem(globals(), "AFFINE", np.array([[-0.9, 0, 0, 115.2], [0, -0.9, 0, 115], [0, 0, 2.5, 0], [0, 0, 0, 1]]))
+    with pytest.raises(AssertionError, match="Place the positive points closer together"):
+        sat3d(tmp_path, np.zeros((256, 256, 128), np.int16), {"positive_points": [[192, 128, 64], [64, 128, 64]]})
 
 
 @pytest.mark.parametrize("modality, lowest, constructor", [("CT", -1000, "build_sam3D_swin"), ("MR", -3000, "build_sam3D_swin2")])

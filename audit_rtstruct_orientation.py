@@ -20,7 +20,7 @@ for f in source.iterdir():
         uid=str(ds.SOPInstanceUID); images[uid]=f
         if hasattr(ds,"ImagePositionPatient"):
             positions.append([float(x) for x in ds.ImagePositionPatient]); axes=np.asarray(ds.ImageOrientationPatient,float)
-            pixel=max(map(float,ds.PixelSpacing))
+            row_mm,column_mm=map(float,ds.PixelSpacing)
     except Exception: pass
 if not images or not positions: raise SystemExit("source DICOM geometry is unavailable")
 ds=pydicom.dcmread(result)
@@ -30,7 +30,8 @@ if str(getattr(ds,"StructureSetName","")) != expected: raise SystemExit("wrong S
 if str(getattr(ds,"SeriesDescription","")) != expected: raise SystemExit("wrong SeriesDescription")
 
 origins=np.asarray(positions)
-gaps=np.diff(np.unique((origins@np.cross(axes[:3],axes[3:])).round(2)))
+heights=origins@np.cross(axes[:3],axes[3:])
+planes=len(np.unique(heights.round(2)))
 names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
 refs=set(); points=[]; centres={}
 for roi in getattr(ds,"ROIContourSequence",[]):
@@ -39,9 +40,12 @@ for roi in getattr(ds,"ROIContourSequence",[]):
         values=np.asarray(contour.ContourData,dtype=float).reshape(-1,3); points.append(values)
         for image in getattr(contour,"ContourImageSequence",[]): refs.add(str(image.ReferencedSOPInstanceUID))
     pieces=points[first:]
-    # The exporter draws through the centres of the outer pixels, so the area lacks half of them (Pick's theorem).
-    outline=[np.linalg.norm(p-np.roll(p,1,0),axis=1).sum() for p in pieces]
-    volume=(contour_areas(pieces)+np.array(outline)*pixel/2+pixel**2).sum()*np.median(gaps)/1000 if pieces and len(gaps) else np.inf
+    # The exporter counts voxels and draws through the centres of the outer ones. Pick's theorem gives their number:
+    # the area, half of the points on the outline and one.
+    grid=np.stack([axes[:3]/column_mm,axes[3:]/row_mm],1)
+    outline=[np.rint(np.abs((p-np.roll(p,1,0))@grid)).max(1).sum() for p in pieces]
+    voxels=(contour_areas(pieces)/(row_mm*column_mm)+np.array(outline)/2+1).sum() if pieces else 0
+    volume=voxels*row_mm*column_mm*np.ptp(heights)/(planes-1)/1000 if planes>1 else np.inf
     # A false speck can lie anywhere, so it says nothing about the sides.
     if pieces and volume>=SMALL_STRUCTURE_ML:
         centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)

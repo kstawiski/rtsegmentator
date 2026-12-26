@@ -106,7 +106,7 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one. This series ran before `--image_size fov` was added.
 - `auto` and `fov` were compared on the same nine series. The rule was written down before the results: `fov` is taken if its mean Dice is not lower by more than 0.01 and a long image keeps all 95 structures. Mean Dice `auto` / `fov`: 0.849 / 0.849 at 1 mm (every voxel the same), 0.818 / 0.830 with 3 mm slices, 0.788 / 0.796 with 5 mm slices, 0.818 / 0.825 over all nine. Every run found 95 structures.
 - For the long image, one of the heads was made into a sagittal series of 330 mm, with air added below and the skin 5 mm under the upper edge. With `auto` the contours ended in a straight line 37 mm under the upper edge, and the 35 mL of cerebrum above it had none. All 95 structures were still there, so their number does not show this fault. With `fov` the contours reached the top of the brain and the result had 95 structures. Mean Dice `auto` / `fov`: 0.842 / 0.845. A first long image had almost no brain in the part that `auto` cuts and gave 0.846 / 0.845.
-- Each of the three view models takes in at most 320 mm in its plane. In the image of 330 mm this left out only air below the head. A real T1 series longer than 256 mm was not tested.
+- At voxels of 1 mm, the deep layers of each view model take in only the first 256 mm of a slice, counted from the upper edge of the image. In the image of 330 mm the whole brain lay in this part. If the brain in a longer series reaches lower than 256 mm from the upper edge, check the lower structures. A real T1 series longer than 256 mm was not tested.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
 
 ### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
@@ -377,7 +377,7 @@ The numbers are the mean Dice.
 `medical_sam2_prompted_ct` had two faults, and it resized the frames with another filter than the publisher's program (now the same).
 
 1. The runner scaled the frames to 0 to 1 and normalized them. The publisher's program did the same again, so the model saw an almost uniform image. The program now gets frames from 0 to 255, as in the publisher's data loader.
-2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. Voxels that touch with an edge or a corner belong together. If the model draws nothing there, all parts stay.
+2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. Voxels that touch with an edge or a corner belong together. If the model draws nothing there, the task stops with a message.
 
 The table shows the mean Dice over 28 prompts, a box and a click for each of 14 structures on six public CT series (Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG).
 

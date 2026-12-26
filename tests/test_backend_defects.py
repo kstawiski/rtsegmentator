@@ -307,9 +307,10 @@ def test_model_processes_do_not_get_the_language_model_key(portal, monkeypatch):
     monkeypatch.setattr(portal.subprocess, 'run', record)
     monkeypatch.setattr(portal.subprocess, 'Popen', record)
     monkeypatch.setattr(portal, 'run_monitored_task', lambda job, task, index, total, command, **kw: record(command, **kw))
+    monkeypatch.setattr(portal, 'require_shared_app_version', lambda: None)
     job = portal.BASE / 'synthetic'
     job.mkdir()
-    (job / 'job.json').write_text('{}')
+    (job / 'job.json').write_text('{"models": ["total"]}')
     portal.build_catalog()
     portal.run_local_task(job, 'total', 1, 1)
     portal.run_colab_job_on_nfs_worker(job, finalize=False)
