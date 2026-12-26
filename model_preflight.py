@@ -282,7 +282,7 @@ REQUIREMENTS = {
                            "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],
     "dotatate_pet_lesions": ["@run_dotatate_onnx.py", "envs/dotatate/bin/python", "sources/dotatate-nnunet/infer_on_onnx_models/main.py", "sources/dotatate-nnunet/infer_on_onnx_models/segment_utils.py", "weights/dotatate-onnx/onnx_pretrained_models/Task521_PET_5foldEnsemble_nnunet.onnx", "validation/dotatate_pet_lesions.json"],
-    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES, "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", *[f"weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/{name}" for name in ("config/infer_args.json", "models/unmerged_model/fold0/checkpoint_epoch=1000.pt")], "validation/rano2_assist_t1c_mr.json"],
+    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES, "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", *[f"weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/{name}" for name in ("config/infer_args.json", "input/template/SRI24_T1_brain_cropped.nii.gz", "models/unmerged_model/fold0/checkpoint_epoch=1000.pt")], "validation/rano2_assist_t1c_mr.json"],
     "synthseg_v1_brain": ["@labels/synthseg-v1.json", "@resample_label_to_reference.py", "envs/synthseg/bin/python",
                            "sources/SynthSeg/scripts/commands/SynthSeg_predict.py",
                            "sources/SynthSeg/models/synthseg_1.0.h5",

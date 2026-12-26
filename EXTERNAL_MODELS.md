@@ -68,6 +68,13 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - With the new runner the axial, coronal and sagittal series of one head give the same three structures (Dice 1.00). With the old runner the mesencephalon of the sagittal series agreed with the other two only to 0.35 to 0.51.
 - Axial series were not affected. In the four coronal series the old result was already close to the new one (0.84 to 0.86 against 0.83 to 0.85).
 
+### RANO 2.0 assist on one T1 after contrast (`rano2_assist_t1c_mr`)
+
+- The model was trained on heads in atlas space, and its program neither resamples nor turns the image by itself. The publisher's instructions say that the option `reg` must be on for an image that is not registered. The runner switched it off (`--no-reg`), so the network received the image with the voxel size and axis order of the series.
+- The runner now switches it on (`--reg`). The program registers the brain to the SRI24 atlas of the model folder with ANTs and brings the labels back to the series itself.
+- Main test: 8 patients of [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) (CC BY 4.0), the first by number with a T1 after contrast and a [segmentation corrected by a radiologist](https://zenodo.org/records/8345959) (CC BY 4.0). These series are axial with voxels of about 1 mm. The model may have seen some of these patients in training. The registration did not help here and did not harm much. Mean Dice old / new: enhancing tumour 0.883 / 0.871, oedema 0.763 / 0.757, tumour core 0.930 / 0.924.
+- Four series of [ReMIND](https://www.cancerimagingarchive.net/collection/remind/) (CC BY 4.0) with other geometry served as a check by eye, because their reference contours mean something else. In a sagittal series with voxels of 0.5 x 0.5 x 0.7 mm the old runner outlined 19 mL of a large resection cavity and the new one 34 mL, which fills the cavity.
+
 ### SynthSeg 1.0 on CT (`synthseg_v1_brain`)
 
 - For CT the [publisher asks for the flag `--ct`](https://github.com/BBillot/SynthSeg/blob/master/README.md), which clips the image to 0 to 80 HU. The runner did not set it, so air and bone took up the whole intensity range of the network input. The runner now reads the modality from the series and sets the flag for CT.

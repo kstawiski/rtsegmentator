@@ -209,7 +209,7 @@ EXTERNAL_TASKS = {
     },
     "rano2_assist_t1c_mr": {
         "modality": "MR",
-        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with automatic HD-BET preprocessing",
+        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with HD-BET and registration to the SRI24 atlas",
         "structures": "Non-enhancing tumor core, peritumoral edema, enhancing tumor core and resection cavity",
         "reference": "https://zenodo.org/records/15411078",
     },
