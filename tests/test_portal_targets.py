@@ -265,7 +265,7 @@ def slow(portal, tmp_path, monkeypatch):
 
 def test_fifo_timeout(api, slow):
     client, base = api
-    slow.timeout = 1
+    slow.timeout = 5  # The first job must still run when the others are checked.
     slow.limit = 3
     first = submit(client, base)
     wait(client, first, ("running",))
@@ -274,6 +274,7 @@ def test_fifo_timeout(api, slow):
     assert client.delete(first).status_code == client.delete(second).status_code == 409
     assert client.get(first + "/download").status_code == 409
     assert client.post(base, json=CASE).status_code == 409
+    slow.timeout = 2
     assert wait(client, first)["reason"] == "timeout"
     assert wait(client, second, ("running",))["queue_position"] is None
     assert client.get(third).json()["queue_position"] == 1

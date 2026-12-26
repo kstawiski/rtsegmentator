@@ -250,7 +250,7 @@ def _resolve_preflight_cache_directory(protected_roots) -> Path | None:
     return _validated_cache_directory(_scratch_cache_directory(), protected_roots, create=True)
 
 
-def _load_preflight_cache_file(cache_dir: Path) -> tuple[dict, bool, bool]:
+def _load_preflight_cache_file(cache_dir: Path, attempts: int = 5) -> tuple[dict, bool, bool]:
     cache_file = cache_dir / PREFLIGHT_CACHE_FILENAME
     try:
         lst = os.lstat(cache_file)
@@ -264,8 +264,10 @@ def _load_preflight_cache_file(cache_dir: Path) -> tuple[dict, bool, bool]:
     try:
         fd = os.open(cache_file, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
         fst = os.fstat(fd)
-        if (fst.st_dev, fst.st_ino) != (lst.st_dev, lst.st_ino) or not _valid_cache_stat(fst, directory=False):
+        if not _valid_cache_stat(fst, directory=False):
             return {}, False, False
+        if (fst.st_dev, fst.st_ino) != (lst.st_dev, lst.st_ino):  # Another process has just saved the file.
+            return _load_preflight_cache_file(cache_dir, attempts - 1) if attempts > 1 else ({}, False, False)
         with os.fdopen(fd, 'rb') as stream:
             fd = None
             raw = stream.read()

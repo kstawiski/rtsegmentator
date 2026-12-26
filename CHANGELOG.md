@@ -30,7 +30,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
   portal could keep a wrong part of the result. With a box around an organ the overlap rose from
   0.41 to 0.81. Results with one click (0.41) and in tumours and lymph nodes are still poor. Use a
-  box around one organ, and use another model for tumours and nodes.
+  box around one organ, and use another model for tumours and nodes. If the model draws nothing at
+  the box or the points, the job now stops with a message.
 - **Head and neck nodes on MRI (`cerr_mr_hn_nodule_smit`):** the model received a wrong grey scale.
   The overlap rose from 0.02 to 0.50 in ten patients.
 - **Vertebrae (`myeloma_spine_verse20_early_ct`, `_stable_ct` and `_mm_ct`) on sagittal or coronal
@@ -73,7 +74,7 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - If you retry a job from an earlier version, all its models run again, so no old contour stays in
   the result. A job with a model that is no longer offered for its images cannot be retried.
 - The portal compares its version with the program files on a GPU worker. If they differ, it offers
-  no model of that worker and says what to do.
+  no model of that worker, sends it no waiting job and says what to do.
 - The error of a failed job starts with the reason. Before, it could show only progress bars.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
@@ -143,7 +144,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   `Femora_Upper`, and `Ilium` is now `Bone_Pelvic`. The contours are the same.
 - SAT3D starts again. The files from `rtseg-models` did not work with version 1.2.0. With one click
   its results are weak: the mean overlap was 0.43 in four tumours and lymph nodes on CT. It now takes
-  only CT, because its contours on MRI were not usable and PET was not tested.
+  only CT, because its contours on MRI were not usable and PET was not tested. If the positive points
+  lie too far apart for the part of the image that the model sees, the job stops with a message.
 - MedSAM (`medsam_vit_b_box_2d`) uses the grey scale of its publisher. The mean overlap in four
   tumours and lymph nodes on CT rose from 0.74 to 0.84. In organs it did not change.
 - The Raidionics models run with raidionicsseg 1.5.2.
