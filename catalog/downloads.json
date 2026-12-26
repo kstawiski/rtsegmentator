@@ -6172,9 +6172,9 @@
   "sct-seg-ms-lesion": {
    "title": "SCT model_seg_ms_lesion",
    "licence": {
-    "name": "No licence stated",
-    "url": "https://github.com/ivadomed/ms-lesion-agnostic",
-    "terms": "unstated"
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
    },
    "parts": [
     {
@@ -6261,9 +6261,9 @@
   "sct-seg-ms-lesion-mp2rage": {
    "title": "SCT model_seg_ms_lesion_mp2rage",
    "licence": {
-    "name": "No licence stated",
-    "url": "https://github.com/ivadomed/model_seg_ms_mp2rage",
-    "terms": "unstated"
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
    },
    "parts": [
     {

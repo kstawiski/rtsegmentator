@@ -267,9 +267,9 @@ terms behind each entry.
 | `sct_gm_sc_7t_t2star` | MR | fixed (2) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_gm_wm_exvivo_t2` | MR | fixed (2) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_graymatter` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
-| `sct_lesion_ms` | MR | fixed (1) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
+| `sct_lesion_ms` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_lesion_ms_axial_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
-| `sct_lesion_ms_mp2rage` | MR | fixed (1) | No licence stated | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | segmentation task |
+| `sct_lesion_ms_mp2rage` | MR | fixed (1) | MIT | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | segmentation task |
 | `sct_lesion_sci_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_rootlets` | MR | fixed (9) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_sc_canal_t2` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
