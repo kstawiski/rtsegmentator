@@ -89,7 +89,7 @@ Before a switch to version 3.1:
 - Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
 - The publisher withdrew v2.1 one day after its release. It is not used here.
 
-We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
+We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The runner then predicted once, after the last prompt; v2.0 now predicts after each prompt (see below). The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
 
 | Structure | One point | Second point on the error of v1.0 | Second point on the error of v2.0 | Box | Mean |
 | --- | --- | --- | --- | --- | --- |
@@ -122,9 +122,29 @@ We chose the order for v2.0 with a separate test on 2026-12-26: 32 structures fr
 | All | 32 | 0.737 | 0.759 | +0.021 |
 
 - The difference had a standard deviation of 0.05 over the structures and ranged from -0.08 to +0.16. The 95% bootstrap interval of its mean, drawn over cases, was 0.005 to 0.038. So the gain is small. 16 structures gained more than 0.01 and 4 lost more than 0.01.
-- **An added point can make a good result worse.** In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner predicts once, after the last point. Compare the result with the earlier one.
+- An added point often made a good result worse. In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner then predicted once, after the last point. The next section describes the repair.
 - The publisher trained the model on many public data sets. We did not check whether these cases were among them.
 - The images are from Pediatric-CT-SEG, Mediastinal-Lymph-Node-SEG, [Colorectal-Liver-Metastases](https://doi.org/10.7937/QXK2-QG03), [HCC-TACE-Seg](https://doi.org/10.7937/TCIA.5FNA-0924), [Vestibular-Schwannoma-SEG](https://doi.org/10.7937/TCIA.9YTJ-5Q73) and Prostate-MRI-US-Biopsy (CC BY 4.0), [C4KC-KiTS](https://doi.org/10.7937/TCIA.2019.IX49E8NX) (CC BY 3.0), [CHAOS](https://doi.org/10.5281/zenodo.3431873) (CC BY-NC-SA 4.0), [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.14710732) (CC BY-NC-SA 2.0).
+
+#### One prediction for each prompt
+
+`nninteractive_v2_prompted` now predicts after each prompt, in the order box, positive points, negative points. Each prompt corrects the mask of the prompts before it, as in the publisher's interactive program. Before, the runner predicted once, after the last prompt. The program centres a prediction on the last prompt, so a negative point beside the structure moved the only prediction away from it.
+
+We compared both ways on 2026-12-26 with the 32 structures of the axis-order test, directly with the models on a data centre GPU with 47 GB. We had fixed the rule before the test, for each version on its own: one prediction for each prompt is used if the mean Dice with more than one prompt is not lower. The table shows the mean Dice over the 32 structures.
+
+| Prompts | v2.0, one prediction | v2.0, one for each prompt | v1.0, one prediction | v1.0, one for each prompt |
+| --- | --- | --- | --- | --- |
+| Point and a correction on the error | 0.743 | 0.807 | 0.646 | 0.655 |
+| Point and one negative point | 0.731 | 0.758 | 0.604 | 0.609 |
+| Point and two negative points | 0.740 | 0.764 | 0.659 | 0.610 |
+| Box and one negative point | 0.781 | 0.790 | 0.713 | 0.731 |
+| Mean | 0.749 | 0.780 | 0.656 | 0.651 |
+
+- **v2.0 predicts after each prompt.** The Dice fell by more than 0.1 below the result of the first prompt with 15 of 160 added prompts before and with none after the repair. The largest fall is now 0.04.
+- The mean gain of v2.0 comes mostly from one liver, where the Dice rose from 0.25 to 0.96. Without it the gain is 0.009. The 95% bootstrap interval of the mean difference, drawn over cases, was -0.018 to 0.082. 17 structures gained more than 0.01 and 3 lost more than 0.01.
+- If the first prompt selects the wrong object, a negative point may not repair it. In one lesion a single point gave a Dice of 0.02 and a negative point left it at 0.03. The old way reached 0.72 there. Use a box in such a case.
+- **v1.0 keeps one prediction after the last prompt,** because its mean was not higher the other way.
+- With one prompt nothing changes. Program 2.5.1 of v1.0 places some of its prediction windows at random, so v1.0 can give slightly different masks for the same prompt. With 7 of 32 boxes and 1 of 32 points two equal runs differed, once by 0.20 in Dice. Program 2.9.0 of v2.0 uses a fixed seed. Its Dice changed by at most 0.007 when we started the program again.
 
 #### Acceptance of v2.0
 

@@ -31,16 +31,22 @@ class nnInteractiveInferenceSession:  # marks what the prompt names, where the p
     def set_target_buffer(self, target):
         assert target.array.shape == self.image.shape
         self.target = target.array
+    def note(self, predict):
+        with open(os.environ["PREDICTED"], "a") as log: log.write(f"{int(predict)}")
     def add_point_interaction(self, point, include_interaction, run_prediction):
+        self.note(run_prediction)
         assert self.image[tuple(point)] == (1000 if include_interaction else 500)
         self.target[tuple(point)] = include_interaction
     def add_bbox_interaction(self, box, include_interaction, run_prediction):
+        self.note(run_prediction)
         self.target[tuple(slice(*side) for side in box)] = 1
 """
 
 
-@pytest.mark.parametrize("options, seen", [([], [7, 5, 4]), (["--slice-first"], [4, 5, 7])])
-def test_mask_lies_on_the_prompt_in_both_axis_orders(tmp_path, options, seen):
+# The prompt has a box, a positive and a negative point. v1.0 predicts after the last one, v2.0 after each.
+@pytest.mark.parametrize("options, seen, predicted", [
+    ([], [7, 5, 4], "001"), (["--slice-first", "--predict-each"], [4, 5, 7], "111")])
+def test_mask_lies_on_the_prompt_in_both_axis_orders(tmp_path, options, seen, predicted):
     package = tmp_path / "site/nnInteractive/inference"
     package.mkdir(parents=True)
     (tmp_path / "site/torch.py").write_text(TORCH)
@@ -56,7 +62,8 @@ def test_mask_lies_on_the_prompt_in_both_axis_orders(tmp_path, options, seen):
         [sys.executable, str(ROOT / "run_nninteractive.py"), "--input", str(tmp_path / "input.nii.gz"),
          "--output", str(tmp_path / "out.nii.gz"), "--prompt", str(tmp_path / "prompt.json"), "--model-dir", "unused",
          "--source", str(tmp_path / "site"), "--site-packages", str(tmp_path / "site"), *options],
-        env=dict(os.environ, PYTHONPATH=str(tmp_path / "site"), SEEN=str(tmp_path / "seen.json")),
+        env=dict(os.environ, PYTHONPATH=str(tmp_path / "site"), SEEN=str(tmp_path / "seen.json"),
+                 PREDICTED=str(tmp_path / "predicted")),
         capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     expected = np.zeros((7, 5, 4), np.uint8)
@@ -66,3 +73,4 @@ def test_mask_lies_on_the_prompt_in_both_axis_orders(tmp_path, options, seen):
     np.testing.assert_array_equal(np.asarray(mask.dataobj), expected)
     np.testing.assert_allclose(mask.affine, affine)
     assert json.loads((tmp_path / "seen.json").read_text()) == seen
+    assert (tmp_path / "predicted").read_text() == predicted

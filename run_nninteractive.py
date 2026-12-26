@@ -32,6 +32,8 @@ def main() -> None:
     parser.add_argument("--site-packages", required=True)
     parser.add_argument("--slice-first", action="store_true",
                         help="Give the model slice,row,column, as the publisher's example does")
+    parser.add_argument("--predict-each", action="store_true",
+                        help="Predict after each prompt, as the publisher's program does")
     args = parser.parse_args()
 
     # The source tree is authoritative; the small NFS site directory supplies
@@ -76,7 +78,7 @@ def main() -> None:
     target = torch.zeros(data.shape, dtype=torch.uint8)
     session.set_target_buffer(target)
     for index, (kind, coordinates, include) in enumerate(interactions):
-        predict = index == len(interactions) - 1
+        predict = args.predict_each or index == len(interactions) - 1
         if kind == "box":
             session.add_bbox_interaction(coordinates, include_interaction=include,
                                          run_prediction=predict)
