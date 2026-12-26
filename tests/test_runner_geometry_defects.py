@@ -37,6 +37,10 @@ def test_overlapping_nnunet_v2_labels_become_separate_masks(monkeypatch, tmp_pat
     found = {name: np.asarray(nib.load(path).dataobj) > 0 for name, path in json.loads(written.read_text()).items()}
     assert {name: np.unique(labels[mask]).tolist() for name, mask in found.items()} == masks
     assert ((found["Bladder_Trigone"] & found["Bladder_Neck"]) == (labels == 10)).all()
+    # The publisher cuts these parts out of the organ. The exported organ is whole.
+    for part, organ in (("Bladder_Trigone", "Bladder"), ("Bladder_Neck", "Bladder"), ("Intraprostatic_Urethra", "Prostate")):
+        assert not (found[part] & ~found[organ]).any()
+    assert not (found["Bladder"] & found["Prostate"]).any()
     assert (np.any(list(found.values()), axis=0) == (labels > 0)).all()
 
 

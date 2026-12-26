@@ -8,16 +8,35 @@ This ledger distinguishes automatic models from prompted tools and records wheth
 - `urinary_oars_t2_mr` uses the checkpoint of Zenodo record 17749634 with the
   plans and the label file of the publisher's repository. The plans in the
   repository are identical to the plans inside the checkpoint.
-- The model ran through `run_task.py` on an RTX 2080 Ti with 11 GB on three 3-D T2
-  series of the public collection Prostate-MRI-US-Biopsy (CC BY 4.0). A run took
-  39 to 104 seconds. All three RTSTRUCT files passed the round trip and the
-  orientation audit, with 8, 8 and 9 non-empty structures.
+- The model ran through `run_task.py` on an RTX 2080 Ti with 11 GB on four 3-D T2
+  series of the public collection Prostate-MRI-US-Biopsy (CC BY 4.0): 0001, 0002, 0003
+  and 1106. Each run took less than three minutes. All four RTSTRUCT files passed the
+  round trip and the orientation audit, with 8, 8, 9 and 9 non-empty structures.
 - The label file of the publisher calls label 6 the bladder neck and label 7 the
   trigone. The publisher's script `prepare_data/merge_masks.py`, which writes the
-  training labels, uses the opposite order. In all four test images, label 7 lay
+  training labels, uses the opposite order. In all test images, label 7 lay
   at the bladder outlet against the prostate, and label 6 lay behind and above it.
   RTsegmentator therefore exports label 6 as `Bladder_Trigone` and label 7 as
   `Bladder_Neck`. Label 10, their common part, belongs to both.
+- The publisher's label map gives each voxel one label. Labels 6, 7 and 10 are therefore
+  cut out of the bladder (label 1), and the urethra (label 3) is cut out of the
+  prostate (label 2). RTsegmentator exports whole organs: `Bladder` is labels 1, 6, 7
+  and 10, and `Prostate` is labels 2 and 3. The smaller structures overlap them.
+- In these four series, labels 6, 7 and 10 were strips of the bladder wall at the
+  outlet, 0.8 to 4.8 mL together. Without them, the outline of the bladder followed
+  the inner side of the wall there.
+- The bladder of TotalSegmentator `total_mr` served as a comparison within 5 mm of these
+  strips. Label 1 alone missed 0.16 to 2.37 mL of it, and the whole `Bladder` missed
+  0.00 to 0.31 mL. The Dice coefficient of the full organ hardly changed (0.73 to 0.89
+  with both definitions), because `total_mr` follows the inner side of the wall. In
+  series 0001 it also leaves out a part of the lumen.
+- The prostate contours published with the images served as a comparison for
+  `Prostate`. The Dice coefficient was 0.90, 0.88 and 0.83 without the urethra and 0.91,
+  0.90 and 0.84 with it (series 0001, 0002 and 0003). Series 1106 has missing slices,
+  so the comparison with its published contour is not reliable and is left out here.
+- At most 7 percent of label 7 and 3 percent of label 10 lay inside the published
+  prostate contours, so the bladder neck is not a part of `Prostate`. The ureters lay
+  outside the outline of the bladder.
 - The ureters and the urethra below the prostate were small or missing where the
   image did not cover them. On a PROSTATEx series with 3 mm slices, the model
   found only a part of the bladder.
