@@ -47,7 +47,7 @@
    "what": "Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1"
   },
   "envs/totalspineseg": {
-   "what": "Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both"
+   "what": "Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both, so a link to `envs/segmentation-modern` is enough"
   },
   "runtime-envs/nv-segment": {
    "what": "Python 3.11 environment for the brain steps of NV-Segment-CTMR"
