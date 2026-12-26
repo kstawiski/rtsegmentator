@@ -175,8 +175,12 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 
 ## FastSurferVINN (2026-08-13)
 
-- The official stable source and all three VINN view checkpoints are installed
+- The source of FastSurfer 2.5.4 and all three VINN view checkpoints are installed
   on NFS. The shared CUDA runtime needs only a small NFS-hosted `h5py` overlay.
+- FastSurfer 2.6.1 of 11 November 2026 has the same checkpoints, label table and licence. Its code needs
+  Python 3.12 and its package needs PyTorch 2.14, but the shared runtime has Python 3.11. The version stays at 2.5.4
+  until FastSurfer has its own environment. Version 2.6.1 also removes labels outside the brain mask and corrects the
+  side of separate white-matter islands, so its contours can differ.
 - `fastsurfervinn_t1_mr` ran axial, coronal and sagittal inference on the H100,
   emitted 95 non-empty cortical/subcortical labels, and produced a 1,704,354-byte
   RTSTRUCT referencing 77 selected-series images.
