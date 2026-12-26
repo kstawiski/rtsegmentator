@@ -18,10 +18,10 @@ it is part of `sacrum`, so do not exchange the `sacrum` of the two models.
 
 | Role | Tasks |
 | --- | ---: |
-| informational or blocked | 55 |
-| no exporter label contract | 9 |
+| informational or blocked | 64 |
+| no exporter label contract | 3 |
 | report task | 1 |
-| segmentation task | 215 |
+| segmentation task | 212 |
 
 | Modality | Tasks |
 | --- | ---: |
@@ -88,19 +88,19 @@ terms behind each entry.
 | `cads_research_559_body_regions` | CT | fixed (10) | CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/murong-xu/CADS) | segmentation task |
 | `cerebral_bleed` | CT | fixed (1) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `cerebrum7t_t1_mr` | MR | unresolved | MIT | [link](https://github.com/rockNroll87q/cerebrum7t) | informational: missing_voxelwise_training_normalization |
-| `cerr_ct_cardiac_deeplab` | CT | unresolved | CERR terms, research only | [link](https://github.com/cerr/CT_cardiac_structures_deeplab) | no exporter label contract |
+| `cerr_ct_cardiac_deeplab` | CT | unresolved | CERR terms, research only | [link](https://github.com/cerr/CT_cardiac_structures_deeplab) | not offered |
 | `cerr_ct_heart_substructures_smit` | CT | fixed (9) | No licence stated | [link](https://github.com/cerr/CT_HeartSubstruct_SMIT) | segmentation task |
-| `cerr_ct_hn_oars` | CT | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/CT_HeadAndNeck_OARs) | no exporter label contract |
+| `cerr_ct_hn_oars` | CT | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/CT_HeadAndNeck_OARs) | not offered |
 | `cerr_ct_hn_smit` | CT | fixed (16) | No licence stated | [link](https://github.com/cerr/CT_HN_SMIT) | segmentation task |
 | `cerr_ct_lung_oar_mrrn` | CT | fixed (6) | CERR terms, research only | [link](https://github.com/cerr/CT_LungOAR_incrMRRN) | segmentation task |
-| `cerr_ct_lung_oar_smitplus` | CT | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/CT_Lung_OAR_SMITplus) | no exporter label contract |
+| `cerr_ct_lung_oar_smitplus` | CT | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/CT_Lung_OAR_SMITplus) | not offered |
 | `cerr_ct_lung_smit` | CT | fixed (1) | No licence stated | [link](https://github.com/cerr/CT_Lung_SMIT) | segmentation task |
 | `cerr_ct_wholebody_smitplus` | CT | fixed (46) | No licence stated | [link](https://github.com/cerr/CT_WHOLEBODY_SMITplus) | segmentation task |
-| `cerr_mr_brainmets_smitplus` | MR | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/MR_BrainMets_SMITplus) | no exporter label contract |
+| `cerr_mr_brainmets_smitplus` | MR | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/MR_BrainMets_SMITplus) | not offered |
 | `cerr_mr_hn_nodule_smit` | MR | fixed (1) | No licence stated | [link](https://github.com/cerr/MR_HN_Nodule_SMIT) | segmentation task |
 | `cerr_mr_prostate_deeplab` | MR | fixed (7) | CERR terms, research only | [link](https://github.com/cerr/MR_Prostate_Deeplab) | segmentation task |
 | `cerr_mr_rectum_gtv_smit` | MR | fixed (1) | No licence stated | [link](https://github.com/cerr/MR_Rectum_GTV_SMIT) | segmentation task |
-| `cerr_mri_pancreas_context` | MR | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/MRI_Pancreas_Fullshot_AnatomicCtxShape) | no exporter label contract |
+| `cerr_mri_pancreas_context` | MR | unresolved | Not recorded in the catalog; see the reference | [link](https://github.com/cerr/MRI_Pancreas_Fullshot_AnatomicCtxShape) | not offered |
 | `cervix_cbct` | CT | fixed (4) | CC BY 4.0 | [link](https://zenodo.org/records/19889617) | segmentation task |
 | `choi_tmli` | CT | unresolved | Code: Unverified in the inspected release; weights: CC BY 4.0 (Zenodo release) | [link](https://zenodo.org/records/7839889) | informational: ontology_review_required |
 | `clnet_235` | CT | unresolved | Code: Apache-2.0; weights: Apache-2.0 archive metadata; nodal weights absent | [link](https://github.com/alibaba-damo-academy/clNet) | informational: nodal_decoders_unavailable |
@@ -196,7 +196,7 @@ terms behind each entry.
 | `monai_swin_unetr_btcv_ct` | CT | fixed (13) | Apache-2.0 | [link](https://huggingface.co/MONAI/swin_unetr_btcv_segmentation) | segmentation task |
 | `monai_ventricular_short_axis_mr` | MR | fixed (3) | MIT | [link](https://huggingface.co/MONAI/ventricular_short_axis_3label) | segmentation task |
 | `monai_whole_body_ct` | CT | fixed (104) | Apache-2.0 | [link](https://huggingface.co/MONAI/wholeBody_ct_segmentation) | segmentation task |
-| `monai_whole_brain_unest_mr` | MR | fixed (132) | Apache-2.0 | [link](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation) | segmentation task |
+| `monai_whole_brain_unest_mr` | MR | fixed (132) | Apache-2.0 | [link](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation) | not offered |
 | `moose_clin_ct_body` | CT | fixed (4) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |
 | `moose_clin_ct_body_composition` | CT | fixed (3) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |
 | `moose_clin_ct_cardiac` | CT | fixed (13) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |
@@ -249,7 +249,7 @@ terms behind each entry.
 | `pediatric_thoracic_lymphoma` | CT | fixed (1) | Code: MIT; weights: CC BY 4.0 |  | segmentation task |
 | `pelvic_13_oar_unet` | CT | unresolved | Not recorded in the catalog; see the reference | [link](https://zenodo.org/records/18875608) | informational: no_checkpoint_thesis_only |
 | `picai_nnunet_semisupervised_bpmri` | MR | variable | CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/DIAGNijmegen/picai_nnunet_semi_supervised_gc_algorithm) | segmentation task |
-| `picai_nnunet_supervised_bpmri` | MR | variable | CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/DIAGNijmegen/picai_nnunet_gc_algorithm) | segmentation task |
+| `picai_nnunet_supervised_bpmri` | MR | variable | CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/DIAGNijmegen/picai_nnunet_gc_algorithm) | not offered |
 | `pleural_pericard_effusion` | CT | fixed (3) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `prostate158_tumor_bpmri` | MR | fixed (1) | CC BY 4.0 | [link](https://prostate158.grand-challenge.org/) | segmentation task |
 | `pulmonary_artery_landmarks` | CT | fixed (7) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
@@ -270,7 +270,7 @@ terms behind each entry.
 | `sct_graymatter` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_lesion_ms` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_lesion_ms_axial_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
-| `sct_lesion_ms_mp2rage` | MR | fixed (1) | MIT | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | segmentation task |
+| `sct_lesion_ms_mp2rage` | MR | fixed (1) | MIT | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | not offered |
 | `sct_lesion_sci_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_rootlets` | MR | fixed (9) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_sc_canal_t2` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
@@ -279,7 +279,7 @@ terms behind each entry.
 | `sct_spinalcord` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_spine` | MR | fixed (52) | Not recorded in the catalog; see the reference | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_tumor_edema_cavity_t1_t2` | MR | unresolved | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | informational: requires_registered_t1_t2_spine_mr |
-| `sct_tumor_t2` | MR | unresolved | No licence stated | [link](https://github.com/sct-pipeline/tumor-segmentation) | no exporter label contract |
+| `sct_tumor_t2` | MR | unresolved | No licence stated | [link](https://github.com/sct-pipeline/tumor-segmentation) | not offered |
 | `segrap2023_gtv` | CT | unresolved | Code: Unverified in the inspected release; weights: Selected-release checkpoint licence unverified | [link](https://github.com/Astarakee/segrap2023) | informational: requires_paired_ct |
 | `segvol_prompted_ct` | CT | prompted | Code: MIT; weights: MIT | [link](https://huggingface.co/BAAI/SegVol) | informational: validated |
 | `siam_v3_head_mr_ct` | MR | fixed (17) | Apache-2.0; CC BY 4.0 | [link](https://github.com/romainVala/SIAM) | segmentation task |

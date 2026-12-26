@@ -21,6 +21,17 @@ or clinically correct.
   1,810 mL (reference 1,824 mL) and the right lung 2,150 mL (reference 2,187 mL).
 - The other MOOSE tasks did not have this error.
 
+### Check earlier prostate zones from MONAI
+
+- **The task `monai_prostate_anatomy_mr` could draw the central gland outside the prostate.**
+  Version 1.2.0 has this fault. Check central gland contours that you made with it, or run the
+  job again with this version.
+- The portal gave the whole image to the model. The authors of the model remove the outer part
+  first. The portal now does the same.
+- We checked both versions on 32 public MR images with reference contours. The mean overlap
+  (Dice) of the central gland rose from 0.78 to 0.81. In one image it rose from 0.01 to 0.74.
+  The peripheral zone stayed at 0.67.
+
 ### New checks of the results
 
 - The portal compares the position of structures that have a left and a right partner. If a
@@ -60,6 +71,11 @@ or clinically correct.
 - The four LN-Seg-FM models for visible lymph nodes in the head and neck can be downloaded.
   On a CT that also shows the chest and head, two of them marked places outside the neck.
   Delete such contours.
+- The task `monai_whole_brain_unest_mr` is no longer offered. It needs a head that is aligned to
+  a template, and the portal does not do this. The task also drew labels in the air around the
+  head, so do not use its earlier results.
+- The other MONAI models use the newest versions of their files. The weights are the same, and
+  our tests gave the same contours.
 - VoxTell uses version 0.1.2 of its program. The weights are the same.
 - The Raidionics models run with raidionicsseg 1.5.2.
 - Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
