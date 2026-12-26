@@ -224,20 +224,22 @@ REQUIREMENTS = {
     "hippunfold_adni_t1_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
         "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
         "images/hippunfold/hippunfold-v1.5.3.sif",
-        "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
-        "weights/hippunfold/t1-v1/nnUNet/3d_fullres/Task301_ADNI_T1w_successful/Task301_ADNI_T1w_successful__nnUNetPlansv2.1/fold_0/nnUNetTrainer.model",
+        "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlas/bigbrain",
         "validation/hippunfold_adni_t1_subfields_mr.json",
     ],
     "hippunfold_maguire_t2_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
         "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json", "@hippunfold_offline.smk",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
         "images/hippunfold/hippunfold-dev-v2.0.0.sif",
         "runtime-homes/hippunfold-v2-overlay-dir",
-        "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
-        "weights/hippunfold/t2-v2/nnunet_v2/Dataset001_HippUnfoldMag/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_best.pth",
+        "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlases/tpl-multihist7",
         "validation/hippunfold_maguire_t2_subfields_mr.json",
     ],
     "brats_toolkit_legacy_ensemble_mr": [
@@ -365,8 +367,8 @@ for task, details in MULTITALENT_V1_TASKS.items():
 
 MONAI_BUNDLE_TASKS = json.loads((APP_ROOT / "catalog/monai-bundles.json").read_text())
 MONAI_FILES = {  # Opened besides the configuration and the checkpoint
-    "multi_organ_segmentation": ["models/search_code_18590.pt"],
-    "pancreas_ct_dints_segmentation": ["models/search_code_18590.pt"],
+    "multi_organ_segmentation-0.0.7": ["models/search_code_18590.pt"],
+    "pancreas_ct_dints_segmentation-0.5.4": ["models/search_code_18590.pt"],
     "pediatric_abdominal_ct_segmentation": ["scripts/monai_utils.py"],
     "renalStructures_UNEST_segmentation": ["scripts/networks/unest.py"],
     "wholeBody_ct_segmentation": ["models/model_lowres.pt"],
@@ -432,29 +434,16 @@ for task, details in ANTSPYNET_TASKS.items():
         REQUIREMENTS[task].append("@" + details["labels_file"])
 
 SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
-SCT_MODELS = {  # The models of each task in sct_deepseg 7.3
-    "spinalcord": ["model_seg_sc_contrast_agnostic_nnunet"],
-    "sc_lumbar_t2": ["model_seg_epfl_t2w_lumbar_sc"],
-    "sc_epi": ["model_seg_sc_epi_nnunet"],
-    "graymatter": ["model_seg_gm_contrast_region_agnostic"],
-    "gm_sc_7t_t2star": ["model_7t_multiclass_gm_sc_unet2d"],
-    "gm_wm_exvivo_t2": ["model_seg_exvivo_gm-wm_t2_unet2d-multichannel-softseg"],
-    "lesion_sci_t2": ["model_seg_sci_multiclass_sc_lesion_nnunet"],
-    "lesion_ms": ["model_seg_ms_lesion"],
-    "lesion_ms_axial_t2": ["model_seg_ms_sc_lesion_bavaria_quebec_nnunet"],
-    "lesion_ms_mp2rage": ["model_seg_ms_lesion_mp2rage"],
-    "tumor_t2": ["findcord_tumor", "t2_tumor"],
-    "rootlets": ["model_seg_spinal_rootlets_nnunet"],
-    "spine": ["model_seg_spine_contrast_agnostic"],
-    "sc_canal_t2": ["model_seg_canal_t2w"],
-}
+DOWNLOADS = json.loads((APP_ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
 for task, details in SCT_TASKS.items():
     REQUIREMENTS[task] = ["@combine_sct_outputs.py", "@convert_masks_validate_rtstruct.py",
                           "runtime-homes/sct/sct_7.3/bin/sct_deepseg",
                           "runtime-homes/sct/sct_7.3/python/envs/venv_sct/bin/python3.10",
-                          # Without source.json sct_deepseg downloads the model again.
-                          *[f"runtime-homes/sct/sct_7.3/data/deepseg_models/{name}/source.json"
-                            for name in SCT_MODELS[details["sct_task"]]], f"validation/{task}.json"]
+                          f"validation/{task}.json"]
+    # SCT downloads a model without its source.json again, during the job. It installs the spine model itself.
+    models = [target for name in DOWNLOADS["models"][task]["files"] for target in DOWNLOADS["files"][name]["targets"]]
+    REQUIREMENTS[task] += [f"{model}/source.json" for model in models or [
+        "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spine_contrast_agnostic"]]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
 

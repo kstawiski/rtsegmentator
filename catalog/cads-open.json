@@ -51,9 +51,9 @@
     "task_id": 557,
     "modality": "CT",
     "description": "CADS open head-tissue checkpoint; automatically runs task 553 for postprocessing",
-    "structures": "Nine brain, CSF, scalp, eye, bone, blood and head-muscle tissue classes",
+    "structures": "White and gray matter, CSF, scalp, eyeballs, compact and spongy bone, head vessels and rectus eye muscles",
     "reference": "https://github.com/murong-xu/CADS",
-    "labels": {"1":"white_matter","2":"gray_matter","3":"csf","4":"scalp","5":"eye_balls","6":"compact_bone","7":"spongy_bone","8":"blood","9":"head_muscles"}
+    "labels": {"1":"white_matter","2":"gray_matter","3":"csf","4":"scalp","5":"eye_balls","6":"compact_bone","7":"spongy_bone","8":"head_vessels","9":"rectus_eye_muscles"}
   },
   "cads_open_558_headneck_oars": {
     "task_id": 558,

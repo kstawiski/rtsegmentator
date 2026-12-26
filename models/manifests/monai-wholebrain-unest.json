@@ -1,14 +1,15 @@
 {
   "family": "MONAI Model Zoo",
   "bundle": "wholeBrainSeg_Large_UNEST_segmentation",
-  "bundle_version": "0.2.7",
+  "bundle_version": "0.2.8",
   "source": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation",
-  "bundle_tree_sha256_excluding_cache": "9f6825cc73332b9c97dd0cc3a72cf1c0d23873b68f748ef29a5a1585f09a8a23",
+  "source_commit": "d54e0a61744c2315e5792ba2070af996eaafabad",
   "model_pt_sha256": "79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422",
   "checkpoint_foreground_labels": 132,
   "runtime": {"monai": "1.6.0", "pytorch_ignite": "0.4.11"},
   "verified_at": "2026-08-11",
   "acceptance": {
+    "bundle_version": "0.2.7",
     "input": "MSD hippocampus cropped T1 MRI, 35-slice research DICOM",
     "fixture_limitation": "This cropped technical fixture proves execution and DICOM geometry only; it is not a full-brain performance test.",
     "nonempty_rois": 38,
