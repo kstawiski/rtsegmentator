@@ -115,3 +115,19 @@ def test_head_and_neck_nodule_model_gets_the_image_of_the_publishers_preprocessi
     image, seen, _ = run_smit(tmp_path, monkeypatch, 'MR_HN_Nodule_SMIT', program, np.zeros((4, 5, 6), np.uint8))
     assert np.allclose(seen, image / image.max())
     assert 'sources/cerr/MR_HN_Nodule_SMIT/preprocess.py' in model_preflight.REQUIREMENTS['cerr_mr_hn_nodule_smit']
+
+
+@linux
+def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monkeypatch, synthetic_ct):
+    sources = []
+
+    def model(command):
+        option = lambda name: Path(command[command.index(name) + 1])
+        if '--source' in command:
+            sources.append(option('--source').relative_to(tmp_path) / 'lungtumormask/dataprocessing.py')
+        path = option('--output') if '--output' in command else Path(command[2])
+        image = nib.load(tmp_path / 'job/external/lungtumormask_ct/input.nii.gz')
+        nib.save(nib.Nifti1Image(np.ones(image.shape, np.uint8), image.affine), path)
+
+    dispatch(tmp_path, monkeypatch, synthetic_ct, 'lungtumormask_ct', model)
+    assert len(sources) == 1 and sources[0].as_posix() in model_preflight.REQUIREMENTS['lungtumormask_ct']

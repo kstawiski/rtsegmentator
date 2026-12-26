@@ -278,6 +278,7 @@ REQUIREMENTS = {
         "validation/siam_v3_head_mr_ct.json"],
     "lungtumormask_ct": ["@run_lungtumormask.py", "@labels/lung-tumor.json",
                            "envs/lnq/bin/python", "envs/segmentation-modern/bin/lungmask",
+                           "sources/LungTumorMask/lungtumormask/dataprocessing.py",
                            "weights/lungtumormask/dc_student.pth",
                            "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],

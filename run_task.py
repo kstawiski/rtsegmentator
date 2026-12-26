@@ -545,7 +545,7 @@ try:
              str(APP_ROOT / "run_lungtumormask.py"), "--input", str(nifti),
              "--lung-mask", str(lungs), "--checkpoint",
              str(MODEL_ROOT / "weights/lungtumormask/dc_student.pth"),
-             "--output", str(prediction)])
+             "--source", str(MODEL_ROOT / "sources/LungTumorMask"), "--output", str(prediction)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),

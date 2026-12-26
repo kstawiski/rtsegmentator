@@ -78,6 +78,19 @@ Test: the reference contours of [VerSe20](https://github.com/anjany/verse) (CC B
 
 Test: the first ten patients of [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) with an involved node on the T2 image before radiotherapy. The mean Dice with the involved nodes was 0.020 before and 0.497 after the repair (0.60, 0.43, 0.84, 0.27, 0.13, 0.37, 0.87, 0.68, 0.00 and 0.77). Before the repair, seven of ten contours or empty results did not touch a node. After it one did not: the model marked 2.5 mL on the left side of the neck, and the nodes of 2.0 mL were on the right. The contours follow the nodes rather than the primary tumour: with both together as the reference, the mean Dice was 0.354.
 
+### Lung tumour on CT, LungTumorMask
+
+`lungtumormask_ct` used our own copy of the image preparation. It scaled each lung by its own mean and spread, while the publisher scales the whole CT first. It also cut the lungs at other limits, padded the image on one side only, closed gaps with a square instead of a disk of radius 1, and deleted every voxel outside the lung mask, which the publisher's command does only with the option `--lung-filter`. RTsegmentator now calls the functions of the publisher's `dataprocessing.py`. Given the same files, the original program with MONAI 0.8 and ours drew the same volumes on the three cases that we compared (lung_005, lung_006 and lung_014).
+
+Test: the first ten labelled cases of [Medical Segmentation Decathlon](http://medicaldecathlon.com/) Task06 (CC BY-SA 4.0).
+
+| Dice, lung_ | 001 | 003 | 004 | 005 | 006 | 009 | 010 | 014 | 015 | 016 | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 0.29 | 0.36 | 0.48 | 0.66 | 0.66 | 0.33 | 0.77 | 0.79 | 0.73 | 0.54 | 0.561 |
+| After | 0.52 | 0.44 | 0.68 | 0.52 | 0.00 | 0.82 | 0.81 | 0.53 | 0.74 | 0.75 | 0.582 |
+
+Seven cases became better and three worse. In lung_006 the model now misses the tumour of 4.2 mL and marks 21.5 mL of the chest wall. In lung_005 and lung_014 the contour is almost three times as large as the reference. The publisher's program does the same in these cases, so they are errors of the model. The result is a list of candidates that a physician has to check, not a target volume.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
