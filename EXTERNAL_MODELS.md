@@ -130,6 +130,21 @@ These models have no public reference contours. We compared run time, memory, vo
 
 The memory is the same before and after, because the network always gets eight windows of 192 × 192 × 96 voxels at once. A card with 16 GB is too small for all three models.
 
+### Heart on cine MR, M&Ms Challenge
+
+`mnms_cardiac_cine_mr` ran only the five 3D networks of the release. The [publisher](https://zenodo.org/records/4288464) averages them with five 2D networks from the same archive. RTsegmentator now runs both and joins them with `nnUNet_ensemble`. The description asks for short-axis cine MRI. An installation from an earlier version has to download the archive (2.3 GB) again, because it holds only the 3D part.
+
+Test: the end-diastolic image of the first ten test patients of ACDC (patients 101 to 110, from a [public copy](https://huggingface.co/datasets/YongchengYAO/ACDC), CC BY-NC-SA 4.0).
+
+| Mean Dice | Before | After |
+| --- | --- | --- |
+| Cavity of the left ventricle | 0.939 | 0.947 |
+| Myocardium | 0.818 | 0.829 |
+| Right ventricle | 0.860 | 0.900 |
+| All three | 0.872 | 0.892 |
+
+Eight patients became better, one stayed the same and one became worse (0.879 to 0.861).
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.

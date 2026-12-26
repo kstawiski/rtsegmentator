@@ -131,6 +131,28 @@ def test_rectal_tumour_is_one_part_without_holes(tmp_path, monkeypatch):
 
 
 @linux
+def test_cardiac_cine_model_averages_the_2d_and_3d_networks(tmp_path, monkeypatch, synthetic_ct):
+    for configuration in ('2d', '3d_fullres'):
+        (tmp_path / 'weights/nnunet-v1/model-zoo' / configuration / 'Task114_heart_MNMs').mkdir(parents=True)
+    predicted, averaged = [], []
+
+    def model(command):
+        option = lambda name: command[command.index(name) + 1]
+        image = nib.load(tmp_path / 'job/external/mnms_cardiac_cine_mr/input/case_0000.nii.gz')
+        Path(option('-o')).mkdir(exist_ok=True)
+        nib.save(nib.Nifti1Image(np.ones(image.shape, np.uint8), image.affine), Path(option('-o')) / 'case.nii.gz')
+        if Path(command[0]).name == 'nnUNet_ensemble':
+            averaged.extend(command[command.index('-f') + 1:command.index('-o')])
+        else:
+            assert '--save_npz' in command
+            predicted.append((option('-m'), option('-o')))
+
+    dispatch(tmp_path, monkeypatch, synthetic_ct, 'mnms_cardiac_cine_mr', model)
+    assert [name for name, _ in predicted] == ['2d', '3d_fullres']
+    assert averaged == [folder for _, folder in predicted]
+
+
+@linux
 def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monkeypatch, synthetic_ct):
     sources = []
 

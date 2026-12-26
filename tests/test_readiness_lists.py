@@ -91,12 +91,14 @@ def test_the_nnunet_v1_runner_uses_the_folder_on_the_list(tmp_path):
         install(root, task)
         def run(command, env=None):
             if command[0].endswith("nnUNet_predict"):
-                model = Path(env["RESULTS_FOLDER"], "nnUNet", spec["configuration"], spec["task"],
+                configuration = command[command.index("-m") + 1]
+                model = Path(env["RESULTS_FOLDER"], "nnUNet", configuration, spec["task"],
                              f"{spec['trainer']}__{spec['plans']}")
                 assert (model / "plans.pkl").is_file() and (model / "fold_0/model_final_checkpoint.model").is_file()
-                checked.append(task)
+                checked.append((task, configuration))
         dispatch(root, task, "task in NNUNET_V1_TASKS", run, NNUNET_V1_TASKS=tasks)
-    assert checked == list(tasks)
+    assert checked == [(task, configuration) for task, spec in tasks.items()
+                       for configuration in spec.get("ensemble", [spec["configuration"]])]
 
 
 @pytest.mark.parametrize("task", ["hd_bet_mr", "rano2_assist_t1c_mr"])
