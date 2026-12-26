@@ -131,3 +131,8 @@ def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monke
 
     dispatch(tmp_path, monkeypatch, synthetic_ct, 'lungtumormask_ct', model)
     assert len(sources) == 1 and sources[0].as_posix() in model_preflight.REQUIREMENTS['lungtumormask_ct']
+
+
+def test_pelvic_mr_model_uses_the_class_names_of_the_publisher():
+    labels = json.loads((ROOT / 'catalog/mrannotator.json').read_text())['mrannotator_pelvis_prostate_mr']['labels']
+    assert labels == {'1': 'Femora_Upper', '2': 'Bone_Pelvic', '3': 'Sacrum', '4': 'Prostate'}

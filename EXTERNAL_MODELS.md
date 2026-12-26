@@ -91,6 +91,10 @@ Test: the first ten labelled cases of [Medical Segmentation Decathlon](http://me
 
 Seven cases became better and three worse. In lung_006 the model now misses the tumour of 4.2 mL and marks 21.5 mL of the chest wall. In lung_005 and lung_014 the contour is almost three times as large as the reference. The publisher's program does the same in these cases, so they are errors of the model. The result is a list of candidates that a physician has to check, not a target volume.
 
+### Names of the pelvic bones, MRAnnotator
+
+`mrannotator_pelvis_prostate_mr` called class 1 "FemoralHeads" and class 2 "Ilium". The [class table of the publisher](https://github.com/lzl199704/MRAnnotator#readme) says "upper_femora" and "pelvis". On a public axial T2 series ([TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU), CC BY 3.0) class 1 reached from the femoral head into the shaft, and class 2 held the ischium and the acetabulum as well as the ilium. The names are now `Femora_Upper` and `Bone_Pelvic`. The contours did not change.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.

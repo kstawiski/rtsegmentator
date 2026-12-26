@@ -2915,8 +2915,8 @@
   "mrannotator_pelvis_prostate_mr": {
     "kind": "fixed",
     "names": [
-      "FemoralHeads",
-      "Ilium",
+      "Femora_Upper",
+      "Bone_Pelvic",
       "Sacrum",
       "Prostate"
     ],
