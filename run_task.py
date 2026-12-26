@@ -561,9 +561,13 @@ try:
         restored = work / "restored.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(model_input)])
         source = MODEL_ROOT / "sources/SynthSeg"
+        from dicom_series import ordered_dicom_files
+        modality = str(pydicom.dcmread(ordered_dicom_files(job / "input")[0], stop_before_pixels=True,
+                                       specific_tags=["Modality"]).Modality)
         run([str(RUNTIME_ROOT / "envs/synthseg/bin/python"),
              str(source / "scripts/commands/SynthSeg_predict.py"),
-             "--i", str(model_input), "--o", str(prediction), "--v1", "--cpu", "--threads", "8"],
+             "--i", str(model_input), "--o", str(prediction), "--v1", "--cpu", "--threads", "8",
+             *(["--ct"] if modality == "CT" else [])],  # Clips to 0..80 HU; without it bone and air hide the brain.
             cwd=source)
         run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
              str(prediction), str(model_input), str(restored)])
@@ -736,11 +740,16 @@ try:
         input_dir, prediction_dir = work / "input", work / "prediction"
         input_dir.mkdir(parents=True, exist_ok=True)
         prediction_dir.mkdir(parents=True, exist_ok=True)
-        nifti = input_dir / "case_0000.nii.gz"
+        model_input = input_dir / "case_0000.nii.gz"
+        # nnU-Net v1 sees the stored array, so a model that needs one axis order gets it here.
+        nifti = work / "original.nii.gz" if spec.get("input_axcodes") else model_input
         labels = work / "labels.json"
         labels.write_text(json.dumps(spec_labels(spec, APP_ROOT, MODEL_ROOT), indent=2, sort_keys=True) + "\n")
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
+        if spec.get("input_axcodes"):
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(nifti), str(model_input),
+                 spec["input_axcodes"]])
         env = os.environ.copy()
         results = work / "nnunet-results"
         source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
@@ -763,6 +772,11 @@ try:
             command.append("--disable_tta")
         run(command, env=env)
         prediction = prediction_dir / "case.nii.gz"
+        if spec.get("input_axcodes"):
+            restored = work / "prediction-on-input.nii.gz"
+            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
+                 str(prediction), str(nifti), str(restored)])
+            prediction = restored
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
@@ -845,7 +859,7 @@ try:
                                           model_home))
         run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/hd-ctbet"),
              "-i", str(nifti), "-o", str(work / "brain.nii.gz"),
-             "-device", "0", "-mode", "fast", "-tta", "0"], env=env)
+             "-device", "0", "-mode", "accurate", "-tta", "1"], env=env)  # The publisher's default: five folds, mirrored.
         if not prediction.exists():
             raise SystemExit(f"HD-CTBET did not create {prediction}")
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),

@@ -23,7 +23,9 @@ command = [
     str(runtime / "bin/python"), str(source / "FastSurferCNN/run_prediction.py"),
     "--t1", a.input, "--sd", str(subjects), "--sid", "case",
     "--device", "cuda", "--viewagg_device", "cuda", "--batch_size", "8",
-    "--orientation", "native", "--vox_size", "any", "--threads", "8",
+    # The publisher makes the image isotropic at its smallest voxel size, and 1 mm above 0.95 mm. "any" gave the
+    # three view models the thick slices of a clinical series as they are.
+    "--orientation", "native", "--vox_size", "min", "--threads", "8",
     "--ckpt_ax", str(source / "checkpoints/aparc_vinn_axial_v2.0.0.pkl"),
     "--ckpt_cor", str(source / "checkpoints/aparc_vinn_coronal_v2.0.0.pkl"),
     "--ckpt_sag", str(source / "checkpoints/aparc_vinn_sagittal_v2.0.0.pkl"),

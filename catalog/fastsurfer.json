@@ -3,6 +3,7 @@
     "modality": "MR",
     "description": "FastSurferVINN whole-brain T1 MRI segmentation and DKT cortical parcellation",
     "structures": "95 bilateral cortical, subcortical, ventricular, cerebellar, brainstem and white-matter labels",
-    "reference": "https://github.com/Deep-MI/FastSurfer"
+    "reference": "https://github.com/Deep-MI/FastSurfer",
+    "limitations": "The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. Contours on thicker slices are coarse."
   }
 }

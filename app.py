@@ -209,7 +209,7 @@ EXTERNAL_TASKS = {
     },
     "rano2_assist_t1c_mr": {
         "modality": "MR",
-        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with automatic HD-BET preprocessing",
+        "description": "RANO2.0-assist single-sequence DynUNet for post-contrast T1 brain MRI, with HD-BET and registration to the SRI24 atlas",
         "structures": "Non-enhancing tumor core, peritumoral edema, enhancing tumor core and resection cavity",
         "reference": "https://zenodo.org/records/15411078",
     },
@@ -224,6 +224,7 @@ EXTERNAL_TASKS = {
         "description": "SynthSeg 1.0 contrast- and resolution-robust brain segmentation (CPU-isolated legacy runtime)",
         "structures": "Bilateral cortical, white-matter, deep-gray, ventricular, cerebellar, hippocampal, amygdala and brainstem labels",
         "reference": "https://github.com/BBillot/SynthSeg",
+        "limitations": "On CT, large parts of the brain can be missing. Check every structure.",
     },
     "mrsegmentator": {
         "modality": "MR", "modalities": ["MR", "CT"],
