@@ -314,9 +314,9 @@ for task, folder in {"lnsegfm_nnunet": "nnUNetTrainer__nnUNetPlans__3d_fullres",
                      "lnsegfm_resenc_m": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
                      "lnsegfm_resenc_l": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
                      "lnsegfm_swinunetr": "nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr"}.items():
-    REQUIREMENTS[task] = ["envs/lnq/bin/nnUNetv2_predict_from_modelfolder", "results/ln-seg-fm/labels.json",
-                          *nnunet_v2(f"weights/ln-seg-fm/{folder}", "fold_0")]
-REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130", "results/ln-seg-fm/nnunet251"]
+    REQUIREMENTS[task] = ["envs/lnq/bin/nnUNetv2_predict_from_modelfolder", *nnunet_v2(f"weights/ln-seg-fm/{folder}", "fold_0")]
+REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130/monai/networks/nets/swin_unetr.py",
+                                      "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"]
 for task, architecture, source in (("isrt_ct_resunet", "ResUNet", "ResUNet"), ("isrt_ct_segresnet", "SegResNet", "SegResNet"),
                                    ("isrt_ct_swinunetr", "SwinUNETR", "SwinUNTER")):
     REQUIREMENTS[task] = ["@average_probabilities.py", "@crop_to_mask.py", "@resample_label_to_reference.py",

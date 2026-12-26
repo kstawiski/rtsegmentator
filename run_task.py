@@ -1460,7 +1460,7 @@ try:
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(root / "results/ln-seg-fm/labels.json")])
+             "--labels", str(repo_label_path(task, APP_ROOT))])
         shutil.rmtree(work, ignore_errors=True)
     elif task in {"raidionics_mediastinal_lymphnodes", "pediatric_thoracic_lymphoma", *isrt_tasks}:
         root = MODEL_ROOT

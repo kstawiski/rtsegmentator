@@ -178,6 +178,8 @@ REPO_LABEL_FILES = {
 for _task in ("isrt_ct_resunet", "isrt_ct_segresnet", "isrt_ct_swinunetr",
               "isrt_pet1_early_deform", "isrt_pet1_early_rigid", "isrt_pet1_late_deform", "isrt_pet1_late_rigid"):
     REPO_LABEL_FILES[_task] = "labels/isrt-ctv.json"
+for _task in ("lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm_swinunetr"):
+    REPO_LABEL_FILES[_task] = "labels/ln-seg-fm.json"
 PROMPTED_TASKS = (
     "pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d",
     "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct",
