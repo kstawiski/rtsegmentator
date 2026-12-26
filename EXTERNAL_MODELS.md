@@ -505,6 +505,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   (upper skull, mandible, upper/lower teeth and mandibular canal) were nonempty
   on the head CT fixture. Its 2,930,026-byte RTSTRUCT references 126 source
   images and passed strict validation.
+  On 2026-12-26 moosez 4.0.1 was tested on a head and neck CT (TCGA-THCA, The Cancer
+  Imaging Archive, CC BY 3.0). On an image cropped to the jaws all five structures were
+  in the right place, with a mean Dice of 0.93 against moosez 3.2.2. **Do not use the task
+  on a CT that shows the shoulders.** On the full image of 500 mm, 83 of 258 mL
+  of the upper skull were shoulder bones and couch, and parts of the clavicle were
+  named teeth and mandible. The full image took 20 minutes on a shared data centre
+  GPU, the cropped one 83 seconds.
 - The legacy nnU-Net v1 `Task004_Hippocampus` five-fold 3D-full-resolution
   ensemble is installed from the checksum-verified public model-zoo archive.
   It was tested on an official Medical Segmentation Decathlon T1 MRI converted
