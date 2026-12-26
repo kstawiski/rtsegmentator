@@ -314,7 +314,7 @@ MOOSE_TASKS = {
 }
 for _name, _structures in MOOSE_TASKS.items():
     EXTERNAL_TASKS[_name] = {
-        "modality": "CT", "description": "MOOSE 3.2 clinical CT segmentation model",
+        "modality": "CT", "description": "MOOSE 4.0 clinical CT segmentation model",
         "structures": _structures, "reference": "https://pypi.org/project/moosez/",
     }
 
