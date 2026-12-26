@@ -35,7 +35,9 @@ def side_pairs(names):
     found = {}
     for name in names:
         # The dental number of a tooth contains the side a second time. LungLeft has the side without a separator.
-        text = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", re.sub(r"_fdi\d+$", "", name))
+        # Eye_AL is the front of the left eye.
+        text = re.sub(r"_([AP])([LR])$", r"_\1_\2", re.sub(r"_fdi\d+$", "", name))
+        text = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", text)
         if len(sides := SIDE.findall(text)) == 1:
             found.setdefault(SIDE.sub("*", text).lower(), {})[sides[0][0].lower()] = name
     return [(pair["l"], pair["r"]) for pair in found.values() if len(pair) == 2]

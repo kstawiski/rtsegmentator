@@ -26,7 +26,7 @@ POSITIONS = {"HFS": (1, 0, 0, 0, 1, 0), "HFP": (-1, 0, 0, 0, -1, 0), "FFS": (-1,
     ("lung_upper_lobe_left", "lung_upper_lobe_right"), ("Eye_L", "Eye_R"), ("ctx-lh-insula", "ctx-rh-insula"),
     ("Left-Hippocampus", "Right-Hippocampus"), ("LungLeft", "LungRight"), ("left lung", "Right lung"),
     ("L_Femur", "R_Femur"), ("Kidney (left)", "Kidney (right)"),
-    ("upper_left_canine_fdi23", "upper_right_canine_fdi13"),
+    ("upper_left_canine_fdi23", "upper_right_canine_fdi13"), ("OAR_Eye_AL", "OAR_Eye_AR"), ("OAR_Eye_PL", "OAR_Eye_PR"),
 ])
 def test_names_that_differ_only_in_the_side_are_a_pair(left, right):
     assert side_pairs([right, "liver", left]) == [(left, right)]
@@ -34,7 +34,7 @@ def test_names_that_differ_only_in_the_side_are_a_pair(left, right):
 
 def test_other_names_are_no_pair():
     assert side_pairs(["lung_middle_lobe_right", "lung_upper_lobe_left", "vertebrae_L1", "vertebrae_R1", "liver_r2",
-                       "left_right_shunt", "bright_spot", "blight_spot", "level", "revel"]) == []
+                       "left_right_shunt", "bright_spot", "blight_spot", "level", "revel", "Eye_AL", "Eye_PR"]) == []
 
 
 @pytest.mark.parametrize("left,exchanged", [

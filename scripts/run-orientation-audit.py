@@ -70,6 +70,11 @@ def main(argv=None):
         parser.error('Invalid task name')
     if args.nv_segment_acceptance and any(task not in MODES for task in tasks):
         parser.error('--nv-segment-acceptance accepts only automatic NV-Segment tasks')
+    # The runner of these models needs the marker that this audit deletes first. They have their own acceptance run.
+    research = [task for task in tasks if task.startswith('cads_research_')]
+    if research and args.tasks:
+        parser.error(f"{', '.join(research)}: run run_task.py JOB TASK --cads-research-acceptance-audit instead")
+    tasks = [task for task in tasks if task not in research]
     validation = root / 'orientation-validation'
     runroot = Path(os.environ.get('RTSEG_ORIENTATION_RUN_ROOT', root / 'results/orientation-audit-20260812'))
     runroot.mkdir(parents=True, exist_ok=True)

@@ -140,7 +140,7 @@ def test_unknown_worker_task_is_disabled_until_contract_is_generated(portal, mon
     monkeypatch.setattr(portal, 'EXTERNAL_TASKS', {})
     monkeypatch.setattr(portal, 'INFORMATIONAL_MODELS', {})
     def metadata(command, **kwargs):
-        data = {} if any('model_preflight.py' in str(arg) for arg in command) else {'tasks': ['new_worker_task'], 'licensed': []}
+        data = {'@version': portal.__version__} if any('model_preflight.py' in str(arg) for arg in command) else {'tasks': ['new_worker_task'], 'licensed': []}
         return SimpleNamespace(stdout=json.dumps(data))
     monkeypatch.setattr(portal.subprocess, 'run', metadata)
     item = portal.build_catalog()['tasks'][0]

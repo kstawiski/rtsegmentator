@@ -43,7 +43,7 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   the prostate. In 32 MR images its mean overlap rose from 0.78 to 0.81, and in one of them from
   0.01 to 0.74. The peripheral zone stayed at 0.67.
 - **FastSurfer (`fastsurfervinn_t1_mr`) on slices of 3 mm and more:** most structures were missing or
-  wrong. All are now drawn, but coarsely. The overlap rose from 0.13 to 0.82 for slices of 3 mm.
+  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.82 for slices of 3 mm.
 - **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices:** with slices of 5 mm, most of a tumour
   could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
   authors require. The overlap of the enhancing tumour rose from 0.51 to 0.83.
@@ -65,6 +65,10 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   check them on the images.
 - If one model of a job fails, you can now view and download the results of the models that had
   finished. Before, the job offered no results.
+- If you retry a job from an earlier version, all its models run again, so no old contour stays in
+  the result. A job with a model that is no longer offered for its images cannot be retried.
+- The portal compares its version with the program files on a GPU worker. If they differ, it offers
+  no model of that worker and says what to do.
 - The error of a failed job starts with the reason. Before, it could show only progress bars.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
@@ -86,8 +90,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 
 ### Models
 
-- A model whose files are incomplete is no longer shown as ready. The portal now checks every
-  file that a model opens. Before, a job could stop with an error after it had started.
+- The portal now checks many more files of each model before it shows the model as ready. Before, a
+  job could stop with an error after it had started.
   Some models combine several trained networks. If one of them is missing, the model is not
   ready. Before, it ran with the others and gave another result without a warning.
 - The nnU-Net version 1 models, HD-BET and HippUnfold did not find the files that
@@ -119,6 +123,7 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - LungTumorMask (`lungtumormask_ct`) now prepares the CT with the publisher's own functions. In ten
   public CTs the mean overlap was 0.56 before and 0.58 now: seven contours became better and three
   worse, and one tumour is now missed. Its result is a list of places to check, not a target volume.
+  If the CT shows no lung, the job stops with an error. Before, it gave an empty result.
 - The CERR rectal tumour model (`cerr_mr_rectum_gtv_smit`) now keeps only the largest part of its
   result, as the publisher does. Before, it could also mark parts of other organs.
 - The CERR head and neck model (`cerr_ct_hn_smit`) now names its 16 structures. Before, they had

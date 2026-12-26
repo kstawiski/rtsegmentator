@@ -299,7 +299,7 @@ def test_catalog_report_gate(tmp_path, monkeypatch):
     load_app(tmp_path); mod = sys.modules['app']
     def run(cmd, **kwargs):
         if any('model_preflight.py' in str(x) for x in cmd):
-            return SimpleNamespace(stdout=json.dumps({TASK: {'ready': True, 'acceptance_ready': True,
+            return SimpleNamespace(stdout=json.dumps({'@version': mod.__version__, TASK: {'ready': True, 'acceptance_ready': True,
                                                             'orientation_ready': False}}))
         return SimpleNamespace(stdout=json.dumps({'tasks': ['total'], 'licensed': []}))
     monkeypatch.setattr(mod.subprocess, 'run', run)
@@ -421,6 +421,7 @@ def test_report_acceptance_does_not_bypass_segmentation_gate(tmp_path, monkeypat
     def run(cmd, **kwargs):
         if any('model_preflight.py' in str(x) for x in cmd):
             return SimpleNamespace(stdout=json.dumps({
+                '@version': mod.__version__,
                 TASK: {'ready': True, 'acceptance_ready': False, 'orientation_ready': True},
                 'lungtumormask_ct': {'ready': True, 'orientation_ready': False}}))
         return SimpleNamespace(stdout=json.dumps({'tasks':['total'],'licensed':[]}))

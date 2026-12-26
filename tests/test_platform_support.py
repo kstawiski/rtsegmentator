@@ -16,6 +16,7 @@ import pytest
 
 import platform_support as support
 from platform_support import WINDOWS
+from rtseg_version import __version__
 from system_helpers import is_private
 
 ROOT = Path(__file__).parents[1]
@@ -249,6 +250,7 @@ def test_model_check_names_what_is_missing(tmp_path):
     result = subprocess.run([sys.executable, str(ROOT / "model_preflight.py")], env=environment, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     checks = json.loads(result.stdout.splitlines()[-1])
+    assert checks.pop("@version") == __version__
     assert checks and all(check["missing"] and not check["ready"] for check in checks.values())
 
 

@@ -130,7 +130,7 @@ def catalog_with(portal, monkeypatch, details, check, informational=False):
     monkeypatch.setattr(portal, 'ENABLED_EXTERNAL_MODELS', set())
     monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
     def run(command, **kwargs):
-        value = ({name: check} if check is not None else {}) if any('model_preflight.py' in str(x) for x in command) else {'tasks': ['total'], 'licensed': []}
+        value = {'@version': portal.__version__, **({name: check} if check is not None else {})} if any('model_preflight.py' in str(x) for x in command) else {'tasks': ['total'], 'licensed': []}
         return SimpleNamespace(stdout=json.dumps(value))
     monkeypatch.setattr(portal.subprocess, 'run', run)
     return next(x for x in portal.build_catalog()['tasks'] if x['name'] == name)

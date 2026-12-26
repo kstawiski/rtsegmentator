@@ -93,3 +93,23 @@ def test_audit_timeout_terminates_process_group(tmp_path):
         with pytest.raises(subprocess.TimeoutExpired):
             audit.run_command([sys.executable, '-c', 'import time; time.sleep(60)'],
                               env=None, log=log, timeout=.05)
+
+
+def test_the_audit_leaves_the_cads_research_models_alone(tmp_path, monkeypatch, capsys):
+    """Their runner needs the marker that the audit deletes before it starts."""
+    audit = load_audit()
+    task = 'cads_research_551_organs'
+    marker = tmp_path / 'orientation-validation' / f'{task}.json'
+    marker.parent.mkdir()
+    marker.write_text('{}')
+    monkeypatch.setenv('RTSEG_MODEL_ROOT', str(tmp_path))
+    monkeypatch.setenv('RTSEG_APP_ROOT', str(ROOT))
+    with pytest.raises(SystemExit):
+        audit.main([task, '--force'])
+    assert '--cads-research-acceptance-audit' in capsys.readouterr().err
+    config = tmp_path / 'fixtures.json'
+    config.write_text(json.dumps({task: 'public/dicom'}))
+    monkeypatch.setenv('RTSEG_ORIENTATION_FIXTURES', str(config))
+    monkeypatch.setenv('RTSEG_ORIENTATION_RUN_ROOT', str(tmp_path / 'runs'))
+    audit.main(['--force'])
+    assert marker.read_text() == '{}'
