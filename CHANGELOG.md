@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — 2026-12-26
+## 1.3.0 — 2026-12-27
 
 This release corrects models that gave wrong contours in versions 1.0.0 to 1.2.0. The next
 section lists them. The portal now also warns if a model exchanges left and right, uploads
