@@ -109,3 +109,24 @@ nib.save(nib.Nifti1Image(labels, image.affine), sys.argv[sys.argv.index('--o') +
 ''')
     found = box(run_task(tmp_path, 'synthseg_v1_brain'))
     assert np.abs(found - expected).max() <= 1.01
+
+
+def test_fastsurfer_makes_a_thick_slice_series_isotropic(tmp_path):
+    # Its README: "resolution should be between 1mm and 0.7mm isotropic (slice thickness should not exceed 1.5mm)".
+    expected = head(tmp_path, 'axial', step=(1, 1, 3))
+    interpreter(tmp_path / 'runtimes/envs/segmentation-modern/bin/python')
+    source = tmp_path / 'models/sources/FastSurfer'
+    program(source / 'FastSurferCNN/run_prediction.py', '''
+option = lambda name: sys.argv[sys.argv.index(name) + 1]
+if option('--vox_size') != 'min': sys.exit(f'the model would get anisotropic voxels: {option("--vox_size")}')
+from nibabel.processing import resample_to_output
+image = resample_to_output(nib.load(option('--t1')), (1, 1, 1), order=0)
+labels = (np.asarray(image.dataobj) > 40).astype(np.int32) * 16
+out = Path(option('--sd')) / option('--sid') / 'mri/aparc.DKTatlas+aseg.deep.mgz'
+out.parent.mkdir(parents=True)
+nib.save(nib.MGHImage(labels, image.affine), out)
+''')
+    (source / 'FastSurferCNN/config').mkdir()
+    (source / 'FastSurferCNN/config/FreeSurferColorLUT.txt').write_text('16 Brain-Stem 119 159 176 0\n')
+    found = box(run_task(tmp_path, 'fastsurfervinn_t1_mr'))
+    assert np.abs(found - expected).max() <= 1.01

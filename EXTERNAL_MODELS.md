@@ -91,6 +91,20 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - **SynthSeg can still miss large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The catalogue now says so.
 - The result on MRI does not change.
 
+### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
+
+- By default [FastSurfer](https://github.com/Deep-MI/FastSurfer) first makes the image isotropic at its smallest voxel size, and at 1 mm if that size is above 0.95 mm. The runner switched this off (`--vox_size any`), so the network received thick slices as they were. The runner now uses the default (`--vox_size min`) and puts the labels back on the voxels of the series.
+- Test: 3 heads of the SynthStrip dataset (FSM, 1 mm voxels), as stored and as axial series with 3 mm and 5 mm slices. The reference is the FreeSurfer segmentation of the dataset, an automatic contour, with the parts of the cortex joined.
+
+| Series | Structures found, old / new | Mean Dice, old / new |
+| --- | --- | --- |
+| 1 mm isotropic | 95 / 95 | 0.85 / 0.85, every voxel the same |
+| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.82 |
+| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.79 |
+
+- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
+- The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
+
 ### MATTO enhancing tumour (`matto_gbm_enhancing_t1ce_mr`): registration measured and not added
 
 - The [publisher's program](https://github.com/MATTO-GBM-TRANSCAN/Segmentation/tree/faace05ef907d83b70d298d12a679b989cb2f5a0) registers the image to the BraTS atlas (rigid, ANTs), extracts the brain there, takes the 0.1 and 99.9 percentiles of the whole atlas image and brings the labels back. RTsegmentator extracts the brain in the series itself and takes the percentiles inside the brain. nnU-Net v2 then resamples to 1 mm by itself.
