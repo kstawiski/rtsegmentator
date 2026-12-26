@@ -70,7 +70,7 @@ def test_cpu_transfer_precedes_first_resampling_and_accepts_qualified_target(tmp
 
 @pytest.mark.parametrize('records', [False, True])
 def test_command_is_unchanged_apart_from_config_path(records):
-    spec = {'datalist_records': records, 'trusted_architecture_pickle': True, 'run_id': 'evaluating',
+    spec = {'datalist_records': records, 'run_id': 'evaluating',
             'overrides': {'displayable_configs#highres': False, 'n': 2, 'values': [1, 2], 'word': 'example'}}
     for cpu in [False, True]:
         config = Path('/job/inference-compatible.json' if cpu else '/bundle/configs/inference.yaml')
@@ -78,9 +78,7 @@ def test_command_is_unchanged_apart_from_config_path(records):
                                  config, Path('/job/input.nii.gz'), Path('/job/inference'))
         assert command == ['/runtime/python', '-m', 'monai.bundle', 'run', '--config_file', str(config),
             '--bundle_root', '/bundle', '--datalist', repr([{'image': '/job/input.nii.gz'}] if records else ['/job/input.nii.gz']),
-            '--output_dir', '/job/inference', '--dataloader#num_workers', '0', '--arch_ckpt',
-            "$torch.load(@arch_ckpt_path, map_location=torch.device('cuda'), weights_only=False)",
-            '--run_id', 'evaluating', '--displayable_configs#highres', 'False', '--n', '2',
+            '--output_dir', '/job/inference', '--dataloader#num_workers', '0', '--run_id', 'evaluating', '--displayable_configs#highres', 'False', '--n', '2',
             '--values', '[1, 2]', '--word', 'example']
 
 

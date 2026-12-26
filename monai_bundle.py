@@ -13,7 +13,7 @@ def compatible_config(bundle: Path, spec: dict, work: Path) -> Path:
     else:
         config = json.loads(source.read_text())
     if spec.get("remove_network_img_size"):
-        # MONAI 1.6 infers SwinUNETR's image size dynamically.
+        # Before version 0.6.0 the bundle set an image size, which MONAI 1.6 does not accept.
         config["network_def"].pop("img_size", None)
     if spec.get("postprocess_on_cpu"):
         transforms = config["postprocessing"]["transforms"]
@@ -71,9 +71,6 @@ def bundle_command(runtime_python, bundle, spec, config, nifti, inference_output
                "--config_file", str(config), "--bundle_root", str(bundle),
                "--datalist", repr(datalist), "--output_dir", str(inference_output),
                "--dataloader#num_workers", "0"]
-    if spec.get("trusted_architecture_pickle"):
-        # Only the pinned official DiNTS architecture artifact uses this override.
-        command += ["--arch_ckpt", "$torch.load(@arch_ckpt_path, map_location=torch.device('cuda'), weights_only=False)"]
     if spec.get("run_id"):
         command += ["--run_id", spec["run_id"]]
     for key, value in spec.get("overrides", {}).items():
