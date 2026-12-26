@@ -72,7 +72,14 @@ An audit compared the brain runners with the code of each publisher. The faults 
 
 - The model was trained on heads in atlas space, and its program neither resamples nor turns the image by itself. The publisher's instructions say that the option `reg` must be on for an image that is not registered. The runner switched it off (`--no-reg`), so the network received the image with the voxel size and axis order of the series.
 - The runner now switches it on (`--reg`). The program registers the brain to the SRI24 atlas of the model folder with ANTs and brings the labels back to the series itself.
-- Main test: 8 patients of [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) (CC BY 4.0), the first by number with a T1 after contrast and a [segmentation corrected by a radiologist](https://zenodo.org/records/8345959) (CC BY 4.0). These series are axial with voxels of about 1 mm. The model may have seen some of these patients in training. The registration did not help here and did not harm much. Mean Dice old / new: enhancing tumour 0.883 / 0.871, oedema 0.763 / 0.757, tumour core 0.930 / 0.924.
+- Main test: 8 patients of [UPENN-GBM](https://www.cancerimagingarchive.net/collection/upenn-gbm/) (CC BY 4.0), the first by number with a T1 after contrast and a [segmentation corrected by a radiologist](https://zenodo.org/records/8345959) (CC BY 4.0). These series are axial with voxels of about 1 mm. The model may have seen some of these patients in training. The registration makes little difference here. Mean Dice old / new: enhancing tumour 0.883 / 0.871, oedema 0.763 / 0.757, tumour core 0.930 / 0.924.
+- Three of these heads (numbers 00019, 00032 and 00048) were also turned into an axial series with 5 mm slices and into a sagittal series. **On 5 mm slices the old contours were wrong.** In head 00032 most of the tumour was labelled as a resection cavity. Mean Dice old / new:
+
+| Series | Enhancing tumour | Oedema | Tumour core |
+| --- | --- | --- | --- |
+| Axial, 5 mm slices | 0.51 / 0.83 (lowest 0.16 / 0.74) | 0.31 / 0.80 (0.13 / 0.72) | 0.51 / 0.88 (0.12 / 0.76) |
+| Sagittal, 1 mm | 0.88 / 0.90 (0.83 / 0.87) | 0.86 / 0.88 (0.82 / 0.86) | 0.91 / 0.93 (0.85 / 0.89) |
+
 - Four series of [ReMIND](https://www.cancerimagingarchive.net/collection/remind/) (CC BY 4.0) with other geometry served as a check by eye, because their reference contours mean something else. In a sagittal series with voxels of 0.5 x 0.5 x 0.7 mm the old runner outlined 19 mL of a large resection cavity and the new one 34 mL, which fills the cavity.
 
 ### SynthSeg 1.0 on CT (`synthseg_v1_brain`)
@@ -83,6 +90,12 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - With the flag the means are 0.80, 0.83, 0.77 and 0.67 in four patients and 0.35 and 0.32 in the two patients of centre B. The mean of the six rose from 0.08 to 0.62. No structure lay on the wrong side.
 - **SynthSeg can still miss large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The catalogue now says so.
 - The result on MRI does not change.
+
+### MATTO enhancing tumour (`matto_gbm_enhancing_t1ce_mr`): registration measured and not added
+
+- The [publisher's program](https://github.com/MATTO-GBM-TRANSCAN/Segmentation/tree/faace05ef907d83b70d298d12a679b989cb2f5a0) registers the image to the BraTS atlas (rigid, ANTs), extracts the brain there, takes the 0.1 and 99.9 percentiles of the whole atlas image and brings the labels back. RTsegmentator extracts the brain in the series itself and takes the percentiles inside the brain. nnU-Net v2 then resamples to 1 mm by itself.
+- Both ways were compared on the same UPENN-GBM series as above. Dice of the enhancing tumour, RTsegmentator / publisher's way: 0.878 / 0.881 in the 8 main series, 0.901 / 0.905 on 5 mm slices and 0.905 / 0.894 in sagittal series. The largest loss in one series was 0.008.
+- The runner therefore stays as it is.
 
 ## TotalSegmentator 3 (2026-12-25)
 
