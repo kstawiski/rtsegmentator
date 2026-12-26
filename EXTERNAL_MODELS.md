@@ -95,6 +95,17 @@ Seven cases became better and three worse. In lung_006 the model now misses the 
 
 `mrannotator_pelvis_prostate_mr` called class 1 "FemoralHeads" and class 2 "Ilium". The [class table of the publisher](https://github.com/lzl199704/MRAnnotator#readme) says "upper_femora" and "pelvis". On a public axial T2 series ([TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU), CC BY 3.0) class 1 reached from the femoral head into the shaft, and class 2 held the ischium and the acetabulum as well as the ilium. The names are now `Femora_Upper` and `Bone_Pelvic`. The contours did not change.
 
+### Names of the CERR head and neck organs on CT
+
+`cerr_ct_hn_smit` numbered its 16 structures, because the repository of the model does not name them. The publisher names them in a [notebook](https://github.com/cerr/pyCERR-Notebooks/blob/main/03_autosegmentation/autosegment_CT_HN_SMIT.ipynb). We compared each class with the reference contours of the first five cases of [HaN-Seg](https://doi.org/10.5281/zenodo.7442914) (CC BY-NC-ND 4.0) and looked at the pictures. Left was left in every pair of every case.
+
+- Twelve names of the publisher fit. Mean Dice with the reference: brainstem 0.80, left and right parotid gland 0.78 and 0.76, left and right submandibular gland 0.78 and 0.71, mandible 0.84, oral cavity 0.83. HaN-Seg has no masseter, no brachial plexus and no whole larynx. For these five the pictures and the side fit.
+- Class 13 is the thyroid gland (Dice 0.78), not the thyroid cartilage.
+- Classes 9 and 10 are the medial pterygoid muscles, not the lateral ones. On one case the `head_muscles` model of TotalSegmentator agreed with a Dice of 0.80 and 0.84, against 0.04 and 0.02 for the lateral muscles.
+- Class 8 fills the spinal canal, not only the cord (Dice with the cord 0.33). It is called `SpinalCanal`.
+
+The publisher trained the model on planning CT in head-first supine position and warns of poorer results on diagnostic CT and in other positions. The description now says so.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.

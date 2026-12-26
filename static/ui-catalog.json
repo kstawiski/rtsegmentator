@@ -187,9 +187,9 @@
       "group": "tumour"
     },
     "cerr_ct_hn_smit": {
-      "title": "Head and neck classes · CERR SMIT",
+      "title": "Head and neck OARs · CERR SMIT",
       "group": "oar",
-      "purpose": "Sixteen numeric classes; anatomical names are not published."
+      "purpose": "For planning CT in head-first supine position. The publisher warns of poorer results on diagnostic CT. The spinal canal is drawn, not the cord."
     },
     "cerr_ct_hn_oars": {
       "title": "Head and neck OARs · CERR",

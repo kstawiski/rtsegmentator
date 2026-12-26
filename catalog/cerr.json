@@ -15,10 +15,10 @@
     "runner": "smit",
     "upstream_model": "CT_HN_SMIT",
     "checkpoint": "weights/cerr/CT_HN_SMIT/trained_weights/CT_HN_15_15_15.pt",
-    "description": "CERR 17-channel SMIT head-and-neck CT model",
-    "structures": "Sixteen upstream numeric head-and-neck classes; the public repository does not publish their names",
+    "description": "CERR SMIT head and neck organ model for planning CT in head-first supine position",
+    "structures": "Brainstem, spinal canal, parotid and submandibular glands, mandible, oral cavity, medial pterygoid and masseter muscles, thyroid gland, brachial plexus and larynx",
     "clinical_tag_ids": ["head_neck_cancer"],
-    "labels": {"1":"HN_Class_01","2":"HN_Class_02","3":"HN_Class_03","4":"HN_Class_04","5":"HN_Class_05","6":"HN_Class_06","7":"HN_Class_07","8":"HN_Class_08","9":"HN_Class_09","10":"HN_Class_10","11":"HN_Class_11","12":"HN_Class_12","13":"HN_Class_13","14":"HN_Class_14","15":"HN_Class_15","16":"HN_Class_16"},
+    "labels": {"1":"Brainstem","2":"Parotid_L","3":"Parotid_R","4":"Glnd_Submand_L","5":"Glnd_Submand_R","6":"Bone_Mandible","7":"Cavity_Oral","8":"SpinalCanal","9":"Pterygoid_Med_L","10":"Pterygoid_Med_R","11":"Musc_Masseter_L","12":"Musc_Masseter_R","13":"Glnd_Thyroid","14":"BrachialPlex_L","15":"BrachialPlex_R","16":"Larynx"},
     "reference": "https://github.com/cerr/CT_HN_SMIT"
   },
   "cerr_ct_heart_substructures_smit": {

@@ -136,3 +136,11 @@ def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monke
 def test_pelvic_mr_model_uses_the_class_names_of_the_publisher():
     labels = json.loads((ROOT / 'catalog/mrannotator.json').read_text())['mrannotator_pelvis_prostate_mr']['labels']
     assert labels == {'1': 'Femora_Upper', '2': 'Bone_Pelvic', '3': 'Sacrum', '4': 'Prostate'}
+
+
+def test_head_and_neck_ct_model_names_the_organs_that_it_draws():
+    labels = json.loads((ROOT / 'catalog/cerr.json').read_text())['cerr_ct_hn_smit']['labels']
+    assert list(labels) == [str(value) for value in range(1, 17)]
+    assert [labels[key] for key in ('2', '3', '4', '5')] == ['Parotid_L', 'Parotid_R', 'Glnd_Submand_L', 'Glnd_Submand_R']
+    # The publisher's notebook says cord, lateral pterygoid and thyroid cartilage. The contours show these organs instead.
+    assert [labels[key] for key in ('8', '9', '10', '13')] == ['SpinalCanal', 'Pterygoid_Med_L', 'Pterygoid_Med_R', 'Glnd_Thyroid']
