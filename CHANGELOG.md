@@ -37,10 +37,13 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - **Vertebrae (`myeloma_spine_verse20_early_ct`, `_stable_ct` and `_mm_ct`) on sagittal or coronal
   CT:** the contours were not usable. The overlap rose from at most 0.08 to at least 0.88. Axial CT
   was not affected.
-- **Lymphoma models (`isrt_ct_resunet`, `isrt_ct_segresnet`, `isrt_ct_swinunetr` and
-  `pediatric_thoracic_lymphoma`):** they received only a box around the lungs, so they could not
-  draw disease in the neck or the abdomen. They now receive the whole CT. The three `isrt_ct` models
-  need a graphics card with 24 GB of memory, as before.
+- **Lymphoma target models (`isrt_ct_resunet`, `isrt_ct_segresnet` and `isrt_ct_swinunetr`):** they
+  received the CT with a wrong voxel size, and only a box around the lungs. In three public CTs of
+  children, 1% to 73% of the lymphoma lay inside their contours. Now it is 82% to 99%. On a CT with
+  slices of 5 mm, the contours also included 165 to 1018 mL of breast tissue, and now none. The
+  models now need a graphics card with 16 GB of memory instead of 24 GB.
+- **Lymphoma in children (`pediatric_thoracic_lymphoma`):** the model received only a box around the
+  lungs, so it could not draw disease in the neck or the abdomen. It now receives the whole CT.
 - **Prostate zones from MONAI (`monai_prostate_anatomy_mr`):** the central gland could lie outside
   the prostate. In 32 MR images its mean overlap rose from 0.78 to 0.81, and in one of them from
   0.01 to 0.74. The peripheral zone stayed at 0.67.
