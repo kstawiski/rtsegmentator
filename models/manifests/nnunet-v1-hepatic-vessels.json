@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task008_HepaticVessel",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task008_HepaticVessel.zip",
   "archive_bytes": 5002919698,
   "archive_md5": "5cb797f542b43f882e1873129cd11021",

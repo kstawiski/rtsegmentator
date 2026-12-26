@@ -5227,11 +5227,21 @@
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "urinary_oars_t2_mr": {
-    "kind": "unresolved",
-    "names": [],
-    "count": null,
-    "source": "Disabled model metadata",
-    "note": "No RTSTRUCT exporter label contract is configured; model status: weights not in release."
+    "kind": "fixed",
+    "names": [
+      "Bladder",
+      "Prostate",
+      "Intraprostatic_Urethra",
+      "Rectum",
+      "Ureters",
+      "Bladder_Trigone",
+      "Bladder_Neck",
+      "Bulbous_Urethra",
+      "Membranous_Urethra"
+    ],
+    "count": 9,
+    "source": "nnU-Net export label map",
+    "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "uwlair_hntsmrg_pre_t2": {
     "kind": "fixed",

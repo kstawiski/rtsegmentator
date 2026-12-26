@@ -21,6 +21,12 @@ UninstallDisplayName=RTsegmentator
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
+#ifdef Sign
+; Setup and the uninstaller. Each login code works once and is replaced after 30 seconds.
+SignTool=ssign
+SignToolRetryCount=4
+SignToolRetryDelay=40000
+#endif
 
 [Tasks]
 Name: desktopicon; Description: "Create a &desktop shortcut"; Flags: unchecked

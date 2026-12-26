@@ -933,6 +933,7 @@ try:
              "--checkpoint", spec.get("checkpoint", "checkpoint_final.pth"),
              *(["--keep-label", str(spec["keep_label"]), "--keep-name", spec["keep_name"]]
                if "keep_label" in spec else []),
+             *(["--masks", json.dumps(spec["masks"])] if "masks" in spec else []),
              *(["--lowres-model-folder", str(MODEL_ROOT / spec["lowres_model_folder"])]
                if "lowres_model_folder" in spec else [])])
         prediction = prediction_dir / "case.nii.gz"
@@ -944,10 +945,15 @@ try:
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(reference_nifti), str(restored)])
             prediction = restored
-        run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
-             "--prediction", str(prediction), "--model-input", str(reference_nifti),
-             "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(labels)])
+        if "masks" in spec:
+            run([sys.executable, str(APP_ROOT / "convert_masks_validate_rtstruct.py"),
+                 "--masks-json", str(labels), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output)])
+        else:
+            run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
+                 "--prediction", str(prediction), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output),
+                 "--labels", str(labels)])
         shutil.rmtree(work, ignore_errors=True)
     elif task.startswith("moose_") or task == "dentalsegmentator":
         work = job / "external" / task
@@ -1480,10 +1486,25 @@ reconstruction_method=thresholding
 reconstruction_order=resample_first
 test_time_augmentation_iteration=0
 """
+
+        def raidionics_model(name):
+            # raidionicsseg 1.4 and later read the network from the folder "0" and need deep_supervision=True.
+            # The publisher changed only these two things for the same networks in v1.3.0-rc.
+            folder = work / "models" / name / "hr"
+            shutil.rmtree(folder, ignore_errors=True)
+            writable_mirror(root / "weights/raidionics/lymphnodes" / name / "hr", folder)
+            if not (folder / "0").exists():
+                (folder / "0").mkdir()
+                (folder / "0/model.onnx").symlink_to((folder / "model.onnx").resolve())
+            settings = (folder / "pre_processing.ini").read_text()
+            (folder / "pre_processing.ini").unlink()
+            (folder / "pre_processing.ini").write_text(
+                settings.replace("deep_supervision=False", "deep_supervision=True"))
+            return folder
+
         lungs_config = work / "lungs.ini"
         lungs_config.write_text(common.format(
-            inputs=nifti_dir, outputs=lungs_dir,
-            model=root / "weights/raidionics/lymphnodes/CT_Lungs/hr"))
+            inputs=nifti_dir, outputs=lungs_dir, model=raidionics_model("CT_Lungs")))
         raidionics = str(RUNTIME_ROOT / "envs/raidionics/bin/raidionicsseg")
         run([raidionics, str(lungs_config)])
         lungs_mask = lungs_dir / "labels_Lungs.nii.gz"
@@ -1493,7 +1514,7 @@ test_time_augmentation_iteration=0
             nodes_config = work / "nodes.ini"
             nodes_config.write_text(common.format(
                 inputs=nifti_dir, outputs=nodes_dir,
-                model=root / "weights/raidionics/lymphnodes/CT_LymphNodes/hr")
+                model=raidionics_model("CT_LymphNodes"))
                 + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
             run([raidionics, str(nodes_config)])
             prediction = nodes_dir / "labels_LymphNodes.nii.gz"

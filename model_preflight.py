@@ -281,7 +281,8 @@ REQUIREMENTS = {
 for task in ("lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm_swinunetr"):
     REQUIREMENTS[task] = ["envs/lnq/bin/nnUNetv2_predict_from_modelfolder", "weights/ln-seg-fm"]
 for task in ("isrt_ct_resunet", "isrt_ct_segresnet", "isrt_ct_swinunetr"):
-    REQUIREMENTS[task] = ["envs/lnq/bin/python", "sources/ISRT-CTV-AutoSeg/CT_only", "weights/isrt/CT_only"]
+    REQUIREMENTS[task] = ["envs/lnq/bin/python", "envs/raidionics/bin/raidionicsseg", "sources/ISRT-CTV-AutoSeg/CT_only",
+                          "weights/isrt/CT_only", "weights/raidionics/lymphnodes/CT_Lungs/hr"]
 for task in ("isrt_pet1_early_deform", "isrt_pet1_early_rigid", "isrt_pet1_late_deform", "isrt_pet1_late_rigid"):
     REQUIREMENTS[task] = ["envs/lnq/bin/python", "sources/ISRT-CTV-AutoSeg", "weights/isrt/PET_1_deform", "weights/isrt/PET_1_rigid"]
 
@@ -306,6 +307,8 @@ NNUNET_V2_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v2.json").read_text())
 for task, details in NNUNET_V2_TASKS.items():
     REQUIREMENTS[task] = ["@run_nnunet_v2.py", "envs/segmentation-modern/bin/nnUNetv2_predict_from_modelfolder",
                           details["model_folder"], f"validation/{task}.json"]
+    if "masks" in details:
+        REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
     if details.get("preprocessing") == "hd_bet_percentile":
         REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "envs/segmentation-modern/bin/hd-bet",
                                "weights/hd-bet/release_2.0.0/fold_all/checkpoint_final.pth"]
