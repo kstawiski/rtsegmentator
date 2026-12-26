@@ -51,7 +51,7 @@ The poor LNCTVSeg and HNLNL results on the public head-and-neck example (LNCTVSe
 
 A shared lossless input contract now supplies standard HFS storage for the acquisition plane: axial LPS, coronal LIP, sagittal PIR. Oblique images follow the closest-axis rule without resampling. Standard HFS arrays, affines and NIfTI files are left untouched. Both RTSTRUCT writers invert the storage transform against the original DICOM grid; prompt coordinates follow the image transform. Existing physical round-trip thresholds remain unchanged. There is no separate LNCTVSeg or HNLNL orientation shim. MRAnnotator's documented LAS input and LNQ's physical atlas requirements remain in place.
 
-Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Labels are mapped back to the original grid exactly.
+Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. The MONAI whole-brain UNesT bundle (`monai_whole_brain_unest_mr`, no Orientationd in its pipeline) receives R,A,S: with L,P,S input 55 of 61 left/right pairs were mirrored on the MNI152 template, and with R,A,S input a real T1 brain had 0 of 63 pairs swapped (H100, 2026-10-16). Since 2026-12-26 this task is not offered, because it also needs an alignment to a template. Labels are mapped back to the original grid exactly.
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
@@ -572,6 +572,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   tested in August 2026, and their label lists and licenses did not change.
   Eleven bundles have a new version with changes in metadata, type hints or
   configs. The test results below come from the versions named with them.
+- On 2026-12-26 five bundles ran through `run_task.py` after a normal download
+  with `model_download.py`, on public images from TCIA (CC BY 4.0): CT
+  CRLM-CT-1042 (148 slices), prostate T2 MR PCAMPMRI-00001 (30 slices) and
+  brain T1 MR UPENN-GBM-00001 (192 slices). The runs used PyTorch 2.6.0 on an
+  11 GB card, whole brain PyTorch 2.13.0 on a 47 GB card. Two runs of the same
+  version can differ by a few voxels. A test with one image shows that the model
+  works, not how accurate it is.
 - The MONAI Model Zoo `spleen_ct_segmentation` bundle version 0.6.2 is
   installed with its weights, training/evaluation configs,
   metadata and license. The portal executes the bundle-owned preprocessing,
@@ -587,13 +594,22 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   does not load this way. Version 0.0.6 produced six non-empty ROIs
   (artery, portal vein, liver, spleen, stomach and pancreas) and a strictly
   valid 1,240,254-byte RTSTRUCT on the abdominal CT fixture. Gallbladder was
-  empty on this fixture and was not fabricated.
+  empty on this fixture and was not fabricated. **2026-12-26:** on CRLM-CT-1042
+  versions 0.0.7 and 0.0.6 gave the same contours for all seven organs (liver
+  1874 mL, spleen 213 mL, pancreas 52 mL). A repeated run of 0.0.7 differed by
+  at most 17 voxels in an organ, and a run with PyTorch 2.13.0 by at most 21.
+  All organs were on the correct side. The gallbladder was only a spot of 0.4 mL.
+  The peak of graphics memory was 10.5 GiB, so an 11 GB card is just enough.
 - The MONAI Model Zoo `pancreas_ct_dints_segmentation` bundle version 0.5.4
   is installed in `pancreas_ct_dints_segmentation-0.5.4` for the same reason. On
   the abdominal CT fixture version 0.5.2 produced non-empty pancreas and pancreatic-tumor
   ROIs and a strictly valid 244,048-byte RTSTRUCT with contours on 59 of the
   167 source images. This proves execution and geometry; target accuracy still
-  requires pancreas-protocol local validation.
+  requires pancreas-protocol local validation. **2026-12-26:** on CRLM-CT-1042
+  versions 0.5.4 and 0.5.2 differed by 3 to 5 of 83,768 voxels, and two runs of
+  0.5.4 by 2. The pancreas (92 mL) was in the correct place, the tumor label was empty.
+  The multi-organ bundle drew only 52 mL of the same pancreas. The peak of
+  graphics memory was 10.5 GiB.
 - The MONAI Model Zoo `pediatric_abdominal_ct_segmentation` DynUNet bundle
   version 0.4.9 is installed with its training/inference configuration.
   Version 0.4.6 produced all three labels (liver, spleen and
@@ -604,7 +620,10 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   0.2.9 is installed. With version 0.2.7 on public KiTS19 `case_00000`, all three renal
   substructures—cortex, medulla and pelvicalyceal system—were non-empty. Its
   strictly valid 4,768,052-byte RTSTRUCT references the complete 611-image
-  source series and contains contours on 352 images.
+  source series and contains contours on 352 images. **2026-12-26:** on
+  CRLM-CT-1042 versions 0.2.9 and 0.2.7 gave the same contours (cortex 277 mL,
+  medulla 68 mL, pelvicalyceal system 35 mL, both kidneys). The network code
+  differs only in type hints and spelling. The peak of graphics memory was 6.3 GiB.
 - The complete MONAI `renalStructures_CECT_segmentation` bundle version 0.2.4
   is also retained and checksum-recorded, but remains disabled. Inspection of
   its actual inference config proves that it requires co-registered arterial,
@@ -636,12 +655,54 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   produced 38 non-empty ROIs and a strictly valid 121,882-byte RTSTRUCT. This
   proves bundle execution and DICOM geometry only; full-brain anatomical
   performance remains subject to an in-domain, full-field-of-view validation.
+  **2026-12-26:** on the whole head of UPENN-GBM-00001 versions 0.2.8 and 0.2.7
+  gave the same 132 ROIs. Two runs of 0.2.8 differed from 0.2.7 by 8 and 436 of
+  1,662,208 voxels, and from each other by 430. The network output of both versions for eight image blocks was
+  identical bit by bit. Inside the brain the regions were plausible and on the
+  correct side. 22% of all labelled voxels lay in the air around the head, in
+  126 of the 132 ROIs. The model needed 15.2 GiB of graphics memory and stopped
+  with "out of memory" on an 11 GB card.
+  **The task is therefore not offered.** The publisher asks for a head that is
+  aligned to the MNI305 template, and the runner does not do this. We tested an
+  affine alignment (SimpleITK, mutual information, template from
+  [TemplateFlow](https://www.templateflow.org/)) outside the runner on this head and on one head each of the
+  OpenNeuro datasets [ds002168](https://openneuro.org/datasets/ds002168),
+  [ds000030](https://openneuro.org/datasets/ds000030) and
+  [ds000114](https://openneuro.org/datasets/ds000114). Before the test we set the limit for each head
+  to less than 1% of the labelled voxels outside the head. The share fell from 21.8, 57.3, 43.7 and
+  81.7% to 0.06, 0.04, 0.01 and 3.2%, so the last head missed the limit. Its
+  remaining labels were small islands in the background noise. After the alignment no left/right pair was
+  exchanged in any of the four heads.
 - The MONAI Model Zoo `prostate_mri_anatomy` bundle version 0.3.7 is installed
   and enabled. Its actual metadata confirms a single-channel MRI contract and
   two foreground zones. With version 0.3.6 both central gland and peripheral zone were non-empty
   on a 208-slice whole-torso MRI technical fixture, producing a strictly valid
   2,000,172-byte RTSTRUCT. This is an execution/geometry test, not validation
-  against the model's Prostate158 3T T2 acquisition domain.
+  against the model's Prostate158 3T T2 acquisition domain. **2026-12-26: the
+  central gland was wrong** on PCAMPMRI-00001 with version 0.3.7. Version 0.3.6
+  has the same weights and the same config. The peripheral zone was correct
+  (8.5 mL). The central gland (32.5 mL) was a region beside the left hip bone
+  and a thin line around the peripheral zone. There are two causes. First, the publisher
+  asks for slices without the outer 20% on each side, and the runner does not
+  crop them. Second, the config maps the labels back with linear interpolation,
+  which writes label 1 (central gland) around label 2 (peripheral zone). Version
+  1.2.0 of RTsegmentator has the same fault. **The runner now makes the
+  publisher's crop and maps the labels back with nearest-neighbour
+  interpolation.** The same image gives a correct central gland (26.8 mL) and
+  peripheral zone (10.3 mL). We also compared both runners on the 32 labelled
+  cases of [MSD Task05_Prostate](http://medicaldecathlon.com/) (CC BY-SA 4.0). The table shows the mean
+  Dice coefficient. The reference has the transition zone, which is not exactly the
+  central gland of the model, and two cases have none (Dice 0).
+
+  | Runner | Central gland | Peripheral zone | Whole prostate | Central gland outside the prostate |
+  | --- | ---: | ---: | ---: | ---: |
+  | Before | 0.775 | 0.674 | 0.874 | 14.6% |
+  | Now | 0.809 | 0.670 | 0.894 | 10.5% |
+
+  In one case (`prostate_07`) the old runner put the central gland outside the
+  prostate (Dice 0.007, now 0.743). In the other 29 cases with a transition zone the
+  mean rose from 0.855 to 0.867. A fixed square of 108 mm instead of the 20% crop
+  gave the same central gland (0.809). All images were axial.
 - The complete MONAI `brats_mri_segmentation` bundle version 0.5.5 is retained
   and checksum-recorded but disabled. Its config and metadata require four
   co-registered inputs in exact T1c, T1, T2 and FLAIR order. The current portal
@@ -847,7 +908,7 @@ Inspection of the catalog-selected inference configs on 2026-10-15 gives the fol
 | `monai_whole_body_ct` | 105 | Softmax → argmax → nearest-neighbour inversion of one label channel | Off |
 | `monai_ventricular_short_axis_mr` | 4 | Softmax → `Invertd` → argmax; preprocessing has no spatial transform to invert | Off |
 | `monai_whole_brain_unest_mr` | 133 | Softmax → `Invertd` → argmax; preprocessing has no spatial transform to invert | Off |
-| `monai_prostate_anatomy_mr` | 3 | Argmax → connected-component filtering → inversion of one label channel | Off |
+| `monai_prostate_anatomy_mr` | 3 | Argmax → connected-component filtering → nearest-neighbour inversion of one label channel (set by the runner) | Off |
 
 The six enabled pipelines invert interpolated multi-channel predictions on the original grid. Whole-body CT and prostate anatomy MRI already reduce them to one label channel before inversion. Cardiac MRI and whole-brain MRI perform loading, channel setup and intensity/type conversion without spatial resampling or orientation changes, so their `Invertd` calls do not perform spatial inversion. The change does not reduce inference or softmax memory. CPU inversion uses host RAM and may change numerical results or wall time; GPU off/on agreement remains to be measured with the [comparison script](https://github.com/kstawiski/rtsegmentator/blob/main/scripts/compare_monai_postprocessing.py) and [operations procedure](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#image-libraries-and-monai-inversion). Existing model-domain and acceptance restrictions still apply.
 

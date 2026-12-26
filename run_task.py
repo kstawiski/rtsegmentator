@@ -43,7 +43,7 @@ from cads_variants import TASK_IDS as CADS_RESEARCH_IDS
 from prostate_models import TASKS as PROSTATE_TASKS, run_task as run_prostate_task
 from gtrc_models import TASKS as GTRC_TASKS, run_task as run_gtrc_task
 from structure_labels import spec_labels, repo_label_path, INLINE_LABELS, sct_matched_name, sct_output_name
-from monai_bundle import compatible_config, bundle_command
+from monai_bundle import compatible_config, bundle_command, center_crop_bounds
 from task_progress import Progress, command_stage
 from platform_support import WINDOWS, replace_file, stop_group
 from ct_padding import CT_PADDING_TASKS, CT_AIR_HU, acquired_ct_model_input
@@ -787,12 +787,17 @@ try:
             model_input = work / "model" / "input.nii.gz"
             run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(nifti), str(model_input),
                  spec["input_axcodes"]])
+        if spec.get("center_crop"):
+            # The publisher trained on images without their outer part and asks for the same crop.
+            model_input = work / "model" / "input.nii.gz"
+            run([sys.executable, str(APP_ROOT / "crop_nifti_indices.py"), str(nifti), str(model_input),
+                 *map(str, center_crop_bounds(nifti, spec["center_crop"]))])
         run(bundle_command(RUNTIME_ROOT / "envs/lnq/bin/python", bundle, spec,
                            bundle_config, model_input, inference_output))
         prediction = inference_output / spec.get("output_relative", "input/input_trans.nii.gz")
         if not prediction.exists():
             raise SystemExit(f"MONAI bundle did not create {prediction}")
-        if spec.get("input_axcodes"):
+        if model_input != nifti:
             restored = work / "prediction-on-input.nii.gz"
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(nifti), str(restored)])
