@@ -133,7 +133,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
   better in large organs, but worse in lesions and lymph nodes.
 - Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
-  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`).
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). The same two
+  changed in `cads_research_557_brain_tissues`.
 - TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
   We compared its preliminary version on public CT and MR images. The
   [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.
@@ -150,7 +151,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 
 - [Upgrade notes for 1.3.0](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#from-120-to-130)
   list the folders to move and the models that need a new acceptance test on your worker.
-- The Compose file for the compute server names the image `rtsegmentator:1.3`.
+- The Compose file for the compute server names the image
+  `ghcr.io/kstawiski/rtsegmentator:1.3`.
 
 ## 1.2.0 — 2026-12-24
 

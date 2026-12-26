@@ -6,8 +6,8 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 [model catalog](models.md) need files from their publishers. The command `rtseg-models` downloads these files,
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
-The [table](#models) lists 231 models. The command can download 213 of them, 6 models fetch their files
-themselves, and 12 cannot be downloaded. The addresses were checked on 26 December 2026.
+The [table](#models) lists 231 models. The command can download 212 of them, 6 models fetch their files
+themselves, and 13 cannot be downloaded. The addresses were checked on 26 December 2026.
 
 ## Download a model
 
@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.5 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.1 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -186,7 +186,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `monai_swin_unetr_btcv_ct` | 256.4 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/swin_unetr_btcv_segmentation](https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/tree/a8d25bd111011a9876b30fd3cc9facdc9e57c496) | `get` |
 | `monai_ventricular_short_axis_mr` | 6.6 MB | [MIT](https://opensource.org/license/mit) | [Hugging Face MONAI/ventricular_short_axis_3label](https://huggingface.co/MONAI/ventricular_short_axis_3label/tree/eefc17c8e002cc8a567bbfce8f02d7d3116408f4) | `get` |
 | `monai_whole_body_ct` | 150.5 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/wholeBody_ct_segmentation](https://huggingface.co/MONAI/wholeBody_ct_segmentation/tree/4688842179cfeba0b084f2aaf4fe5495d9c18052) | `get` |
-| `monai_whole_brain_unest_mr` | 349.0 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/wholeBrainSeg_Large_UNEST_segmentation](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/d54e0a61744c2315e5792ba2070af996eaafabad) | `get` |
+| `monai_whole_brain_unest_mr` |  |  |  | Not available. RTsegmentator no longer offers this model. It needs a head that is aligned to a template, and RTsegmentator does not do this. |
 | `moose_clin_ct_body` | 469.5 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |
 | `moose_clin_ct_body_composition` | 1.1 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |
 | `moose_clin_ct_cardiac` | 459.1 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |

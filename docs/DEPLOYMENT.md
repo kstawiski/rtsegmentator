@@ -115,6 +115,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 
 - Several models gave wrong contours in versions 1.0.0 to 1.2.0. The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists them under "Do not use these earlier results". Run those jobs again from the images.
 - `monai_whole_brain_unest_mr` is no longer offered. `synthseg_v1_brain` now accepts only MRI.
+- Compare your Python environments with the [environment list](model-downloads.md#environments). It gives the program versions that we tested. `requirements-segmentation-modern.txt` has new versions, so rebuild `envs/segmentation-modern` from it. The new task `nninteractive_v2_prompted` needs its own folder `runtime-homes/nninteractive-2.9.0-site`.
 - Install moosez 4.0.1 in the environment `envs/moose` before you use a MOOSE task. The tasks refuse version 3.
 - Install Spinal Cord Toolbox 7.4 in `runtime-homes/sct/sct_7.4` before you use a `sct_*` task. The tasks no longer use version 7.3. The [model ledger](external-models.md) says which model folders you can copy from version 7.3.
 - Move these files in the model folder, or download them again with `rtseg-models`:
@@ -133,7 +134,7 @@ Keep the preceding image and configuration until the replacement passes import, 
     - Changed preparation of the images or of the result: `fastsurfervinn_t1_mr`, `rano2_assist_t1c_mr`, `mars_brainstem_t1_mr`, `myeloma_spine_verse20_*`, `cerr_mr_hn_nodule_smit`, `cerr_mr_rectum_gtv_smit`, `cerr_ct_hn_smit`, `mrannotator_pelvis_prostate_mr`, `medsam2_ct_lesion_prompted`, `medical_sam2_prompted_ct`, `medsam_vit_b_box_2d`, `sat3d_prompted`.
     - New tasks: `urinary_oars_t2_mr`, `nninteractive_v2_prompted`.
 - Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
-- Scripts that read ROI names: two structures of `cads_open_557_brain_tissues` and `cads_research_557_brain_tissues` have new names. `blood` is now `head_vessels`, and `head_muscles` is now `rectus_eye_muscles`.
+- Scripts that read ROI names: two structures of the CADS brain models have new names. In `cads_open_557_brain_tissues`, `blood` is now `head_vessels` and `head_muscles` is now `rectus_eye_muscles`. In `cads_research_557_brain_tissues`, `blood` is now `head vessels` and `head muscles` is now `rectus eye muscles`, with spaces.
 - More new ROI names: `cerr_ct_hn_smit` now names its 16 structures instead of `HN_Class_01` to `HN_Class_16`. In `mrannotator_pelvis_prostate_mr`, `FemoralHeads` is now `Femora_Upper` and `Ilium` is now `Bone_Pelvic`.
 - The `isrt_ct_*` tasks and `pediatric_thoracic_lymphoma` no longer need the environment `envs/raidionics` or the lung model of Raidionics. The three `isrt_ct_*` tasks need a graphics card with 24 GB of memory.
 - An upload through the API can now send up to 100 files in one request. The older requests still work.

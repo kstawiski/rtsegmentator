@@ -98,8 +98,8 @@ def raidionics(model):
 # HD-BET looks for its parameters only below the home directory that run_task.py gives it.
 HD_BET_FILES = nnunet_v2("runtime-homes/hd-bet/hd-bet_params/release_2.0.0", "fold_all")
 
-# Version 3 of MOOSE exchanged the left and right lung lobes, so an environment with it is not ready.
-MOOSE_PROGRAM = ["envs/moose/bin/python", "envs/moose/lib/python*/site-packages/moosez-4.*.dist-info"]
+# Version 3 of MOOSE exchanged the left and right lung lobes. run_moose.py refuses every version before 4.0.1.
+MOOSE_PROGRAM = ["envs/moose/bin/python", "envs/moose/lib/python*/site-packages/moosez-4.0.[1-9]*.dist-info"]
 
 # What the runner of each model opens. "@" marks a file of this application. In a path with "*" at least one entry has
 # to match, and every folder that matches has to hold the file after it.

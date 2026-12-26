@@ -4048,116 +4048,6 @@
    ],
    "version": "4688842179cfeba0b084f2aaf4fe5495d9c18052"
   },
-  "monai-wholebrainseg-large-unest-segmentation": {
-   "title": "MONAI bundle wholeBrainSeg_Large_UNEST_segmentation",
-   "licence": {
-    "name": "Apache-2.0",
-    "url": "https://www.apache.org/licenses/LICENSE-2.0",
-    "terms": "open"
-   },
-   "parts": [
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/LICENSE",
-     "bytes": 11357,
-     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/LICENSE"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/inference.json",
-     "bytes": 3564,
-     "sha256": "e252edb11ff1acb691df16aa7bd5e9979db49c29805594bae0a6f62555866650",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/inference.json"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/logging.conf",
-     "bytes": 322,
-     "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/logging.conf"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/metadata.json",
-     "bytes": 11057,
-     "sha256": "825c2e398d0de7a12159ffbc6ec502467657b6dce0288256a55bdc6bc3688ef3",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/metadata.json"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/multi_gpu_train.json",
-     "bytes": 1275,
-     "sha256": "b99950a7b4564b03048edb0571601e4a91bbcfa761f00dc12464cb3f9a7fb48f",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/multi_gpu_train.json"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/train.json",
-     "bytes": 8924,
-     "sha256": "f12c4c8ef3ded94714351da671d82d41852b42641c30b6215d0e852127fbe523",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/train.json"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/docs/README.md",
-     "bytes": 11631,
-     "sha256": "d5646c30248f59e58e9b1297fd24ae22ad16711d041f38a2c134c642e7431cc1",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/docs/README.md"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/models/model.pt",
-     "bytes": 348901503,
-     "sha256": "79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/models/model.pt"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/__init__.py",
-     "bytes": 573,
-     "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/__init__.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/__init__.py",
-     "bytes": 573,
-     "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/__init__.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest/__init__.py",
-     "bytes": 252,
-     "sha256": "d9dde32a3a5ac3578b5fa8c1fecab9b7af7311a852017bef1e3016c98e7bfe53",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest/__init__.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest/utils.py",
-     "bytes": 17632,
-     "sha256": "b3874ea93f4683edc267b9862a21b461118be82cbc10e819f697a951ce10e812",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest/utils.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest_transformer_3D.py",
-     "bytes": 19317,
-     "sha256": "6f26c4267be27702306f3c0b35bb55214c4a804f8307eecf3c64161849b5c502",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest_transformer_3D.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/patchEmbed3D.py",
-     "bytes": 7129,
-     "sha256": "d46da1b06018d39b8631f3f91fd0ad96f5078b7041ed3294d6213f5e58973e62",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/patchEmbed3D.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/unest_base_patch_4.py",
-     "bytes": 9251,
-     "sha256": "9e82cabecc9521833e880b1d1bd9652aeebeb7a6523c44842828ddf30f4e0fc2",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/unest_base_patch_4.py"
-    },
-    {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/unest_block.py",
-     "bytes": 8081,
-     "sha256": "463d6a945f8c3e5e7b4179567934eed51f5381e6c598a83619a1889728b0bfd3",
-     "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/unest_block.py"
-    }
-   ],
-   "targets": [
-    "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation"
-   ],
-   "version": "d54e0a61744c2315e5792ba2070af996eaafabad"
-  },
   "moose-body": {
    "title": "MOOSE body CT",
    "licence": {
@@ -10213,12 +10103,7 @@
    ]
   },
   "monai_whole_brain_unest_mr": {
-   "files": [
-    "monai-wholebrainseg-large-unest-segmentation"
-   ],
-   "runtimes": [
-    "envs/lnq"
-   ]
+   "unavailable": "RTsegmentator no longer offers this model. It needs a head that is aligned to a template, and RTsegmentator does not do this."
   },
   "moose_clin_ct_body": {
    "files": [
