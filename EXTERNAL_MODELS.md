@@ -214,8 +214,12 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 
 ## FastSurferVINN (2026-08-13)
 
-- The official stable source and all three VINN view checkpoints are installed
+- The source of FastSurfer 2.5.4 and all three VINN view checkpoints are installed
   on NFS. The shared CUDA runtime needs only a small NFS-hosted `h5py` overlay.
+- FastSurfer 2.6.1 of 11 November 2026 has the same checkpoints, label table and licence. Its code needs
+  Python 3.12 and its package needs PyTorch 2.14, but the shared runtime has Python 3.11. The version stays at 2.5.4
+  until FastSurfer has its own environment. Version 2.6.1 also removes labels outside the brain mask and corrects the
+  side of separate white-matter islands, so its contours can differ.
 - `fastsurfervinn_t1_mr` ran axial, coronal and sagittal inference on the H100,
   emitted 95 non-empty cortical/subcortical labels, and produced a 1,704,354-byte
   RTSTRUCT referencing 77 selected-series images.
@@ -533,56 +537,62 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   Medical Segmentation Decathlon CT `colon_053`, it produced a non-empty colon
   tumor ROI and a strictly valid 45,168-byte RTSTRUCT referencing the complete
   137-image source series, with contours on eight images.
-- The MONAI Model Zoo `spleen_ct_segmentation` bundle version 0.6.1 is
-  installed with its weights, TorchScript export, training/evaluation configs,
+- The MONAI bundles below are pinned to the versions that Hugging Face served
+  on 2026-12-26. Their weights have the same SHA-256 checksums as the versions
+  tested in August 2026, and their label lists and licenses did not change.
+  Eleven bundles have a new version with changes in metadata, type hints or
+  configs. The test results below come from the versions named with them.
+- The MONAI Model Zoo `spleen_ct_segmentation` bundle version 0.6.2 is
+  installed with its weights, training/evaluation configs,
   metadata and license. The portal executes the bundle-owned preprocessing,
   sliding-window inference and inverse transforms through MONAI 1.6.0. On MSD
-  `spleen_19`, it produced a non-empty spleen ROI and a strictly valid
+  `spleen_19`, version 0.6.1 produced a non-empty spleen ROI and a strictly valid
   69,122-byte RTSTRUCT referencing the complete 51-image source series, with
   contours on 18 images.
-- The MONAI Model Zoo `multi_organ_segmentation` DiNTS bundle version 0.0.6
-  is installed with its model, TorchScript export, architecture-search code,
-  configs and metadata. A narrowly scoped compatibility override permits the
-  checksum-pinned official NumPy architecture pickle under PyTorch 2.6 while
-  retaining safe checkpoint loading elsewhere. It produced six non-empty ROIs
+- The MONAI Model Zoo `multi_organ_segmentation` DiNTS bundle version 0.0.7
+  is installed with its model, architecture-search code, configs and metadata.
+  This version stores the same architecture-search code as tensors, so PyTorch loads
+  it with `weights_only=True` and the earlier override is gone. It has its own
+  folder, `multi_organ_segmentation-0.0.7`, because the file of version 0.0.6
+  does not load this way. Version 0.0.6 produced six non-empty ROIs
   (artery, portal vein, liver, spleen, stomach and pancreas) and a strictly
   valid 1,240,254-byte RTSTRUCT on the abdominal CT fixture. Gallbladder was
   empty on this fixture and was not fabricated.
-- The MONAI Model Zoo `pancreas_ct_dints_segmentation` bundle version 0.5.2
-  is installed and uses the same checksum-scoped DiNTS compatibility path. On
-  the abdominal CT fixture it produced non-empty pancreas and pancreatic-tumor
+- The MONAI Model Zoo `pancreas_ct_dints_segmentation` bundle version 0.5.4
+  is installed in `pancreas_ct_dints_segmentation-0.5.4` for the same reason. On
+  the abdominal CT fixture version 0.5.2 produced non-empty pancreas and pancreatic-tumor
   ROIs and a strictly valid 244,048-byte RTSTRUCT with contours on 59 of the
   167 source images. This proves execution and geometry; target accuracy still
   requires pancreas-protocol local validation.
 - The MONAI Model Zoo `pediatric_abdominal_ct_segmentation` DynUNet bundle
-  version 0.4.6 is installed with its training/inference configuration and
-  A100 TensorRT export. It produced all three labels (liver, spleen and
+  version 0.4.9 is installed with its training/inference configuration.
+  Version 0.4.6 produced all three labels (liver, spleen and
   pancreas) and a strictly valid 1,248,946-byte RTSTRUCT on the abdominal CT
   fixture. This is an execution/geometry test on an adult scan, not pediatric
   performance validation; the portal preserves the pediatric domain warning.
 - The MONAI Model Zoo `renalStructures_UNEST_segmentation` bundle version
-  0.2.7 is installed. On public KiTS19 `case_00000`, all three renal
+  0.2.9 is installed. With version 0.2.7 on public KiTS19 `case_00000`, all three renal
   substructures—cortex, medulla and pelvicalyceal system—were non-empty. Its
   strictly valid 4,768,052-byte RTSTRUCT references the complete 611-image
   source series and contains contours on 352 images.
-- The complete MONAI `renalStructures_CECT_segmentation` bundle version 0.2.3
+- The complete MONAI `renalStructures_CECT_segmentation` bundle version 0.2.4
   is also retained and checksum-recorded, but remains disabled. Inspection of
   its actual inference config proves that it requires co-registered arterial,
   venous and excretory CT volumes as three channels; the current one-series
   portal contract cannot satisfy that requirement without fabricating phases.
-- The MONAI Model Zoo `swin_unetr_btcv_segmentation` bundle version 0.5.8 is
-  installed. Its MONAI 1.4-era config is adapted per job by removing the
-  now-obsolete `SwinUNETR.img_size` constructor argument; the checksum-recorded
-  upstream bundle remains unchanged. The CPU-postprocessing flag also moves
+- The MONAI Model Zoo `swin_unetr_btcv_segmentation` bundle version 0.6.0 is
+  installed. The publisher removed the obsolete `SwinUNETR.img_size` constructor
+  argument from its config; for an older installed bundle the job-local config
+  removes it. The CPU-postprocessing flag also moves
   the multi-channel inversion to CPU (see the decision table below). Before this
   CPU change, all 13 checkpoint labels were non-empty on the abdominal CT
   fixture, producing a strictly valid 3,272,662-byte
   RTSTRUCT with the complete 167-image source series referenced.
-- The MONAI Model Zoo `wholeBody_ct_segmentation` bundle version 0.2.7 is
+- The MONAI Model Zoo `wholeBody_ct_segmentation` bundle version 0.2.9 is
   installed with both official 1.5 mm and 3 mm checkpoints. Full-resolution
   inference completed but its 105-channel softmax exceeded the 48 GB GPU; the
   bundle-provided low-resolution checkpoint completed the uncropped 735-slice
-  whole-body CT. It produced 102 non-empty ROIs and a strictly valid
+  whole-body CT. Version 0.2.7 produced 102 non-empty ROIs and a strictly valid
   18,842,824-byte RTSTRUCT. Only face and gallbladder were empty and were not
   fabricated. Label names are loaded directly from bundle metadata.
 - The MONAI Model Zoo `ventricular_short_axis_3label` bundle version 0.3.5 is
@@ -591,18 +601,18 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   (LV pool, myocardium and RV pool). The 1,974,990-byte RTSTRUCT references
   all source images and passed strict validation.
 - The MONAI Model Zoo `wholeBrainSeg_Large_UNEST_segmentation` bundle version
-  0.2.7 is installed. Its metadata defines 132 foreground labels (not 133
-  foreground structures). A cropped MSD hippocampus T1 technical fixture
+  0.2.8 is installed. Its metadata defines 132 foreground labels (not 133
+  foreground structures). With version 0.2.7 a cropped MSD hippocampus T1 technical fixture
   produced 38 non-empty ROIs and a strictly valid 121,882-byte RTSTRUCT. This
   proves bundle execution and DICOM geometry only; full-brain anatomical
   performance remains subject to an in-domain, full-field-of-view validation.
-- The MONAI Model Zoo `prostate_mri_anatomy` bundle version 0.3.6 is installed
+- The MONAI Model Zoo `prostate_mri_anatomy` bundle version 0.3.7 is installed
   and enabled. Its actual metadata confirms a single-channel MRI contract and
-  two foreground zones. Both central gland and peripheral zone were non-empty
+  two foreground zones. With version 0.3.6 both central gland and peripheral zone were non-empty
   on a 208-slice whole-torso MRI technical fixture, producing a strictly valid
   2,000,172-byte RTSTRUCT. This is an execution/geometry test, not validation
   against the model's Prostate158 3T T2 acquisition domain.
-- The complete MONAI `brats_mri_segmentation` bundle version 0.5.4 is retained
+- The complete MONAI `brats_mri_segmentation` bundle version 0.5.5 is retained
   and checksum-recorded but disabled. Its config and metadata require four
   co-registered inputs in exact T1c, T1, T2 and FLAIR order. The current portal
   selects one DICOM series, so enabling it would require fabricating or
@@ -693,8 +703,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   model is visible but disabled because its class is defined by uploaded 2-D
   support images and masks, an input type the current portal does not accept.
   Reusing a fixed unrelated support set would not implement few-shot contouring.
-- HippUnfold source commit `544fdb6e37eb42567b1ad3c7f4901a180bdb19b8`
-  and both catalog checkpoint releases are staged on NFS. The ADNI T1 archive
+- Both catalog checkpoint releases of HippUnfold are staged on NFS. The ADNI T1 archive
   is 2,452,807,680 bytes (SHA-256
   `55be492ccc65b4fd60bdd18dde2e63c0c5676060cb950b2bbbd2fd12ea57ebf8`)
   and contains all five nnU-Net-v1 folds. The Maguire T2 archive is

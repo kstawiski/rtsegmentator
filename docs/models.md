@@ -134,8 +134,8 @@ terms behind each entry.
 | `heartchambers_highres` | CT | fixed (7) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `hecktor2020_petct_gtvt` | PT | unresolved | MIT; No licence stated | [link](https://github.com/iantsen/hecktor) | informational: requires_patient_specific_headneck_bbox |
 | `hip_implant` | CT | fixed (1) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
-| `hippunfold_adni_t1_subfields_mr` | MR | fixed (16) | MIT; CC BY 4.0 | [link](https://zenodo.org/records/15297857) | informational: validated |
-| `hippunfold_maguire_t2_subfields_mr` | MR | fixed (16) | MIT; CC BY 4.0 | [link](https://zenodo.org/records/18432751) | informational: validated |
+| `hippunfold_adni_t1_subfields_mr` | MR | fixed (16) | CC BY 4.0; BSD-3-Clause | [link](https://zenodo.org/records/15297857) | informational: validated |
+| `hippunfold_maguire_t2_subfields_mr` | MR | fixed (16) | CC BY 4.0; BSD-3-Clause; MIT | [link](https://zenodo.org/records/18432751) | informational: validated |
 | `hnlnl_2d3d` | CT | fixed (20) | Code: CC0 model-release repository; weights: CC0 | [link](https://github.com/putzfn/HNLNL_autosegmentation_trained_models) | informational: validated |
 | `isrt_ct_resunet` | CT | fixed (1) | Code: Unverified in the inspected release; weights: Separate checkpoint licence not found |  | segmentation task |
 | `isrt_ct_segresnet` | CT | fixed (1) | Code: Unverified in the inspected release; weights: Separate checkpoint licence not found |  | segmentation task |
@@ -268,9 +268,9 @@ terms behind each entry.
 | `sct_gm_sc_7t_t2star` | MR | fixed (2) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_gm_wm_exvivo_t2` | MR | fixed (2) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_graymatter` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
-| `sct_lesion_ms` | MR | fixed (1) | No licence stated | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
+| `sct_lesion_ms` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_lesion_ms_axial_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
-| `sct_lesion_ms_mp2rage` | MR | fixed (1) | No licence stated | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | segmentation task |
+| `sct_lesion_ms_mp2rage` | MR | fixed (1) | MIT | [link](https://github.com/ivadomed/model_seg_ms_mp2rage) | segmentation task |
 | `sct_lesion_sci_t2` | MR | fixed (2) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_rootlets` | MR | fixed (9) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |
 | `sct_sc_canal_t2` | MR | fixed (1) | MIT | [link](https://spinalcordtoolbox.com/stable/user_section/command-line/sct_deepseg.html) | segmentation task |

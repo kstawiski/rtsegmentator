@@ -213,20 +213,22 @@ REQUIREMENTS = {
     "hippunfold_adni_t1_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
         "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
         "images/hippunfold/hippunfold-v1.5.3.sif",
-        "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
-        "weights/hippunfold/t1-v1/nnUNet/3d_fullres/Task301_ADNI_T1w_successful/Task301_ADNI_T1w_successful__nnUNetPlansv2.1/fold_0/nnUNetTrainer.model",
+        "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlas/bigbrain",
         "validation/hippunfold_adni_t1_subfields_mr.json",
     ],
     "hippunfold_maguire_t2_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
-        "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
+        "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json", "@hippunfold_offline.smk",
         "images/hippunfold/hippunfold-dev-v2.0.0.sif",
         "runtime-homes/hippunfold-v2-overlay-dir",
-        "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
-        "weights/hippunfold/t2-v2/nnunet_v2/Dataset001_HippUnfoldMag/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_best.pth",
+        "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlases/tpl-multihist7",
         "validation/hippunfold_maguire_t2_subfields_mr.json",
     ],
     "brats_toolkit_legacy_ensemble_mr": [
@@ -377,11 +379,16 @@ for task, details in ANTSPYNET_TASKS.items():
         REQUIREMENTS[task].append("@" + details["labels_file"])
 
 SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
+DOWNLOADS = json.loads((APP_ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
 for task, details in SCT_TASKS.items():
     REQUIREMENTS[task] = ["@combine_sct_outputs.py", "@convert_masks_validate_rtstruct.py",
                           "runtime-homes/sct/sct_7.3/bin/sct_deepseg",
                           "runtime-homes/sct/sct_7.3/python/envs/venv_sct/bin/python3.10",
-                          "runtime-homes/sct/sct_7.3/data/deepseg_models", f"validation/{task}.json"]
+                          f"validation/{task}.json"]
+    # SCT would download a missing model during the job. It installs the spine model itself.
+    REQUIREMENTS[task] += [target for name in DOWNLOADS["models"][task]["files"]
+                           for target in DOWNLOADS["files"][name]["targets"]] or [
+                           "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spine_contrast_agnostic"]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
 
