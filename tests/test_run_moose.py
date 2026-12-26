@@ -24,6 +24,7 @@ from . import models
 def moose(image, name, output_dir, accelerator):
     model = models.Model()
     model.load()
+    assert "PYTORCH_CUDA_ALLOC_CONF" in os.environ, "nnU-Net would turn expandable segments on"
     result = Path(output_dir) / "moose.nii.gz"
     result.write_text(os.environ["MOOSE_MODELS_DIR"])
     return [str(result)], [model]
