@@ -54,7 +54,7 @@ The synthetic checks verify software geometry. GPU inference on these variants r
 Prompt coordinates are `[column, row, slice]` on the selected series, sorted along the DICOM slice normal. The upload preview and viewer APIs share this order and the stored pixel grid. Standard orientation changes the display only; prompt clicks map back to stored coordinates. Recreate prompts saved with the older raw-z preview for flipped or non-axial series. Keep prompt data with its source series. The catalog describes the required prompt type and supported modality for each model.
 
 - PAM propagates a positive point or axial box through a volume.
-- SAT3D needs a positive 3D point and supports negative points within its prompt-centred ROI.
+- SAT3D takes CT only. It needs a positive 3D point and supports negative points within its prompt-centred ROI.
 - SAM-Med2D is slice-wise; prompt every intended slice.
 - MedSAM, SAM-Med3D, MedSAM2/Medical-SAM2, Medical-SAM3, SegVol, nnInteractive, VISTA3D and VoxTell have separate prompt, license and field-of-view restrictions. Read their catalog entries and the model ledger before selecting them.
 - BiomedParse v2 weights are available. `biomedparse_prompted` remains gated by final runtime installation and per-device GPU reference, repeatability and DICOM acceptance.

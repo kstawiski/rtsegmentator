@@ -123,6 +123,18 @@ def test_all_routes_honor_multiple_supported_modalities(portal, monkeypatch, syn
     assert portal.metadata(portal.BASE / response.json()['id'])['status'] == 'queued'
 
 
+@pytest.mark.parametrize('modality', ['MR', 'PT'])
+def test_sat3d_takes_ct_only(portal, monkeypatch, synthetic_ct, modality):
+    """Its results on MR were not useful, and PET was not tested."""
+    expose(portal, monkeypatch, ['sat3d_prompted'])
+    source, prompt = next(synthetic_ct.iterdir()), {'positive_points': [[2, 3, 0]]}
+    assert submit(TestClient(portal.app), 'assessed', source, 'sat3d_prompted', prompt).status_code == 200
+    ds = pydicom.dcmread(source); ds.Modality = modality; ds.save_as(source, enforce_file_format=True)
+    response = submit(TestClient(portal.app), 'assessed', source, 'sat3d_prompted', prompt)
+    assert response.status_code == 400
+    assert f'Incompatible {modality} tasks' in response.json()['detail']
+
+
 def catalog_with(portal, monkeypatch, details, check, informational=False):
     name = 'synthetic_model'
     monkeypatch.setattr(portal, 'EXTERNAL_TASKS', {} if informational else {name: details})

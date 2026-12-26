@@ -252,9 +252,7 @@
     "enabled": true,
     "modality": "CT",
     "modalities": [
-      "CT",
-      "MR",
-      "PT"
+      "CT"
     ],
     "prompt": "points",
     "status": "validated"
