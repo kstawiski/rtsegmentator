@@ -87,11 +87,11 @@ To keep separate data, start the program with `--data` and a folder.
 
 ## Update and uninstall
 
-To update, quit RTsegmentator and install the new version over the old one. Your data stays.
+To update, quit RTsegmentator and install the new version over the old one. For the portable version, delete the old folder and extract the new zip file. Your jobs, results and settings stay.
 
 On Windows, open **Settings**, **Apps**, **Installed apps** (**Apps & features** in Windows 10), find RTsegmentator and choose **Uninstall**. The uninstaller asks whether to delete your data too. For the portable version, delete its folder.
 
-On a Mac, move RTsegmentator from Applications to the Trash. To delete your data too, also delete `~/Library/Application Support/RTsegmentator`, `~/Library/WebKit/rtsegmentator.desktop` and `~/Library/Caches/rtsegmentator.desktop`. In Finder, choose **Go**, **Go to Folder** to reach them.
+On a Mac, move RTsegmentator from Applications to the Trash. To delete your data too, also delete `~/Library/Application Support/RTsegmentator`, `~/Library/WebKit/rtsegmentator.desktop`, `~/Library/Caches/rtsegmentator.desktop` and `~/Library/Preferences/rtsegmentator.desktop.plist`. In Finder, choose **Go**, **Go to Folder** to reach them.
 
 ## If the app does not start
 
@@ -132,22 +132,6 @@ build-env/bin/python packaging/build.py    # build-env\Scripts\python on Windows
 
 On a Mac, set `MACOSX_DEPLOYMENT_TARGET=14.0` first. The files appear in `dist/desktop`. `packaging/check_artifact.py` runs the installed program through its own tests and looks for processes that outlive it. To run the app from source, install `pywebview` next to the development requirements and start `python -m desktop`.
 
-The `desktop` workflow builds and tests all files for pull requests that change the app. For a release, the `release` workflow first publishes the release and then calls the `desktop` workflow, which adds the files, their checksums and the build record. If a build fails, run the `release` workflow by hand with the same tag. It keeps the release and replaces the files.
+The `desktop` workflow builds and tests all files for pull requests that change the app. It also installs the last public version, updates it and removes it, and lets the app run a job on a compute server without a real model. For a release, the `release` workflow calls the `desktop` workflow, which adds the files, their checksums and the build record. The [release checklist](PUBLIC_RELEASE_CHECKLIST.md) describes a release and the certificates for signed apps.
 
 `THIRD_PARTY_NOTICES.txt` in the app lists every included package with its licence. The build stops if a package has the GPL. `html2text`, which the Colab client normally uses, is one, so the app contains a small replacement for it.
-
-## Signing
-
-Without these repository secrets the builds are unsigned.
-
-| Secret | Content |
-| --- | --- |
-| `WINDOWS_CERTIFICATE_PFX` | Code signing certificate with its key as a PFX file, base64 |
-| `WINDOWS_CERTIFICATE_PASSWORD` | Password of the PFX file |
-| `MACOS_CERTIFICATE_P12` | "Developer ID Application" certificate with its key as a P12 file, base64 |
-| `MACOS_CERTIFICATE_PASSWORD` | Password of the P12 file |
-| `APPLE_ID` | Apple ID for the notarization |
-| `APPLE_TEAM_ID` | Team ID of the developer account |
-| `APPLE_APP_PASSWORD` | App-specific password of that Apple ID |
-
-With the macOS certificate alone the app is signed but not notarized, and macOS still warns. Signing has not been tried with real certificates yet.

@@ -1,42 +1,53 @@
 name: release
 
-# Pushing a tag vX.Y.Z, or running this workflow by hand on a branch with a tag input,
-# publishes the GitHub release with the matching CHANGELOG.md
-# section. The tag must equal rtseg_version.py; Zenodo archives published releases
-# when its GitHub integration is enabled for this repository.
+# Pushing a tag vX.Y.Z, or running this workflow by hand on a branch with a tag input, makes a
+# draft of the GitHub release with the matching CHANGELOG.md section, attaches the desktop apps,
+# pushes the container image and publishes the release at the end. If a step fails, nothing is
+# public except the image with the full version number, and the next run continues with the draft.
+# The tag must equal rtseg_version.py; Zenodo archives published releases when its GitHub
+# integration is enabled for this repository.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        # A tag that does not exist yet is created at the commit the workflow runs on.
-        # Tags created this way do not trigger other tag-push workflows.
+        # A tag that does not exist yet is created at the commit the workflow runs on, when the
+        # release is published. Tags created this way do not trigger other tag-push workflows.
         description: Release tag (created at the selected commit if absent), e.g. v1.0.0
         required: true
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  IMAGE: ghcr.io/kstawiski/rtsegmentator
 
 jobs:
-  release:
+  draft:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Read an existing tag from the tagged commit
-        env:
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        id: commit
         run: |
           # A manual run for a tag that already exists publishes what the tag points to,
           # not the selected branch. A new tag is created at the run commit.
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             git checkout --detach "refs/tags/$TAG"
           fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Extract release notes for the tag
-        env:
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           python3 - <<'PY'
           import os, re, sys
@@ -52,25 +63,31 @@ jobs:
           Path("release-notes.md").write_text(match.group(1).strip() + "\n")
           Path("release-title.txt").write_text(f"RTsegmentator {version}\n")
           PY
-      - name: Publish the release
+      - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          COMMIT: ${{ steps.commit.outputs.commit }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists"
-          elif git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            gh release create "$TAG" --verify-tag --title "$(cat release-title.txt)" --notes-file release-notes.md
+          details=(--target "$COMMIT" --title "$(cat release-title.txt)" --notes-file release-notes.md)
+          if draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>error.txt)"; then
+            if [ "$draft" = true ]; then
+              gh release edit "$TAG" "${details[@]}"
+            else
+              echo "Release $TAG is public. This run replaces its files."
+            fi
+          elif grep -qx "release not found" error.txt; then
+            gh release create "$TAG" --draft "${details[@]}"
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$(cat release-title.txt)" --notes-file release-notes.md
+            cat error.txt; exit 1
           fi
 
   desktop:
-    # The tag exists now in both flows. Run this workflow again with the same tag to replace the files.
-    needs: release
+    # Run this workflow again with the same tag to replace the files.
+    needs: draft
     uses: ./.github/workflows/desktop.yml
     with:
-      tag: ${{ github.event.inputs.tag || github.ref_name }}
+      tag: ${{ inputs.tag || github.ref_name }}
+      commit: ${{ needs.draft.outputs.commit }}
     secrets: inherit
     permissions:
       contents: write
@@ -78,8 +95,8 @@ jobs:
       attestations: write
 
   image:
-    # The container image, mainly for docs/compute-server.md. The desktop apps do not wait for it.
-    needs: release
+    # The container image, mainly for docs/compute-server.md.
+    needs: draft
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
@@ -87,13 +104,12 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    env:
-      IMAGE: ghcr.io/kstawiski/rtsegmentator
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ env.TAG }}
+          ref: ${{ needs.draft.outputs.commit }}
       - name: Make room for the image
         run: |
           # Runners have disks of different sizes. The image needs about 20 GB while it is built.
@@ -103,10 +119,7 @@ jobs:
           df -h /
       - name: Read the version from the tag
         id: version
-        run: |
-          version="${TAG#v}"
-          echo "full=$version" >> "$GITHUB_OUTPUT"
-          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
+        run: echo "full=${TAG#v}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -118,10 +131,7 @@ jobs:
         with:
           context: .
           push: true
-          tags: |
-            ${{ env.IMAGE }}:${{ steps.version.outputs.full }}
-            ${{ env.IMAGE }}:${{ steps.version.outputs.minor }}
-            ${{ env.IMAGE }}:latest
+          tags: ${{ env.IMAGE }}:${{ steps.version.outputs.full }}
           labels: |
             org.opencontainers.image.source=https://github.com/kstawiski/rtsegmentator
             org.opencontainers.image.licenses=Apache-2.0 AND LicenseRef-NVIDIA-Deep-Learning-Container-License
@@ -132,3 +142,47 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+
+  publish:
+    needs: [draft, desktop, image]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Compare the attached files with their checksums
+        run: |
+          gh release download "$TAG" --pattern SHA256SUMS.txt
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.digest | ltrimstr("sha256:"))  \(.name)"' > attached.txt
+          cat attached.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 4
+          missing="$(grep -vxFf attached.txt SHA256SUMS.txt || true)"
+          if [ -n "$missing" ]; then echo "Not attached: $missing"; exit 1; fi
+      - name: Publish the release
+        run: |
+          # New files for an older version do not make it the latest one again.
+          gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName' > public.txt
+          echo "$TAG" >> public.txt
+          if [ "$(sort -V public.txt | tail -1)" = "$TAG" ]; then latest=true; else latest=false; fi
+          gh release edit "$TAG" --draft=false --latest=$latest
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Move the other tags of the image
+        env:
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          minor="${TAG%.*}"
+          moved=()
+          if [ "$(grep -F "$minor." public.txt | sort -V | tail -1)" = "$TAG" ]; then moved+=("${minor#v}"); fi
+          if [ "$(sort -V public.txt | tail -1)" = "$TAG" ]; then moved+=(latest); fi
+          for name in "${moved[@]}"; do
+            docker buildx imagetools create --tag "$IMAGE:$name" "$IMAGE@$DIGEST"
+            test "$(docker buildx imagetools inspect "$IMAGE:$name" --format '{{.Manifest.Digest}}')" = "$DIGEST"
+          done
