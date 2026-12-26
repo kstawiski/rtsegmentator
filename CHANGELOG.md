@@ -77,6 +77,12 @@ or clinically correct.
 - The other MONAI models use the newest versions of their files. The weights are the same, and
   our tests gave the same contours.
 - VoxTell uses version 0.1.2 of its program. The weights are the same.
+- Other model programs are at their newest versions: nnU-Net 2.8.1, lungmask 0.2.22,
+  TotalSpineSeg 20261119, TPTBox 1.1.1 and GOUHFI 2.0.1. On public images, the models that we
+  compared gave almost the same contours as before.
+- The MOOSE tasks and DentalSegmentator now also run on virtual GPUs.
+- Use DentalSegmentator only on images of the head. On a CT with the shoulders, it marked
+  shoulder bones and the couch as skull, and parts of the clavicle as teeth. The portal now says so.
 - The Raidionics models run with raidionicsseg 1.5.2.
 - Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
   better in large organs, but worse in lesions and lymph nodes.
