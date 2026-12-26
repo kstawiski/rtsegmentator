@@ -428,8 +428,8 @@ def mask_bounds(mask, slices, *, offset=(0, 0, 0)):
 
 # Whole-body models draw tiny false structures, but a small one can also be real or the cut end of an organ that
 # continues outside the scan. It stays in the RTSTRUCT, and the person is asked to look. 0.05 mL is a ball of 4.6 mm,
-# or 17 voxels of a CT with 1 x 1 x 3 mm. In 15 public CT and MR series (docs/validation.md) 23 of 1288 structures were smaller, 13 of them on
-# the first or last slice.
+# or 17 voxels of a CT with 1 x 1 x 3 mm. In 15 public CT and MR series (docs/validation.md) 23 of 1288 structures
+# were smaller, 13 of them on the first or last slice.
 SMALL_STRUCTURE_ML = 0.05
 
 
