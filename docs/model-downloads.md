@@ -299,7 +299,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `envs/cads` | Python 3.11 with PyTorch 2.6.0 and nnU-Net 2.5.2 |  |
 | `envs/dotatate` | Python environment with an ONNX runtime for the DOTATATE program |  |
 | `envs/lnq` | Python 3.11 with PyTorch 2.13.0, MONAI 1.6.0, nnU-Net 2 and lnq-segmenter |  |
-| `envs/moose` | Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0 |  |
+| `envs/moose` | Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0. It also installs the newest PyTorch, so for an older graphics driver install a PyTorch that fits the driver first |  |
 | `envs/mrsegmentator` | Python environment with mrsegmentator 2.0.0 |  |
 | `envs/nnunet-v1` | Python 3.11 with nnU-Net 1.7.1 and PyTorch 2.5.1. HD-CTBET installs its command here |  |
 | `envs/nv-reason-ct` | Python environment, versions in requirements-nv-reason-ct.txt | `scripts/bootstrap-nv-reason-ct-runtime.sh` |
@@ -308,7 +308,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `envs/rano2` | Python environment for the RANO 2.0 assist program |  |
 | `envs/segmentation-modern` | Shared Python environment, versions in requirements-segmentation-modern.txt | `scripts/bootstrap-segmentation-modern-runtime.sh` |
 | `envs/synthseg` | Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1 |  |
-| `envs/totalspineseg` | Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both |  |
+| `envs/totalspineseg` | Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both, so a link to `envs/segmentation-modern` is enough |  |
 | `envs/universal-model` | Python 3.10 with PyTorch 2.6.0, MONAI 0.9.0 and NumPy 1.26.4 |  |
 | `images/brats-toolkit/econib.sif` | apptainer pull docker://econib/brats-2018 |  |
 | `images/brats-toolkit/gbmnet.sif` | apptainer pull docker://nknuecht/gbmnet18 |  |

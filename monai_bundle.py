@@ -5,7 +5,7 @@ from pathlib import Path
 
 def compatible_config(bundle: Path, spec: dict, work: Path) -> Path:
     source = bundle / spec["config"]
-    if not (spec.get("remove_network_img_size") or spec.get("postprocess_on_cpu")):
+    if not (spec.get("remove_network_img_size") or spec.get("postprocess_on_cpu") or spec.get("nearest_labels")):
         return source
     if source.suffix in {".yaml", ".yml"}:
         import yaml
@@ -34,6 +34,19 @@ def compatible_config(bundle: Path, spec: dict, work: Path) -> Path:
         for transform in transforms[index + 1:]:
             if isinstance(transform, dict) and transform.get("_target_", "").split(".")[-1] == "Invertd":
                 transform["device"] = "cpu"
+    if spec.get("nearest_labels"):
+        # The bundle maps finished labels back with linear interpolation. Halfway between
+        # label 2 and the background this writes label 1, a line of the wrong structure.
+        def steps(name):
+            return [i for i, transform in enumerate(config["postprocessing"]["transforms"])
+                    if isinstance(transform, dict) and transform.get("_target_", "").split(".")[-1] == name
+                    and "pred" in transform.get("keys", [])]
+        argmax = [i for i in steps("AsDiscreted") if config["postprocessing"]["transforms"][i].get("argmax")]
+        inversions = steps("Invertd")
+        if not argmax or not inversions or min(inversions) < min(argmax):
+            raise ValueError("Nearest-neighbour labels require an Invertd step for pred after the argmax step")
+        for index in inversions:
+            config["postprocessing"]["transforms"][index]["nearest_interp"] = True
     target = bundle_overlay(bundle, work) / "inference-compatible.json"
     target.write_text(json.dumps(config, indent=2) + "\n")
     return target
@@ -62,6 +75,20 @@ def bundle_overlay(bundle: Path, work: Path) -> Path:
             if not link.is_symlink():
                 link.symlink_to(entry)
     return configs
+
+
+def center_crop_bounds(nifti: Path, margin: float) -> list[int]:
+    """Voxel bounds without the outer part of the axial plane, as in the publisher's center_crop.py.
+
+    The axis that runs closest to head-feet keeps its full length, wherever it is stored.
+    """
+    import nibabel as nib
+    image = nib.load(nifti)
+    bounds = []
+    for size, direction in zip(image.shape, nib.io_orientation(image.affine)[:, 0]):
+        cut = 0 if direction == 2 else int(size * margin)
+        bounds += [cut, size - cut]
+    return bounds
 
 
 def bundle_command(runtime_python, bundle, spec, config, nifti, inference_output):

@@ -345,7 +345,7 @@ for _name, _details in MULTITALENT_V1_TASKS.items():
 MONAI_BUNDLE_TASKS = json.loads((Path(__file__).parent / "catalog/monai-bundles.json").read_text(encoding="utf-8"))
 for _name, _details in MONAI_BUNDLE_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
-                             if k not in {"bundle", "config", "checkpoint", "labels", "labels_from_metadata", "trusted_architecture_pickle", "datalist_records", "output_relative", "run_id", "remove_network_img_size", "overrides", "postprocess_on_cpu", "input_axcodes"}}
+                             if k not in {"bundle", "config", "checkpoint", "labels", "labels_from_metadata", "trusted_architecture_pickle", "datalist_records", "output_relative", "run_id", "remove_network_img_size", "overrides", "postprocess_on_cpu", "input_axcodes", "center_crop", "nearest_labels"}}
 
 CADS_OPEN_TASKS = json.loads((Path(__file__).parent / "catalog/cads-open.json").read_text(encoding="utf-8"))
 for _name, _details in CADS_OPEN_TASKS.items():
@@ -427,6 +427,8 @@ EXTERNAL_TASKS["dentalsegmentator"] = {
     "description": "DentalSegmentator CT/CBCT dental and maxillofacial anatomy model",
     "structures": "Upper skull, mandible, upper teeth, lower teeth and mandibular canal",
     "reference": "https://zenodo.org/records/10829675",
+    "limitations": "Use an image of the head only. On a CT with the shoulders in the image, parts of the "
+                   "shoulder bones and of the couch were marked as upper skull, teeth or mandible.",
 }
 EXTERNAL_TASKS["hd_bet_mr"] = {
     "modality": "MR",

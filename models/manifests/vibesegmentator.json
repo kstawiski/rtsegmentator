@@ -18,5 +18,12 @@
     "rtstruct_sha256": "cbe62512382b39dc27c059a4da5cd649c493f0213344b74cd0fb60c7665bf6af",
     "result": "passed",
     "validator": "convert_validate_rtstruct.py"
+  },
+  "comparison_with_tptbox_0_7_6": {
+    "date": "2026-12-26",
+    "fixture": "CPTAC-CCRCC C3N-01808, abdominal VIBE MRI, 104 slices, The Cancer Imaging Archive, CC BY 4.0",
+    "nonempty_rois": 43,
+    "mean_dice": 0.9995,
+    "min_dice": 0.9902
   }
 }

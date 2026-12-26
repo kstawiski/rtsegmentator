@@ -36,6 +36,7 @@ def command_stage(command):
     if 'resample_image_to_reference.py' in names:
         return 'resampling'
     if names & {'crop_to_mask.py', 'normalize_masked_nifti.py', 'pet_bqml_to_suv1000.py',
-                'prepare_isrt_pet_config.py', 'reorient_nifti.py', 'orientation_contract.py'}:
+                'prepare_isrt_pet_config.py', 'reorient_nifti.py', 'orientation_contract.py',
+                'crop_nifti_indices.py'}:
         return 'staging'
     return 'inference'

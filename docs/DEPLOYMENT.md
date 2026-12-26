@@ -114,6 +114,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 ### From 1.2.0 to 1.3.0
 
 - Do not use lung lobes that the task `moose_clin_ct_lungs` made with an earlier version. Left and right were exchanged. Run the job again from the images.
+- Check central gland contours that the task `monai_prostate_anatomy_mr` made with an earlier version. They could lie outside the prostate. The task `monai_whole_brain_unest_mr` is no longer offered.
 - Install moosez 4.0.1 in the environment `envs/moose` before you use a MOOSE task. The tasks refuse version 3.
 - Move these files in the model folder, or download them again with `rtseg-models`:
 
@@ -127,7 +128,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 - Models that were installed by hand with only some of their folds are no longer ready. Install the missing folds.
 - Renew the acceptance of these tasks on each GPU worker that runs them. The catalog keeps the tasks with a bound marker disabled until then:
     - Marker bound to source files that changed: `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri`, `umambamtl_cspca_bpmri`.
-    - New program or model version: all `moose_clin_ct_*`, `dentalsegmentator`, `lungmask_*`, `lungtumormask_ct`, `totalspineseg`, `vibesegmentator`, `gouhfi_v2_*`, `raidionics_mediastinal_lymphnodes`, `pediatric_thoracic_lymphoma`, `isrt_ct_*`, `monai_multi_organ_ct`, `monai_pancreas_dints_ct`, `voxtell_v1_1_text_prompted`, and every task of the environment `envs/segmentation-modern` when you rebuild it.
+    - New program or model version: all `moose_clin_ct_*`, `dentalsegmentator`, `lungmask_*`, `lungtumormask_ct`, `totalspineseg`, `vibesegmentator`, `gouhfi_v2_*`, `raidionics_mediastinal_lymphnodes`, `pediatric_thoracic_lymphoma`, `isrt_ct_*`, `monai_multi_organ_ct`, `monai_pancreas_dints_ct`, `monai_prostate_anatomy_mr`, `voxtell_v1_1_text_prompted`, and every task of the environment `envs/segmentation-modern` when you rebuild it.
     - New tasks: `urinary_oars_t2_mr`, `nninteractive_v2_prompted`.
 - Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
 - Scripts that read ROI names: two structures of `cads_open_557_brain_tissues` and `cads_research_557_brain_tissues` have new names. `blood` is now `head_vessels`, and `head_muscles` is now `rectus_eye_muscles`.

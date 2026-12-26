@@ -48,7 +48,10 @@
       "clin_ct_ribs": {"fixture": "CMB-CRC MSB-03725", "rois": 25, "mean": 0.899, "min": 0.863},
       "clin_ct_cardiac": {"fixture": "CMB-CRC MSB-03725", "rois": 13, "mean": 0.948, "min": 0.885},
       "clin_ct_digestive": {"fixture": "CMB-CRC MSB-03725", "rois": 4, "mean": 0.958, "min": 0.933},
-      "clin_ct_muscles": {"fixture": "CMB-CRC MSB-03725", "rois": 10, "mean": 0.971, "min": 0.945}
+      "clin_ct_muscles": {"fixture": "CMB-CRC MSB-03725", "rois": 10, "mean": 0.971, "min": 0.945},
+      "clin_ct_peripheral_bones": {"fixture": "CMB-CRC MSB-03725", "rois": 8, "mean": 0.959, "min": 0.931},
+      "clin_ct_body": {"fixture": "CMB-CRC MSB-03725", "rois": 3, "mean": 0.973, "min": 0.945},
+      "clin_ct_body_composition": {"fixture": "CMB-CRC MSB-03725", "rois": 3, "mean": 0.958, "min": 0.932}
     }
   }
 }

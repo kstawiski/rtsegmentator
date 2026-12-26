@@ -24,5 +24,12 @@
     "rtstruct_bytes": 1351576,
     "validator": "convert_validate_rtstruct.py",
     "result": "passed"
+  },
+  "comparison_with_20260807": {
+    "date": "2026-12-26",
+    "fixture": "CMB-CRC MSB-03808, sagittal T2 MRI, 15 slices, The Cancer Imaging Archive, CC BY 4.0",
+    "nonempty_rois": 33,
+    "mean_dice": 0.9999,
+    "min_dice": 0.9987
   }
 }
