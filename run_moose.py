@@ -22,8 +22,9 @@ def main() -> None:
     if tuple(int(number) for number in version("moosez").split(".")[:3]) < (4, 0, 1):
         raise SystemExit("MOOSE needs moosez 4.0.1. Version 3 exchanges the left and right lung lobes")
     os.environ["MOOSE_MODELS_DIR"] = args.model_root  # Read when moosez is imported.
-    # nnU-Net 2.9.0 turns expandable segments on when this is not set. Virtual GPUs do not support them.
-    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:False")
+    # nnU-Net 2.9.0 turns expandable segments on when neither variable is set. Virtual GPUs do not support them.
+    if not {"PYTORCH_CUDA_ALLOC_CONF", "PYTORCH_ALLOC_CONF"} & os.environ.keys():
+        os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:False"
     from moosez import models, moose
 
     # MOOSE deletes a model folder without its own version file and downloads it again. The files of the
