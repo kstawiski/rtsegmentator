@@ -245,6 +245,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
   This is a research model, not a clinically approved contouring system.
 - The catalog now uses the source of release 2.0.1 (2026-12-26). The programs that
   the portal runs and both model archives are the same as in release 2.0.0.
+- `gouhfi_v2_brain_mr` ran with this source on 2026-12-26 on a T1 MRI of the head
+  (UPENN-GBM-00001, The Cancer Imaging Archive, CC BY 4.0): all 35 structures on 135
+  images, in the right place, left and right correct. `gouhfi_v2_dkt_mr` was not repeated.
 
 ## SIAM v3 (2026-08-13)
 
@@ -258,6 +261,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 - SIAM accepts MRI contrasts and CT, but the acceptance fixture was T1 MRI.
   Its anomaly output is retained as `Anomaly_Candidate`; it is not presented as
   a definitive tumour, lesion diagnosis, GTV or CTV.
+- Repeated on 2026-12-26 with nnU-Net 2.8.1 on a T1 MRI of the head (UPENN-GBM-00001,
+  The Cancer Imaging Archive, CC BY 4.0): all 17 structures in the right place, Dice at
+  least 0.999 against nnU-Net 2.8.0.
 - SIAM v0.4 (2026-12-15) is another product with 11 models, about 370 labels and
   20.4 GB of weights. The publisher states no licence for these weights, so the
   portal keeps the v0.3 model.
@@ -489,10 +495,16 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   old structures. On 2026-12-26 the nine other groups were compared on a public CT
   (CMB-CRC MSB-03725, The Cancer Imaging Archive, CC BY 4.0). They keep their sides,
   with a mean Dice from 0.90 to 0.97 between the versions.
+- Virtual GPUs do not support the expandable memory segments that nnU-Net 2.9.0 turns
+  on. `run_moose.py` turns them off unless `PYTORCH_CUDA_ALLOC_CONF` or
+  `PYTORCH_ALLOC_CONF` is set. With this setting all ten groups and `dentalsegmentator`
+  ran to the end on a virtual data centre GPU with 47 GB on 2026-12-26. Each of the ten
+  groups used at most 3.3 GiB of its memory.
 - `lion_fdg_pet_lesions` ran on 2026-12-26 on an FDG PET of a patient with lung cancer
   (ACRIN-NSCLC-FDG-PET-131, The Cancer Imaging Archive, CC BY 3.0). It marked one
   region of 174 mL with high uptake in the right lung. The RTSTRUCT references 21
-  source images and passed strict validation.
+  source images and passed strict validation. nnU-Net 2.8.1 and 2.8.0 gave the same
+  result (Dice 1.0).
 - The BAMF LiTS and Cervix-Cancer-CBCT-Segmentator nnU-Net v2 archives were
   downloaded from Zenodo, verified against both published MD5 values and local
   SHA-256 hashes, and run as full five-fold ensembles. BAMF produced seven
@@ -525,6 +537,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   (upper skull, mandible, upper/lower teeth and mandibular canal) were nonempty
   on the head CT fixture. Its 2,930,026-byte RTSTRUCT references 126 source
   images and passed strict validation.
+  On 2026-12-26 moosez 4.0.1 was tested on a head and neck CT (TCGA-THCA, The Cancer
+  Imaging Archive, CC BY 3.0). On an image cropped to the jaws all five structures were
+  in the right place, with a mean Dice of 0.93 against moosez 3.2.2. **Do not use the task
+  on a CT that shows the shoulders.** On the full image of 500 mm, 83 of 258 mL
+  of the upper skull were shoulder bones and couch, and parts of the clavicle were
+  named teeth and mandible. The full image took 20 minutes on a shared data centre
+  GPU, the cropped one 83 seconds.
 - The legacy nnU-Net v1 `Task004_Hippocampus` five-fold 3D-full-resolution
   ensemble is installed from the checksum-verified public model-zoo archive.
   It was tested on an official Medical Segmentation Decathlon T1 MRI converted

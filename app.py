@@ -427,6 +427,8 @@ EXTERNAL_TASKS["dentalsegmentator"] = {
     "description": "DentalSegmentator CT/CBCT dental and maxillofacial anatomy model",
     "structures": "Upper skull, mandible, upper teeth, lower teeth and mandibular canal",
     "reference": "https://zenodo.org/records/10829675",
+    "limitations": "Use an image of the head only. On a CT with the shoulders in the image, parts of the "
+                   "shoulder bones and of the couch were marked as upper skull, teeth or mandible.",
 }
 EXTERNAL_TASKS["hd_bet_mr"] = {
     "modality": "MR",
