@@ -741,8 +741,7 @@ try:
              str(job / "input"), str(nifti)])
         env = os.environ.copy()
         results = work / "nnunet-results"
-        configuration = Path("nnUNet") / spec["configuration"]
-        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / configuration
+        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
         task_name = str(spec["task"])
         if task_name.isdigit():
             candidates = [p.name for p in source.iterdir()
@@ -751,7 +750,7 @@ try:
                 raise ValueError(f"Expected one nnU-Net task for {task_name}: {candidates}")
             task_name = candidates[0]
         shutil.rmtree(results, ignore_errors=True)
-        writable_mirror(source / task_name, results / configuration / task_name)
+        writable_mirror(source / task_name, results / "nnUNet" / spec["configuration"] / task_name)
         env["RESULTS_FOLDER"] = str(results)
         command = [str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
                    "-i", str(input_dir), "-o", str(prediction_dir), "-t", spec["task"],
