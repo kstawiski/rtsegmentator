@@ -26,10 +26,10 @@ def interpreter(path):
     path.chmod(0o755)
 
 
-def head(tmp_path, plane, step=(2, 2, 2)):
-    """A series with one bright box in the upper left front part of the head; its corners in patient millimetres."""
-    data = np.full((24, 28, 32), 20, np.int16)  # R, A, S
-    data[4:9, 15:22, 20:26] = 60
+def head(tmp_path, plane, step=(2, 2, 2), rows=32, low=20, high=26):
+    """A series with one bright box in the left front part of the head; its corners in patient millimetres."""
+    data = np.full((24, 28, rows), 20, np.int16)  # R, A, S
+    data[4:9, 15:22, low:high] = 60
     affine = np.diag([*step, 1.0])
     affine[:3, 3] = [-20, -30, -15]
     image = nib.Nifti1Image(data, affine)
@@ -39,7 +39,7 @@ def head(tmp_path, plane, step=(2, 2, 2)):
     nib.save(image, source)
     subprocess.run([sys.executable, str(ROOT / 'nifti_to_reference_dicom.py'), str(source), str(tmp_path / 'job/input'),
                     '--modality', 'MR', '--preserve-storage'], check=True, capture_output=True)
-    corners = nib.affines.apply_affine(affine, [[4, 15, 20], [8, 21, 25]]) * [-1, -1, 1]
+    corners = nib.affines.apply_affine(affine, [[4, 15, low], [8, 21, high - 1]]) * [-1, -1, 1]
     return np.sort(corners, axis=0)
 
 
@@ -96,24 +96,52 @@ nib.save(nib.Nifti1Image((np.asarray(image.dataobj) > 40).astype(np.uint8) * 3, 
     assert np.abs(found - expected).max() <= 1.01
 
 
-def test_fastsurfer_makes_a_thick_slice_series_isotropic_and_keeps_its_whole_field_of_view(tmp_path):
-    # Its README: "resolution should be between 1mm and 0.7mm isotropic (slice thickness should not exceed 1.5mm)".
-    # With --image_size auto its conform.py cuts a 1 mm image to the middle 256 voxels in every direction.
-    expected = head(tmp_path, 'axial', step=(1, 1, 3))
-    interpreter(tmp_path / 'runtimes/envs/segmentation-modern/bin/python')
-    source = tmp_path / 'models/sources/FastSurfer'
-    program(source / 'FastSurferCNN/run_prediction.py', '''
+FASTSURFER = '''
 option = lambda name: sys.argv[sys.argv.index(name) + 1]
 if option('--vox_size') != 'min': sys.exit(f'the model would get anisotropic voxels: {option("--vox_size")}')
 if option('--image_size') != 'fov': sys.exit('the model would get only the middle 256 mm')
 from nibabel.processing import resample_to_output
-image = resample_to_output(nib.load(option('--t1')), (1, 1, 1), order=0)
+image = nib.load(option('--t1'))
+size = np.array(image.shape) * image.header.get_zooms()
+if size.max() > 256: sys.exit(f'the deep layers would see only the first 256 mm of {size}')
+image = resample_to_output(image, (1, 1, 1), order=0)
 labels = (np.asarray(image.dataobj) > 40).astype(np.int32) * 16
+if option('--sid') == 'case1': labels[:3, :3, :3] = 16  # a false label in the neck
 out = Path(option('--sd')) / option('--sid') / 'mri/aparc.DKTatlas+aseg.deep.mgz'
 out.parent.mkdir(parents=True)
 nib.save(nib.MGHImage(labels, image.affine), out)
-''')
+'''
+
+
+def fastsurfer(tmp_path):
+    interpreter(tmp_path / 'runtimes/envs/segmentation-modern/bin/python')
+    source = tmp_path / 'models/sources/FastSurfer'
+    program(source / 'FastSurferCNN/run_prediction.py', FASTSURFER)
     (source / 'FastSurferCNN/config').mkdir()
     (source / 'FastSurferCNN/config/FreeSurferColorLUT.txt').write_text('16 Brain-Stem 119 159 176 0\n')
+
+
+def test_fastsurfer_makes_a_thick_slice_series_isotropic_and_keeps_its_whole_field_of_view(tmp_path):
+    # Its README: "resolution should be between 1mm and 0.7mm isotropic (slice thickness should not exceed 1.5mm)".
+    # With --image_size auto its conform.py cuts a 1 mm image to the middle 256 voxels in every direction.
+    expected = head(tmp_path, 'axial', step=(1, 1, 3))
+    fastsurfer(tmp_path)
     found = box(run_task(tmp_path, 'fastsurfervinn_t1_mr'))
     assert np.abs(found - expected).max() <= 1.01
+
+
+@pytest.mark.parametrize('rows,low,high', [(160, 136, 156), (160, 4, 24), (300, 200, 220)])
+def test_fastsurfer_gets_a_window_of_256_mm_around_the_brain(tmp_path, rows, low, high):
+    # Rows of 2 mm. The middle 256 mm hold only a part of the brain, so the window has to move.
+    expected = head(tmp_path, 'sagittal', rows=rows, low=low, high=high)
+    fastsurfer(tmp_path)
+    found = box(run_task(tmp_path, 'fastsurfervinn_t1_mr'))
+    assert np.abs(found - expected).max() <= 1.01
+
+
+def test_fastsurfer_stops_when_a_long_image_shows_no_brain(tmp_path):
+    head(tmp_path, 'sagittal', rows=160, low=70, high=70)
+    fastsurfer(tmp_path)
+    program(tmp_path / 'models/sources/FastSurfer/FastSurferCNN/run_prediction.py', FASTSURFER.replace('= 16  #', '= 0  #'))
+    with pytest.raises(AssertionError, match='FastSurfer found no brain'):
+        run_task(tmp_path, 'fastsurfervinn_t1_mr')
