@@ -1911,11 +1911,11 @@ if (typeof document !== 'undefined') {
   function previewURL(s,index){return `/api/uploads/${encodeURIComponent(state.upload.upload_id)}/preview?series_key=${encodeURIComponent(s.key)}&index=${index}`;}
   function seriesWarning(s){
     if(seriesProblem(s))return seriesProblem(s).replace(/\.?$/,'.')+(!s.unavailable_reason&&s.hbv_options?.length?' You can still choose its diffusion images for a model that runs on another series.':'');
-    if(s.cbct)return `AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`;
-    if(s.modality!=='PT')return '';
-    const ct=pairedCT(s,state.upload.series);
-    return ct?`Paired CT found: ${ct.description||'CT series'} (${counted(ct.slices,'image')}). Matching Study and Frame of Reference does not establish registration.`:
-      'No matching CT in this upload. Paired PET models require a CT in the same Study and Frame of Reference; PET-only models remain available.';
+    const notes=[s.spacing_warning],ct=s.modality==='PT'&&pairedCT(s,state.upload.series);
+    if(s.cbct)notes.push(`AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`);
+    else if(s.modality==='PT')notes.push(ct?`Paired CT found: ${ct.description||'CT series'} (${counted(ct.slices,'image')}). Matching Study and Frame of Reference does not establish registration.`:
+      'No matching CT in this upload. Paired PET models require a CT in the same Study and Frame of Reference; PET-only models remain available.');
+    return notes.filter(Boolean).join(' ');
   }
   function renderSeries(){
     const focused=document.activeElement,focusKey=focused?.name==='series_keys'?focused.value:null,focusPreview=focused?.dataset.preview;
@@ -2087,7 +2087,7 @@ if (typeof document !== 'undefined') {
     if(promptOwner!==state.series?.key){promptOwner=state.series?.key;resetPrompt();}
     const tasks=chosen().sort((a,b)=>Number(a.output==='report')-Number(b.output==='report')),plans=plan();
     const invalid=tasks.filter(t=>reason(t));
-    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p><ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
+    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p>${p.series.spacing_warning?`<p class="series-warning">${esc(p.series.spacing_warning)}</p>`:''}<ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
     $('reviewContent').querySelectorAll('[data-edit-series]').forEach(b=>b.onclick=()=>goStep(1));
     $('reviewContent').querySelectorAll('[data-role]').forEach(select=>select.onchange=()=>{
       const series=state.upload.series.find(s=>s.key===select.dataset.primary),role=companionRoles(series).find(r=>r.role===select.dataset.role);

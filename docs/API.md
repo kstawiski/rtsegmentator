@@ -240,6 +240,13 @@ it can still supply the high-b-value images for another series. An image that wa
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
 left out of the job.
 
+A series whose slices are not evenly spaced gets a `spacing_warning`. It names the images
+beside a gap, or the images with another slice distance, and counts them from 1 as the viewer
+does. Deviations up to 0.2 mm are ignored. The models read one slice distance for the whole
+scan, the mean, so structures there can be wrong. The job still starts. Its `input_notes`
+repeat the warning, also for a paired CT or another input series, and so do the job status,
+`CONVERSION_NOTES.txt` and the `notes` of the result manifest.
+
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
 series and b-value/source in `input_roles`. For mixed-b series, only whole instances
 matching the selected b-value are copied to `input_hbv/`. Shared companions are

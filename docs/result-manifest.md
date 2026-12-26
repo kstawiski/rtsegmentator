@@ -23,7 +23,7 @@ requires version 2.
 | `input_roles` | For multi-sequence MRI jobs: the series used for each role and how it was selected. |
 | `models` | One entry per requested model (below). |
 | `files` | Every other member of the ZIP with its `size` in bytes and `sha256`. |
-| `notes` | Conversion and post-processing notes, for example labels a model predicts but the exporter omits, or very small structures. A cancelled job names the models that did not finish. |
+| `notes` | Conversion and post-processing notes, for example labels a model predicts but the exporter omits, very small structures, or missing slices in the scan. A cancelled job names the models that did not finish. |
 
 Each `models` entry contains:
 

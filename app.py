@@ -50,7 +50,7 @@ from portal_targets import TargetService
 from portal_llm import LLMService
 from portal_report import report_router
 from portal_compute import LICENSED_TASKS, NEW_TASKS, ComputeRefused, ComputeService, refused
-from mri_inputs import (mr_instance, image_types, finish_mr_series, public_mr_fields, role_contract,
+from mri_inputs import (mr_instance, spacing_warning, image_types, finish_mr_series, public_mr_fields, role_contract,
                         resolve_roles, input_directories, input_identity, image_geometry, primary_volume_problem)
 from biomedparse import artifact_names as biomedparse_artifact_names, validate_prompt as validate_biomedparse_prompt
 from prostate_models import artifact_names as prostate_artifact_names
@@ -1614,10 +1614,11 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     small = {model: rois for model, (_, _, rois) in sorted(converter_log(job).items())
              if rois and any(result.name == f"{model}_RTSTRUCT.dcm" for result in results)}
     small_notes, small_summary = small_structure_notes(small)
-    if omissions or absent or small:
-        members.append(("CONVERSION_NOTES.txt", ("\n".join(omissions + absent + small_notes) + "\n").encode()))
     record = metadata(job)
-    manifest_notes = list(record.get("postprocess_notes", [])) + omissions + absent + small_notes
+    about_input = record.get("input_notes", [])
+    if about_input or omissions or absent or small:
+        members.append(("CONVERSION_NOTES.txt", ("\n".join(about_input + omissions + absent + small_notes) + "\n").encode()))
+    manifest_notes = about_input + record.get("postprocess_notes", []) + omissions + absent + small_notes
     omitted_labels = output / "lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if omitted_labels.is_file():
         manifest_notes.append(omitted_labels.read_text().strip())
@@ -1653,7 +1654,7 @@ def finalize_results(job: Path, empty=(), unfinished=()):
     conversion_note = job / "output/lnctvseg_nnunet_v1/OMITTED_LABELS.txt"
     if conversion_note.is_file():
         omissions = omissions + [conversion_note.read_text().strip()]
-    notes = metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
+    notes = [note.rstrip(".") for note in about_input] + metadata(job).get("postprocess_notes", []) + omissions + levels + small_summary
     if notes: detail += "; " + "; ".join(notes)
     if unfinished:
         save_metadata(job, status="cancelled", detail=f"Cancelled before {', '.join(unfinished)} finished. {detail}",
@@ -1913,6 +1914,8 @@ def inspect_upload(input_dir: Path) -> dict:
                 g["volume_problem"] = problem
                 # MR images that are not one volume can still hold the diffusion images of another series.
                 if g["modality"] != "MR": g["unavailable_reason"] = problem
+            elif warning := spacing_warning(list(images[g["key"]].values())):
+                g["spacing_warning"] = warning
         g["slices"]=len(g["files"]); series.append(g)
     series.sort(key=lambda x:(x["modality"],x["description"],x["series_uid"]))
     return {"series":series,"ignored":ignored}
@@ -1968,8 +1971,15 @@ def new_batch_id():
     return "batch-" + time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(8)
 
 
+def input_notes(series, companions=()):
+    """What the user has to know about the images of a job. companions: (name, series) of its other inputs."""
+    return [prefix + item["spacing_warning"] for prefix, item in
+            [("", series), *((f"{name}: ", item) for name, item in companions)] if item and item.get("spacing_warning")]
+
+
 def single_series_batch(series):
-    return {"batch_id": new_batch_id(), "batch_index": 1, "batch_size": 1, "series": series_metadata(series)}
+    return {"batch_id": new_batch_id(), "batch_index": 1, "batch_size": 1, "series": series_metadata(series),
+            "input_notes": input_notes(series)}
 
 
 INPUT_PREPARATION_ERROR = "Interrupted while preparing input; start the job again"
@@ -2926,7 +2936,7 @@ def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: 
             selected = inspect_upload(job / "input")["series"][0]
             validate_job_series(metadata(job)["models"], selected); keep_series_files(job / "input", selected)
             with queue_guard:
-                save_metadata(job, status='queued', series=series_metadata(selected),
+                save_metadata(job, status='queued', series=series_metadata(selected), input_notes=input_notes(selected),
                               input_manifest=job_input_manifest(job))
             if ready is None:
                 save_metadata(job, detail=f"{selected['slices']} {modality} DICOM slices received")
@@ -3443,6 +3453,9 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
                     manifest['input_ct'] = directory_manifest(stage / 'input', companion['files'])
                 for directory, names in role_sources.items():
                     manifest[directory] = directory_manifest(stage / 'input', names)
+                notes = input_notes(series, [*([("Paired CT", companion)] if companion else []),
+                                             *((role, by_key[record["series_key"]]) for role, record in role_records.items()
+                                               if record["dir"] != "input")])
                 role_data = {'input_roles': role_records} if role_records else {}
                 if role_records:
                     role_data['input_identity'] = input_identity({**role_data, 'input_manifest': manifest})
@@ -3454,7 +3467,8 @@ def create_assessed_jobs(uid, series_keys, models, prompt_json="", postprocess="
                     "input_manifest": manifest, "staging_upload": uid,
                     "models": subset, "report_status": "pending" if REPORT_TASK in subset else None,
                     "created": time.time(), "error": None, "prompted": bool(prompt_data), "prompt": prompt_data, "postprocess": postprocessing,
-                    "batch_id": batch_id, "batch_index": index, "batch_size": len(plans), "series": public_series}, indent=2))
+                    "batch_id": batch_id, "batch_index": index, "batch_size": len(plans), "series": public_series,
+                    "input_notes": notes}, indent=2))
                 results.append({"id": jid, "series_key": series["key"], "models": subset, **({"skipped_models": skipped} if skipped else {})})
             # Copies precede every move: selected CT can also accompany several PET jobs.
             for job, (_, _, companion, _, _, _, role_sources, _) in zip(created, plans):
