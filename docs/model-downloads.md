@@ -6,8 +6,8 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 [model catalog](models.md) need files from their publishers. The command `rtseg-models` downloads these files,
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
-The [table](#models) lists 230 models. The command can download 208 of them, 6 models fetch their files
-themselves, and 16 cannot be downloaded. The addresses were checked on 24 December 2026.
+The [table](#models) lists 230 models. The command can download 212 of them, 6 models fetch their files
+themselves, and 12 cannot be downloaded. The addresses were checked on 24 December 2026.
 
 ## Download a model
 
@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 326.8 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 329.2 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -156,10 +156,10 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `lnq_axillary_v1` |  |  |  | The program lnq-segmenter downloads its files itself at the first use. |
 | `lnq_inguinal_v1` |  |  |  | The program lnq-segmenter downloads its files itself at the first use. |
 | `lnq_mediastinal_v1` |  |  |  | The program lnq-segmenter downloads its files itself at the first use. |
-| `lnsegfm_nnunet` |  |  |  | Not available. The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded. |
-| `lnsegfm_resenc_l` |  |  |  | Not available. The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded. |
-| `lnsegfm_resenc_m` |  |  |  | Not available. The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded. |
-| `lnsegfm_swinunetr` |  |  |  | Not available. The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded. |
+| `lnsegfm_nnunet` | 246.4 MB | [No licence stated](https://github.com/HiLab-git/LN-Seg-FM) | [Google Drive](https://drive.google.com/file/d/1iilVRQJkzKhLv5csG6-gUvcG9f3zb94D/view) | `get` |
+| `lnsegfm_resenc_l` | 819.2 MB | [No licence stated](https://github.com/HiLab-git/LN-Seg-FM) | [Google Drive](https://drive.google.com/file/d/1nXXD-tcdJfc6E20V81I8GFBHMEjw_7Ho/view) | `get` |
+| `lnsegfm_resenc_m` | 815.9 MB | [No licence stated](https://github.com/HiLab-git/LN-Seg-FM) | [Google Drive](https://drive.google.com/file/d/109UacNm_52I_jimJ8EibuuWU-2VruL8E/view) | `get` |
+| `lnsegfm_swinunetr` | 507.4 MB | [No licence stated](https://github.com/HiLab-git/LN-Seg-FM) | [Google Drive](https://drive.google.com/file/d/1_hK4ZPRE0EKsK9mqrw8r6fCnNgo2dAPh/view), [PyPI nnunetv2 2.5.1](https://pypi.org/project/nnunetv2/2.5.1/), [HiLab-git/LN-Seg-FM](https://github.com/HiLab-git/LN-Seg-FM/tree/1e53c67a48987af0a46e1ed837718d3534fbbf40), [PyPI monai 1.3.0](https://pypi.org/project/monai/1.3.0/) | `get` |
 | `lung_five_region_mr` | 229.8 MB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 15215411](https://zenodo.org/records/15215411) | `get` |
 | `lungmask_ltrc_lobes` | 124.3 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [JoHof/lungmask](https://github.com/JoHof/lungmask/releases/tag/v0.0) | `get` |
 | `lungmask_ltrc_lobes_r231` | 248.7 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [JoHof/lungmask](https://github.com/JoHof/lungmask/releases/tag/v0.0) | `get` |

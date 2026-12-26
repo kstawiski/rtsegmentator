@@ -105,6 +105,9 @@ def page(url: str) -> tuple[str, str]:
         return f"{owner}/{name}", f"https://github.com/{owner}/{name}/tree/{commit}"
     if parts.hostname == "zenodo.org":
         return f"Zenodo {path[1]}", f"https://zenodo.org/records/{path[1]}"
+    if parts.hostname == "files.pythonhosted.org":
+        name, version = path[-1].removesuffix(".tar.gz").split("-")[:2]
+        return f"PyPI {name} {version}", f"https://pypi.org/project/{name}/{version}/"
     if parts.hostname == "files.ca-1.osf.io":
         return f"OSF {path[2]}", f"https://osf.io/{path[2]}/"
     if parts.hostname == "huggingface.co":
