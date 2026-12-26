@@ -375,6 +375,8 @@ NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text())
 for task, details in NNUNET_V1_TASKS.items():
     model = f"weights/nnunet-v1/model-zoo/{details['configuration']}/{details['task']}/{details['trainer']}__{details['plans']}"
     REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", *nnunet_v1(model, *details.get("folds", [])), f"validation/{task}.json"]
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
 
 MULTITALENT_V1_TASKS = json.loads((APP_ROOT / "catalog/multitalent-v1.json").read_text())
 for task, details in MULTITALENT_V1_TASKS.items():

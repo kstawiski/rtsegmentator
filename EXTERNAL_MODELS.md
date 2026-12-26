@@ -55,6 +55,19 @@ Models trained on other storage keep it explicitly. MRAnnotator receives L,A,S. 
 
 Exposure includes nnU-Net v1/v2 and other stored-array runners, their crop/fusion pipelines and prompted tools. Tasks with internal canonicalisation or registration retain that processing. The [operations inventory](https://github.com/kstawiski/rtsegmentator/blob/main/docs/OPERATIONS.md#shared-input-orientation) describes all route families, inactive entries and the manager GPU matrix. Earlier outputs from non-HFS storage produced by exposed tasks should be regenerated. GPU storage-variant checks (HFS, HFP, FFS, FFP re-exports and the original series) gave identical physical predictions for CADS head-and-neck OARs and LTRC lung lobes (Dice 1.0, laterality passed in every variant) and for LNCTVSeg (Dice ≥ 0.9997). Software geometry evidence and local drafting do not establish clinical or manuscript readiness.
 
+## Brain models brought in line with their publishers (2026-12-26)
+
+An audit compared the brain runners with the code of each publisher. The faults below are in every release from 1.0.0 to 1.2.0. "Old" is the runner before the repair, "new" the runner after it. Every run went through `run_task.py`, from DICOM to an RTSTRUCT that the converter checked against the source series. All images are public.
+
+### MARS brainstem (`mars_brainstem_t1_mr`)
+
+- The [publisher's pipeline](https://github.com/miac-research/MARS-brainstem/blob/ef51c7b4cc655dde5b75fb82fed2634c0608708e/nnunet/pipeline_nnunet.py) turns every image to RAS or LAS storage first. nnU-Net v1 does not do this itself. The runner gave the model the array of the series, so sagittal and coronal series arrived with exchanged axes.
+- The runner now turns the image to RAS (`input_axcodes` in `catalog/nnunet-v1.json`) and puts the labels back on the voxels of the series.
+- Test: 6 heads of the [SynthStrip dataset v1.5](https://surfer.nmr.mgh.harvard.edu/docs/synthstrip/) (3 FSM, 3 IXI; CC BY 4.0, the IXI part CC BY-SA 4.0), one of each group also as axial, coronal and sagittal series. The reference is the FreeSurfer brainstem label of the dataset, an automatic contour. It is compared with the three structures together.
+- Dice in the four sagittal series, old / new: 0.80 / 0.85, 0.80 / 0.83, 0.69 / 0.85 and 0.48 / 0.84. In the last two series the old runner found no medulla oblongata at all. Mean of all 10 series: 0.78 / 0.84.
+- With the new runner the axial, coronal and sagittal series of one head give the same three structures (Dice 1.00). With the old runner the mesencephalon of the sagittal series agreed with the other two only to 0.35 to 0.51.
+- Axial series were not affected. In the four coronal series the old result was already close to the new one (0.84 to 0.86 against 0.83 to 0.85).
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.
@@ -422,7 +435,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   explicitly CPU-isolated with eight threads. Provenance is in
   `models/manifests/synthseg.json`.
 - The MARS brainstem five-fold nnU-Net release is installed and enabled for
-  whole-brain T1 MRI. Its three label identities—mesencephalon, pons and
+  whole-brain T1 MRI without contrast agent. Its three label identities—mesencephalon, pons and
   medulla oblongata—were verified from the upstream volume-extraction script,
   and all three were nonempty in a strictly valid RTSTRUCT. The companion
   MARS-WMH five-fold archive and source are also installed, but remain disabled

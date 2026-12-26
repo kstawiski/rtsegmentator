@@ -734,11 +734,16 @@ try:
         input_dir, prediction_dir = work / "input", work / "prediction"
         input_dir.mkdir(parents=True, exist_ok=True)
         prediction_dir.mkdir(parents=True, exist_ok=True)
-        nifti = input_dir / "case_0000.nii.gz"
+        model_input = input_dir / "case_0000.nii.gz"
+        # nnU-Net v1 sees the stored array, so a model that needs one axis order gets it here.
+        nifti = work / "original.nii.gz" if spec.get("input_axcodes") else model_input
         labels = work / "labels.json"
         labels.write_text(json.dumps(spec_labels(spec, APP_ROOT, MODEL_ROOT), indent=2, sort_keys=True) + "\n")
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
+        if spec.get("input_axcodes"):
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(nifti), str(model_input),
+                 spec["input_axcodes"]])
         env = os.environ.copy()
         results = work / "nnunet-results"
         source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
@@ -761,6 +766,11 @@ try:
             command.append("--disable_tta")
         run(command, env=env)
         prediction = prediction_dir / "case.nii.gz"
+        if spec.get("input_axcodes"):
+            restored = work / "prediction-on-input.nii.gz"
+            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
+                 str(prediction), str(nifti), str(restored)])
+            prediction = restored
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
