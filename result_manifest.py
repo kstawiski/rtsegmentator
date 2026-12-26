@@ -112,7 +112,8 @@ def _input_roles(job: Mapping) -> dict:
 def build_manifest(job: Mapping, members: Iterable[tuple[str, bytes | Path]], *, version: str,
                    catalog: Mapping[str, Mapping], structure_catalog: Mapping[str, Mapping],
                    empty_models: Iterable[str] = (), notes: Iterable[str] = (),
-                   created: float | None = None) -> dict:
+                   created: float | None = None, small_structures: Mapping[str, list] | None = None,
+                   exchanged_sides: Mapping[str, list] | None = None) -> dict:
     """Describe a result package whose other members are ``members`` (arcname, bytes or path)."""
     members = sorted(members, key=lambda item: item[0])
     names = [name for name, _ in members]
@@ -149,7 +150,10 @@ def build_manifest(job: Mapping, members: Iterable[tuple[str, bytes | Path]], *,
         elif name in rtstructs:
             entry["outcome"] = "rtstruct"
             entry["rtstruct"] = rtstructs[name]
-        elif details.get("output") == "report":
+            for key, found in (("small_structures", small_structures), ("exchanged_sides", exchanged_sides)):
+                if (found or {}).get(name):
+                    entry[key] = found[name]
+        elif details.get("output") == "report" and name not in (job.get("unfinished_models") or ()):
             entry["outcome"] = "report"
         else:
             entry["outcome"] = "no_rtstruct"

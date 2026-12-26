@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task024_Promise",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task024_Promise.zip",
   "archive_bytes": 2258526938,
   "archive_md5": "c8dfacef77d4390786572194aa506595",

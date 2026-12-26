@@ -41,7 +41,7 @@ First find the address of the server in your private network, for example with `
 docker run -d --name rtseg-compute --restart unless-stopped --init --stop-timeout 60 \
   --gpus all --shm-size 8g \
   -p 192.168.1.20:8090:8090 -v rtseg-compute:/data \
-  ghcr.io/kstawiski/rtsegmentator:1.2 compute
+  ghcr.io/kstawiski/rtsegmentator:1.3 compute
 ```
 
 The number `192.168.1.20` is the only thing to change. Docker opens the port itself, and the rules of the `ufw` firewall
@@ -94,8 +94,9 @@ access key.
 The app accepts an address with `http://` only for a private network, for Tailscale and for the same computer. Every other
 address needs `https://`.
 
-The first job with a model takes longer, because the server downloads the weights of the model. The server runs one job at
-a time. Other jobs wait in the order in which they were started.
+The first job with a model takes longer, because the server downloads the weights of the model in up to six parts. If this
+is interrupted, start the job again. The parts that are complete stay. The server runs one job at a time. Other jobs wait in
+the order in which they were started.
 
 ## Use it outside the hospital network
 
@@ -159,7 +160,7 @@ have yet and deletes the ones it no longer uses before the next job.
 Wait until no job runs, because an update deletes the jobs. The key and the weights stay in the volume.
 
 ```bash
-docker pull ghcr.io/kstawiski/rtsegmentator:1.2
+docker pull ghcr.io/kstawiski/rtsegmentator:1.3
 docker rm -f rtseg-compute
 ```
 
@@ -191,7 +192,7 @@ These commands delete the server, its key, all weights and the image:
 ```bash
 docker rm -f -v rtseg-compute
 docker volume rm rtseg-compute
-docker image rm ghcr.io/kstawiski/rtsegmentator:1.2
+docker image rm ghcr.io/kstawiski/rtsegmentator:1.3
 ```
 
 ## Licences

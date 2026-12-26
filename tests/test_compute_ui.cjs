@@ -75,13 +75,16 @@ test('a server page keeps its wording',()=>{
   assert.equal(Compute.placeText({execution_backend:'colab'}),'');
 });
 
-test('a cancelled job can be retried and offers what finished',()=>{
+test('a cancelled or failed job can be retried and offers what finished',()=>{
   const cancelled={status:'cancelled',models:['first','second'],completed_models:['first'],partial_results:true};
   assert(ui.hasResults(cancelled)&&ui.canRetry(cancelled)&&ui.canDeleteJob(cancelled));
-  assert(!ui.hasResults({status:'cancelled'})&&!ui.hasResults({status:'failed',partial_results:true})&&ui.hasResults({status:'complete'}));
+  assert(!ui.hasResults({status:'cancelled'})&&!ui.hasResults({status:'failed'})&&ui.hasResults({status:'failed',partial_results:true})&&ui.hasResults({status:'complete'}));
   assert(ui.canRetry({status:'failed'})&&!ui.canRetry({status:'complete'})&&!ui.canRetry({status:'processing'}));
   assert(ui.cancelling({status:'processing',cancel_requested:5})&&!ui.cancelling({...cancelled,cancel_requested:5})&&!ui.cancelling({status:'queued'}));
   assert.deepEqual(ui.modelChecklist(cancelled).map(row=>row.text),['✓ first · done','second · not finished']);
+  assert.deepEqual(ui.modelChecklist({...cancelled,status:'failed',models:['first','second','third'],current_task:'second'}).map(row=>row.status),['done','failed','not finished']);
+  const lost={...cancelled,completed_models:[],task_timings:{first:{status:'done'}}};
+  assert.deepEqual([lost,{...lost,status:'processing'}].map(job=>ui.modelChecklist(job)[0].status),['not finished','done']);
   assert.equal(ui.jobCount([cancelled,{status:'processing'}]).text,'2 · 1 active');
 });
 
@@ -98,7 +101,7 @@ test('models and transfers name the place where a desktop job runs',()=>{
   assert.match(ui.jobProgress(own,1000).warning,/^No answer from your compute server for/);
   const {compute_note,...server}=silent;
   assert.match(ui.transferText(server),/sent to the worker$/);
-  assert.match(ui.jobProgress(server,1000).warning,/Automatic recovery is pending/);
+  assert.match(ui.jobProgress(server,1000).warning,/The portal will restart or stop it on its own/);
 });
 
 test('the desktop header shows what the app reports',()=>{

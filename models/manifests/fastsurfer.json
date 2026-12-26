@@ -1,7 +1,7 @@
 {
   "family": "FastSurferVINN",
   "repository": "https://github.com/Deep-MI/FastSurfer",
-  "source_branch": "stable",
+  "source_version": "2.5.4",
   "source_commit": "cdfccea89e6c2bdbd6a2abb3f033f2e618a54538",
   "license": "Apache-2.0",
   "checkpoints": {

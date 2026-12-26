@@ -16,6 +16,15 @@ MODELS = {
     "maguire_T2w": "T2w",
 }
 MAGUIRE_ARCHIVE = "Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
+# What the workflow opens below its cache folder. Without these files it tries to download them.
+ARCHIVES = {
+    "ADNI_T1w_v1": "trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
+    "maguire_T2w": MAGUIRE_ARCHIVE,
+}
+RESOURCES = {
+    "ADNI_T1w_v1": ("template/CITI168", "template/upenn", "atlas/bigbrain"),
+    "maguire_T2w": ("template/CITI168", "template/upenn", "atlases/tpl-multihist7"),
+}
 OFFLINE_WORKFLOW = "/src/hippunfold/workflow/rtseg-offline.smk"
 
 
@@ -85,16 +94,13 @@ def main() -> None:
     cache = Path(args.cache).resolve()
     if args.model_archive and args.model != "maguire_T2w":
         parser.error("--model-archive applies only to maguire_T2w")
+    archive = Path(args.model_archive).resolve() if args.model_archive else cache / "model" / ARCHIVES[args.model]
+    if not archive.is_file() or archive.stat().st_size == 0:
+        raise SystemExit(f"HippUnfold model archive is missing or empty: {archive}; download it with rtseg-models")
+    for resource in (cache / name for name in RESOURCES[args.model]):
+        if not resource.is_dir() or not any(resource.iterdir()):
+            raise SystemExit(f"HippUnfold resource is missing or empty: {resource}; download it with rtseg-models")
     if args.model == "maguire_T2w":
-        archive = Path(args.model_archive).resolve() if args.model_archive else cache / "model" / MAGUIRE_ARCHIVE
-        if not archive.is_file() or archive.stat().st_size == 0:
-            raise SystemExit(
-                f"required offline HippUnfold Maguire model archive is missing or empty: {archive}; "
-                "stage the archive from Zenodo record 18432751 before running inference"
-            )
-        for resource in (cache / "template/CITI168", cache / "atlases/tpl-multihist7"):
-            if not resource.is_dir() or not any(resource.iterdir()):
-                raise SystemExit(f"required offline HippUnfold resource is missing or empty: {resource}")
         offline_workflow = app_root / "hippunfold_offline.smk"
         if not offline_workflow.is_file():
             raise SystemExit(f"required offline HippUnfold workflow does not exist: {offline_workflow}")

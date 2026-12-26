@@ -12,7 +12,8 @@ RTsegmentator is research software. Check every contour before you use it.
    gives the reason.
 2. Choose **Set up local models**. The app downloads Python, PyTorch and TotalSegmentator, installs them in its own
    folder and tests them. You need no administrator rights.
-3. Start a job. Each model downloads its weights the first time you use it.
+3. Start a job. Each model downloads its weights the first time you use it, in up to six parts. If this is interrupted,
+   start the job again. The parts that are complete stay.
 
 You can cancel the setup at any time. Files that are already complete stay for a week, so the next attempt continues
 from there. Nothing counts as installed until the test at the end has passed.

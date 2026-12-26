@@ -230,6 +230,9 @@ def resolve(task, details, ns, bundle, maps, map_path, root=ROOT):
         if "keep_label" in spec:
             labels = kept_label(spec["keep_label"], spec.get("keep_name"))
             provenance = [str(root / "catalog/nnunet-v2.json"), "structure_labels.kept_label"]
+        elif "masks" in spec:
+            labels = dict(enumerate(spec["masks"], 1))
+            provenance = [str(root / "catalog/nnunet-v2.json"), "run_nnunet_v2.py: masks"]
         else:
             path = dataset_json(bundle / spec["model_folder"])
             labels = dataset_labels(json.loads(path.read_text()).get("labels", {}))
@@ -273,9 +276,6 @@ def resolve(task, details, ns, bundle, maps, map_path, root=ROOT):
         path = package_file(bundle, "segmentation-modern", "TPTBox/segmentation/VibeSeg/vibeseg.py")
         labels = ast.literal_eval(module_assignment(path, "VibeSeg_map"))
         return fixed(labels, "VIBESegmentator exporter class map"), [str(path), "VibeSeg_map"]
-    if task.startswith("lnsegfm_"):
-        path = bundle / "results/ln-seg-fm/labels.json"
-        return fixed(json.loads(path.read_text()), "LN-Seg-FM exporter label map"), [str(path), "structure_labels.final_roi_names"]
     if task == "choi_tmli":
         from choi_ontology import confirmed_labels
         path = root / "labels/choi-tmli.json"

@@ -16,7 +16,7 @@ pelvic contouring guideline and draft a report from the findings that you enter.
 
 ## What the portal does
 
-- **Runs many models behind one interface.** The committed catalog describes 279
+- **Runs many models behind one interface.** The committed catalog describes 280
   tasks: TotalSegmentator tasks, nnU-Net and MONAI bundles, nodal, prostate, brain
   and PET models, prompted tools such as MedSAM, and an AI draft report for CT.
   The [model catalog](models.md) lists each task's modality, exported structures,

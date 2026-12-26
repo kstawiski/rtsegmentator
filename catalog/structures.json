@@ -685,8 +685,8 @@
       "eye_balls",
       "compact_bone",
       "spongy_bone",
-      "blood",
-      "head_muscles"
+      "head_vessels",
+      "rectus_eye_muscles"
     ],
     "count": 9,
     "source": "Exporter registry label map",
@@ -924,8 +924,8 @@
       "eye balls",
       "compact bone",
       "spongy bone",
-      "blood",
-      "head muscles"
+      "head vessels",
+      "rectus eye muscles"
     ],
     "count": 9,
     "source": "Exporter registry label map",
@@ -2077,7 +2077,7 @@
       "Visible_HN_Lymph_Nodes"
     ],
     "count": 1,
-    "source": "LN-Seg-FM exporter label map",
+    "source": "Exporter label map",
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "lnsegfm_resenc_l": {
@@ -2086,7 +2086,7 @@
       "Visible_HN_Lymph_Nodes"
     ],
     "count": 1,
-    "source": "LN-Seg-FM exporter label map",
+    "source": "Exporter label map",
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "lnsegfm_resenc_m": {
@@ -2095,7 +2095,7 @@
       "Visible_HN_Lymph_Nodes"
     ],
     "count": 1,
-    "source": "LN-Seg-FM exporter label map",
+    "source": "Exporter label map",
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "lnsegfm_swinunetr": {
@@ -2104,7 +2104,7 @@
       "Visible_HN_Lymph_Nodes"
     ],
     "count": 1,
-    "source": "LN-Seg-FM exporter label map",
+    "source": "Exporter label map",
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "lung_five_region_mr": {
@@ -3344,6 +3344,15 @@
     "note": "NCI_Prostate is fixed. Zero or more lesions are named NCI_L01_PIRADS4, etc.; no published maximum. PI-RADS is the model class. A gland-only result is valid."
   },
   "nninteractive_v1_prompted": {
+    "kind": "prompted",
+    "names": [
+      "Prompted_Target"
+    ],
+    "count": null,
+    "source": "Prompt target exporter label map",
+    "note": "One ROI per prompt-selected target, named Prompted_Target. Multiple seed points select the same target."
+  },
+  "nninteractive_v2_prompted": {
     "kind": "prompted",
     "names": [
       "Prompted_Target"
@@ -5218,11 +5227,21 @@
     "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "urinary_oars_t2_mr": {
-    "kind": "unresolved",
-    "names": [],
-    "count": null,
-    "source": "Disabled model metadata",
-    "note": "No RTSTRUCT exporter label contract is configured; model status: weights not in release."
+    "kind": "fixed",
+    "names": [
+      "Bladder",
+      "Prostate",
+      "Intraprostatic_Urethra",
+      "Rectum",
+      "Ureters",
+      "Bladder_Trigone",
+      "Bladder_Neck",
+      "Bulbous_Urethra",
+      "Membranous_Urethra"
+    ],
+    "count": 9,
+    "source": "nnU-Net export label map",
+    "note": "Only structures found in the scan are written to the RTSTRUCT."
   },
   "uwlair_hntsmrg_pre_t2": {
     "kind": "fixed",

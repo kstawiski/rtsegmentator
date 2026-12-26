@@ -8,7 +8,7 @@ name: rtsegmentator-compute
 
 services:
   compute:
-    image: ghcr.io/kstawiski/rtsegmentator:1.2
+    image: ghcr.io/kstawiski/rtsegmentator:1.3
     container_name: rtseg-compute
     command: ["compute"]
     init: true

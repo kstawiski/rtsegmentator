@@ -27,7 +27,7 @@ EXPECTED = {
     'bamf_liver_lesions_ct', 'lnctvseg_nnunet_v1', 'medical_sam3_3d_prompted',
     'medsam_vit_b_box_2d', 'monai_whole_body_ct', 'myeloma_spine_verse20_early_ct',
     'myeloma_spine_verse20_mm_ct', 'myeloma_spine_verse20_stable_ct',
-    'nninteractive_v1_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
+    'nninteractive_v1_prompted', 'nninteractive_v2_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
     'voxtell_v1_1_text_prompted', 'mrsegmentator', 'siam_v3_head_mr_ct', 'synthseg_v1_brain',
     'totalspineseg', 'teeth', 'thigh_shoulder_muscles',
 }
@@ -145,6 +145,7 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
     assert records == [{'task': task, 'ct_padding_replaced_voxels': int(exterior.sum()) if padded else 0,
                         'ct_padding_residual_low_voxels': 0, 'ct_padding_fill_hu': -1024}]
     assert 'model' in seen
+    assert ('--slice-first' in seen['model']) == (task == 'nninteractive_v2_prompted')  # v1.0 keeps its axis order
     assert source.read_bytes() == b'synthetic source sentinel'
     assert fixture.read_bytes() == original_bytes
 

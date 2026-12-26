@@ -39,13 +39,13 @@ def setup_runner(tmp_path, monkeypatch, model="ADNI_T1w_v1", *, cpu=True):
             "--model", model, "--app-root", str(ROOT), "--apptainer", "fake-apptainer"]
     if cpu:
         argv.append("--cpu")
+    (cache / "model").mkdir()
+    (cache / "model" / runner.ARCHIVES[model]).write_bytes(b"synthetic model stand-in")
+    for directory in runner.RESOURCES[model]:
+        resource = cache / directory
+        resource.mkdir(parents=True)
+        (resource / "synthetic.txt").write_text("synthetic cached resource")
     if model == "maguire_T2w":
-        (cache / "model").mkdir()
-        (cache / "model" / runner.MAGUIRE_ARCHIVE).write_bytes(b"synthetic model stand-in")
-        for directory in ("template/CITI168", "atlases/tpl-multihist7"):
-            resource = cache / directory
-            resource.mkdir(parents=True)
-            (resource / "synthetic.txt").write_text("synthetic cached resource")
         (cache.parent / "hippunfold-v2-overlay-dir").mkdir()
     monkeypatch.setattr(sys, "argv", argv)
     return reference, output, work, cache
@@ -174,29 +174,39 @@ def test_v2_offline_command(tmp_path, monkeypatch, cpu, custom_archive):
     assert ("--use-gpu" in command) is (not cpu)
 
 
+@pytest.mark.parametrize("model", sorted(runner.MODELS))
 @pytest.mark.parametrize("condition", ["missing", "empty", "directory"])
-def test_v2_requires_local_model_before_starting(tmp_path, monkeypatch, condition):
-    _, _, work, cache = setup_runner(tmp_path, monkeypatch, "maguire_T2w")
-    archive = cache / "model" / runner.MAGUIRE_ARCHIVE
+def test_requires_local_model_before_starting(tmp_path, monkeypatch, model, condition):
+    _, _, work, cache = setup_runner(tmp_path, monkeypatch, model)
+    archive = cache / "model" / runner.ARCHIVES[model]
     archive.unlink()
     if condition == "empty":
         archive.touch()
     elif condition == "directory":
         archive.mkdir()
     monkeypatch.setattr(runner.subprocess, "run", lambda *a, **k: pytest.fail("inference started"))
-    with pytest.raises(SystemExit, match="required offline HippUnfold Maguire model archive.*") as error:
+    with pytest.raises(SystemExit, match="HippUnfold model archive is missing or empty") as error:
         runner.main()
     assert str(archive) in str(error.value)
-    assert "18432751" in str(error.value)
     assert not work.exists()
 
 
-@pytest.mark.parametrize("resource", ["template/CITI168", "atlases/tpl-multihist7"])
-def test_v2_requires_cached_resources(tmp_path, monkeypatch, resource):
-    _, _, _, cache = setup_runner(tmp_path, monkeypatch, "maguire_T2w")
+@pytest.mark.parametrize("model,resource", [(m, r) for m in sorted(runner.MODELS) for r in runner.RESOURCES[m]])
+def test_requires_cached_resources(tmp_path, monkeypatch, model, resource):
+    _, _, _, cache = setup_runner(tmp_path, monkeypatch, model)
     (cache / resource / "synthetic.txt").unlink()
-    with pytest.raises(SystemExit, match="required offline HippUnfold resource is missing or empty"):
+    with pytest.raises(SystemExit, match="HippUnfold resource is missing or empty"):
         runner.main()
+
+
+@pytest.mark.parametrize("task,model", [("hippunfold_adni_t1_subfields_mr", "ADNI_T1w_v1"),
+                                        ("hippunfold_maguire_t2_subfields_mr", "maguire_T2w")])
+def test_catalog_and_preflight_name_the_files_that_the_runner_opens(task, model):
+    import model_preflight
+    opened = {f"runtime-homes/hippunfold-cache/{name}" for name in (f"model/{runner.ARCHIVES[model]}", *runner.RESOURCES[model])}
+    catalog = json.loads((ROOT / "catalog/downloads.json").read_text())
+    assert {target for name in catalog["models"][task]["files"] for target in catalog["files"][name]["targets"]} == opened
+    assert opened <= set(model_preflight.REQUIREMENTS[task])
 
 
 def test_v1_command_keeps_legacy_entrypoint(tmp_path, monkeypatch):

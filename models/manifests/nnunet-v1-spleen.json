@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task009_Spleen",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task009_Spleen.zip",
   "archive_bytes": 5025132998,
   "archive_md5": "3a7bef6d372b6fd9e1d7454a23bd793f",

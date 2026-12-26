@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Callable, ContextManager, Iterable, Mapping, Sequence
 
-CLIENT_VERSION = "1.2.0"
+CLIENT_VERSION = "1.3.0"
 API_PREFIX = "/api/v1"
 MANIFEST_NAME = "rtsegmentator_manifest.json"
 MANIFEST_SCHEMA = "rtsegmentator.result-manifest"
@@ -48,6 +48,7 @@ SUPPORTED_MANIFEST_MAJOR = "1"
 TERMINAL_STATES = {"complete", "failed", "cancelled"}
 JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
+BATCH_BYTES = 8 * 1024 * 1024  # Small files travel together up to this size.
 STREAM_BLOCK = 1024 * 1024
 MAX_RTSTRUCT_BYTES = 50 * 1024 * 1024
 MAX_TARGET_JSON_BYTES = 64 * 1024 * 1024
@@ -260,12 +261,36 @@ class RTsegClient:
         if session.get("max_total_bytes") and total > int(session["max_total_bytes"]):
             raise ClientError(f"Upload of {total} bytes exceeds the portal limit of {session['max_total_bytes']}")
         sent = 0
+        batch_files = int(session.get("max_batch_files") or 0)  # Portals before 1.3 take one file per request.
+        batch_bytes = min(BATCH_BYTES, int(session.get("max_request_bytes") or BATCH_BYTES) // 2)
+        batch: list[tuple[int, bytes]] = []
+
+        def send_batch():
+            nonlocal sent
+            head = json.dumps([{"index": index, "name": files[index].name, "size": len(content)}
+                               for index, content in batch]).encode()
+            self._request("PUT", f"{API_PREFIX}/upload-sessions/{urllib.parse.quote(session_id, safe='')}/files",
+                          body=b"\n".join([head, b"".join(content for _, content in batch)]),
+                          content_type="application/octet-stream")
+            sent += sum(len(content) for _, content in batch)
+            batch.clear()
+            if progress:
+                progress(sent, total)
+
         for index, path in enumerate(files):
             offset = 0
             with opener(path) as handle:
                 size = os.fstat(handle.fileno()).st_size
                 if size != sizes[index]:
                     raise ClientError("File size changed before upload.")
+                if batch_files and size <= batch_bytes:
+                    content = handle.read(size + 1)
+                    if len(content) != size:
+                        raise ClientError(f"{path} changed size during upload")
+                    if len(batch) == batch_files or sum(len(other) for _, other in batch) + size > batch_bytes:
+                        send_batch()
+                    batch.append((index, content))
+                    continue
                 while offset < size or (size == 0 and offset == 0):
                     handle.seek(offset)
                     chunk = handle.read(min(chunk_limit, size - offset))
@@ -290,6 +315,8 @@ class RTsegClient:
                         progress(sent, total)
                     if size == 0:
                         break
+        if batch:
+            send_batch()
         return session_id
 
     def assess(self, session_id: str, *, poll: float = 2.0, timeout: float | None = 3600) -> dict:

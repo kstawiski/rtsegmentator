@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task055_SegTHOR",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task055_SegTHOR.zip",
   "archive_bytes": 5019434005,
   "archive_md5": "ae464374487596ab54f9d24bfd14b767",

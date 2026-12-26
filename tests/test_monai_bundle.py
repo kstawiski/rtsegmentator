@@ -70,7 +70,7 @@ def test_cpu_transfer_precedes_first_resampling_and_accepts_qualified_target(tmp
 
 @pytest.mark.parametrize('records', [False, True])
 def test_command_is_unchanged_apart_from_config_path(records):
-    spec = {'datalist_records': records, 'trusted_architecture_pickle': True, 'run_id': 'evaluating',
+    spec = {'datalist_records': records, 'run_id': 'evaluating',
             'overrides': {'displayable_configs#highres': False, 'n': 2, 'values': [1, 2], 'word': 'example'}}
     for cpu in [False, True]:
         config = Path('/job/inference-compatible.json' if cpu else '/bundle/configs/inference.yaml')
@@ -78,9 +78,7 @@ def test_command_is_unchanged_apart_from_config_path(records):
                                  config, Path('/job/input.nii.gz'), Path('/job/inference'))
         assert command == ['/runtime/python', '-m', 'monai.bundle', 'run', '--config_file', str(config),
             '--bundle_root', '/bundle', '--datalist', repr([{'image': '/job/input.nii.gz'}] if records else ['/job/input.nii.gz']),
-            '--output_dir', '/job/inference', '--dataloader#num_workers', '0', '--arch_ckpt',
-            "$torch.load(@arch_ckpt_path, map_location=torch.device('cuda'), weights_only=False)",
-            '--run_id', 'evaluating', '--displayable_configs#highres', 'False', '--n', '2',
+            '--output_dir', '/job/inference', '--dataloader#num_workers', '0', '--run_id', 'evaluating', '--displayable_configs#highres', 'False', '--n', '2',
             '--values', '[1, 2]', '--word', 'example']
 
 
@@ -207,15 +205,24 @@ def test_overlay_keeps_bundle_code_and_metadata_importable(tmp_path):
     assert probe.stdout.strip() == '7'
 
 
-def test_whole_brain_bundle_gets_its_training_storage():
-    # wholeBrainSeg_Large_UNEST has no Orientationd: with L,P,S input 55 of 61 left/right pairs were
-    # mirrored on the MNI template; with R,A,S input a real T1 brain had 0 of 63 swapped (GPU, 2026-10-16).
-    catalog = json.loads((Path(__file__).resolve().parents[1] / 'catalog/monai-bundles.json').read_text())
-    assert catalog['monai_whole_brain_unest_mr']['input_axcodes'] == 'RAS'
-    source = (Path(__file__).resolve().parents[1] / 'run_task.py').read_text()
-    block = source[source.index('elif task in MONAI_BUNDLE_TASKS:'):source.index('elif task == "hd_bet_mr":')]
-    assert 'reorient_nifti.py' in block and 'resample_label_to_reference.py' in block
-    assert '"--model-input", str(nifti)' in block
+def test_whole_brain_bundle_gets_its_training_storage_and_is_not_offered(portal):
+    # The bundle has no Orientationd: with L,P,S storage it mirrored 55 of 61 left/right pairs on a template head.
+    # It also needs a head aligned to MNI305. Without this, 22 to 82% of the labels of four public heads lay in the air.
+    root = Path(__file__).resolve().parents[1]
+    task = 'monai_whole_brain_unest_mr'
+    spec = json.loads((root / 'catalog/monai-bundles.json').read_text())[task]
+    assert spec['input_axcodes'] == 'RAS'
+    branch = (root / 'run_task.py').read_text().split('elif task in MONAI_BUNDLE_TASKS:')[1].split('elif task in')[0]
+    assert 'reorient_nifti.py' in branch and 'resample_label_to_reference.py' in branch
+    for check in (None, {'ready': True, 'orientation_ready': True}):
+        item = {'name': task, 'enabled': True, 'blocked_status': portal.EXTERNAL_TASKS[task]['blocked_status']}
+        portal.apply_model_gates(item, check, None)
+        assert item['enabled'] is False and 'MNI305' in item['status']
+
+
+def test_the_catalog_page_does_not_show_the_runner_fields(portal):
+    for task in ('monai_whole_brain_unest_mr', 'monai_prostate_anatomy_mr'):
+        assert not {'input_axcodes', 'center_crop', 'nearest_labels'} & set(portal.EXTERNAL_TASKS[task])
 
 
 def test_reorient_and_restore_are_exact(tmp_path):
@@ -232,3 +239,131 @@ def test_reorient_and_restore_are_exact(tmp_path):
     subprocess.run([sys.executable, str(root / 'resample_label_to_reference.py'), str(ras), str(source), str(restored)], check=True)
     back = nib.load(restored)
     assert np.allclose(back.affine, affine) and np.array_equal(np.asarray(back.dataobj), labels)
+
+
+def prostate_transforms():
+    return [{'_target_': 'AsDiscreted', 'keys': 'pred', 'argmax': True},
+            {'_target_': 'KeepLargestConnectedComponentd', 'keys': 'pred', 'applied_labels': [1, 2]},
+            {'_target_': 'Invertd', 'keys': 'pred', 'transform': '@preprocessing', 'nearest_interp': False},
+            {'_target_': 'SaveImaged', 'keys': 'pred'}]
+
+
+def test_finished_labels_are_mapped_back_without_interpolation(tmp_path):
+    source = tmp_path / 'inference.json'
+    source.write_text(json.dumps({'postprocessing': {'transforms': prostate_transforms()}}))
+    before = source.read_bytes()
+    output = compatible_config(tmp_path, {'config': source.name, 'nearest_labels': True}, tmp_path / 'job')
+    expected = prostate_transforms()
+    expected[2]['nearest_interp'] = True
+    assert json.loads(output.read_text())['postprocessing']['transforms'] == expected
+    assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize('order', [[0, 1, 3], [2, 0, 3], [1, 2, 3]], ids=['no inversion', 'inversion first', 'no argmax'])
+def test_nearest_labels_refuse_a_changed_pipeline(tmp_path, order):
+    source = tmp_path / 'inference.json'
+    steps = prostate_transforms()
+    source.write_text(json.dumps({'postprocessing': {'transforms': [steps[i] for i in order]}}))
+    with pytest.raises(ValueError, match='Invertd step for pred after the argmax'):
+        compatible_config(tmp_path, {'config': source.name, 'nearest_labels': True}, tmp_path / 'job')
+    assert not (tmp_path / 'job').exists()
+
+
+def test_prostate_bundle_gets_the_publishers_crop_and_whole_labels():
+    catalog = json.loads((Path(__file__).parents[1] / 'catalog/monai-bundles.json').read_text())
+    assert catalog['monai_prostate_anatomy_mr']['center_crop'] == 0.2
+    assert catalog['monai_prostate_anatomy_mr']['nearest_labels'] is True
+    assert {name for name, spec in catalog.items() if 'center_crop' in spec or 'nearest_labels' in spec} == {
+        'monai_prostate_anatomy_mr'}
+    from model_preflight import REQUIREMENTS
+    assert {'@crop_nifti_indices.py', '@resample_label_to_reference.py'} <= set(REQUIREMENTS['monai_prostate_anatomy_mr'])
+
+
+def oblique(axcodes, spacing=(0.5, 0.5, 3.0), angle=0.2):
+    """Affine of an image that is stored in the given axis order and turned by ``angle`` around left-right."""
+    import nibabel as nib
+    import numpy as np
+    ornt = nib.orientations.axcodes2ornt(axcodes)
+    direction = np.zeros((3, 3))
+    for column, (row, sign) in enumerate(ornt):
+        direction[int(row), column] = sign
+    turn = np.array([[1, 0, 0], [0, np.cos(angle), -np.sin(angle)], [0, np.sin(angle), np.cos(angle)]])
+    return nib.affines.from_matvec(turn @ direction * np.array(spacing), [-40, 25, 60])
+
+
+@pytest.mark.parametrize('axcodes, expected', [
+    ('LPS', [102, 410, 102, 410, 0, 30]),   # axial slices, as center_crop.py cuts 512 x 512 x 30
+    ('RAS', [102, 410, 102, 410, 0, 30]),
+    ('PSR', [102, 410, 0, 512, 6, 24]),     # sagittal slices: the second axis runs head-feet
+    ('LSA', [102, 410, 0, 512, 6, 24])])    # coronal slices
+def test_the_crop_follows_the_geometry_and_not_the_storage(tmp_path, axcodes, expected):
+    import nibabel as nib
+    import numpy as np
+    from monai_bundle import center_crop_bounds
+    source = tmp_path / 'image.nii.gz'
+    nib.save(nib.Nifti1Image(np.zeros((512, 512, 30), np.uint8), oblique(axcodes)), source)
+    assert center_crop_bounds(source, 0.2) == expected
+
+
+def run_bundle_branch(tmp_path, task, bundle_config, image, affine):
+    """The real dispatcher branch and helper scripts. Only the DICOM conversion and the network are replaced.
+
+    The network double returns the image that it gets as its labels.
+    """
+    import ast
+    import os
+    import shutil
+    import subprocess
+    import sys
+    import nibabel as nib
+    import numpy as np
+    from monai_bundle import center_crop_bounds
+    root = Path(__file__).resolve().parents[1]
+    spec = json.loads((root / 'catalog/monai-bundles.json').read_text())[task]
+    bundle = tmp_path / 'models/weights/monai-bundles' / spec['bundle']
+    (bundle / 'configs').mkdir(parents=True)
+    (bundle / 'configs/inference.json').write_text(json.dumps(bundle_config))
+    job, seen = tmp_path / 'job', {}
+
+    def run(command, env=None):
+        command = [str(part) for part in command]
+        if command[1].endswith('dicom_series_to_nifti.py'):
+            nib.save(nib.Nifti1Image(image, affine), command[3])
+        elif 'monai.bundle' in command:
+            given = nib.load(ast.literal_eval(command[command.index('--datalist') + 1])[0])
+            seen['config'] = json.loads(Path(command[command.index('--config_file') + 1]).read_text())
+            seen['input'] = np.asarray(given.dataobj), given.affine
+            target = Path(command[command.index('--output_dir') + 1]) / 'input/input_trans.nii.gz'
+            target.parent.mkdir(parents=True)
+            nib.save(nib.Nifti1Image(np.rint(seen['input'][0]).astype(np.float32), given.affine), target)
+        elif command[1].endswith('convert_validate_rtstruct.py'):
+            result = nib.load(command[command.index('--prediction') + 1])
+            seen['labels'] = np.asarray(result.dataobj), result.affine
+            assert command[command.index('--model-input') + 1].endswith(f'external/{task}/input.nii.gz')
+        else:
+            subprocess.run(command, check=True)
+
+    branch = next(node for node in ast.walk(ast.parse((root / 'run_task.py').read_text()))
+                  if isinstance(node, ast.If) and ast.unparse(node.test) == 'task in MONAI_BUNDLE_TASKS')
+    exec(compile(ast.Module(body=branch.body, type_ignores=[]), 'run_task.py', 'exec'), dict(
+        job=job, task=task, output=job / 'out.dcm', APP_ROOT=root, MODEL_ROOT=tmp_path / 'models', RUNTIME_ROOT=tmp_path,
+        os=os, sys=sys, shutil=shutil, json=json, Path=Path, run=run, MONAI_BUNDLE_TASKS={task: spec},
+        spec_labels=lambda *_: {'1': 'A', '2': 'B'}, bundle_command=bundle_command,
+        compatible_config=compatible_config, center_crop_bounds=center_crop_bounds))
+    return seen
+
+
+@pytest.mark.parametrize('axcodes', ['LPS', 'PSR'])
+def test_the_prostate_runner_returns_labels_on_the_input_grid(tmp_path, axcodes):
+    import numpy as np
+    truth = np.random.default_rng(0).integers(0, 3, (40, 30, 20)).astype(np.uint8)
+    affine = oblique(axcodes)
+    seen = run_bundle_branch(tmp_path, 'monai_prostate_anatomy_mr',
+                             {'postprocessing': {'transforms': prostate_transforms()}}, truth, affine)
+    inner = (slice(8, 32), slice(6, 24), slice(None)) if axcodes == 'LPS' else (slice(8, 32), slice(None), slice(4, 16))
+    expected = np.zeros_like(truth)
+    expected[inner] = truth[inner]
+    labels, grid = seen['labels']
+    assert seen['config']['postprocessing']['transforms'][2]['nearest_interp'] is True
+    assert seen['input'][0].shape == expected[inner].shape
+    assert np.allclose(grid, affine, atol=1e-4) and np.array_equal(labels, expected)

@@ -1,5 +1,105 @@
 # Changelog
 
+## 1.3.0 — 2026-12-26
+
+This release corrects a model that exchanged the left and right lung lobes. It also warns if
+a model exchanges left and right, uploads faster to network drives, and brings many models to
+their newest versions.
+
+RTsegmentator is research software. Review every contour, target volume and report draft
+against the source images. The export checks do not show that a contour is anatomically
+or clinically correct.
+
+### Do not use earlier lung lobes from MOOSE
+
+- **The task `moose_clin_ct_lungs` in versions 1.0.0, 1.1.0 and 1.2.0 exchanged the left and
+  right lung lobes.** Do not use these contours. Run the job again from the images with this
+  version.
+- The error was in version 3.2.2 of the MOOSE program. Its authors corrected it in version 4.
+  The task now needs moosez 4.0.1 in the environment `envs/moose` and refuses version 3.
+- We checked the new version on a public CT with reference contours. The left lung had
+  1,810 mL (reference 1,824 mL) and the right lung 2,150 mL (reference 2,187 mL).
+- The other MOOSE tasks did not have this error.
+
+### Check earlier prostate zones from MONAI
+
+- **The task `monai_prostate_anatomy_mr` could draw the central gland outside the prostate.**
+  Version 1.2.0 has this fault. Check central gland contours that you made with it, or run the
+  job again with this version.
+- The portal gave the whole image to the model. The authors of the model remove the outer part
+  first. The portal now does the same.
+- We checked both versions on 32 public MR images with reference contours. The mean overlap
+  (Dice) of the central gland rose from 0.78 to 0.81. In one image it rose from 0.01 to 0.74.
+  The peripheral zone stayed at 0.67.
+
+### New checks of the results
+
+- The portal compares the position of structures that have a left and a right partner. If a
+  pair looks exchanged, the job page, the viewer and the result files say so. Nothing is
+  deleted. [Validation](https://kstawiski.github.io/rtsegmentator/validation/) explains the
+  rule and which structures it cannot check.
+- Structures under 0.05 mL are now named with their volume. They can be false or real, so
+  check them on the images.
+- If one model of a job fails, you can now view and download the results of the models that had
+  finished. Before, the job offered no results.
+- The error of a failed job starts with the reason. Before, it could show only progress bars.
+- Before a job starts, the page warns about missing slices and uneven slice distances, also in
+  a paired CT or another input series. The job can still run.
+
+### Uploads and downloads
+
+- Uploads to a data folder on a network drive are much faster. In our test, 179 CT images took
+  39 seconds instead of about 6 minutes.
+- An interrupted download of TotalSegmentator weights keeps the parts that are complete.
+- Error messages for uploads and jobs use plain words.
+
+### Models
+
+- A model whose files are incomplete is no longer shown as ready. The portal now checks every
+  file that a model opens. Before, a job could stop with an error after it had started.
+  Some models combine several trained networks. If one of them is missing, the model is not
+  ready. Before, it ran with the others and gave another result without a warning.
+- The nnU-Net version 1 models, HD-BET and HippUnfold did not find the files that
+  `rtseg-models` had downloaded for them. This is corrected.
+- New task `urinary_oars_t2_mr` for T2 MRI: bladder, prostate, rectum, ureters, bladder
+  trigone, bladder neck and three parts of the urethra. The trigone, the bladder neck and the
+  part of the urethra inside the prostate overlap the whole bladder and prostate.
+- New task `nninteractive_v2_prompted` with nnInteractive v2.0. It takes points or a box, as
+  version 1.0 does. In a large organ, one point can select only a vessel or a small part. An
+  added point can also make the result worse, so compare it with the earlier one. The weights
+  are for non-commercial use. `nninteractive_v1_prompted` still runs version 1.0.
+- The four LN-Seg-FM models for visible lymph nodes in the head and neck can be downloaded.
+  On a CT that also shows the chest and head, two of them marked places outside the neck.
+  Delete such contours.
+- The task `monai_whole_brain_unest_mr` is no longer offered. It needs a head that is aligned to
+  a template, and the portal does not do this. The task also drew labels in the air around the
+  head, so do not use its earlier results.
+- The other MONAI models use the newest versions of their files. The weights are the same, and
+  our tests gave the same contours.
+- VoxTell uses version 0.1.2 of its program. The weights are the same.
+- The Raidionics models run with raidionicsseg 1.5.2.
+- Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
+  better in large organs, but worse in lesions and lymph nodes.
+- Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`).
+- TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
+  We compared its preliminary version on public CT and MR images. The
+  [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.
+
+### Windows and macOS apps
+
+- Every build now installs the last public version, updates it, removes it and checks that jobs
+  and settings stay.
+- The guide explains how to update the portable version.
+- A release becomes public only when all its files are attached.
+- The files still have no commercial certificate, so Windows and macOS warn at the first start.
+
+### Installation
+
+- [Upgrade notes for 1.3.0](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#from-120-to-130)
+  list the folders to move and the models that need a new acceptance test on your worker.
+- The Compose file for the compute server names the image `rtsegmentator:1.3`.
+
 ## 1.2.0 — 2026-12-24
 
 RTsegmentator is now also an app for Windows and macOS. It runs the TotalSegmentator

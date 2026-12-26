@@ -1,4 +1,5 @@
 """The desktop app chooses between this computer, the user's server and Google Colab. All three are fakes of their contract."""
+import io
 import importlib.util
 import json
 import sys
@@ -354,6 +355,8 @@ def test_one_failed_colab_model_keeps_the_others_for_the_retry(desktop, client, 
     assert data["status"] == "failed" and data["completed_models"] == ["total"]
     assert "body failed on Google Colab. synthetic message" in data["error"]
     assert "lung_vessels failed on Google Colab. Google Colab returned no result." in data["error"]
+    models, _ = manifest_of(client, data["id"])
+    assert [name for name, model in models.items() if model.get("finished") is not False] == ["total"]
     colab.outcomes = {"body": "empty"}
     assert client.post(f"/api/v1/jobs/{data['id']}/retry").status_code == 202
     data = wait_for(desktop, data["id"])
@@ -917,6 +920,131 @@ def test_local_server_job_can_be_cancelled_and_retried(portal, monkeypatch):
     assert "execution_backend" not in manifest_of(client, job.name)[0]["total"]
     assert client.post(f"/api/v1/jobs/{job.name}/retry").status_code == 202
     assert wait_for(portal, job.name)["status"] == "complete" and runs == ["total", "total", "body"]
+
+
+def test_failed_local_job_offers_the_finished_models(portal, monkeypatch):
+    client = TestClient(portal.app)
+    job, broken = server_job(portal, "total", "body", "lung_vessels"), [True]
+    def local(job, task, *args):
+        (job / "output" / f"{task}_RTSTRUCT.dcm").write_bytes(b"x")
+        if task == "body" and broken: raise RuntimeError("synthetic defect")
+    monkeypatch.setattr(portal, "run_local_task", local)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert (data["status"], data["error"], data["partial_results"]) == ("failed", "synthetic defect", True)
+    assert data["detail"].startswith("Failed before body, lung_vessels finished.") and "report_status" not in data
+    models, manifest = manifest_of(client, job.name)
+    assert {name: (model["outcome"], model.get("finished", True)) for name, model in models.items()} == {
+        "total": ("rtstruct", True), "body": ("no_rtstruct", False), "lung_vessels": ("no_rtstruct", False)}
+    assert "The job failed before these models finished: body, lung_vessels" in manifest["notes"]
+    with zipfile.ZipFile(io.BytesIO(client.get(f"/api/v1/jobs/{job.name}/result").content)) as z:
+        assert [name for name in z.namelist() if name.endswith(".dcm")] == ["total_RTSTRUCT.dcm"]
+    broken.clear()
+    assert client.post(f"/api/v1/jobs/{job.name}/retry").status_code == 202
+    data = wait_for(portal, job.name)
+    assert data["status"] == "complete" and not data["partial_results"] and data["error"] is None
+
+
+def test_failed_job_keeps_its_first_error_when_packaging_fails_too(portal, monkeypatch):
+    job = server_job(portal, "total", "body")
+    def local(job, task, *args):
+        if task == "body": raise RuntimeError("synthetic defect")
+        (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x")
+    monkeypatch.setattr(portal, "run_local_task", local)
+    monkeypatch.setattr(portal, "MAX_RESULT_BYTES", 0)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert data["status"] == "failed" and not data.get("partial_results")
+    assert data["error"].startswith("synthetic defect\nThe finished results could not be packaged.")
+
+
+def test_a_job_that_only_failed_to_package_does_not_become_complete(portal, monkeypatch):
+    job = server_job(portal, "total")
+    monkeypatch.setattr(portal, "run_local_task", lambda job, *args: (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x"))
+    package, calls = portal.finalize_results, []
+    def once(*args):
+        calls.append(args)
+        if len(calls) == 1: raise OSError("disk full")
+        return package(*args)
+    monkeypatch.setattr(portal, "finalize_results", once)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert (data["status"], data["error"], len(calls)) == ("failed", "disk full", 1)
+
+
+@pytest.mark.parametrize("home", [True, False])
+def test_failed_ssh_job_brings_finished_results_home_or_keeps_them_on_the_worker(portal, monkeypatch, home):
+    monkeypatch.setattr(portal, "WORKER_MODE", "ssh")
+    job, calls = server_job(portal, "total", "body"), []
+    monkeypatch.setattr(portal, "reset_task_output", lambda job, task, remote=None: None)
+    monkeypatch.setattr(portal, "prepare_worker_job", lambda *args: None)
+    monkeypatch.setattr(portal, "remove_worker_job", lambda *args, **kw: calls.append("remove"))
+    def worker(job, remote, task, *args):
+        if task == "body": raise RuntimeError("synthetic defect")
+    monkeypatch.setattr(portal, "run_worker_task", worker)
+    def retrieve(job, remote, task=None):
+        calls.append("retrieve")
+        if home: (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x")
+    monkeypatch.setattr(portal, "retrieve_worker_results", retrieve)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert (data["status"], data["error"]) == ("failed", "synthetic defect") and bool(data.get("partial_results")) is home
+    assert calls == (["retrieve", "remove"] if home else ["retrieve"]) and bool(data.get("remote_results_retained")) is not home
+    # A retry fetches again, also when the first attempt could not.
+    home = True; calls.clear()
+    monkeypatch.setattr(portal, "enqueue_jobs", lambda jobs: None)
+    assert TestClient(portal.app).post(f"/api/v1/jobs/{job.name}/retry").status_code == 202
+    portal.process(job)
+    data = portal.metadata(job)
+    assert calls == ["retrieve", "remove"] and data["status"] == "failed" and data["partial_results"]
+
+
+def test_failed_ssh_job_fetches_the_record_of_a_model_that_found_nothing(portal, monkeypatch):
+    monkeypatch.setattr(portal, "WORKER_MODE", "ssh")
+    job, calls = server_job(portal, "lung_nodules", "body"), []
+    monkeypatch.setattr(portal, "reset_task_output", lambda job, task, remote=None: None)
+    monkeypatch.setattr(portal, "prepare_worker_job", lambda *args: None)
+    monkeypatch.setattr(portal, "remove_worker_job", lambda *args, **kw: calls.append("remove"))
+    monkeypatch.setattr(portal, "retrieve_worker_results", lambda *args: calls.append("retrieve"))
+    def worker(job, remote, task, *args):
+        raise RuntimeError("synthetic defect" if task == "body" else "empty prediction: no RTSTRUCT created")
+    monkeypatch.setattr(portal, "run_worker_task", worker)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert calls == ["retrieve", "remove"] and data["no_structures_found"] == ["lung_nodules"] and data["partial_results"]
+
+
+def test_a_model_that_fails_when_it_runs_again_is_not_finished(portal, monkeypatch):
+    """After a restart a model without a file runs again, for example one that had found nothing."""
+    job = server_job(portal, "lung_nodules", "body", completed_models=["lung_nodules"], empty_models=["lung_nodules"])
+    def local(*args): raise RuntimeError("synthetic defect")
+    monkeypatch.setattr(portal, "run_local_task", local)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert data["status"] == "failed" and data["completed_models"] == data["empty_models"] == [] and not data.get("partial_results")
+
+
+@pytest.mark.parametrize("count", [0, 3])
+def test_restart_of_an_ssh_job_forgets_or_fetches_what_was_on_the_worker(portal, monkeypatch, count):
+    monkeypatch.setattr(portal, "WORKER_MODE", "ssh")
+    job, calls = server_job(portal, "total", "lung_nodules", "body", status="processing", current_task="body", recovery_count=count,
+                            completed_models=["total", "lung_nodules"], empty_models=["lung_nodules"]), []
+    monkeypatch.setattr(portal, "stop_remote_task", lambda remote, task: calls.append(f"stop {task}"))
+    monkeypatch.setattr(portal, "answers", lambda command, timeout: calls.append("delete"))
+    monkeypatch.setattr(portal, "remove_worker_job", lambda *args, **kw: calls.append("remove"))
+    def retrieve(job, remote, task=None):
+        calls.append("retrieve")
+        (job / "output/total_RTSTRUCT.dcm").write_bytes(b"x")
+    monkeypatch.setattr(portal, "retrieve_worker_results", retrieve)
+    monkeypatch.setattr(portal, "enqueue_jobs", lambda jobs, **kw: None)
+    portal.recover_interrupted_jobs()
+    data = portal.metadata(job)
+    assert data["recovery_count"] == count + 1
+    if count:
+        assert calls == ["stop body", "retrieve", "remove"] and data["status"] == "failed" and data["partial_results"]
+        assert "recovery limit" in data["error"] and data["completed_models"] == ["total", "lung_nodules"]
+    else:
+        assert calls == ["stop body", "delete"] and data["status"] == "queued" and data["completed_models"] == ["lung_nodules"]
 
 
 @pytest.mark.parametrize("finished", [True, False])

@@ -81,6 +81,9 @@ def build(app) -> str:
         if informational:
             role = "informational: " + str(details.get("blocked_status") or details.get("status") or "listed")
             roles["informational or blocked"] += 1
+        elif details.get("blocked_status"):
+            role = "not offered"
+            roles["informational or blocked"] += 1
         elif kind == "unresolved":
             role = "no exporter label contract"
             roles["no exporter label contract"] += 1

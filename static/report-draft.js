@@ -175,7 +175,9 @@ const ReportDraft = (() => {
           const group = node('optgroup');
           group.label = model;
           group.append(...found.flatMap((s, i) => s.model === model ?
-            [Object.assign(node('option', s.name.replaceAll('_', ' ') + ' · ' + s.volume_ml + ' mL'), {value:String(i)})] : []));
+            [Object.assign(node('option', s.name.replaceAll('_', ' ') + ' · ' + s.volume_ml + ' mL' +
+              (s.exchanged ? ' · left and right look exchanged' : s.small ? ' · very small, check' : '')),
+              {value:String(i), disabled:Boolean(s.exchanged)})] : []));
           choice.append(group);
         }
         choice.onchange = () => {

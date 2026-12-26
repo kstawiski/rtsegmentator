@@ -3,12 +3,14 @@
   "dataset_id": 100,
   "repository": "https://github.com/robert-graf/VIBESegmentator",
   "source_commit": "01e85382139b4101c5d020d455dcf917c7baa69d",
+  "tptbox_version": "1.1.1",
   "weights_release": "https://github.com/robert-graf/VibeSegmentator/releases/tag/v1.0.0",
   "checkpoint_tree_sha256": "1927d70a16884a9b36478820f5dba2d9dbca7c687a25a2128a9b10fa51671aca",
   "folds": [0, 1, 2],
   "labels": 72,
   "verified_at": "2026-08-10",
   "acceptance": {
+    "tptbox_version": "0.7.6",
     "input": "208-slice synthetic DICOM derived from TotalSegmentator MRI s0052",
     "nonempty_rois": 33,
     "referenced_images": 208,
@@ -16,5 +18,12 @@
     "rtstruct_sha256": "cbe62512382b39dc27c059a4da5cd649c493f0213344b74cd0fb60c7665bf6af",
     "result": "passed",
     "validator": "convert_validate_rtstruct.py"
+  },
+  "comparison_with_tptbox_0_7_6": {
+    "date": "2026-12-26",
+    "fixture": "CPTAC-CCRCC C3N-01808, abdominal VIBE MRI, 104 slices, The Cancer Imaging Archive, CC BY 4.0",
+    "nonempty_rois": 43,
+    "mean_dice": 0.9995,
+    "min_dice": 0.9902
   }
 }

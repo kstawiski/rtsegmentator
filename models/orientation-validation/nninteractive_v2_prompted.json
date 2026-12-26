@@ -1,0 +1,33 @@
+{
+  "task": "nninteractive_v2_prompted",
+  "result": "passed",
+  "orientation_fix": "direct_column_row_slice_mapping",
+  "structure_set_label": "nninteractive_v2",
+  "structure_set_name": "RTSEG: nninteractive_v2_prompted",
+  "series_description": "RTSEG: nninteractive_v2_prompted",
+  "rois": 1,
+  "side_pairs_checked": 0,
+  "referenced_images": 79,
+  "contour_min_lps": [
+    -81.99375,
+    -57.65625,
+    -256.6875
+  ],
+  "contour_max_lps": [
+    68.475,
+    81.09375,
+    -100.6875
+  ],
+  "source_origin_min_lps": [
+    -113.4,
+    -105.0,
+    -396.6875
+  ],
+  "source_origin_max_lps": [
+    -113.4,
+    -105.0,
+    -18.6875
+  ],
+  "artifact_bytes": 918536,
+  "artifact_sha256": "218396f8b056a47502d1a03bbdb1015bfdacd944b7f49dfba822d37056d2fe14"
+}

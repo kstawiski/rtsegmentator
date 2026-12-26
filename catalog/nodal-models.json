@@ -407,10 +407,23 @@
     "noncommercial": true,
     "weights_license_unresolved": false
   },
+  "nninteractive_v2_prompted": {
+    "code_license": "Apache-2.0",
+    "weights_license": "CC BY-NC-SA 4.0",
+    "description": "nnInteractive v2: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+    "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
+    "evidence_note": "No nodal-region accuracy established.",
+    "evidence_sources": [
+      "models/manifests/nninteractive-v2.json",
+      "prompted-target-label.json"
+    ],
+    "noncommercial": true,
+    "weights_license_unresolved": false
+  },
   "nninteractive_v1_prompted": {
     "code_license": "Apache-2.0",
     "weights_license": "CC BY-NC-SA 4.0",
-    "description": "nnInteractive: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+    "description": "nnInteractive v1, the earlier version: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
     "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
     "evidence_note": "No nodal-region accuracy established by the historical local object/geometry checks.",
     "evidence_sources": [

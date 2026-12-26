@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task003_Liver",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task003_Liver.zip",
   "archive_bytes": 5049539577,
   "archive_md5": "552e1ee740ef47fa8d8025246c84b5da",

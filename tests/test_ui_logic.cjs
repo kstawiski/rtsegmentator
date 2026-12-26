@@ -19,6 +19,14 @@ test('clinical grouping uses explicit ambiguous-task overrides and an unknown-ta
   assert.equal(ui.presentation(task('future_report',{output:'report'}),metadata).group,'report');
 });
 
+test('small files travel together, large and partly sent files alone',()=>{
+  const units=(...args)=>JSON.stringify(ui.uploadUnits(...args));
+  assert.equal(units([4,4,4,20,0,4],[0,0,0,0,0,0],100,10),'[[0,1],[2,4,5],[3]]');
+  assert.equal(units([4,4,4],[4,2,0],100,10),'[[1],[2]]'); // After an interruption: done, half sent, not sent.
+  assert.equal(units([1,1,1],[0,0,0],2,10),'[[0,1],[2]]');
+  assert.equal(units([4,4],[0,0],0,10),'[[0],[1]]'); // A portal that takes one file for each request.
+});
+
 test('modality filtering retains multi-modality SIAM and PET-only models',()=>{
   const siam=task('siam_v3_head_mr_ct',{modality:'MR',modalities:['MR','CT']});
   assert(ui.supports(siam,ct)); assert(ui.supports(siam,mr)); assert(!ui.supports(siam,pet));
@@ -28,7 +36,8 @@ test('modality filtering retains multi-modality SIAM and PET-only models',()=>{
 
 test('availability retains exact catalog and missing dependency reasons',()=>{
   const restricted=task('external',{enabled:false,status:'orientation_revalidation_pending',missing:['checkpoint','orientation marker']});
-  assert.equal(ui.blockedReason(restricted,ct,[ct]),'orientation_revalidation_pending · Missing: checkpoint; orientation marker');
+  assert.equal(ui.blockedReason(restricted,ct,[ct]),'Orientation revalidation pending · Missing: checkpoint; orientation marker');
+  assert.equal(ui.humanize('staging'),'Preparing images');
   assert.equal(ui.blockedReason(task('licensed',{licensed:true}),ct,[ct]),'');
 });
 
@@ -545,8 +554,8 @@ test('job status formats stage counts, elapsed time and CPU activity without fal
   assert.equal(result.elapsed,'Elapsed 1m 40s');assert.equal(result.stageTime,'stage 1m 20s');
   assert.equal(result.last,'last activity 5 s ago');assert.equal(result.warning,'');
   assert.equal(result.percent,100*43/117);
-  assert.match(ui.jobProgress({...job,last_cpu_activity:130},200).warning,/No log or CPU activity/);
-  assert.match(ui.jobProgress({...job,task_remote:true},200).warning,/No worker log activity/);
+  assert.match(ui.jobProgress({...job,last_cpu_activity:130},200).warning,/The model has shown no activity for/);
+  assert.match(ui.jobProgress({...job,task_remote:true},200).warning,/The model has shown no activity for/);
   assert.equal(ui.jobProgress({...job,status:'complete',updated:180},200).warning,'');
   assert.equal(ui.jobProgress({status:'processing',detail:'Starting'},200).percent,null);
 });
@@ -1993,7 +2002,7 @@ test('report draft · sends the entered items, shows sources, rejections and unu
   let measured = 0, answer = draft;
   const {host, request, requests, control, press, submit} = reportPage(t, {configured:true,model:'m',patient_data_approved:false},
     url => url.endsWith('/volumes') ? (measured += 1, {structures:[{model:'total',name:'liver',volume_ml:900},
-      {model:'total',name:'kidney_left',volume_ml:36.9}]}) : answer);
+      {model:'total',name:'kidney_left',volume_ml:36.9},{model:'total',name:'lung_left',volume_ml:2150,exchanged:true}]}) : answer);
   reportDraft.show(host, reportJob, request);
   await settled();
   assert.match(host.textContent,/not from the images/);
@@ -2005,7 +2014,8 @@ test('report draft · sends the entered items, shows sources, rejections and unu
   control('Finding').value = 'Small left kidney.';
   await press('Add a structure volume');
   const volumes = control('Add a structure volume');
-  assert.deepEqual(volumes.find('option').map(o => o.label),['Choose a structure','liver · 900 mL','kidney left · 36.9 mL']);
+  assert.deepEqual(volumes.find('option').map(o => o.label),['Choose a structure','liver · 900 mL','kidney left · 36.9 mL','lung left · 2150 mL · left and right look exchanged']);
+  assert.deepEqual(volumes.find('option').map(o => Boolean(o.disabled)),[false,false,false,true]);
   volumes.value = '1';
   volumes.onchange();
   press('Add finding');

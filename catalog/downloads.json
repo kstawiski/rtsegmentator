@@ -20,7 +20,7 @@
    "what": "Python 3.11 with PyTorch 2.13.0, MONAI 1.6.0, nnU-Net 2 and lnq-segmenter"
   },
   "envs/moose": {
-   "what": "Python environment with moosez 3.2.2"
+   "what": "Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0"
   },
   "envs/pam": {
    "what": "Python environment with PyTorch for the prompted models"
@@ -32,7 +32,7 @@
    "what": "Python environment with mrsegmentator 2.0.0"
   },
   "envs/raidionics": {
-   "what": "Python environment with raidionicsseg"
+   "what": "Python environment with raidionicsseg 1.5.2"
   },
   "envs/universal-model": {
    "what": "Python 3.10 with PyTorch 2.6.0, MONAI 0.9.0 and NumPy 1.26.4"
@@ -47,7 +47,7 @@
    "what": "Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1"
   },
   "envs/totalspineseg": {
-   "what": "Python environment with totalspineseg 20260807 and kornia 0.7.4"
+   "what": "Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both, so a link to `envs/segmentation-modern` is enough"
   },
   "runtime-envs/nv-segment": {
    "what": "Python 3.11 environment for the brain steps of NV-Segment-CTMR"
@@ -100,11 +100,14 @@
   "runtime-homes/nninteractive-site": {
    "what": "Python folder with nninteractive 2.5.1"
   },
+  "runtime-homes/nninteractive-2.9.0-site": {
+   "what": "Python folder with nninteractive 2.9.0. The environment needs blosc2 4.15 or later"
+  },
   "runtime-homes/segvol-site": {
    "what": "Python folder with monai 0.9.0, changed as models/patches/segvol-monai-0.9-numpy2.patch shows"
   },
   "runtime-homes/voxtell-env": {
-   "what": "Python environment with transformers for VoxTell and SegVol"
+   "what": "Python environment with transformers and voxtell for VoxTell and SegVol"
   },
   "runtime-homes/ts2d-venv": {
    "what": "Python 3.12 with ts2d 1.2.0 and PyTorch 2.7.1"
@@ -113,13 +116,13 @@
    "what": "Files of the container image freesurfer/synthstrip:1.8"
   },
   "runtime-homes/hippunfold-v2-overlay-dir": {
-   "what": "Writable layer for the HippUnfold 2 container image, see docs/HIPPUNFOLD.md"
+   "what": "Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md"
   },
   "images/hippunfold/hippunfold-v1.5.3.sif": {
-   "what": "apptainer pull docker://khanlab/hippunfold:v1.5.3"
+   "what": "apptainer pull docker://khanlab/hippunfold@sha256:b14d6593839d09de56c21c585df2c02fe78e045d53f445f9d52727dd766a408a"
   },
   "images/hippunfold/hippunfold-dev-v2.0.0.sif": {
-   "what": "apptainer pull docker://khanlab/hippunfold:dev-v2.0.0"
+   "what": "Image khanlab/hippunfold:dev-v2.0.0 of August 2026. The publisher has replaced it, see docs/HIPPUNFOLD.md"
   },
   "images/brats-toolkit/mic-dkfz.sif": {
    "what": "apptainer pull docker://fabianisensee/isen2018, changed as models/patches/brats-toolkit-mic-dkfz-cpu.patch shows"
@@ -410,12 +413,12 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/11504675/files/Dataset011_Breast.zip?download=1",
-     "bytes": 2297971957,
-     "md5": "e55f1ee70b0f1e7a2de847906ae187a1",
+     "url": "https://zenodo.org/records/11998632/files/Dataset011_Breast.zip?download=1",
+     "bytes": 2297970927,
+     "md5": "68ccc6d25285d30fc38a311e49c38f69",
      "unpack": "zip",
      "place": {
-      "3d_fullres/Dataset011_Breast/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/bamf_breast_tumor/model"
+      "Dataset011_Breast/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/bamf_breast_tumor/model"
      },
      "unpacked": 2468782201
     }
@@ -423,7 +426,7 @@
    "targets": [
     "weights/nnunet-v2/bamf_breast_tumor/model"
    ],
-   "version": "Zenodo 11504675"
+   "version": "Zenodo 11998632"
   },
   "bamf-liver-lesions-ct": {
    "title": "BAMF liver lesions CT",
@@ -1466,14 +1469,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/2e94e8131e4efaea371deba990b7e0daeee6e9b6",
-     "bytes": 216198086,
-     "tree_sha256": "55415d9f969e74400ba46a6adb09b9be80177284360a7d98287908d1bfb52ce6",
+     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/c62dd08075b35797a43591068df50ba7f1bd4b0f",
+     "bytes": 216203114,
+     "tree_sha256": "bf852aefb4a1bf8a727cd4a7b35f3eb4fd6ee9f2213c0bb36ff731853f102aba",
      "unpack": "tar",
      "place": {
       "": "sources/GOUHFI"
      },
-     "unpacked": 223467562,
+     "unpacked": 223484316,
      "name": "GOUHFI.tar.gz"
     },
     {
@@ -1492,10 +1495,10 @@
    ],
    "write": {
     "sources/GOUHFI/RTSEG_MANIFEST.json": {
-     "commit": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+     "commit": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
     }
    },
-   "version": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+   "version": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
   },
   "gouhfi-parc": {
    "title": "GOUHFI cortex parcellation",
@@ -1649,13 +1652,13 @@
      "md5": "f97a36f89f8eb3071ff05c6f9ac66b56",
      "unpack": "zip",
      "place": {
-      "": "weights/hd-bet/release_2.0.0"
+      "": "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
      },
      "unpacked": 125567432
     }
    ],
    "targets": [
-    "weights/hd-bet/release_2.0.0"
+    "runtime-homes/hd-bet/hd-bet_params/release_2.0.0"
    ],
    "version": "Zenodo 14445620"
   },
@@ -1772,17 +1775,11 @@
      "url": "https://zenodo.org/records/15297857/files/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar?download=1",
      "bytes": 2452807680,
      "md5": "710f28fbc55e3d4855a3554d2c08dfea",
-     "unpack": "tar",
-     "place": {
-      "": "weights/hippunfold/t1-v1"
-     },
-     "unpacked": 2452711887,
-     "path": "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
+     "path": "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
     }
    ],
    "targets": [
-    "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
-    "weights/hippunfold/t1-v1"
+    "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
    ],
    "version": "Zenodo 15297857"
   },
@@ -1798,19 +1795,346 @@
      "url": "https://zenodo.org/records/18432751/files/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz?download=1",
      "bytes": 1138683578,
      "md5": "fc2981e7b17b643b3326d3caab4912f7",
-     "unpack": "tar",
-     "place": {
-      "": "weights/hippunfold/t2-v2"
-     },
-     "unpacked": 1228215583,
-     "path": "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
+     "path": "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
     }
    ],
    "targets": [
-    "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
-    "weights/hippunfold/t2-v2"
+    "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
    ],
    "version": "Zenodo 18432751"
+  },
+  "hippunfold-templates": {
+   "title": "HippUnfold templates CITI168 and upenn",
+   "licence": {
+    "name": "BSD-3-Clause",
+    "url": "https://osf.io/v8acf/",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c21164d321224a5d7f6",
+     "bytes": 202,
+     "sha256": "6985f18f2e7b7fa8a0d2c86888f9377f2a3754efb45f075954be158ccd11663c",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/CoronalOblique_rigid.txt",
+     "name": "CoronalOblique_rigid.txt"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2087852d133da59d93",
+     "bytes": 28714,
+     "sha256": "cb1894042d84fc9be70ab8d0eca11ed6cab4d9425033fd0ec68ffa06dd97a3a0",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/Mask_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "Mask_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2187852d133da59d96",
+     "bytes": 30928,
+     "sha256": "6d51fc5db37ba74fc7393404dc429f17651bfb3e6ca1921db8edd981e6082512",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/Mask_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "Mask_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2187852d1337a59c00",
+     "bytes": 14514884,
+     "sha256": "0cd5cb0ef6e591c74f654c27396a50f9dc2f2ed2649e8be2907c84afbec59426",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "T1w_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2287852d133da59d98",
+     "bytes": 14507722,
+     "sha256": "028af78d34d9efb79363aea3b171417dffc82895d079271744af32f8e0dcd298",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "T1w_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c228a28b11240ffc6f3",
+     "bytes": 8332075,
+     "sha256": "d1bcb8b873c88b1d3d14f7f5761d776c91aeda37326986ee4a79a0a6fb43e2fa",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_head_700um.nii.gz",
+     "name": "T1w_head_700um.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c248a28b11241ffc780",
+     "bytes": 2461310,
+     "sha256": "2e9e1267769b00f1bf07212a7f78bfb3984c0cfec1f4818e183564b26a1a8bcc",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "T2w_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2487852d1337a59c03",
+     "bytes": 2444101,
+     "sha256": "a37c3e8c59a0a60abad5a94d33ebc72a5e1565d9c7108231c597c8a3e06c6231",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "T2w_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2413d27b123094c9cb",
+     "bytes": 38800521,
+     "sha256": "39bef46124c57dc664ef471192c8a3040e3feae0e953b40b01cdc9ab8fd2df6b",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_head_700um.nii.gz",
+     "name": "T2w_head_700um.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7ce6c2a400343187ecf",
+     "bytes": 189043,
+     "sha256": "ce7cc1a8b3a1139ecac99da659233ea08a282382c4078107834f5dc28cc99200",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dac3ab49039746af2a",
+     "bytes": 811824,
+     "sha256": "e8c650872e769a95c9a57db441f29dda0fc2b05ea7283a4e1b57bcbdec79fd99",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7ceb74cac03b3836c3f",
+     "bytes": 190411,
+     "sha256": "9d27f73a7cbce45bfff3766eba0a2fdd34a40fe438a137070118f5ad6218513b",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dd6c2a40034c187955",
+     "bytes": 814757,
+     "sha256": "cac24cf12bfce3d769342bbe01b266478315ae999c0c8d981da8a0c2f73c553c",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d3c3ab49039146b353",
+     "bytes": 196563,
+     "sha256": "498f148ece688f466f71ff20f64b65d76f6d216894f61d92bc8ac405578655c6",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7df6d0cb803b01a93cc",
+     "bytes": 912138,
+     "sha256": "789f0eaa23a1073c4c7805c2ec0a1371c01f8daea2aac4347ac97c370ee971b6",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d5c3ab49039646af0d",
+     "bytes": 198307,
+     "sha256": "3affa82c225a4a495ecdda1d04e589505dec651fa1235b67a36bef337ee2efe7",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7e0b74cac03b3836c59",
+     "bytes": 916425,
+     "sha256": "c5c1eb611157b455d9ff1afb902a0dbb56c088231d09003858d4cb6ee39f2521",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d06c2a40034c187947",
+     "bytes": 193065,
+     "sha256": "cc4c4622f758a55912324b0aa1a5c23ae7e9c8d2e12d29f0039b13d4a181be80",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dc6d0cb803a81a93e0",
+     "bytes": 813098,
+     "sha256": "88082e0de475da37468d52b1c63b3b6a49cc42e494bff2e97d3b40c0dfb51593",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d26c2a400343187ed1",
+     "bytes": 194791,
+     "sha256": "63b972e371df636329fa8e55ec2eff5cd9828a9ee9baac0c36ed0746280e4f32",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d9b74cac03b3836c52",
+     "bytes": 811228,
+     "sha256": "e144ea49e1a0c951ae3fda7a68ccc5cf15300fe7c1a2b638a309d51045c16e53",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d6c3ab49039746af25",
+     "bytes": 211774,
+     "sha256": "44ece7c77c98dcdb450d80b902674760c15a690424322632c64fbf5cc5346cf5",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_hemi-L_space-cropT1w_desc-postproc_dseg.nii.gz",
+     "name": "sub-CITI168_hemi-L_space-cropT1w_desc-postproc_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d8b74cac03b3836c4e",
+     "bytes": 214156,
+     "sha256": "9ec3e538acb350d68f7bd904010b360d2e0abb869448f1343ac19cb0764cc980",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_hemi-R_space-cropT1w_desc-postproc_dseg.nii.gz",
+     "name": "sub-CITI168_hemi-R_space-cropT1w_desc-postproc_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c942827451214b87083",
+     "bytes": 1227,
+     "sha256": "f6832424ce82a5118239a6d0aa97daba12e003ea47dc7c761d423c0fd62e135f",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/DGcoords.m",
+     "name": "DGcoords.m"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c968a28b11241ffc801",
+     "bytes": 3284,
+     "sha256": "f21627ebe7cc830beb0c0a26855f9435b37301e3aff8733b8021208c307700ce",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/Snakefile",
+     "name": "Snakefile"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9413d27b123094ca6f",
+     "bytes": 12258,
+     "sha256": "94ede48c000572204d3cd9bd7b30fe7c6f118473033705020fe92ccd0d1cd4ff",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/dag.pdf",
+     "name": "dag.pdf"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c958a28b11241ffc7ff",
+     "bytes": 39774,
+     "sha256": "13f8a770f1d3146505726dcc1130bbc209d00d6c4e183fa320ab10281c11edcd",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-DGtissue_dseg.nii.gz",
+     "name": "tpl-upenn_desc-DGtissue_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/67ae0129242da27659313d32",
+     "bytes": 110968,
+     "sha256": "0e5a066ae694dac5ff492c90a5d8809600ee874d5ce346514952ad3d16689251",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-hippdentate_dseg.nii.gz",
+     "name": "tpl-upenn_desc-hippdentate_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c96164d321223a5d849",
+     "bytes": 72618,
+     "sha256": "ac31f04bced70a5a464492b81ab1319e095b13795ee288ba41b2bd4c3e196bc4",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-hipptissue_dseg.nii.gz",
+     "name": "tpl-upenn_desc-hipptissue_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9687852d133ca5984f",
+     "bytes": 119541,
+     "sha256": "66ed92669e8aa471df27f775d9acf62ab1f04854598014c8ad006b5da8d6b709",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-AP_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-AP_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9813d27b123094ca71",
+     "bytes": 792995,
+     "sha256": "3a5b06f54c75bff4224c2150f5e140703c7666385a6c7b9dfcc9233ba9c46ae9",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-AP_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-AP_label-hipp_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c98164d32121da5dffa",
+     "bytes": 120829,
+     "sha256": "e6a870c8ab7a193363cbd23c633084e5c1d0eb681b1f015c7fd1b401536a0118",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-IO_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-IO_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9a87852d133ca59851",
+     "bytes": 808878,
+     "sha256": "615a23e051f3f23edda12b47915a572f398fce16bfefee2d4b0f0b728d528536",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-IO_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-IO_label-hipp_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9b87852d1336a5988b",
+     "bytes": 120821,
+     "sha256": "c1ac7be6cf7d6a3e021c829e93610c92bf1d7d812f5a5086bcf6eeb760b99b73",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-PD_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-PD_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9b164d321224a5d859",
+     "bytes": 743278,
+     "sha256": "abd0c9644e52c17e5121d8e2a4ede65b9ee27f8bd908b7b0e890d5d51cc31e44",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-PD_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-PD_label-hipp_coords.nii.gz"
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/template/CITI168",
+    "runtime-homes/hippunfold-cache/template/upenn"
+   ],
+   "version": "OSF v8acf"
+  },
+  "hippunfold-bigbrain": {
+   "title": "HippUnfold atlas bigbrain",
+   "licence": {
+    "name": "BSD-3-Clause",
+    "url": "https://osf.io/v8acf/",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9787852d1336a59854",
+     "bytes": 971,
+     "sha256": "2d99ecadb61c963df35d383a50c7326e6a5d29022f30157bdbc0968ce43962f6",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/bigbrain_snaplabels.txt",
+     "name": "bigbrain_snaplabels.txt"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9787852d133ca59791",
+     "bytes": 124,
+     "sha256": "cccd5363bd06e5c1244f9175b759f41720225c316d4af08e50c34360e12fc88d",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/desc-subfields_atlas-bigbrain_dseg.tsv",
+     "name": "desc-subfields_atlas-bigbrain_dseg.tsv"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9687852d133da59d17",
+     "bytes": 64134,
+     "sha256": "7bdc35d33ade020c2c97301eeab61e75e2e56a0007c05613f21b8aa5d8636782",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_hemi-L_label-hipp_desc-manualsubfields_dseg.nii.gz",
+     "name": "sub-bigbrain_hemi-L_label-hipp_desc-manualsubfields_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b97164d321224a5d77f",
+     "bytes": 57902,
+     "sha256": "029ff3fcd61b192a2fac50d4f48feb8070df42176df2e9cf9077d9284706d2a2",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_hemi-R_label-hipp_desc-manualsubfields_dseg.nii.gz",
+     "name": "sub-bigbrain_hemi-R_label-hipp_desc-manualsubfields_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9887852d133da59d1a",
+     "bytes": 104,
+     "sha256": "9a680607f2b457e72d34c8396bf2810ae09b4ebf423cb12a0bc0bbb5a705af7e",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_labellist.txt",
+     "name": "sub-bigbrain_labellist.txt"
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/atlas/bigbrain"
+   ],
+   "version": "OSF v8acf"
+  },
+  "hippunfold-multihist7": {
+   "title": "HippUnfold atlas multihist7",
+   "licence": {
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://zenodo.org/records/18451323/files/tpl-multihist7_flatdir.zip?download=1",
+     "bytes": 7342874,
+     "md5": "ac5300f0b2c760f47309eda668224422",
+     "unpack": "zip",
+     "place": {
+      "": "runtime-homes/hippunfold-cache/atlases/tpl-multihist7"
+     },
+     "unpacked": 10380221
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/atlases/tpl-multihist7"
+   ],
+   "version": "Zenodo 18451323"
   },
   "hnlnl": {
    "title": "HNLNL head and neck lymph node levels",
@@ -2014,20 +2338,20 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/15328218/files/nnunet_kidneys_v2.zip?download=1",
-     "bytes": 230889392,
-     "md5": "6d7daff04abeb4cf19af9889f03a7308",
+     "url": "https://zenodo.org/records/25308809/files/nnunet_kidneys_v5.zip?download=1",
+     "bytes": 1053866556,
+     "md5": "8adf4d659b369dd6163b661456bff75b",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetPlans__3d_fullres"
+      "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres": "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
      },
-     "unpacked": 248689884
+     "unpacked": 1129534732
     }
    ],
    "targets": [
-    "weights/nnunet-v2/kidney_dixon"
+    "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
    ],
-   "version": "Zenodo 15328218"
+   "version": "Zenodo 25308809"
   },
   "lion-fdg": {
    "title": "LION FDG PET lesions",
@@ -2679,73 +3003,79 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/LICENSE",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/brats_mri_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/evaluate.json",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/evaluate.json",
      "bytes": 2764,
      "sha256": "e36c4f1e9525303193fd7b22a0881c638135749375204d023801e0de9fa8489a",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/inference.json",
      "bytes": 4257,
      "sha256": "22dead767f9bfcd6e3e7cbf5353ef1641e52f37acd9a20cc346361c1e603cf9e",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/inference_trt.json",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/inference_rocm.json",
+     "bytes": 191,
+     "sha256": "9c10d00d308f8a8dccb6f20563f1454b4c9ca0635ccaad5f477676ff2efdd1e4",
+     "path": "weights/monai-bundles/brats_mri_segmentation/configs/inference_rocm.json"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/inference_trt.json",
      "bytes": 287,
      "sha256": "53574daf07069187c80e658408bbb349be4b3e6c2185ba00b29b2fa0279355cd",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/inference_trt.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/metadata.json",
-     "bytes": 4625,
-     "sha256": "65322a60a2a3cd49ae773a20f6b3a1bfc25baa906e5bfe784f5fb4557503dc96",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/metadata.json",
+     "bytes": 4696,
+     "sha256": "2fdb484beda353e9271a9e0d33e74e21b1c76f9c0321e684770d1847e03b51f1",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/multi_gpu_train.json",
      "bytes": 1380,
      "sha256": "5b11eb58cb8e63bab7053b9cefc45befde25c8bd45cb0869009d8398173657bd",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/configs/train.json",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/configs/train.json",
      "bytes": 10155,
      "sha256": "61e1468d4db8558ebe80d90ebdc8f93bd313261d23387c7a10a10dd7cc746ddb",
      "path": "weights/monai-bundles/brats_mri_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/docs/README.md",
-     "bytes": 7612,
-     "sha256": "0880c48d620c5e851d85d4070c103c474b3f67b494e64ab499a3fdd1f2865f54",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/docs/README.md",
+     "bytes": 9224,
+     "sha256": "6f678f1506b9f2d911a2e967a6c215dff0e42ad9f5c4b40394b5d29a760edbe2",
      "path": "weights/monai-bundles/brats_mri_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/docs/data_license.txt",
      "bytes": 2441,
      "sha256": "a0270a84a9009b2a6a3e281e1767bc33bb78167d6c7af7329d95b27a8aca7485",
      "path": "weights/monai-bundles/brats_mri_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/models/model.pt",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/models/model.pt",
      "bytes": 18840620,
      "sha256": "860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae",
      "path": "weights/monai-bundles/brats_mri_segmentation/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/370f7f9d062745fbac445e7fe6d6616d35df04ec/scripts/prepare_datalist.py",
+     "url": "https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/scripts/prepare_datalist.py",
      "bytes": 2318,
      "sha256": "6bef778380d3ceffb0e6416b9fdcd178f0d56a43bbd1750c7b531871344c2a61",
      "path": "weights/monai-bundles/brats_mri_segmentation/scripts/prepare_datalist.py"
@@ -2754,99 +3084,99 @@
    "targets": [
     "weights/monai-bundles/brats_mri_segmentation"
    ],
-   "version": "370f7f9d062745fbac445e7fe6d6616d35df04ec"
+   "version": "a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4"
   },
   "monai-multi-organ-segmentation": {
    "title": "MONAI bundle multi_organ_segmentation",
    "licence": {
     "name": "Private Use, Non-Commercial, Non-Reverse-Engineering License",
-    "url": "https://huggingface.co/MONAI/multi_organ_segmentation/blob/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/LICENSE",
+    "url": "https://huggingface.co/MONAI/multi_organ_segmentation/blob/827a332fef0ae804a59fed13b39af19a666b0c2f/LICENSE",
     "terms": "noncommercial"
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/LICENSE",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/LICENSE",
      "bytes": 423,
      "sha256": "55fd6c0c913bfc7160ae777a78c467039ef34f2c85307aa0a837a405835b11b7",
-     "path": "weights/monai-bundles/multi_organ_segmentation/LICENSE"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/dataset_0.json",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/dataset_0.json",
      "bytes": 55756,
      "sha256": "d75baeb46d366183e9134e6789c55c7cc7b231c0c491cd5a33d7c2789dbcb9b4",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/dataset_0.json"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/dataset_0.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/evaluate.yaml",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/evaluate.yaml",
      "bytes": 1348,
      "sha256": "15b232488e6f5c093cfe6a42f668d571bf7ad425b105c1a9238b41d33c57eb81",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/evaluate.yaml"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/evaluate.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/inference.yaml",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/inference.yaml",
      "bytes": 2739,
-     "sha256": "08ed809dfc4c666543949750947c4333d3b3ba0ccc3db72933c839a9954bf9f4",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/inference.yaml"
+     "sha256": "573025796c13b12394154f46b744646918b75ed6fe7ea88f8a72dcf8aad45d09",
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/inference.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/inference_trt.yaml",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/inference_trt.yaml",
      "bytes": 187,
      "sha256": "4eeba96af4bd0e45be6f21ba9e4bd45fc6e77f4bc339cc8cf2c8e59b711421a1",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/inference_trt.yaml"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/inference_trt.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/logging.conf"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/metadata.json",
-     "bytes": 4360,
-     "sha256": "d9518d7d8be1eaafa4d4524f16433ce96b1a94b45734f8d5c7d4d5336b76b14e",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/metadata.json"
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/metadata.json",
+     "bytes": 4557,
+     "sha256": "ebe88ca22bbd9dc3701065c691ca8b44cfbec2afc2748d25c5dddd371fb3fd2b",
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/multi_gpu_train.yaml",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/multi_gpu_train.yaml",
      "bytes": 2020,
      "sha256": "a6629fb911ffc2e66e3787f26d955af2991ccb441383087289e55ace5f5086d5",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/multi_gpu_train.yaml"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/multi_gpu_train.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/search.yaml",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/search.yaml",
      "bytes": 5266,
      "sha256": "483168f9365067048508c96adb64dea7c538437848aee041434cb60ee8a54811",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/search.yaml"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/search.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/configs/train.yaml",
-     "bytes": 8284,
-     "sha256": "2b29c74e142c8edc2767126a89f56f81bfb7ddde80682f7d787cdf61fb2b58b3",
-     "path": "weights/monai-bundles/multi_organ_segmentation/configs/train.yaml"
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/configs/train.yaml",
+     "bytes": 8285,
+     "sha256": "36d3baebc71cf96dc6135cf1ba07e758d0f23ba76dc6f5dbb3428e3fd7d0bb66",
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/configs/train.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/docs/README.md",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/docs/README.md",
      "bytes": 4210,
      "sha256": "c343af40d43dda46f3f352bf3ae3f5f8776bf9225e316a68604c53061091bb6a",
-     "path": "weights/monai-bundles/multi_organ_segmentation/docs/README.md"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/models/model.pt",
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/models/model.pt",
      "bytes": 616156645,
      "sha256": "0ed27c74695d94a5f4b05f1f345b239ed3dcd630ee4dd4e7f593d7d7a740ca3b",
-     "path": "weights/monai-bundles/multi_organ_segmentation/models/model.pt"
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad/models/search_code_18590.pt",
-     "bytes": 4335,
-     "sha256": "01e361e9843e2f4e5ff1599da0abac77013ea38cab8fdd6c9286bb6572c9a32d",
-     "path": "weights/monai-bundles/multi_organ_segmentation/models/search_code_18590.pt"
+     "url": "https://huggingface.co/MONAI/multi_organ_segmentation/resolve/827a332fef0ae804a59fed13b39af19a666b0c2f/models/search_code_18590.pt",
+     "bytes": 6113,
+     "sha256": "728d24f33b4a5de428875c5dd403ccbe7346afa8e9d4ec13de0533be1035b622",
+     "path": "weights/monai-bundles/multi_organ_segmentation-0.0.7/models/search_code_18590.pt"
     }
    ],
    "targets": [
-    "weights/monai-bundles/multi_organ_segmentation"
+    "weights/monai-bundles/multi_organ_segmentation-0.0.7"
    ],
-   "version": "195b442a8c8e8f9ec0e8f5c06bf9e192ebcde6ad"
+   "version": "827a332fef0ae804a59fed13b39af19a666b0c2f"
   },
   "monai-pancreas-ct-dints-segmentation": {
    "title": "MONAI bundle pancreas_ct_dints_segmentation",
@@ -2857,106 +3187,106 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/LICENSE",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/LICENSE"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/evaluate.yaml",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/evaluate.yaml",
      "bytes": 1348,
      "sha256": "e55ec30f2b09e600a784d243d62a0993415078788c2ee32ea97853e5ffc9133d",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/evaluate.yaml"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/evaluate.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/inference.yaml",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/inference.yaml",
      "bytes": 3195,
-     "sha256": "627f2f291be632b3a13492c6d09ac820a48ebd3d77ee3bf44c60b65e286ed7c9",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/inference.yaml"
+     "sha256": "8728e021b8311790d749d5c8da16dd3e27043f88f1ae811eab740fe29c657c11",
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/inference.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/inference_trt.yaml",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/inference_trt.yaml",
      "bytes": 229,
      "sha256": "9d325360719a98a577bfd617e07f19aae4b46c85e3983fcf819277d00a7963fa",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/inference_trt.yaml"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/inference_trt.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/logging.conf"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/metadata.json",
-     "bytes": 4670,
-     "sha256": "eb8eec1389265cd303fd0543cc9c0b3b6d3653a0237d1633fed1e691fd001f56",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/metadata.json"
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/metadata.json",
+     "bytes": 4962,
+     "sha256": "d233cf6d3a75056cae578441e9e074cde02d4462bc4d0ab0e6caa9db388bf045",
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/multi_gpu_train.yaml",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/multi_gpu_train.yaml",
      "bytes": 2052,
      "sha256": "a55b9478396446651e634671f35d4963159bcfe5bf63c517738f5079531a560d",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/multi_gpu_train.yaml"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/multi_gpu_train.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/search.yaml",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/search.yaml",
      "bytes": 5244,
      "sha256": "d57ec7c0f719929a1941b1b551aadb4185c8114b41fd8d93af0e7df5b3b47af6",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/search.yaml"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/search.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/configs/train.yaml",
-     "bytes": 8258,
-     "sha256": "94582f22eab9b366d642861c02fe7b65f7b615ecccc2317940e703473819b198",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/configs/train.yaml"
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/configs/train.yaml",
+     "bytes": 8259,
+     "sha256": "97035473437b2dfc380748a8e717d79c3187375baeaf8a8264de2f45375894c2",
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/configs/train.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/docs/README.md",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/docs/README.md",
      "bytes": 8659,
      "sha256": "c572c1d3368aaf7f03396d065ef058c0242c7dda5476624755b3eac241e8538a",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/docs/README.md"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/docs/data_license.txt",
      "bytes": 232,
      "sha256": "590f0866b9561554a3fbb857ddcea9835eb7b80f104a5d926c2502fd86790163",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/docs/data_license.txt"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/models/model.pt",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/models/model.pt",
      "bytes": 553830837,
      "sha256": "a18ae8b837f6affe778d7e9f130e6045c04a6f7d5b5dd8470155b9a18b6bcb65",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/models/model.pt"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/models/search_code_18590.pt",
-     "bytes": 4355,
-     "sha256": "5049f457b4cdbee036faf56ff5445c633300128d582731e6364c97fa3dc8a515",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/models/search_code_18590.pt"
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/models/search_code_18590.pt",
+     "bytes": 5345,
+     "sha256": "8a2482b066451f43ce95c8e1dda71400e0bcbdb62c6997d0e9d1d41f03084276",
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/models/search_code_18590.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/scripts/__init__.py",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/scripts/__init__.py",
      "bytes": 573,
      "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/scripts/__init__.py"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/scripts/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/scripts/prepare_datalist.py",
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/scripts/prepare_datalist.py",
      "bytes": 1928,
      "sha256": "08851c4dcb69bb43846cd946ddec9f95b70254408ce8afcc71b05292e6f03b78",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/scripts/prepare_datalist.py"
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/scripts/prepare_datalist.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/1b4b04a0de2cf6236860891bf1c2e9494e1afaf7/scripts/search.py",
-     "bytes": 21354,
-     "sha256": "c6175baf901004f1e278e062ff91312d9994c2280bf950ff805e81c2996f3eca",
-     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation/scripts/search.py"
+     "url": "https://huggingface.co/MONAI/pancreas_ct_dints_segmentation/resolve/8527b9608797b555f450460f5653ae4304510e5e/scripts/search.py",
+     "bytes": 21391,
+     "sha256": "0a10a21481a97ee30051177ac032e17a17c3c948adac65b42851a8d0be8c2a79",
+     "path": "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4/scripts/search.py"
     }
    ],
    "targets": [
-    "weights/monai-bundles/pancreas_ct_dints_segmentation"
+    "weights/monai-bundles/pancreas_ct_dints_segmentation-0.5.4"
    ],
-   "version": "1b4b04a0de2cf6236860891bf1c2e9494e1afaf7"
+   "version": "8527b9608797b555f450460f5653ae4304510e5e"
   },
   "monai-pediatric-abdominal-ct-segmentation": {
    "title": "MONAI bundle pediatric_abdominal_ct_segmentation",
@@ -2967,133 +3297,145 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/LICENSE",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/TS_test.json",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/TS_test.json",
      "bytes": 18453,
      "sha256": "60341bb9dacfc49882162d7c2021dd77c5cd590a22520dd101823bcef9a804fa",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/TS_test.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/evaluate-standalone-parallel.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/evaluate-standalone-parallel.yaml",
      "bytes": 791,
      "sha256": "60491acacee5828966d25beda96ed5a049e33ebb9b463ea50b0e5218226542f2",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/evaluate-standalone-parallel.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/evaluate-standalone.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/evaluate-standalone.yaml",
      "bytes": 739,
      "sha256": "091ca58d388790421ab4ec62f5844a47111db94ec2449ff23a2944a44bbddff5",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/evaluate-standalone.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/evaluate.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/evaluate.yaml",
      "bytes": 1328,
      "sha256": "148783f62ec4f39bfe652a1ac55bbb8633b38fe7401f245db486d6f75f95f703",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/evaluate.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/inference.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/inference.yaml",
      "bytes": 3258,
      "sha256": "1af61547acd4d77a3582febe44a7279256a7a27f50e360f6e678bcfb3f02aca6",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/inference.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/inference_segresnet.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/inference_rocm.yaml",
+     "bytes": 155,
+     "sha256": "fbd1eee4c375276a7d16548c1f8b59bbb4508e414c62f14d09bdfa6ad0da93a6",
+     "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/inference_rocm.yaml"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/inference_segresnet.yaml",
      "bytes": 2938,
      "sha256": "9ace65e53675e71594f65a62f29a3c32135df345c1e47f386324f877ac613118",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/inference_segresnet.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/inference_swinunetr.yaml",
-     "bytes": 3103,
-     "sha256": "c727def84fc36042465ffc37e043d9d7b9b527425099cd78774a769ff66a69eb",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/inference_swinunetr.yaml",
+     "bytes": 3075,
+     "sha256": "39e3e582f4cdea15a232cdd5fa6ffd22d08f52e73e243b29e60083dce04c2e92",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/inference_swinunetr.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/inference_trt.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/inference_trt.yaml",
      "bytes": 204,
      "sha256": "291c50a70230a7c4ff31c4ccd03aa48be5a33527eee1b2d71ace8f5d161a5ab5",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/inference_trt.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/metadata.json",
-     "bytes": 3249,
-     "sha256": "13570ab2b83b4d02144cfce6ddeab820a042250d2ac485d76d1e32ce27290eb3",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/metadata.json",
+     "bytes": 3566,
+     "sha256": "6ec06ad5539ecb8357a7ab99084e5245e4dde01f074b8a4a4a4347a1b235c394",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/train-multigpu.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/train-multigpu.yaml",
      "bytes": 9771,
      "sha256": "48cba0a21ffce7f50a384b83660223e25b2d7755bc34f1b2a3ce4c6da576fa05",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/train-multigpu.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/configs/train.yaml",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/configs/train.yaml",
      "bytes": 9243,
      "sha256": "98861ef043509228dd365c47383c69573d004e1ba1eb4449a8a0f3e1a2906ec2",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/configs/train.yaml"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/docs/README.md",
-     "bytes": 7115,
-     "sha256": "fd18f1920e089011d22a71c7e3f4a723913218847cc29a9a80705bdbe07a021a",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/docs/README.md",
+     "bytes": 8727,
+     "sha256": "56db2eef8989dd384855cbc8eac807182e990484c931dcd63b297abde5b847f3",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/docs/data_license.txt",
      "bytes": 2164,
      "sha256": "ab98f6e97fc543b6e087290e58a0a1dfae26fe2e2d7d36b44fcd60b95a1058f7",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/models/dynunet_FT.pt",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/large_files.yaml",
+     "bytes": 314,
+     "sha256": "3db6a14cc4c69d40273a7d4b2f82e6cf001efa3eaa77bbeb4658e27a58fbc380",
+     "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/large_files.yaml"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/models/dynunet_FT.pt",
      "bytes": 124032446,
      "sha256": "5d5c616267cfb8b111cb9d2e3dc54419f8d7af952228b8c049aa6fa1e5224bfd",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/models/dynunet_FT.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/__init__.py",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/__init__.py",
      "bytes": 21,
      "sha256": "770393899ff8c84a2bc9cd4bca32f131c904a9cfbde36be288ba00f5cfc1fccf",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/compute_metric.py",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/compute_metric.py",
      "bytes": 5905,
      "sha256": "a8a02be496ab2d6661dbd2d17b7d64e87d1f990f6cff2165be3a776929c5acbd",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/compute_metric.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/lr_scheduler.py",
-     "bytes": 6478,
-     "sha256": "4497d3f32c23e8e75c6e119eea381e3c1ea7449fc804faa40816ca101ae57e66",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/lr_scheduler.py",
+     "bytes": 6370,
+     "sha256": "f385716a0fbcec1327ac3126298fd82cb85e79b89e9c2160c824ca7b5d73fa14",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/lr_scheduler.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/monai_utils.py",
-     "bytes": 7595,
-     "sha256": "5715eac0aac310a977c8eaac5bc1d05f14bcf97035338f8912ebc3813fb2aed6",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/monai_utils.py",
+     "bytes": 7557,
+     "sha256": "349fbe03b849a83bb7e3e54dc19f1084704ee5cc71d6a22fd16d5834bd826407",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/monai_utils.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/prepare_datalist_monailabel.py",
-     "bytes": 5433,
-     "sha256": "3b1c239ae0f0e4c091d58fdcb0ded79ba02d118d81c24398dc6f3807a908184c",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/prepare_datalist_monailabel.py",
+     "bytes": 5409,
+     "sha256": "b89a611c488d7c057ab83d1601b5c8faa4f2b4442b6757e2f94c0c23d6cba2d6",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/prepare_datalist_monailabel.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/9e57195781cca3e66165f11361240628f61c38ea/scripts/utils.py",
+     "url": "https://huggingface.co/MONAI/pediatric_abdominal_ct_segmentation/resolve/f1471d3ca0d98c588cd5ddb4a1ed92d586285300/scripts/utils.py",
      "bytes": 46,
      "sha256": "9b531e8c9fcb0cbbf19c84f1bd912340b1f2e152570373dfc5e2912da0202a9f",
      "path": "weights/monai-bundles/pediatric_abdominal_ct_segmentation/scripts/utils.py"
@@ -3102,7 +3444,7 @@
    "targets": [
     "weights/monai-bundles/pediatric_abdominal_ct_segmentation"
    ],
-   "version": "9e57195781cca3e66165f11361240628f61c38ea"
+   "version": "f1471d3ca0d98c588cd5ddb4a1ed92d586285300"
   },
   "monai-prostate-mri-anatomy": {
    "title": "MONAI bundle prostate_mri_anatomy",
@@ -3113,58 +3455,64 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/LICENSE",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/prostate_mri_anatomy/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/configs/inference.json",
      "bytes": 4376,
      "sha256": "21e2977c2d26bc6f54226b85a74a590be8c269484e0f8a79effe94a7123b766b",
      "path": "weights/monai-bundles/prostate_mri_anatomy/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/prostate_mri_anatomy/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/configs/metadata.json",
-     "bytes": 3373,
-     "sha256": "e43c53b4ee349113d9c2f61b9d88fa3e1b147cdbdc5f518fd8ffcef4805dcf28",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/configs/metadata.json",
+     "bytes": 3466,
+     "sha256": "48421eae78fe1dcfac40ef7f3007a6ea0bd4b6fb4c272f79301919aeb837be53",
      "path": "weights/monai-bundles/prostate_mri_anatomy/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/configs/train.json",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/configs/train.json",
      "bytes": 11385,
      "sha256": "7975ba98c3b36b302d4cb4293b103f538df0e1cd57faede20f941ad9afb42e4c",
      "path": "weights/monai-bundles/prostate_mri_anatomy/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/docs/README.md",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/docs/README.md",
      "bytes": 5577,
      "sha256": "7d040991c86009dbe6307cbb929d766cfbb3eb4f38f11416bd189986e9a1abf8",
      "path": "weights/monai-bundles/prostate_mri_anatomy/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/models/model.pt",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/large_files.yaml",
+     "bytes": 215,
+     "sha256": "6c2ceccc16d0e494732e5e38cf72d265721cc45eddb6b4eee154e2d31df4b5f1",
+     "path": "weights/monai-bundles/prostate_mri_anatomy/large_files.yaml"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/models/model.pt",
      "bytes": 152810901,
      "sha256": "3c18e4c658bb088f551b1d63219ef8340fe6256d016c75fc140d3da49dda696d",
      "path": "weights/monai-bundles/prostate_mri_anatomy/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/2bfceed082de08e9f2b36a50662c99b6243ee794/scripts/center_crop.py",
-     "bytes": 3266,
-     "sha256": "137f1205dccf525d88a4407c58ae214a5c3570f5bee32219072996bb1f10afc1",
+     "url": "https://huggingface.co/MONAI/prostate_mri_anatomy/resolve/308c86d09b052a5085850800f11b837bd9811f81/scripts/center_crop.py",
+     "bytes": 3270,
+     "sha256": "d5ed96a2836e40fda354c4509d61d134381621b206dfb148e642c701db297d1c",
      "path": "weights/monai-bundles/prostate_mri_anatomy/scripts/center_crop.py"
     }
    ],
    "targets": [
     "weights/monai-bundles/prostate_mri_anatomy"
    ],
-   "version": "2bfceed082de08e9f2b36a50662c99b6243ee794"
+   "version": "308c86d09b052a5085850800f11b837bd9811f81"
   },
   "monai-renalstructures-cect-segmentation": {
    "title": "MONAI bundle renalStructures_CECT_segmentation",
@@ -3175,73 +3523,73 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/LICENSE",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/LICENSE",
      "bytes": 11362,
      "sha256": "2898ac39d579e14f82b52902c0f4c25b6b10a988c7706c22b41a214340d228ea",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/configs/evaluate.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/configs/evaluate.json",
      "bytes": 2026,
      "sha256": "c1b65890f2f596e7db89e2e7d3607d376c782b990cd7a224b9f8740d285fcdc6",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/configs/evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/configs/inference.json",
      "bytes": 5458,
      "sha256": "a7955d3a07c5085351f29cf572361964cff0a7ae76f0363aae49eab4c849a535",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/configs/metadata.json",
-     "bytes": 3398,
-     "sha256": "4a9b8c102c8247644f0590bb9831e613fcbe8823819cf8497a5d134ec7523805",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/configs/metadata.json",
+     "bytes": 3471,
+     "sha256": "dc80120d166766da08a7ef88082405491b499349b4199590f791aa64e41a768f",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/configs/train.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/configs/train.json",
      "bytes": 15354,
      "sha256": "c60d9911b0f80dd23e644fa4d71d90e67124cbccc4749de966f7871797e1ed97",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/docs/README.md",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/docs/README.md",
      "bytes": 6884,
      "sha256": "e6606a6b1a7f34ec0caf095e59688bcadfae44009dd1dae1e6e63257d5fe2f85",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/docs/data_license.txt",
      "bytes": 21934,
      "sha256": "5df9147450fc01bec67e88cb7e43500504aa4e55cba13e459de4b7a732fbff40",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/models/model.pt",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/models/model.pt",
      "bytes": 75925274,
      "sha256": "ef934ae5b6fdf9a19b83ab9ec28b64d63dca43aea8ef3e177724c3076170a21f",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/scripts/__init__.py",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/scripts/__init__.py",
      "bytes": 86,
      "sha256": "014071a9191c50329bd1239ff82c491571a4683047b1896ed767a98eed25ce78",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/scripts/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/scripts/download_data.py",
-     "bytes": 2113,
-     "sha256": "ad598252fd9a035575435edb4f2a00129b0ff29cc38c917d53218b2fafe5a03c",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/scripts/download_data.py",
+     "bytes": 2080,
+     "sha256": "20b8b8c124bd474978a78f8c79923cea9184d12e73e49e0f9bdda3971f563f38",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/scripts/download_data.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/8ccbcd9573c004dc435d1913c0459ccd1a110ed1/scripts/my_transforms.py",
+     "url": "https://huggingface.co/MONAI/renalStructures_CECT_segmentation/resolve/02a98cfbbc98a17470d3ad714065b232340e44fd/scripts/my_transforms.py",
      "bytes": 2004,
      "sha256": "d780252d1a30adce08d1a94cb348c1792b4f42b12fc761f5be93b1b8278a2ead",
      "path": "weights/monai-bundles/renalStructures_CECT_segmentation/scripts/my_transforms.py"
@@ -3250,7 +3598,7 @@
    "targets": [
     "weights/monai-bundles/renalStructures_CECT_segmentation"
    ],
-   "version": "8ccbcd9573c004dc435d1913c0459ccd1a110ed1"
+   "version": "02a98cfbbc98a17470d3ad714065b232340e44fd"
   },
   "monai-renalstructures-unest-segmentation": {
    "title": "MONAI bundle renalStructures_UNEST_segmentation",
@@ -3261,106 +3609,112 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/LICENSE",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/inference.json",
      "bytes": 3751,
      "sha256": "b09b12efbce60ebbc16edb50ef4529be061709c8c6f127aa1df4c9fa3f3e4563",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/inference_rocm.json",
+     "bytes": 133,
+     "sha256": "0ffdca733d25bfca3f789ba4d941aef47dadc1cda326be0c943e6f7151e4df87",
+     "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/inference_rocm.json"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/configs/metadata.json",
-     "bytes": 3631,
-     "sha256": "1f31c4cf047e3e8ec5d2dc9a9b638728514b5bf2a7ba95cbb6a1140ab34dddb7",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/metadata.json",
+     "bytes": 3814,
+     "sha256": "e4212c4030ab1acca0f4dc7a569ce01989c6ad0639b799e69171ce112dc085bf",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/multi_gpu_train.json",
      "bytes": 1275,
      "sha256": "b99950a7b4564b03048edb0571601e4a91bbcfa761f00dc12464cb3f9a7fb48f",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/configs/train.json",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/configs/train.json",
      "bytes": 9716,
      "sha256": "5f4ef1ce140605712b5301d4dd7b2c80dffcf970cfef4589d9d03b4e166b3d4a",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/docs/README.md",
-     "bytes": 3544,
-     "sha256": "60729a5ca11d384f5853f5dd27331f24955ad1f973f21a6a653960781f3c5c97",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/docs/README.md",
+     "bytes": 5216,
+     "sha256": "8c1a5b1b974bc8b3132a4b33fa9877126a6e91803e035a20ef6802cbda820533",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/models/model.pt",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/models/model.pt",
      "bytes": 348887167,
      "sha256": "8928e88771d31945c51d1b302a8448825e6f9861a543a6e1023acb9576840962",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/__init__.py",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/__init__.py",
      "bytes": 573,
      "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/__init__.py",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/__init__.py",
      "bytes": 573,
      "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/nest/__init__.py",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/nest/__init__.py",
      "bytes": 252,
      "sha256": "d9dde32a3a5ac3578b5fa8c1fecab9b7af7311a852017bef1e3016c98e7bfe53",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/nest/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/nest/utils.py",
-     "bytes": 17762,
-     "sha256": "c4beaa898e7a846de407b82378f5f3f54516718147c03da021e05b278f884b9a",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/nest/utils.py",
+     "bytes": 17632,
+     "sha256": "a1a24119c6835b1fd92455a61d18e541fb340f65c758d267f839d07b7c0d2339",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/nest/utils.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/nest_transformer_3D.py",
-     "bytes": 19316,
-     "sha256": "3bc882fc948301b5a57b6919088a4d8d9a11d931add1b6765435213887dbfefd",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/nest_transformer_3D.py",
+     "bytes": 19317,
+     "sha256": "6f26c4267be27702306f3c0b35bb55214c4a804f8307eecf3c64161849b5c502",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/nest_transformer_3D.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/patchEmbed3D.py",
-     "bytes": 7141,
-     "sha256": "c115045843b844119aff508498c65627b2e97e32dab1d026bc0f9c8ba00f8d42",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/patchEmbed3D.py",
+     "bytes": 7129,
+     "sha256": "d46da1b06018d39b8631f3f91fd0ad96f5078b7041ed3294d6213f5e58973e62",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/patchEmbed3D.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/unest.py",
-     "bytes": 8704,
-     "sha256": "530e4caed71a34152263759eae5f4f1429bd3bcd167cdcb724d85f6136c5199d",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/unest.py",
+     "bytes": 8691,
+     "sha256": "083333b8806cc11ecc4c04fb553c131302f8b30ef18b7cbdf2014e20f4d08c16",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/unest.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/f15df38db78f38865c8d49cbc4631f7a7286ef3b/scripts/networks/unest_block.py",
-     "bytes": 8169,
-     "sha256": "dec389f37991f07c0803f85e8d3041c86f597c583fb08b0aa9179fae61b7faa1",
+     "url": "https://huggingface.co/MONAI/renalStructures_UNEST_segmentation/resolve/37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7/scripts/networks/unest_block.py",
+     "bytes": 8081,
+     "sha256": "463d6a945f8c3e5e7b4179567934eed51f5381e6c598a83619a1889728b0bfd3",
      "path": "weights/monai-bundles/renalStructures_UNEST_segmentation/scripts/networks/unest_block.py"
     }
    ],
    "targets": [
     "weights/monai-bundles/renalStructures_UNEST_segmentation"
    ],
-   "version": "f15df38db78f38865c8d49cbc4631f7a7286ef3b"
+   "version": "37ea1a4e8bf6157ea64ff3efa1b99b4c32833ae7"
   },
   "monai-spleen-ct-segmentation": {
    "title": "MONAI bundle spleen_ct_segmentation",
@@ -3371,73 +3725,79 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/LICENSE",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/spleen_ct_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/evaluate.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/evaluate.json",
      "bytes": 2015,
      "sha256": "daad20ce0b4f5f493c77d1fffbb912a1b8e458baa526ba902ebb2444b84a5ce9",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/inference.json",
      "bytes": 4406,
      "sha256": "c450895205c6a04cdd7eb511a8aa0ee144ecc36199a77a0da45b3bfd2cffb17f",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/inference_trt.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/inference_rocm.json",
+     "bytes": 191,
+     "sha256": "9c10d00d308f8a8dccb6f20563f1454b4c9ca0635ccaad5f477676ff2efdd1e4",
+     "path": "weights/monai-bundles/spleen_ct_segmentation/configs/inference_rocm.json"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/inference_trt.json",
      "bytes": 287,
      "sha256": "53574daf07069187c80e658408bbb349be4b3e6c2185ba00b29b2fa0279355cd",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/inference_trt.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/metadata.json",
-     "bytes": 5060,
-     "sha256": "e1e210e597bc8396fd39a10f6ad2bc4fe2f642c17de4a722a23f1b3e51fe9896",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/metadata.json",
+     "bytes": 5131,
+     "sha256": "92d82928b6180873e212511f41a86f3e01fba03757a0b99f42ea7209fe234226",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/multi_gpu_evaluate.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/multi_gpu_evaluate.json",
      "bytes": 1025,
      "sha256": "460743832a0045c50698046a2d88203c9c8991bc00490825b7a3dc0231a7754f",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/multi_gpu_evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/multi_gpu_train.json",
      "bytes": 1553,
      "sha256": "14634278d707b6ca3ff73683a61addae7e510bf84ad6f7021078056dc3be9fd4",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/configs/train.json",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/configs/train.json",
      "bytes": 9151,
      "sha256": "7a51ae10c54138686ccd8d3e0c6bd1f6aaac69f28422f5a3d8085538fe16912d",
      "path": "weights/monai-bundles/spleen_ct_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/docs/README.md",
-     "bytes": 7331,
-     "sha256": "8ff07be33b06c160042e92063b5e8fe63c461a74b2f2c771247d501db068e4c2",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/docs/README.md",
+     "bytes": 8943,
+     "sha256": "07c432b3c7be5baaba6b697c8eb257e9c3bae8e4fce9a6b3c859a226ed80eab4",
      "path": "weights/monai-bundles/spleen_ct_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/docs/data_license.txt",
      "bytes": 232,
      "sha256": "590f0866b9561554a3fbb857ddcea9835eb7b80f104a5d926c2502fd86790163",
      "path": "weights/monai-bundles/spleen_ct_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/8c4da75225ff7cb30292729dd704cceccae5413c/models/model.pt",
+     "url": "https://huggingface.co/MONAI/spleen_ct_segmentation/resolve/111e69feaa31d8735328363a64846c1eae4fccdc/models/model.pt",
      "bytes": 19297197,
      "sha256": "502c312893994ec071a85c4f2e7d83a43f7789969faa73dae62f1291177f50fe",
      "path": "weights/monai-bundles/spleen_ct_segmentation/models/model.pt"
@@ -3446,7 +3806,7 @@
    "targets": [
     "weights/monai-bundles/spleen_ct_segmentation"
    ],
-   "version": "8c4da75225ff7cb30292729dd704cceccae5413c"
+   "version": "111e69feaa31d8735328363a64846c1eae4fccdc"
   },
   "monai-swin-unetr-btcv-segmentation": {
    "title": "MONAI bundle swin_unetr_btcv_segmentation",
@@ -3457,67 +3817,73 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/LICENSE",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/evaluate.json",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/evaluate.json",
      "bytes": 2038,
      "sha256": "b9c0a9a072b041534e83226e7657c637647c41ec2499a0f242efa64b6a0ae83d",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/inference.json",
-     "bytes": 4312,
-     "sha256": "95a55922f5e7c2a5ae565a8e03945f2e77a14800e7f0f53a3032f7f466558a1d",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/inference.json",
+     "bytes": 4288,
+     "sha256": "f35dfd6f7c4bebc46655dab342babbb47f93323335dec92d7462789b98d633ac",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/inference_trt.json",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/inference_rocm.json",
+     "bytes": 191,
+     "sha256": "9c10d00d308f8a8dccb6f20563f1454b4c9ca0635ccaad5f477676ff2efdd1e4",
+     "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/inference_rocm.json"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/inference_trt.json",
      "bytes": 273,
      "sha256": "7db364e971a8b64778a6717a634c217055729cab3c4ecd88390f47fcae092a09",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/inference_trt.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/metadata.json",
-     "bytes": 5609,
-     "sha256": "1ef5a9de2e36f4ea1c0ab75594555346c9ed2aa03b54016447bdb7fce4785c87",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/metadata.json",
+     "bytes": 5819,
+     "sha256": "dcd28297ad7bc379b86149264431eca742843f924984a2daeef0eb98d1007a88",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/multi_gpu_train.json",
      "bytes": 1319,
      "sha256": "6faf4d0e048725a70ed3be82de70ae4ceedb4543d3c1248e255ecd15f0f96cea",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/configs/train.json",
-     "bytes": 9765,
-     "sha256": "29ee8e804a948a05983c0c0b23ada1b8f207fc4a65c029bf53f437c146ed23d7",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/configs/train.json",
+     "bytes": 9741,
+     "sha256": "21cd1ffbd358ee3abdfe3ff3d878db728c5a458d6073c19e43ec242a49e7eb29",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/docs/README.md",
-     "bytes": 6630,
-     "sha256": "b378cb3d2aa10772d8a6c880d1c47598771cd0eb0f310ef3bc74d301bd4ded68",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/docs/README.md",
+     "bytes": 8242,
+     "sha256": "fc318c117bebb64b59de290d0b30b0412017a661cdaeba78c6aad603ba885876",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/docs/data_license.txt",
      "bytes": 232,
      "sha256": "590f0866b9561554a3fbb857ddcea9835eb7b80f104a5d926c2502fd86790163",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/e3e994c2b1438f84f431162a6b319f2819500c65/models/model.pt",
+     "url": "https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/resolve/a8d25bd111011a9876b30fd3cc9facdc9e57c496/models/model.pt",
      "bytes": 256336065,
      "sha256": "52e7c3114444e41bb14f644e0dd2b7d42d70ad4b4dec0c1bfa4a552a4b92a096",
      "path": "weights/monai-bundles/swin_unetr_btcv_segmentation/models/model.pt"
@@ -3526,7 +3892,7 @@
    "targets": [
     "weights/monai-bundles/swin_unetr_btcv_segmentation"
    ],
-   "version": "e3e994c2b1438f84f431162a6b319f2819500c65"
+   "version": "a8d25bd111011a9876b30fd3cc9facdc9e57c496"
   },
   "monai-ventricular-short-axis-3label": {
    "title": "MONAI bundle ventricular_short_axis_3label",
@@ -3593,79 +3959,85 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/LICENSE",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/evaluate.json",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/evaluate.json",
      "bytes": 2161,
      "sha256": "df8014e641114c036a73506dbe054d806108d1d98f618e4b2422e1fd850ef022",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/inference.json",
      "bytes": 4860,
      "sha256": "eb88e1224147877ccbc7b1d20834e2d465e2547d80c11ef39af6df211a538430",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/inference_trt.json",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/inference_rocm.json",
+     "bytes": 191,
+     "sha256": "9c10d00d308f8a8dccb6f20563f1454b4c9ca0635ccaad5f477676ff2efdd1e4",
+     "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/inference_rocm.json"
+    },
+    {
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/inference_trt.json",
      "bytes": 298,
      "sha256": "d4423a9f44c330bea3926514f5889b70612fa8e82674e6723d38c6166288ba0d",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/inference_trt.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/metadata.json",
-     "bytes": 8837,
-     "sha256": "612116ec79130c10ad8493f340fdff2dc84d88369571f437c6abcfc7bbb028b6",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/metadata.json",
+     "bytes": 9051,
+     "sha256": "384e4ac6c9c829c27e58af9a86fdac7cc804ab006f8279026559a66a2398d3a2",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/multi_gpu_evaluate.json",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/multi_gpu_evaluate.json",
      "bytes": 1086,
      "sha256": "83d9615bd9851420f2d419cced5499fb84b0d02bf215704bf95ed5ad306161ab",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/multi_gpu_evaluate.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/multi_gpu_train.json",
      "bytes": 1614,
      "sha256": "0ad84ede8f505de0c8162f9ce45bfd299d0afea7541c5ee883c98781c67396d3",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/configs/train.json",
-     "bytes": 12621,
-     "sha256": "b38c15aa6f8e88d1f912b9d40e0d261ccb3e0ab2a802c696abf9ac8a74307607",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/configs/train.json",
+     "bytes": 12703,
+     "sha256": "4230a2a460ee25977cbc726b0533f59d843db88865b96b23a9fa200a9ed3d612",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/docs/README.md",
-     "bytes": 12739,
-     "sha256": "b14c4a7ea36320edf73053e40eeddb8bbdeb5b9814068cdcfd9910e1be484d8d",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/docs/README.md",
+     "bytes": 14351,
+     "sha256": "825d83a255fa522768c5dc7215e7a41b2fa200b72041111cd38268ea00b06806",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/docs/data_license.txt",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/docs/data_license.txt",
      "bytes": 236,
      "sha256": "20ef2bcd7222bfface89defd720c1de5c8ad053da7b99e36f9ba58a59682c8b1",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/docs/data_license.txt"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/models/model.pt",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/models/model.pt",
      "bytes": 75225922,
      "sha256": "80b429fb4b080df11c9ed0b0bdaa8a615ff083921bb213a512cf285afbc4e3fe",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/13f6d33ae9de6664571d935ee647039f477c3fad/models/model_lowres.pt",
+     "url": "https://huggingface.co/MONAI/wholeBody_ct_segmentation/resolve/4688842179cfeba0b084f2aaf4fe5495d9c18052/models/model_lowres.pt",
      "bytes": 75225922,
      "sha256": "c3ab55eb979785fdcb30690872c210bbeee73d79a170c32fdaa1eca117779f90",
      "path": "weights/monai-bundles/wholeBody_ct_segmentation/models/model_lowres.pt"
@@ -3674,7 +4046,7 @@
    "targets": [
     "weights/monai-bundles/wholeBody_ct_segmentation"
    ],
-   "version": "13f6d33ae9de6664571d935ee647039f477c3fad"
+   "version": "4688842179cfeba0b084f2aaf4fe5495d9c18052"
   },
   "monai-wholebrainseg-large-unest-segmentation": {
    "title": "MONAI bundle wholeBrainSeg_Large_UNEST_segmentation",
@@ -3685,106 +4057,106 @@
    },
    "parts": [
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/LICENSE",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/LICENSE",
      "bytes": 11357,
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/LICENSE"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/configs/inference.json",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/inference.json",
      "bytes": 3564,
      "sha256": "e252edb11ff1acb691df16aa7bd5e9979db49c29805594bae0a6f62555866650",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/inference.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/configs/logging.conf",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/logging.conf",
      "bytes": 322,
      "sha256": "f6e88ab39700a754dc09ae95be68d9fa2663611f0e5437b99c6d4afee4e81a0d",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/logging.conf"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/configs/metadata.json",
-     "bytes": 10945,
-     "sha256": "4ae56b7b24ee54f980e4699f39c5bc2a256fbd60dfec3445873ded69136c4f3d",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/metadata.json",
+     "bytes": 11057,
+     "sha256": "825c2e398d0de7a12159ffbc6ec502467657b6dce0288256a55bdc6bc3688ef3",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/metadata.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/configs/multi_gpu_train.json",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/multi_gpu_train.json",
      "bytes": 1275,
      "sha256": "b99950a7b4564b03048edb0571601e4a91bbcfa761f00dc12464cb3f9a7fb48f",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/multi_gpu_train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/configs/train.json",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/configs/train.json",
      "bytes": 8924,
      "sha256": "f12c4c8ef3ded94714351da671d82d41852b42641c30b6215d0e852127fbe523",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/train.json"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/docs/README.md",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/docs/README.md",
      "bytes": 11631,
      "sha256": "d5646c30248f59e58e9b1297fd24ae22ad16711d041f38a2c134c642e7431cc1",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/docs/README.md"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/models/model.pt",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/models/model.pt",
      "bytes": 348901503,
      "sha256": "79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/models/model.pt"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/__init__.py",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/__init__.py",
      "bytes": 573,
      "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/__init__.py",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/__init__.py",
      "bytes": 573,
      "sha256": "b3d76349dea4bd588f9c5bcc475d4381ddf42efe2863a15a3c9af86592592ead",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/nest/__init__.py",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest/__init__.py",
      "bytes": 252,
      "sha256": "d9dde32a3a5ac3578b5fa8c1fecab9b7af7311a852017bef1e3016c98e7bfe53",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest/__init__.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/nest/utils.py",
-     "bytes": 17762,
-     "sha256": "c4beaa898e7a846de407b82378f5f3f54516718147c03da021e05b278f884b9a",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest/utils.py",
+     "bytes": 17632,
+     "sha256": "b3874ea93f4683edc267b9862a21b461118be82cbc10e819f697a951ce10e812",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest/utils.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/nest_transformer_3D.py",
-     "bytes": 19316,
-     "sha256": "3bc882fc948301b5a57b6919088a4d8d9a11d931add1b6765435213887dbfefd",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/nest_transformer_3D.py",
+     "bytes": 19317,
+     "sha256": "6f26c4267be27702306f3c0b35bb55214c4a804f8307eecf3c64161849b5c502",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/nest_transformer_3D.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/patchEmbed3D.py",
-     "bytes": 7141,
-     "sha256": "c115045843b844119aff508498c65627b2e97e32dab1d026bc0f9c8ba00f8d42",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/patchEmbed3D.py",
+     "bytes": 7129,
+     "sha256": "d46da1b06018d39b8631f3f91fd0ad96f5078b7041ed3294d6213f5e58973e62",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/patchEmbed3D.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/unest_base_patch_4.py",
-     "bytes": 9262,
-     "sha256": "3089b06400b413b6f5bb02e2c828e9dfc961c98a96d232aa6049640dc69ff405",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/unest_base_patch_4.py",
+     "bytes": 9251,
+     "sha256": "9e82cabecc9521833e880b1d1bd9652aeebeb7a6523c44842828ddf30f4e0fc2",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/unest_base_patch_4.py"
     },
     {
-     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/c634df40c7e75002357ad4f57e0129830a6ddd96/scripts/networks/unest_block.py",
-     "bytes": 8169,
-     "sha256": "dec389f37991f07c0803f85e8d3041c86f597c583fb08b0aa9179fae61b7faa1",
+     "url": "https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/resolve/d54e0a61744c2315e5792ba2070af996eaafabad/scripts/networks/unest_block.py",
+     "bytes": 8081,
+     "sha256": "463d6a945f8c3e5e7b4179567934eed51f5381e6c598a83619a1889728b0bfd3",
      "path": "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation/scripts/networks/unest_block.py"
     }
    ],
    "targets": [
     "weights/monai-bundles/wholeBrainSeg_Large_UNEST_segmentation"
    ],
-   "version": "c634df40c7e75002357ad4f57e0129830a6ddd96"
+   "version": "d54e0a61744c2315e5792ba2070af996eaafabad"
   },
   "moose-body": {
    "title": "MOOSE body CT",
@@ -4327,6 +4699,50 @@
    ],
    "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
   },
+  "nninteractive-v2": {
+   "title": "nnInteractive v2.0",
+   "licence": {
+    "name": "CC BY-NC-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "terms": "noncommercial"
+   },
+   "parts": [
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/LICENSE",
+     "bytes": 67,
+     "sha256": "4f60f5747c5506020923866690c2a41a3c74ffa85b7371eac2b02e23185f91d5",
+     "path": "weights/nninteractive/nnInteractive_v2.0/LICENSE"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/dataset.json",
+     "bytes": 245,
+     "sha256": "864ce67f2e68c213c42406619e429ff74de60504b66debf0ca8519f41370e1a9",
+     "path": "weights/nninteractive/nnInteractive_v2.0/dataset.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/fold_0/checkpoint_final.pth",
+     "bytes": 410830829,
+     "sha256": "72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a",
+     "path": "weights/nninteractive/nnInteractive_v2.0/fold_0/checkpoint_final.pth"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/inference_info.json",
+     "bytes": 735,
+     "sha256": "67566c5fb3f2c086496279057b46d91a99c8bb5e04255ee067eef37d4b529f6c",
+     "path": "weights/nninteractive/nnInteractive_v2.0/inference_info.json"
+    },
+    {
+     "url": "https://huggingface.co/nnInteractive/nnInteractive/resolve/363751c68475583a239472aa9fbcf1dc3e8b2ff7/nnInteractive_v2.0/plans.json",
+     "bytes": 6553,
+     "sha256": "224ce76471e2313caf09364f9561ed04b51ee13190fb57a80a6d85bc5f4a8699",
+     "path": "weights/nninteractive/nnInteractive_v2.0/plans.json"
+    }
+   ],
+   "targets": [
+    "weights/nninteractive/nnInteractive_v2.0"
+   ],
+   "version": "363751c68475583a239472aa9fbcf1dc3e8b2ff7"
+  },
   "nnunet-v1-task001-adiposetissue": {
    "title": "Adipose tissue Dixon MR",
    "licence": {
@@ -4368,7 +4784,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task002_Heart.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task002_Heart.zip?download=1",
      "bytes": 2250439042,
      "md5": "47918532eabe17478eb29335b90b6604",
      "unpack": "zip",
@@ -4381,7 +4797,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task002_Heart"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task003-liver": {
    "title": "nnU-Net 1 Task003_Liver",
@@ -4392,7 +4808,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task003_Liver.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task003_Liver.zip?download=1",
      "bytes": 5049539577,
      "md5": "552e1ee740ef47fa8d8025246c84b5da",
      "unpack": "zip",
@@ -4405,7 +4821,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task003_Liver"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task004-hippocampus": {
    "title": "nnU-Net 1 Task004_Hippocampus",
@@ -4416,7 +4832,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task004_Hippocampus.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task004_Hippocampus.zip?download=1",
      "bytes": 284204269,
      "md5": "44dad55102901e203f5cda68084f0c5c",
      "unpack": "zip",
@@ -4429,7 +4845,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task004_Hippocampus"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task006-lung": {
    "title": "nnU-Net 1 Task006_Lung",
@@ -4440,7 +4856,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task006_Lung.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task006_Lung.zip?download=1",
      "bytes": 5006898593,
      "md5": "9c7f89f3b2153292f69d6478da6a218f",
      "unpack": "zip",
@@ -4453,7 +4869,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task006_Lung"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task007-pancreas": {
    "title": "nnU-Net 1 Task007_Pancreas",
@@ -4464,7 +4880,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task007_Pancreas.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task007_Pancreas.zip?download=1",
      "bytes": 5002701016,
      "md5": "f8983162ffb28664221e74bc63dc5c99",
      "unpack": "zip",
@@ -4477,7 +4893,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task007_Pancreas"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task008-hepaticvessel": {
    "title": "nnU-Net 1 Task008_HepaticVessel",
@@ -4488,7 +4904,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task008_HepaticVessel.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task008_HepaticVessel.zip?download=1",
      "bytes": 5002919698,
      "md5": "5cb797f542b43f882e1873129cd11021",
      "unpack": "zip",
@@ -4501,7 +4917,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task008_HepaticVessel"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task009-spleen": {
    "title": "nnU-Net 1 Task009_Spleen",
@@ -4512,7 +4928,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task009_Spleen.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task009_Spleen.zip?download=1",
      "bytes": 5025132998,
      "md5": "3a7bef6d372b6fd9e1d7454a23bd793f",
      "unpack": "zip",
@@ -4525,7 +4941,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task009_Spleen"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task010-colon": {
    "title": "nnU-Net 1 Task010_Colon",
@@ -4536,7 +4952,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task010_Colon.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task010_Colon.zip?download=1",
      "bytes": 5003911923,
      "md5": "ffa6a2ee13a41cdbde3addc151d3c773",
      "unpack": "zip",
@@ -4549,7 +4965,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task010_Colon"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task017-abdominalorgansegmentation": {
    "title": "nnU-Net 1 Task017_AbdominalOrganSegmentation",
@@ -4560,7 +4976,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task017_AbdominalOrganSegmentation.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task017_AbdominalOrganSegmentation.zip?download=1",
      "bytes": 4987156551,
      "md5": "017e463a292b396882302dfa643f62f8",
      "unpack": "zip",
@@ -4573,7 +4989,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task017_AbdominalOrganSegmentation"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task024-promise": {
    "title": "nnU-Net 1 Task024_Promise",
@@ -4584,7 +5000,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task024_Promise.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task024_Promise.zip?download=1",
      "bytes": 2258526938,
      "md5": "c8dfacef77d4390786572194aa506595",
      "unpack": "zip",
@@ -4597,7 +5013,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task024_Promise"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task027-acdc": {
    "title": "nnU-Net 1 Task027_ACDC",
@@ -4608,7 +5024,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task027_ACDC.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task027_ACDC.zip?download=1",
      "bytes": 1830026265,
      "md5": "70723b2d5dd7237e38461128b5d5c601",
      "unpack": "zip",
@@ -4621,7 +5037,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task027_ACDC"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task029-lits": {
    "title": "nnU-Net 1 Task029_LITS",
@@ -4632,7 +5048,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task029_LITS.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task029_LITS.zip?download=1",
      "bytes": 5051274279,
      "md5": "d31bcdee55c7216b18780e334e3f1724",
      "unpack": "zip",
@@ -4645,7 +5061,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task029_LITS"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task048-kits-clean": {
    "title": "nnU-Net 1 Task048_KiTS_clean",
@@ -4656,7 +5072,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task048_KiTS_clean.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task048_KiTS_clean.zip?download=1",
      "bytes": 5046705739,
      "md5": "a0e1c4929f223de2eb829f916c0c6a14",
      "unpack": "zip",
@@ -4669,7 +5085,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task048_KiTS_clean"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task055-segthor": {
    "title": "nnU-Net 1 Task055_SegTHOR",
@@ -4680,7 +5096,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task055_SegTHOR.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task055_SegTHOR.zip?download=1",
      "bytes": 5019434005,
      "md5": "ae464374487596ab54f9d24bfd14b767",
      "unpack": "zip",
@@ -4693,7 +5109,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task055_SegTHOR"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task114-heart-mnms": {
    "title": "M&Ms cardiac cine MR",
@@ -4704,9 +5120,9 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4134721/files/TASK114_heart_mnms.zip?download=1",
-     "bytes": 2255524528,
-     "md5": "e6613f33cd3a7621541875a057fc14f8",
+     "url": "https://zenodo.org/records/4288464/files/Task114_heart_MNMs.zip?download=1",
+     "bytes": 2252969375,
+     "md5": "1bc89143f70fe5f8236cef359518516a",
      "unpack": "zip",
      "place": {
       "3d_fullres/Task114_heart_MNMs": "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
@@ -4717,7 +5133,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
    ],
-   "version": "Zenodo 4134721"
+   "version": "Zenodo 4288464"
   },
   "nnunet-v1-task612-lung-pass2": {
    "title": "Five lung regions MR",
@@ -5803,9 +6219,9 @@
   "sct-seg-ms-lesion": {
    "title": "SCT model_seg_ms_lesion",
    "licence": {
-    "name": "No licence stated",
-    "url": "https://github.com/ivadomed/ms-lesion-agnostic",
-    "terms": "unstated"
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
    },
    "parts": [
     {
@@ -5892,9 +6308,9 @@
   "sct-seg-ms-lesion-mp2rage": {
    "title": "SCT model_seg_ms_lesion_mp2rage",
    "licence": {
-    "name": "No licence stated",
-    "url": "https://github.com/ivadomed/model_seg_ms_mp2rage",
-    "terms": "unstated"
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
    },
    "parts": [
     {
@@ -6798,36 +7214,6 @@
    },
    "version": "5ebc6774d178139b52abebbe926b4cafabe3e29d"
   },
-  "source-hippunfold": {
-   "title": "Program hippunfold",
-   "licence": {
-    "name": "MIT",
-    "url": "https://opensource.org/license/mit",
-    "terms": "open"
-   },
-   "parts": [
-    {
-     "url": "https://codeload.github.com/khanlab/hippunfold/tar.gz/544fdb6e37eb42567b1ad3c7f4901a180bdb19b8",
-     "bytes": 36949076,
-     "tree_sha256": "71b7525c36974c76c28242d9ab3d92636bd4be89137c64a9bf77a612880cb1d9",
-     "unpack": "tar",
-     "place": {
-      "": "sources/HippUnfold"
-     },
-     "unpacked": 43975455,
-     "name": "hippunfold.tar.gz"
-    }
-   ],
-   "targets": [
-    "sources/HippUnfold"
-   ],
-   "write": {
-    "sources/HippUnfold/RTSEG_MANIFEST.json": {
-     "commit": "544fdb6e37eb42567b1ad3c7f4901a180bdb19b8"
-    }
-   },
-   "version": "544fdb6e37eb42567b1ad3c7f4901a180bdb19b8"
-  },
   "source-isrt": {
    "title": "Program ISRT-CTV-AutoSeg",
    "licence": {
@@ -7220,6 +7606,36 @@
     }
    },
    "version": "bbe12fdccc876cb2d4e0a47133811e362608e000"
+  },
+  "source-nninteractive-2.9.0": {
+   "title": "Program nnInteractive 2.9.0",
+   "licence": {
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://codeload.github.com/MIC-DKFZ/nnInteractive/tar.gz/cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863",
+     "bytes": 4992547,
+     "tree_sha256": "d6878addf73bc38b91ee6bd2a081c8cf550376fc965f670c492d19b9b7d3027c",
+     "unpack": "tar",
+     "place": {
+      "": "sources/nnInteractive-2.9.0"
+     },
+     "unpacked": 6000510,
+     "name": "nnInteractive-2.9.0.tar.gz"
+    }
+   ],
+   "targets": [
+    "sources/nnInteractive-2.9.0"
+   ],
+   "write": {
+    "sources/nnInteractive-2.9.0/RTSEG_MANIFEST.json": {
+     "commit": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
+    }
+   },
+   "version": "cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863"
   },
   "source-nv-segment-ct": {
    "title": "Program NV-Segment-CTMR",
@@ -7860,14 +8276,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/8ef0332aec5d5dff925d6f6370386c00334b57ab",
-     "bytes": 1151593,
-     "tree_sha256": "822386b6946cb523a9a1b4f638eddd0c28011a9bbe02403108a1b9373e30e8a3",
+     "url": "https://codeload.github.com/MIC-DKFZ/VoxTell/tar.gz/ebeec23a5d10d003b39dac64548e5f7b824a9588",
+     "bytes": 1295289,
+     "tree_sha256": "3d8d280c21467b0cd76c3f828b112e1c1e5ba8368d01b3c5cd267ba11a92bdb5",
      "unpack": "tar",
      "place": {
       "": "sources/VoxTell"
      },
-     "unpacked": 1671883,
+     "unpacked": 2149235,
      "name": "VoxTell.tar.gz"
     }
    ],
@@ -7876,10 +8292,10 @@
    ],
    "write": {
     "sources/VoxTell/RTSEG_MANIFEST.json": {
-     "commit": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+     "commit": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
     }
    },
-   "version": "8ef0332aec5d5dff925d6f6370386c00334b57ab"
+   "version": "ebeec23a5d10d003b39dac64548e5f7b824a9588"
   },
   "structseg-support": {
    "title": "StructSeg 2019 head and neck support cases",
@@ -7994,13 +8410,13 @@
   "trackrad": {
    "title": "TrackRAD2025 cine MR tracking",
    "licence": {
-    "name": "CC BY 4.0",
-    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
     "terms": "open"
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/20664496/files/modelA.zip?download=1",
+     "url": "https://zenodo.org/records/22110707/files/modelA.zip?download=1",
      "bytes": 427135152,
      "md5": "708e38578a1f81738dab7e1e1b55d195",
      "unpack": "zip",
@@ -8013,7 +8429,7 @@
    "targets": [
     "weights/trackrad/modelA"
    ],
-   "version": "Zenodo 20664496"
+   "version": "Zenodo 22110707"
   },
   "tractseg": {
    "title": "TractSeg 2.10 diffusion MR",
@@ -8353,17 +8769,12 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/19021077/files/Dataset010_AirwaySegmentation.zip?download=1",
-     "bytes": 2072150423,
-     "md5": "c42d7ace1788eeb045dc0fe2322d4de7",
+     "url": "https://zenodo.org/records/19021496/files/Dataset010_AirwaySegmentation.zip?download=1",
+     "bytes": 459329009,
+     "md5": "fa704ace0fc4671be41fc1b244c7b861",
      "unpack": "zip",
      "place": {
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres",
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_1/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_2/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_3/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_4/validation": null
+      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres"
      },
      "unpacked": 494786754
     }
@@ -8371,7 +8782,43 @@
    "targets": [
     "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation"
    ],
-   "version": "Zenodo 19021077"
+   "version": "Zenodo 19021496"
+  },
+  "urinary-oars-t2-mr": {
+   "title": "Urinary and pelvic organs T2 MR",
+   "licence": {
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://zenodo.org/records/17749634/files/model.zip?download=1",
+     "bytes": 352031273,
+     "md5": "f6c8c8f05de04f457494cc3093b4f737",
+     "unpack": "zip",
+     "place": {
+      "model/checkpoint_best.pth": "weights/nnunet-v2/urinary_oars/fold_all/checkpoint_best.pth"
+     },
+     "unpacked": 377246178
+    },
+    {
+     "url": "https://raw.githubusercontent.com/LTSI-U1099/urinary-OARs-segmentation-nnUNet/d46c9081ce8a270c4ed01dd161c26ce443d6203a/nnUNetPlans/dataset.json",
+     "bytes": 459,
+     "sha256": "259982a501ae307c1a65e3bd683c4b41b305f59ba70cbc50305d98059a41ea71",
+     "path": "weights/nnunet-v2/urinary_oars/dataset.json"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/LTSI-U1099/urinary-OARs-segmentation-nnUNet/d46c9081ce8a270c4ed01dd161c26ce443d6203a/nnUNetPlans/nnUNetPlans.json",
+     "bytes": 25793,
+     "sha256": "67ed570d546abfbf372f7d41f8f3ba82dc60b7f129f6b98611ae4a964f36e76c",
+     "path": "weights/nnunet-v2/urinary_oars/plans.json"
+    }
+   ],
+   "targets": [
+    "weights/nnunet-v2/urinary_oars"
+   ],
+   "version": "Zenodo 17749634"
   },
   "uwlair": {
    "title": "UWLAIR head and neck tumours, MR before radiotherapy",
@@ -8491,6 +8938,187 @@
     "weights/voxtell/embeddings/voxtell_v1.1"
    ],
    "version": "0809ac94c5ed594198bf4e85d63245cf222464d7"
+  },
+  "lnsegfm-nnunet": {
+   "title": "LN-Seg-FM nnU-Net",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1iilVRQJkzKhLv5csG6-gUvcG9f3zb94D&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=12ESQxGFnBU2XHQlileIPB_MEbE5nx2NH&export=download&confirm=t",
+     "bytes": 16023,
+     "sha256": "6f228d3444aca2430dd3c6081a143c1302c0e0c5b632406716d79ce5fa17131b",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1hu4G6gqC_V6zPeOn1-wfnM4KwLV1WpR3&export=download&confirm=t",
+     "bytes": 246411774,
+     "sha256": "b7adc28949f608cfd11233e87406cdfe50ea1fed3128e1c55e7666bcb97bee0b",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-resenc-m": {
+   "title": "LN-Seg-FM ResEnc-M",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=109UacNm_52I_jimJ8EibuuWU-2VruL8E&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1DL3JNlT5Ut-jgZAF47VMbvdYErlckgm5&export=download&confirm=t",
+     "bytes": 16072,
+     "sha256": "a94f63963d329c13eb3dceedeeb1b4aa07613b57eb7e7743ce3d201e870d53d6",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1WozV3-xVvnrhXnuMDXy92-oierbOTMic&export=download&confirm=t",
+     "bytes": 815869126,
+     "sha256": "62c0433e26cf7dfeb2dd198b1b2c13ed6ae403b61f30bb274c0e4003a15dc023",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-resenc-l": {
+   "title": "LN-Seg-FM ResEnc-L",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1nXXD-tcdJfc6E20V81I8GFBHMEjw_7Ho&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1uJLGOC9Gkpw5-4ZKOefeW9sJ7QUAGd4H&export=download&confirm=t",
+     "bytes": 10846,
+     "sha256": "08d265cbb0c1978b371b4a971997a9da2b9a84fdc00014a22d3d24681b5365ba",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1k9dQ5S3NUjmCVWN6HmaX8UCVomhUABdZ&export=download&confirm=t",
+     "bytes": 819144710,
+     "sha256": "8685a443939f0433e50d122ec237985929038b5b44070bf78f0d5a7c06183373",
+     "path": "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-swinunetr": {
+   "title": "LN-Seg-FM SwinUNETR",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1_hK4ZPRE0EKsK9mqrw8r6fCnNgo2dAPh&export=download&confirm=t",
+     "bytes": 178,
+     "sha256": "c79ae1db59be213ab4cbf9a19059c7339b09425506a3c5d9ec40f54bdfcfb256",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/dataset.json",
+     "name": "dataset.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1HocJBxSqdFPPK6Evqu4RPUfxzGE3MZrj&export=download&confirm=t",
+     "bytes": 16206,
+     "sha256": "d80a06718bc8e8db072b36ab2e15b14779f42b1d163230341eef464c3e409c6f",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/plans.json",
+     "name": "plans.json"
+    },
+    {
+     "url": "https://drive.usercontent.google.com/download?id=1kyeEIRPAEZ_VNJ6F4k1ajgZ1n82gdrpr&export=download&confirm=t",
+     "bytes": 505849424,
+     "sha256": "832bd3c9c1813e90582204f1588d18cc88088ae7c18703db2c787bf99e795b51",
+     "path": "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr/fold_0/checkpoint_final.pth",
+     "name": "checkpoint_final.pth"
+    }
+   ],
+   "targets": [
+    "weights/ln-seg-fm/nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr"
+   ],
+   "version": "none stated"
+  },
+  "lnsegfm-swinunetr-program": {
+   "title": "nnU-Net 2.5.1 with the SwinUNETR trainer of LN-Seg-FM, and MONAI 1.3.0",
+   "licence": {
+    "name": "No licence stated",
+    "url": "https://github.com/HiLab-git/LN-Seg-FM",
+    "terms": "unstated"
+   },
+   "parts": [
+    {
+     "url": "https://files.pythonhosted.org/packages/89/30/b470a238b140fcd839906a7f92dc880b297ac7e0a5bc0af39395ee5b9d86/nnunetv2-2.5.1.tar.gz",
+     "bytes": 196952,
+     "sha256": "8dca9e6b49a443ad144774245340ada0c6fe84007930c3ba4c4467e12c510cdc",
+     "unpack": "tar",
+     "place": {
+      "nnunetv2-2.5.1/nnunetv2": "results/ln-seg-fm/nnunet251/nnunetv2"
+     },
+     "unpacked": 813312
+    },
+    {
+     "url": "https://raw.githubusercontent.com/HiLab-git/LN-Seg-FM/1e53c67a48987af0a46e1ed837718d3534fbbf40/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py",
+     "bytes": 15027,
+     "sha256": "8f7c5b397649040950e0c5d855b7cbe411ef71af3d2c940b71ab5159161d39f6",
+     "path": "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"
+    },
+    {
+     "url": "https://files.pythonhosted.org/packages/08/94/e8a7ba00dd0c7ce959648b562043bd22125d65f5e519e566c822f71bc437/monai-1.3.0-202310121228-py3-none-any.whl",
+     "bytes": 1334684,
+     "sha256": "6ac93decd6aff4c8272eb095e01c8a734bede07246a952cec3c9e2df5b116267",
+     "unpack": "zip",
+     "place": {
+      "monai": "results/ln-seg-fm/monai130/monai"
+     },
+     "unpacked": 5058912
+    }
+   ],
+   "targets": [
+    "results/ln-seg-fm/nnunet251",
+    "results/ln-seg-fm/monai130"
+   ],
+   "version": "1e53c67"
   }
  },
  "models": {
@@ -8919,6 +9547,7 @@
     "cerr-mr-prostate-deeplab"
    ],
    "runtimes": [
+    "envs/segmentation-modern",
     "runtime-homes/cerr/env6-prostate"
    ]
   },
@@ -9098,8 +9727,9 @@
   },
   "hippunfold_adni_t1_subfields_mr": {
    "files": [
-    "source-hippunfold",
-    "hippunfold-t1"
+    "hippunfold-t1",
+    "hippunfold-templates",
+    "hippunfold-bigbrain"
    ],
    "runtimes": [
     "images/hippunfold/hippunfold-v1.5.3.sif"
@@ -9107,8 +9737,9 @@
   },
   "hippunfold_maguire_t2_subfields_mr": {
    "files": [
-    "source-hippunfold",
-    "hippunfold-t2"
+    "hippunfold-t2",
+    "hippunfold-templates",
+    "hippunfold-multihist7"
    ],
    "runtimes": [
     "images/hippunfold/hippunfold-dev-v2.0.0.sif",
@@ -9126,28 +9757,34 @@
   "isrt_ct_resunet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_segresnet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_swinunetr": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_pet1_early_deform": {
@@ -9282,25 +9919,34 @@
    "note": "The program lnq-segmenter downloads its files itself at the first use."
   },
   "lnsegfm_nnunet": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-nnunet"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_resenc_l": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-resenc-l"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_resenc_m": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-resenc-m"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
   },
   "lnsegfm_swinunetr": {
-   "unavailable": "The Google Drive download limit of the publisher's files was used up on 2026-12-24, so no checksum could be recorded.",
+   "files": [
+    "lnsegfm-swinunetr",
+    "lnsegfm-swinunetr-program"
+   ],
    "runtimes": [
     "envs/lnq"
    ]
@@ -9735,6 +10381,16 @@
    "runtimes": [
     "envs/segmentation-modern",
     "runtime-homes/nninteractive-site"
+   ]
+  },
+  "nninteractive_v2_prompted": {
+   "files": [
+    "source-nninteractive-2.9.0",
+    "nninteractive-v2"
+   ],
+   "runtimes": [
+    "envs/segmentation-modern",
+    "runtime-homes/nninteractive-2.9.0-site"
    ]
   },
   "nnunetv1_acdc_cardiac": {
@@ -10294,7 +10950,12 @@
    ]
   },
   "urinary_oars_t2_mr": {
-   "unavailable": "Zenodo record 17749267 has only source code. The later record 17749634 has a model file, but RTsegmentator has no program for it yet."
+   "files": [
+    "urinary-oars-t2-mr"
+   ],
+   "runtimes": [
+    "envs/segmentation-modern"
+   ]
   },
   "uwlair_hntsmrg_pre_t2": {
    "files": [

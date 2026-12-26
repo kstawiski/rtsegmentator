@@ -27,6 +27,20 @@ def unique_roi_names(names):
     return normalised
 
 
+SIDE = re.compile(r"(?<![a-z0-9])(left|right|lh|rh|l|r)(?![a-z0-9])", re.IGNORECASE)
+
+
+def side_pairs(names):
+    """The (left, right) names that differ only in the side, such as Eye_L and Eye_R or ctx-lh-insula and ctx-rh-insula."""
+    found = {}
+    for name in names:
+        # The dental number of a tooth contains the side a second time. LungLeft has the side without a separator.
+        text = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", re.sub(r"_fdi\d+$", "", name))
+        if len(sides := SIDE.findall(text)) == 1:
+            found.setdefault(SIDE.sub("*", text).lower(), {})[sides[0][0].lower()] = name
+    return [(pair["l"], pair["r"]) for pair in found.values() if len(pair) == 2]
+
+
 def final_roi_names(labels):
     """Return validated foreground names in numeric label-index order.
 
@@ -164,10 +178,12 @@ REPO_LABEL_FILES = {
 for _task in ("isrt_ct_resunet", "isrt_ct_segresnet", "isrt_ct_swinunetr",
               "isrt_pet1_early_deform", "isrt_pet1_early_rigid", "isrt_pet1_late_deform", "isrt_pet1_late_rigid"):
     REPO_LABEL_FILES[_task] = "labels/isrt-ctv.json"
+for _task in ("lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm_swinunetr"):
+    REPO_LABEL_FILES[_task] = "labels/ln-seg-fm.json"
 PROMPTED_TASKS = (
     "pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d",
     "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct",
-    "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct",
+    "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct",
     "voxtell_v1_1_text_prompted", "segvol_prompted_ct",
 )
 for _task in PROMPTED_TASKS:

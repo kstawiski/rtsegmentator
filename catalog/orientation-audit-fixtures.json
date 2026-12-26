@@ -13,6 +13,7 @@
   "nnunetv1_promise_prostate": "msd-prostate/dicom",
   "nnunetv1_kits_kidney_tumor": "kits19-case00000/dicom",
   "nninteractive_v1_prompted": "templateflow-mni152/dicom",
+  "nninteractive_v2_prompted": "templateflow-mni152/dicom",
   "vista3d_prompted_ct": "msd-spleen/dicom",
   "voxtell_v1_1_text_prompted": "msd-spleen/dicom",
   "nnunetv1_colon_tumor": "msd-colon/colon_053",
