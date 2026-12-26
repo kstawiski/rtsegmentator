@@ -383,7 +383,7 @@ def test_ssh_report_crash_retrieves_existing_results(tmp_path, monkeypatch):
     def command_runs(command, **kw):
         commands.append(command)
         if command[0] == 'scp': Path(command[-1], 'total_RTSTRUCT.dcm').write_bytes(b'finished')
-        return SimpleNamespace(returncode=0, stdout='')
+        return SimpleNamespace(returncode=0, stdout=f'__version__ = "{mod.__version__}"')
     monkeypatch.setattr(mod.subprocess, 'run', command_runs)
     monkeypatch.setattr(mod, 'transfer_to_worker', lambda *a: None)
     def run(job, remote, task, *args):

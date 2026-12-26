@@ -28,11 +28,6 @@ def job_at(portal, models):
     return job
 
 
-@pytest.fixture(autouse=True)
-def program_files_of_this_version(monkeypatch):
-    monkeypatch.setenv('REMOTE_APP_ROOT', ROOT.as_posix())
-
-
 VERSION_FILE = (ROOT / 'rtseg_version.py').read_text()
 
 

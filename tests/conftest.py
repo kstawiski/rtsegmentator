@@ -25,6 +25,7 @@ def portal(tmp_path, monkeypatch):
     monkeypatch.setenv("WORKER_MODE", "local")
     monkeypatch.setenv("LOCAL_PYTHON", sys.executable)
     monkeypatch.setenv("LOCAL_RUNNER", str(Path(__file__).parents[1] / "run_task.py"))
+    monkeypatch.setenv("REMOTE_APP_ROOT", Path(__file__).parents[1].as_posix())  # A worker needs the files of this version.
     spec = importlib.util.spec_from_file_location("test_portal", Path(__file__).parents[1] / "app.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
