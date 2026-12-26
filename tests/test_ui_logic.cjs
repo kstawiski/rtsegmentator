@@ -36,7 +36,8 @@ test('modality filtering retains multi-modality SIAM and PET-only models',()=>{
 
 test('availability retains exact catalog and missing dependency reasons',()=>{
   const restricted=task('external',{enabled:false,status:'orientation_revalidation_pending',missing:['checkpoint','orientation marker']});
-  assert.equal(ui.blockedReason(restricted,ct,[ct]),'orientation_revalidation_pending · Missing: checkpoint; orientation marker');
+  assert.equal(ui.blockedReason(restricted,ct,[ct]),'Orientation revalidation pending · Missing: checkpoint; orientation marker');
+  assert.equal(ui.humanize('staging'),'Preparing images');
   assert.equal(ui.blockedReason(task('licensed',{licensed:true}),ct,[ct]),'');
 });
 
@@ -553,8 +554,8 @@ test('job status formats stage counts, elapsed time and CPU activity without fal
   assert.equal(result.elapsed,'Elapsed 1m 40s');assert.equal(result.stageTime,'stage 1m 20s');
   assert.equal(result.last,'last activity 5 s ago');assert.equal(result.warning,'');
   assert.equal(result.percent,100*43/117);
-  assert.match(ui.jobProgress({...job,last_cpu_activity:130},200).warning,/No log or CPU activity/);
-  assert.match(ui.jobProgress({...job,task_remote:true},200).warning,/No worker log activity/);
+  assert.match(ui.jobProgress({...job,last_cpu_activity:130},200).warning,/The model has shown no activity for/);
+  assert.match(ui.jobProgress({...job,task_remote:true},200).warning,/The model has shown no activity for/);
   assert.equal(ui.jobProgress({...job,status:'complete',updated:180},200).warning,'');
   assert.equal(ui.jobProgress({status:'processing',detail:'Starting'},200).percent,null);
 });

@@ -2348,8 +2348,11 @@ def process(job: Path):
               and not metadata(job).get("remote_results_retained")):
             try: remove_worker_job(job, remote)
             except Exception: save_metadata(job, remote_results_retained=True)
-        changes = {"report_status": "failed", "report_reason": "Task failed; see job error"} if report_job else {}
-        save_metadata(job,status="failed",detail="Processing failed",error=str(exc), **changes)
+        changes = {"report_status": "failed", "report_reason": "The job failed; see the error details"} if report_job else {}
+        error = str(exc)
+        if isinstance(exc, subprocess.TimeoutExpired) and exc.timeout == TASK_TIME_LIMIT_SECONDS:
+            error = f"The model was stopped at the time limit of {TASK_TIME_LIMIT_SECONDS / 3600:g} hours for one model."
+        save_metadata(job,status="failed",detail="Processing failed",error=error, **changes)
 
 @app.get("/",response_class=HTMLResponse)
 def home(): return FileResponse(STATIC_DIR / "index.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
@@ -2950,7 +2953,7 @@ def finish_session_job(session: Path, data: dict, job: Path, crop: bool, ready: 
                 process(job)
     except Exception as exc:
         with queue_guard:
-            save_metadata(job, status="failed", detail="Cropping failed" if crop else "Upload staging failed", error=str(exc))
+            save_metadata(job, status="failed", detail="Cropping failed" if crop else "The images could not be prepared", error=str(exc))
     finally:
         if ready is not None:
             with queue_guard:
@@ -2970,7 +2973,7 @@ def queue_session_job(session_id: str, options: dict, crop: bool):
         # a failed or interrupted staging can never pass the pre-manifest fallback.
         (job / "job.json").write_text(json.dumps({"id":jid, "status":"staging", "created":time.time(),
             "input_manifest": None,
-            "detail":"Prostate SBRT crop queued on CPU" if crop else "Staging uploaded files", "error":None,
+            "detail":"Prostate SBRT crop queued on CPU" if crop else "Preparing the uploaded images", "error":None,
             **({} if crop else single_series_batch(None)), **options}, indent=2))
         data.update(status="used", operation=operation, options=options, job_id=jid); save_session(session, data)
         if crop:
@@ -3995,7 +3998,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                 stop_remote_task(remote, active_remote)
                 try: recover_remote_results(job, remote, active_remote)
                 except Exception:
-                    save_metadata(job, status="failed", detail="Remote recovery needs inspection",
+                    save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
                                   error="Could not recover remote results; retained on worker")
                     continue
             if data.get("cancel_requested") and not is_tool:
@@ -4014,7 +4017,7 @@ def recover_interrupted_jobs(candidates=None, *, orphaned=False):
                     for task in data["models"]: stop_remote_task(remote, task)
                     try: recover_remote_results(job, remote)
                     except Exception:
-                        save_metadata(job, status="failed", detail="Remote recovery needs inspection",
+                        save_metadata(job, status="failed", detail="The results could not be fetched from the worker",
                                       error="Could not recover remote results; retained on worker")
                         continue
                 else:

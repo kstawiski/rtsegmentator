@@ -384,6 +384,17 @@ def test_expired_task_budget_never_launches_an_attempt(portal, monkeypatch, remo
     assert portal.metadata(job)['task_timings']['total']['status'] == 'failed'
 
 
+def test_the_error_of_an_expired_job_names_the_limit_and_not_the_command(portal, monkeypatch):
+    job = make_job(portal, 'too-slow', 1)
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'local')
+    def expire(*args, **kwargs):
+        raise subprocess.TimeoutExpired(['/secret/path/run_task.py', 'total'], portal.TASK_TIME_LIMIT_SECONDS)
+    monkeypatch.setattr(portal, 'run_local_task', expire)
+    portal.process(job)
+    data = portal.metadata(job)
+    assert data['status'] == 'failed' and 'time limit of 12 hours' in data['error'] and 'run_task' not in data['error']
+
+
 @pytest.mark.parametrize('slices', [None, 1])
 def test_legacy_input_without_manifest_is_not_assumed_complete(portal, monkeypatch, slices):
     job = make_job(portal, 'legacy-unknown-input', 1)
