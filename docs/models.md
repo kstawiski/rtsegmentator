@@ -18,10 +18,10 @@ it is part of `sacrum`, so do not exchange the `sacrum` of the two models.
 
 | Role | Tasks |
 | --- | ---: |
-| informational or blocked | 55 |
+| informational or blocked | 54 |
 | no exporter label contract | 9 |
 | report task | 1 |
-| segmentation task | 214 |
+| segmentation task | 215 |
 
 | Modality | Tasks |
 | --- | ---: |
@@ -54,7 +54,7 @@ terms behind each entry.
 | `appendicular_bones_mr` | MR | fixed (8) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `bamf_brats19_four_sequence_mr` | MR | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/11582627) | informational: requires_four_registered_mr_series |
 | `bamf_breast_fgt_mr` | MR | fixed (2) | CC BY 4.0 | [link](https://zenodo.org/records/11998679) | segmentation task |
-| `bamf_breast_tumor_mr` | MR | fixed (1) | CC BY 4.0 | [link](https://zenodo.org/records/11504675) | segmentation task |
+| `bamf_breast_tumor_mr` | MR | fixed (1) | CC BY 4.0 | [link](https://zenodo.org/records/11998632) | segmentation task |
 | `bamf_fdg_petct_lesions` | PT | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/8290055) | informational: requires_registered_pet_ct |
 | `bamf_lidc_lung_nodules_ct` | CT | fixed (1) | CC BY 4.0 | [link](https://zenodo.org/records/8290147) | segmentation task |
 | `bamf_liver_lesions_ct` | CT | fixed (9) | CC BY 4.0 | [link](https://zenodo.org/records/11582728) | segmentation task |
@@ -145,7 +145,7 @@ terms behind each entry.
 | `isrt_pet1_late_deform` | PT | fixed (1) | Code: Unverified in the inspected release; weights: Separate checkpoint licence not found |  | segmentation task |
 | `isrt_pet1_late_rigid` | PT | fixed (1) | Code: Unverified in the inspected release; weights: Separate checkpoint licence not found |  | segmentation task |
 | `kidney_cysts` | CT | fixed (2) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
-| `kidney_dixon_four_channel_mr` | MR | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/15328218) | informational: requires_four_registered_dixon_series |
+| `kidney_dixon_four_channel_mr` | MR | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/25308809) | informational: requires_four_registered_dixon_series |
 | `lion_fdg_pet_lesions` | PT | fixed (1) | Apache-2.0 | [link](https://github.com/ENHANCE-PET/LION) | segmentation task |
 | `lion_psma_pet_lesions` | PT | fixed (1) | Apache-2.0 | [link](https://github.com/ENHANCE-PET/LION) | segmentation task |
 | `lipoma_alt_t1_mr` | MR | fixed (1) | No licence stated | [link](https://zenodo.org/records/10964138) | segmentation task |
@@ -184,7 +184,7 @@ terms behind each entry.
 | `medlsam_structseg_han_oars` | CT | fixed (22) | Apache-2.0; CC BY 4.0; No licence stated | [link](https://github.com/openmedlab/MedLSAM) | segmentation task |
 | `medsam2_ct_lesion_prompted` | CT | prompted | Code: Unverified in the inspected release; weights: CC BY-SA 4.0; model card adds research/education wording (non-commercial) | [link](https://huggingface.co/wanglab/MedSAM2) | informational: validated_research |
 | `medsam_vit_b_box_2d` | CT | prompted | Code: Apache-2.0; weights: CC BY 4.0 | [link](https://zenodo.org/records/10689643) | informational: validated_slice_wise |
-| `mnms_cardiac_cine_mr` | MR | fixed (3) | CC BY 4.0 | [link](https://zenodo.org/records/4134721) | segmentation task |
+| `mnms_cardiac_cine_mr` | MR | fixed (3) | CC BY 4.0 | [link](https://zenodo.org/records/4288464) | segmentation task |
 | `monai_brats_mri` | MR | unresolved | Apache-2.0 | [link](https://huggingface.co/MONAI/brats_mri_segmentation) | informational: requires_four_registered_mr_series |
 | `monai_multi_organ_ct` | CT | fixed (7) | Private Use, Non-Commercial, Non-Reverse-Engineering License | [link](https://huggingface.co/MONAI/multi_organ_segmentation) | segmentation task |
 | `monai_pancreas_dints_ct` | CT | fixed (2) | Apache-2.0 | [link](https://huggingface.co/MONAI/pancreas_ct_dints_segmentation) | segmentation task |
@@ -222,20 +222,20 @@ terms behind each entry.
 | `myeloma_spine_verse20_stable_ct` | CT | fixed (28) | Apache-2.0 | [link](https://zenodo.org/records/18598645) | segmentation task |
 | `nci_monai_prostate_lesion_bpmri` | MR | variable | NIH/NVIDIA non-commercial research licence | [link](https://pubmed.ncbi.nlm.nih.gov/40753327/) | segmentation task |
 | `nninteractive_v1_prompted` | CT | prompted | Code: Apache-2.0; weights: CC BY-NC-SA 4.0 (non-commercial) | [link](https://github.com/MIC-DKFZ/nnInteractive) | informational: validated |
-| `nnunetv1_acdc_cardiac` | MR | fixed (3) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_btcv_abdomen` | CT | fixed (13) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_colon_tumor` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_hepatic_vessels_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_hippocampus` | MR | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_kits_kidney_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_left_atrium` | MR | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_lits_liver_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_liver_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_lung_tumor` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_pancreas_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_promise_prostate` | MR | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_segthor` | CT | fixed (4) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
-| `nnunetv1_spleen` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4003545) | segmentation task |
+| `nnunetv1_acdc_cardiac` | MR | fixed (3) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_btcv_abdomen` | CT | fixed (13) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_colon_tumor` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_hepatic_vessels_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_hippocampus` | MR | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_kits_kidney_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_left_atrium` | MR | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_lits_liver_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_liver_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_lung_tumor` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_pancreas_tumor` | CT | fixed (2) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_promise_prostate` | MR | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_segthor` | CT | fixed (4) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
+| `nnunetv1_spleen` | CT | fixed (1) | CC BY-NC 4.0 (non-commercial) | [link](https://zenodo.org/records/4485926) | segmentation task |
 | `nv_reason_ct_report` | CT | report | OpenMDW-1.1 | [link](https://huggingface.co/nvidia/NV-Reason-CT) | report task |
 | `nv_segment_ct_auto` | CT | fixed (117) | NVIDIA Open Model License. | [link](https://huggingface.co/nvidia/NV-Segment-CT/tree/afb51518689f71e6abb367ee6301b2cd0225c66a) | segmentation task |
 | `nv_segment_ctmr_ct_body` | CT | fixed (117) | NVIDIA OneWay Noncommercial weight licence: research or evaluation only; code is Apache-2.0. | [link](https://huggingface.co/nvidia/NV-Segment-CTMR/tree/4fb8b4a6b2532be9f1c449a3726fe5440ab4213a) | segmentation task |
@@ -296,7 +296,7 @@ terms behind each entry.
 | `total_v3` | CT | fixed (117) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `totalsegmentator2d_projection_ct` | CT | unresolved | Apache-2.0; CC BY-NC 4.0 (non-commercial) | [link](https://github.com/risc-mi/totalsegmentator2D) | informational: projection_only_no_volumetric_rtstruct |
 | `totalspineseg` | MR | fixed (52) | LGPL-3.0 | [link](https://github.com/neuropoly/totalspineseg) | segmentation task |
-| `trackrad_cine_mr_tracking` | MR | unresolved | CC BY 4.0 | [link](https://zenodo.org/records/20664496) | informational: requires_cine_series_and_first_frame_mask |
+| `trackrad_cine_mr_tracking` | MR | unresolved | Apache-2.0 | [link](https://zenodo.org/records/22110707) | informational: requires_cine_series_and_first_frame_mask |
 | `tractseg_dwi_peaks` | MR | unresolved | Apache-2.0; CC BY 4.0 | [link](https://github.com/MIC-DKFZ/TractSeg) | informational: requires_diffusion_peaks_or_dwi_gradients |
 | `trunk_cavities` | CT | fixed (4) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `umambamtl_cspca_bpmri` | MR | variable | Repository Apache-2.0; weight licence not stated | [link](https://proceedings.mlr.press/v301/larsen26a.html) | segmentation task |
@@ -304,8 +304,8 @@ terms behind each entry.
 | `universal_model_swinunetr_ct` | CT | fixed (32) | CC BY-NC-ND 4.0; MIT | [link](https://github.com/ljwztc/CLIP-Driven-Universal-Model) | segmentation task |
 | `universal_model_unet_ct` | CT | fixed (32) | CC BY-NC-ND 4.0; MIT | [link](https://github.com/ljwztc/CLIP-Driven-Universal-Model) | segmentation task |
 | `universeg_few_shot_2d` | CT | unresolved | Apache-2.0; OpenRAIL++-M, research only | [link](https://github.com/JJGO/UniverSeg) | informational: requires_support_image_mask_uploads |
-| `upper_airway_dynamic_mr` | MR | fixed (2) | CC BY 4.0 | [link](https://zenodo.org/records/19021077) | segmentation task |
-| `urinary_oars_t2_mr` | MR | unresolved | Not recorded in the catalog; see the reference | [link](https://zenodo.org/records/17749267) | informational: weights_not_in_release |
+| `upper_airway_dynamic_mr` | MR | fixed (2) | CC BY 4.0 | [link](https://zenodo.org/records/19021496) | segmentation task |
+| `urinary_oars_t2_mr` | MR | fixed (9) | Apache-2.0 | [link](https://zenodo.org/records/17749634) | segmentation task |
 | `uwlair_hntsmrg_pre_t2` | MR | fixed (2) | Code: Unverified in the inspected release; weights: Separate checkpoint licence unverified |  | segmentation task |
 | `ventricle_parts` | CT | fixed (12) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
 | `vertebrae_body` | CT | fixed (2) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |

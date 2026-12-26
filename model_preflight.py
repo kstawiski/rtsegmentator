@@ -295,6 +295,8 @@ NNUNET_V2_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v2.json").read_text())
 for task, details in NNUNET_V2_TASKS.items():
     REQUIREMENTS[task] = ["@run_nnunet_v2.py", "envs/segmentation-modern/bin/nnUNetv2_predict_from_modelfolder",
                           details["model_folder"], f"validation/{task}.json"]
+    if "masks" in details:
+        REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
     if details.get("preprocessing") == "hd_bet_percentile":
         REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "envs/segmentation-modern/bin/hd-bet",
                                "weights/hd-bet/release_2.0.0/fold_all/checkpoint_final.pth"]

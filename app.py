@@ -330,7 +330,7 @@ EXTERNAL_TASKS.update(GTRC_TASKS)
 NNUNET_V2_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v2.json").read_text(encoding="utf-8"))
 for _name, _details in NNUNET_V2_TASKS.items():
     EXTERNAL_TASKS[_name] = {k: v for k, v in _details.items()
-                             if k not in {"model_folder", "checkpoint", "channels"}}
+                             if k not in {"model_folder", "checkpoint", "channels", "masks"}}
 
 NNUNET_V1_TASKS = json.loads((Path(__file__).parent / "catalog/nnunet-v1.json").read_text(encoding="utf-8"))
 for _name, _details in NNUNET_V1_TASKS.items():
@@ -577,7 +577,7 @@ INFORMATIONAL_MODELS = {
     "trackrad_cine_mr_tracking": {"modality":"MR", "enabled":False, "status":"requires_cine_series_and_first_frame_mask",
         "structures":"Temporally propagated tumor mask for every sagittal cine-MRI frame",
         "description":"The checksum-verified 468 MB TrackRAD model and inference source are installed. The model requires a cine-MRI time series plus an explicit first-frame target mask and emits a temporal MHA sequence; the current portal accepts a static DICOM series and produces RTSTRUCT.",
-        "reference":"https://zenodo.org/records/20664496"},
+        "reference":"https://zenodo.org/records/22110707"},
     "hd_glio_auto_four_sequence_mr": {"modality":"MR", "enabled":False, "status":"requires_four_mr_series_and_registration_pipeline",
         "structures":"Glioma tumor segmentation",
         "description":"The upstream inference source and checksum-verified v2 checkpoint are installed. Its published container contract requires native T1, post-contrast T1, T2 and FLAIR series, followed by brain extraction and rigid registration. A single selected series cannot satisfy this contract.",
@@ -616,12 +616,8 @@ INFORMATIONAL_MODELS = {
         "reference":"https://zenodo.org/records/8372563"},
     "kidney_dixon_four_channel_mr": {"modality":"MR", "enabled":False, "status":"requires_four_registered_dixon_series",
         "structures":"Right and left kidneys",
-        "description":"The nnU-Net v2 checkpoint is installed, but requires four registered post-contrast Dixon volumes in the exact order out-of-phase, in-phase, water and fat. The current job contract selects one series.",
-        "reference":"https://zenodo.org/records/15328218"},
-    "urinary_oars_t2_mr": {"modality":"MR", "enabled":False, "status":"weights_not_in_release",
-        "structures":"Bladder, prostate, intraprostatic urethra, rectum, ureters, bladder neck, bladder trigone, bulbous urethra and membranous urethra",
-        "description":"The public repository and Zenodo v1.0.0 release contain source, plans and the label map, but the sole 152 kB archive contains no trained checkpoint despite the release documentation calling it a weights download.",
-        "reference":"https://zenodo.org/records/17749267"},
+        "description":"The nnU-Net v2 checkpoint is installed, but requires four registered post-contrast Dixon volumes in the exact order out-of-phase, in-phase, fat and water. Label 1 is the left kidney and label 2 the right kidney. The current job contract selects one series.",
+        "reference":"https://zenodo.org/records/25308809"},
     "pelvic_13_oar_unet": {"modality":"CT", "enabled":False, "status":"no_checkpoint_thesis_only",
         "structures":"Thirteen pelvic organs at risk described by the thesis",
         "description":"Zenodo record 18875608 contains only a 4.7 MB thesis PDF and no source package or model checkpoint, so this catalog lead is not downloadable as a runnable model.",

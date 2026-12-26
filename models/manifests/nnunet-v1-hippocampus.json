@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task004_Hippocampus",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task004_Hippocampus.zip",
   "archive_bytes": 284204269,
   "archive_md5": "44dad55102901e203f5cda68084f0c5c",

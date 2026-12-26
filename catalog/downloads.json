@@ -410,12 +410,12 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/11504675/files/Dataset011_Breast.zip?download=1",
-     "bytes": 2297971957,
-     "md5": "e55f1ee70b0f1e7a2de847906ae187a1",
+     "url": "https://zenodo.org/records/11998632/files/Dataset011_Breast.zip?download=1",
+     "bytes": 2297970927,
+     "md5": "68ccc6d25285d30fc38a311e49c38f69",
      "unpack": "zip",
      "place": {
-      "3d_fullres/Dataset011_Breast/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/bamf_breast_tumor/model"
+      "Dataset011_Breast/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/bamf_breast_tumor/model"
      },
      "unpacked": 2468782201
     }
@@ -423,7 +423,7 @@
    "targets": [
     "weights/nnunet-v2/bamf_breast_tumor/model"
    ],
-   "version": "Zenodo 11504675"
+   "version": "Zenodo 11998632"
   },
   "bamf-liver-lesions-ct": {
    "title": "BAMF liver lesions CT",
@@ -2014,20 +2014,20 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/15328218/files/nnunet_kidneys_v2.zip?download=1",
-     "bytes": 230889392,
-     "md5": "6d7daff04abeb4cf19af9889f03a7308",
+     "url": "https://zenodo.org/records/25308809/files/nnunet_kidneys_v5.zip?download=1",
+     "bytes": 1053866556,
+     "md5": "8adf4d659b369dd6163b661456bff75b",
      "unpack": "zip",
      "place": {
-      "nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetPlans__3d_fullres"
+      "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres": "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
      },
-     "unpacked": 248689884
+     "unpacked": 1129534732
     }
    ],
    "targets": [
-    "weights/nnunet-v2/kidney_dixon"
+    "weights/nnunet-v2/kidney_dixon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres"
    ],
-   "version": "Zenodo 15328218"
+   "version": "Zenodo 25308809"
   },
   "lion-fdg": {
    "title": "LION FDG PET lesions",
@@ -4368,7 +4368,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task002_Heart.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task002_Heart.zip?download=1",
      "bytes": 2250439042,
      "md5": "47918532eabe17478eb29335b90b6604",
      "unpack": "zip",
@@ -4381,7 +4381,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task002_Heart"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task003-liver": {
    "title": "nnU-Net 1 Task003_Liver",
@@ -4392,7 +4392,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task003_Liver.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task003_Liver.zip?download=1",
      "bytes": 5049539577,
      "md5": "552e1ee740ef47fa8d8025246c84b5da",
      "unpack": "zip",
@@ -4405,7 +4405,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task003_Liver"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task004-hippocampus": {
    "title": "nnU-Net 1 Task004_Hippocampus",
@@ -4416,7 +4416,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task004_Hippocampus.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task004_Hippocampus.zip?download=1",
      "bytes": 284204269,
      "md5": "44dad55102901e203f5cda68084f0c5c",
      "unpack": "zip",
@@ -4429,7 +4429,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task004_Hippocampus"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task006-lung": {
    "title": "nnU-Net 1 Task006_Lung",
@@ -4440,7 +4440,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task006_Lung.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task006_Lung.zip?download=1",
      "bytes": 5006898593,
      "md5": "9c7f89f3b2153292f69d6478da6a218f",
      "unpack": "zip",
@@ -4453,7 +4453,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task006_Lung"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task007-pancreas": {
    "title": "nnU-Net 1 Task007_Pancreas",
@@ -4464,7 +4464,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task007_Pancreas.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task007_Pancreas.zip?download=1",
      "bytes": 5002701016,
      "md5": "f8983162ffb28664221e74bc63dc5c99",
      "unpack": "zip",
@@ -4477,7 +4477,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task007_Pancreas"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task008-hepaticvessel": {
    "title": "nnU-Net 1 Task008_HepaticVessel",
@@ -4488,7 +4488,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task008_HepaticVessel.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task008_HepaticVessel.zip?download=1",
      "bytes": 5002919698,
      "md5": "5cb797f542b43f882e1873129cd11021",
      "unpack": "zip",
@@ -4501,7 +4501,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task008_HepaticVessel"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task009-spleen": {
    "title": "nnU-Net 1 Task009_Spleen",
@@ -4512,7 +4512,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task009_Spleen.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task009_Spleen.zip?download=1",
      "bytes": 5025132998,
      "md5": "3a7bef6d372b6fd9e1d7454a23bd793f",
      "unpack": "zip",
@@ -4525,7 +4525,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task009_Spleen"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task010-colon": {
    "title": "nnU-Net 1 Task010_Colon",
@@ -4536,7 +4536,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task010_Colon.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task010_Colon.zip?download=1",
      "bytes": 5003911923,
      "md5": "ffa6a2ee13a41cdbde3addc151d3c773",
      "unpack": "zip",
@@ -4549,7 +4549,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task010_Colon"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task017-abdominalorgansegmentation": {
    "title": "nnU-Net 1 Task017_AbdominalOrganSegmentation",
@@ -4560,7 +4560,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task017_AbdominalOrganSegmentation.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task017_AbdominalOrganSegmentation.zip?download=1",
      "bytes": 4987156551,
      "md5": "017e463a292b396882302dfa643f62f8",
      "unpack": "zip",
@@ -4573,7 +4573,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task017_AbdominalOrganSegmentation"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task024-promise": {
    "title": "nnU-Net 1 Task024_Promise",
@@ -4584,7 +4584,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task024_Promise.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task024_Promise.zip?download=1",
      "bytes": 2258526938,
      "md5": "c8dfacef77d4390786572194aa506595",
      "unpack": "zip",
@@ -4597,7 +4597,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task024_Promise"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task027-acdc": {
    "title": "nnU-Net 1 Task027_ACDC",
@@ -4608,7 +4608,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task027_ACDC.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task027_ACDC.zip?download=1",
      "bytes": 1830026265,
      "md5": "70723b2d5dd7237e38461128b5d5c601",
      "unpack": "zip",
@@ -4621,7 +4621,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task027_ACDC"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task029-lits": {
    "title": "nnU-Net 1 Task029_LITS",
@@ -4632,7 +4632,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task029_LITS.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task029_LITS.zip?download=1",
      "bytes": 5051274279,
      "md5": "d31bcdee55c7216b18780e334e3f1724",
      "unpack": "zip",
@@ -4645,7 +4645,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task029_LITS"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task048-kits-clean": {
    "title": "nnU-Net 1 Task048_KiTS_clean",
@@ -4656,7 +4656,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task048_KiTS_clean.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task048_KiTS_clean.zip?download=1",
      "bytes": 5046705739,
      "md5": "a0e1c4929f223de2eb829f916c0c6a14",
      "unpack": "zip",
@@ -4669,7 +4669,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task048_KiTS_clean"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task055-segthor": {
    "title": "nnU-Net 1 Task055_SegTHOR",
@@ -4680,7 +4680,7 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4003545/files/Task055_SegTHOR.zip?download=1",
+     "url": "https://zenodo.org/records/4485926/files/Task055_SegTHOR.zip?download=1",
      "bytes": 5019434005,
      "md5": "ae464374487596ab54f9d24bfd14b767",
      "unpack": "zip",
@@ -4693,7 +4693,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task055_SegTHOR"
    ],
-   "version": "Zenodo 4003545"
+   "version": "Zenodo 4485926"
   },
   "nnunet-v1-task114-heart-mnms": {
    "title": "M&Ms cardiac cine MR",
@@ -4704,9 +4704,9 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/4134721/files/TASK114_heart_mnms.zip?download=1",
-     "bytes": 2255524528,
-     "md5": "e6613f33cd3a7621541875a057fc14f8",
+     "url": "https://zenodo.org/records/4288464/files/Task114_heart_MNMs.zip?download=1",
+     "bytes": 2252969375,
+     "md5": "1bc89143f70fe5f8236cef359518516a",
      "unpack": "zip",
      "place": {
       "3d_fullres/Task114_heart_MNMs": "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
@@ -4717,7 +4717,7 @@
    "targets": [
     "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
    ],
-   "version": "Zenodo 4134721"
+   "version": "Zenodo 4288464"
   },
   "nnunet-v1-task612-lung-pass2": {
    "title": "Five lung regions MR",
@@ -7994,13 +7994,13 @@
   "trackrad": {
    "title": "TrackRAD2025 cine MR tracking",
    "licence": {
-    "name": "CC BY 4.0",
-    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
     "terms": "open"
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/20664496/files/modelA.zip?download=1",
+     "url": "https://zenodo.org/records/22110707/files/modelA.zip?download=1",
      "bytes": 427135152,
      "md5": "708e38578a1f81738dab7e1e1b55d195",
      "unpack": "zip",
@@ -8013,7 +8013,7 @@
    "targets": [
     "weights/trackrad/modelA"
    ],
-   "version": "Zenodo 20664496"
+   "version": "Zenodo 22110707"
   },
   "tractseg": {
    "title": "TractSeg 2.10 diffusion MR",
@@ -8353,17 +8353,12 @@
    },
    "parts": [
     {
-     "url": "https://zenodo.org/records/19021077/files/Dataset010_AirwaySegmentation.zip?download=1",
-     "bytes": 2072150423,
-     "md5": "c42d7ace1788eeb045dc0fe2322d4de7",
+     "url": "https://zenodo.org/records/19021496/files/Dataset010_AirwaySegmentation.zip?download=1",
+     "bytes": 459329009,
+     "md5": "fa704ace0fc4671be41fc1b244c7b861",
      "unpack": "zip",
      "place": {
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres",
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_1/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_2/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_3/validation": null,
-      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_4/validation": null
+      "Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres": "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation/nnUNetTrainer__nnUNetPlans__3d_fullres"
      },
      "unpacked": 494786754
     }
@@ -8371,7 +8366,43 @@
    "targets": [
     "weights/nnunet-v2/upper_airway/Dataset010_AirwaySegmentation"
    ],
-   "version": "Zenodo 19021077"
+   "version": "Zenodo 19021496"
+  },
+  "urinary-oars-t2-mr": {
+   "title": "Urinary and pelvic organs T2 MR",
+   "licence": {
+    "name": "Apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://zenodo.org/records/17749634/files/model.zip?download=1",
+     "bytes": 352031273,
+     "md5": "f6c8c8f05de04f457494cc3093b4f737",
+     "unpack": "zip",
+     "place": {
+      "model/checkpoint_best.pth": "weights/nnunet-v2/urinary_oars/fold_all/checkpoint_best.pth"
+     },
+     "unpacked": 377246178
+    },
+    {
+     "url": "https://raw.githubusercontent.com/LTSI-U1099/urinary-OARs-segmentation-nnUNet/d46c9081ce8a270c4ed01dd161c26ce443d6203a/nnUNetPlans/dataset.json",
+     "bytes": 459,
+     "sha256": "259982a501ae307c1a65e3bd683c4b41b305f59ba70cbc50305d98059a41ea71",
+     "path": "weights/nnunet-v2/urinary_oars/dataset.json"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/LTSI-U1099/urinary-OARs-segmentation-nnUNet/d46c9081ce8a270c4ed01dd161c26ce443d6203a/nnUNetPlans/nnUNetPlans.json",
+     "bytes": 25793,
+     "sha256": "67ed570d546abfbf372f7d41f8f3ba82dc60b7f129f6b98611ae4a964f36e76c",
+     "path": "weights/nnunet-v2/urinary_oars/plans.json"
+    }
+   ],
+   "targets": [
+    "weights/nnunet-v2/urinary_oars"
+   ],
+   "version": "Zenodo 17749634"
   },
   "uwlair": {
    "title": "UWLAIR head and neck tumours, MR before radiotherapy",
@@ -10294,7 +10325,12 @@
    ]
   },
   "urinary_oars_t2_mr": {
-   "unavailable": "Zenodo record 17749267 has only source code. The later record 17749634 has a model file, but RTsegmentator has no program for it yet."
+   "files": [
+    "urinary-oars-t2-mr"
+   ],
+   "runtimes": [
+    "envs/segmentation-modern"
+   ]
   },
   "uwlair_hntsmrg_pre_t2": {
    "files": [
