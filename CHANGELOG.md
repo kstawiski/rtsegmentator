@@ -78,6 +78,8 @@ or clinically correct.
   our tests gave the same contours.
 - VoxTell uses version 0.1.2 of its program. The weights are the same.
 - The Raidionics models run with raidionicsseg 1.5.2.
+- Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
+  better in large organs, but worse in lesions and lymph nodes.
 - Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
   `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`).
 - TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
