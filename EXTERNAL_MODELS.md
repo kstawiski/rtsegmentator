@@ -144,6 +144,7 @@ We compared both ways on 2026-12-26 with the 32 structures of the axis-order tes
 - The mean gain of v2.0 comes mostly from one liver, where the Dice rose from 0.25 to 0.96. Without it the gain is 0.009. The 95% bootstrap interval of the mean difference, drawn over cases, was -0.018 to 0.082. 17 structures gained more than 0.01 and 3 lost more than 0.01.
 - If the first prompt selects the wrong object, a negative point may not repair it. In one lesion a single point gave a Dice of 0.02 and a negative point left it at 0.03. The old way reached 0.72 there. Use a box in such a case.
 - **v1.0 keeps one prediction after the last prompt,** because its mean was not higher the other way.
+- A smaller check of v2.0 went through `run_task.py`, from DICOM to RTSTRUCT: six structures of four CT and MR series, each with a point or a box and one negative point. All 12 prompts gave a contour with the new runner. The old runner gave none for one of them. The mean Dice was 0.62 before and 0.61 after the repair.
 - With one prompt nothing changes. Program 2.5.1 of v1.0 places some of its prediction windows at random, so v1.0 can give different masks for the same prompt. With 7 of 32 boxes and 1 of 32 points two equal runs differed, once by 0.20 in Dice. Program 2.9.0 of v2.0 uses a fixed seed. Its Dice changed by at most 0.007 when we started the program again.
 
 #### Acceptance of v2.0
@@ -169,6 +170,26 @@ We compared both on 2026-12-26 with 17 structures from nine public series. Each 
 - Checkpoint 8 ran with program commit `b610242cf814016191403986f2f58483b4d707fc` and the publisher's image size of 504. Checkpoint 5 uses 1008.
 - `checkpoint_2D_ConMoAE_B5.pt` (December 2026) works on single slices and takes text only. It does not replace the 3D model.
 - The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability, all CC BY 4.0. We did not check whether the publisher trained on them.
+
+### Repairs after an audit of the prompted models
+
+An outside audit on 2026-12-26 compared our runners with the publishers' programs. The faults below were in our runners, not in the models. For each one we ran the old and the repaired runner through `run_task.py`, from DICOM to RTSTRUCT, on a data centre GPU with 47 GB. Both got the same public images with reference contours and the same prompts: a box 2 pixels wider than the reference on the slice with its largest area, or one click at the most central point of this slice. We had fixed the rule before the runs: a repair is used if every structure that had a result keeps one and the mean Dice is not lower by more than 0.02.
+
+These are technical comparisons on a few cases. They say nothing about clinical accuracy.
+
+#### MedSAM2: contours in the wrong place
+
+`medsam2_ct_lesion_prompted` gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+
+| CT | Prompts | Mean Dice before | Mean Dice after |
+| --- | --- | --- | --- |
+| 768 x 768, four tumours | 8 | 0.00 | 0.79 |
+| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 |
+| 512 x 512, one lesion | 2 | 0.62 | 0.62, the same contours |
+
+- **Before the repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
+- After the repair the Dice of these 16 prompts was 0.34 to 0.95.
+- The 768 x 768 series are two CTs of [CPTAC-CCRCC](https://doi.org/10.7937/K9/TCIA.2018.OBLAMN27) with the [tumour contours of its annotations](https://doi.org/10.7937/SKQ4-QX48) (both CC BY 4.0). The others are from Colorectal-Liver-Metastases and Mediastinal-Lymph-Node-SEG.
 
 ### Other prompted models
 
@@ -798,7 +819,9 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   single-point propagation scored Dice 0.9073. The exact DICOM branch on MSD
   lung case 53 produced a one-ROI RTSTRUCT referencing 92 source images with
   zero physical bounding-box delta. The model is restricted to research and
-  education use, and every propagated lesion contour requires review.
+  education use, and every propagated lesion contour requires review. These
+  images were 512 x 512. The fault with other sizes was found and repaired on
+  2026-12-26 (see "Repairs after an audit of the prompted models").
 - The separate ImprintLab Medical-SAM2 release (Apache-2.0 in its licence file, GPL in its README) and its official 38.9M-
   parameter tiny checkpoint are also installed. All 468 checkpoint tensors
   load strictly. Box propagation ran on the public FLARE lesion technical

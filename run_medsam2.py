@@ -102,24 +102,17 @@ def main() -> None:
     )
     output_zyx = np.zeros((depth, height, width), dtype=np.uint8)
 
-    def seed(state):
+    def seed(state):  # Both programs scale the coordinates of the source image themselves.
         kwargs = {"inference_state": state, "frame_idx": z, "obj_id": 1}
         if box_xyxy is not None:
-            scale = (np.asarray([target_size / width, target_size / height,
-                                 target_size / width, target_size / height])
-                     if args.implementation == "wanglab" else np.ones(4))
-            scaled_box = box_xyxy * scale
             if args.implementation == "wanglab":
-                predictor.add_new_points_or_box(**kwargs, box=scaled_box)
+                predictor.add_new_points_or_box(**kwargs, box=box_xyxy)
             else:
-                predictor.add_new_bbox(**kwargs, bbox=scaled_box)
+                predictor.add_new_bbox(**kwargs, bbox=box_xyxy)
         else:
-            scale = (np.asarray([target_size / width, target_size / height])
-                     if args.implementation == "wanglab" else np.ones(2))
-            scaled_points = point_coords * scale
             method = (predictor.add_new_points_or_box if args.implementation == "wanglab"
                       else predictor.add_new_points)
-            method(**kwargs, points=scaled_points, labels=point_labels)
+            method(**kwargs, points=point_coords, labels=point_labels)
 
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
         if args.implementation == "wanglab":
