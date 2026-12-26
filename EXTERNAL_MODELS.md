@@ -159,6 +159,8 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
   runs official inference and postprocessing, restores results to native DICOM geometry,
   and applies the model-specific DICOM identity fields. Both orientation audits passed.
   This is a research model, not a clinically approved contouring system.
+- The catalog now uses the source of release 2.0.1 (2026-12-26). The programs that
+  the portal runs and both model archives are the same as in release 2.0.0.
 
 ## SIAM v3 (2026-08-13)
 
@@ -172,6 +174,9 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 - SIAM accepts MRI contrasts and CT, but the acceptance fixture was T1 MRI.
   Its anomaly output is retained as `Anomaly_Candidate`; it is not presented as
   a definitive tumour, lesion diagnosis, GTV or CTV.
+- SIAM v0.4 (2026-12-15) is another product with 11 models, about 370 labels and
+  20.4 GB of weights. The publisher states no licence for these weights, so the
+  portal keeps the v0.3 model.
 
 ## FastSurferVINN (2026-08-13)
 
@@ -250,7 +255,7 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 | lnq-segmenter axillary-v1 | CT | Complete, checksum verified; portal-integrated fold 0 | **PASS:** complete 702-slice CT produced 704 candidate voxels (max probability 0.999568) and a strictly valid one-ROI RTSTRUCT. This demonstrates that the prior empty five-fold result was ensemble/fixture-sensitive rather than a broken checkpoint. |
 | lnq-segmenter mediastinal-v1 | CT | Complete, checksum verified | **PASS:** five-fold inference on a geometry-preserving thoracic crop found 92 candidate voxels; restored full geometry and produced a valid one-ROI RTSTRUCT with 14 contour-image references |
 | Bouget CT_Lungs / UNet-SW32 / AGUNet / AGUNet-APG | contrast CT | Source, exact 1.0 GB archive and isolated Python 3.7/TensorFlow 1.14 environment installed | CT_Lungs executes; UNet-SW32 and AGUNet each produced valid RTSTRUCTs (65 and 128 referenced images). APG executes with explicit zero priors and produced a valid RTSTRUCT (38 refs), but clinically meaningful priors cannot be generated because that model is unreleased. Upstream automatic CT_Lungs handoff also has a filename bug (`pred_` vs `labels_`) |
-| Raidionics Bouget deployment | contrast CT | Lungs + lymph-node ONNX weights downloaded and portal-integrated | **PASS:** nonempty mask; valid one-ROI RTSTRUCT references 127 source images from the 702-slice DICOM CT |
+| Raidionics Bouget deployment | contrast CT | Lungs + lymph-node ONNX weights downloaded and portal-integrated | **PASS:** nonempty mask; valid one-ROI RTSTRUCT references 127 source images from the 702-slice DICOM CT. Repeated on 2026-12-26 with raidionicsseg 1.5.2 on the public CT MED_LYMPH_001 (every third slice): 11.9 mL, Dice 0.95 against raidionicsseg 1.3.0 |
 | LNQ2023 probabilistic atlas | CT | Five-fold archive installed; H100 acceptance passed 2026-10-22 | The public archive (3,870,838,958 bytes, SHA-256 `ae0735e8444179deb51114dbf3fc469c854758f06849d69747985bbbaa3fecba`) is installed at `weights/lnq-atlas-20261015/` with five `checkpoint_best.pth` files, six atlas images, plans and `provenance.json`. Folds 0–4 passed strict CPU loading with no missing or unexpected keys (fold 0 `75ab8a6070b73abc6779cafed9104b9ca00326440a48ef792afd1196322cd127`, fold 1 `4a7a66e2770c317e2b1f34a149f4d0ea1a3831159d164b0808fa36bd02030c72`, fold 2 `bfb9c0c3eb48ec899cbeaf765e02bb91db9a7f8bfcbc5827fd78e4b20ff3124e`, fold 3 `5a02b9f2aec78571e6a348bd518899c60b921e30355d2a6a89d244cc5df3f0c9`, fold 4 `9d927c4a1be964ca3023804ccecaa70882be7f596e4d9be8ec464898802a2523`). `run_lnq_atlas.py` keeps registration, foreground-probability averaging and the published post-processing, then resamples onto the original CT. It requires nnU-Net 2.2.1 and dynamic-network-architectures 0.2 in `runtime-envs/lnq-atlas-ref`, and TotalSegmentator 1.5.7 with pinned task-256 weights, checkpoint pickle and plans pickle, and refuses to download them. The task is routed to the H100 through `REMOTE_GPU_TASKS`. An acceptance marker recorded on the H100 does not enable the task on a P6000 (compute capability 6.1). H100 acceptance passed on 2026-10-22 on a public CT (MSD Task06 lung_053): two production runs and the released predictor gave identical masks (17,234 voxels). No remaining candidate completes with no RTSTRUCT. Code licence CC BY-NC-ND 4.0. Archive weight terms are not stated. Owner accepted these terms on 2026-10-22. Engelson et al., MELBA 2024, sections 4.1–4.3 and Tables 2 and 4, on the 100-patient, 861-node test set: the ablation (threshold 0.2, no minimum-diameter filter) had Dice 0.6033 and found 57% of reference nodes, versus 27% with CT-only training. The challenge submission (threshold 0.3, 5 mm minimum diameter) had Dice 0.5690 and ASSD 6.8976 mm on that same test set. The installed adapter uses the submission settings. |
 | CompAI LNQ Model 7 | thoracic CT | GitLab source and exact 249 MB LFS checkpoint downloaded; Apache-2.0 | **PASS; PORTAL ENABLED:** release-specific lung normalization and Model 7 checkpoint produced 494 candidate voxels in standalone validation. The exact portal branch was then smoke-tested on the 735-slice CT: TotalSegmentator lung cropping, custom nnU-Net preprocessing, inference, full-geometry restoration and strict RTSTRUCT conversion all passed, yielding one ROI with 76 source-image references. PyTorch 2.6 release-checkpoint loading is handled explicitly and temporary data are cleaned. |
 | DBDMP LNQ | CT | Source and 298 MB Google Drive checkpoint downloaded | **PASS; PORTAL ENABLED:** deeper inspection found that public `crop2lung` assigns z/y/x voxel indices directly as an x/y/z physical origin—twice and without spacing/direction. The repaired geometry-preserving implementation on the 735-slice whole-body CT produced 44,550 raw foreground voxels, of which 44,524 met the release intensity gate and 44,271 survived official component refinement. The strictly valid RTSTRUCT has one ROI and 64 referenced CT images. PyTorch 2.6 checkpoint loading was also made explicit for this trusted release. The checkpoint names an unavailable trainer (`nnUNetTrainer_LNQ4Tversky3`), so the compatible VNetv2 implementation is selected from its documented inference export. |
@@ -375,10 +380,10 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
 - `totalspineseg` is installed from both official `r20260730` model archives
   and enabled. The two-stage pipeline produced 16 non-empty, anatomically
   labelled spine/cord/canal ROIs on cervical T2 MRI and a strictly valid
-  RTSTRUCT referencing 69 source images. The shared runtime pins Kornia 0.7.4
-  because upstream `auglab 20260109` is incompatible with Kornia 0.8.3.
-  Archive hashes and the acceptance result are recorded in
-  `models/manifests/totalspineseg.json`.
+  RTSTRUCT referencing 69 source images. This was
+  measured with version 20260807. The shared runtime now installs 20261119, which
+  uses the same models and no longer needs `auglab` and Kornia. Archive hashes and
+  the acceptance result are recorded in `models/manifests/totalspineseg.json`.
 - All ten exposed MOOSE clinical-CT groups are installed from the official
   release registry and enabled: body, cardiac, digestive, lungs, muscles,
   organs, peripheral bones, ribs, vertebrae, and body composition. Every group
@@ -386,6 +391,12 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   117 output ROIs. The body-composition pipeline also uses the upstream fast
   vertebra model as its localization dependency. Per-task results and
   checkpoint-tree hashes are recorded in `models/manifests/moose.json`.
+- These MOOSE results were measured with moosez 3.2.2. The portal now uses
+  moosez 4.0.1 with the same model files. **Version 3.2.2 exchanged left and right
+  in `moose_clin_ct_lungs`.** Lung lobes that this task made with moosez 3.2.2 carry
+  the name of the other side. Run the task again from the images and do not use the
+  old structures. The six other groups that were compared on a public CT keep their
+  sides, with a mean Dice from 0.90 to 0.97 between the versions.
 - The BAMF LiTS and Cervix-Cancer-CBCT-Segmentator nnU-Net v2 archives were
   downloaded from Zenodo, verified against both published MD5 values and local
   SHA-256 hashes, and run as full five-fold ensembles. BAMF produced seven
@@ -405,7 +416,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   output produced 33 non-empty ROIs on the 208-slice MRI fixture. The resulting
   37,750,432-byte RTSTRUCT references all source images and passed strict
   validation. Source commit, checkpoint-tree hash, and output hash are recorded
-  in `models/manifests/vibesegmentator.json`.
+  in `models/manifests/vibesegmentator.json`. This was measured with TPTBox 0.7.6.
+  The shared runtime now installs TPTBox 1.1.1.
 - `dentalsegmentator` is installed through the MOOSE-compatible distribution
   of the public DentalSegmentator checkpoint. All five checkpoint-owned labels
   (upper skull, mandible, upper/lower teeth and mandibular canal) were nonempty

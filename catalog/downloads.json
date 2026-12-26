@@ -20,7 +20,7 @@
    "what": "Python 3.11 with PyTorch 2.13.0, MONAI 1.6.0, nnU-Net 2 and lnq-segmenter"
   },
   "envs/moose": {
-   "what": "Python environment with moosez 3.2.2"
+   "what": "Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0"
   },
   "envs/pam": {
    "what": "Python environment with PyTorch for the prompted models"
@@ -32,7 +32,7 @@
    "what": "Python environment with mrsegmentator 2.0.0"
   },
   "envs/raidionics": {
-   "what": "Python environment with raidionicsseg"
+   "what": "Python environment with raidionicsseg 1.5.2"
   },
   "envs/universal-model": {
    "what": "Python 3.10 with PyTorch 2.6.0, MONAI 0.9.0 and NumPy 1.26.4"
@@ -47,7 +47,7 @@
    "what": "Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1"
   },
   "envs/totalspineseg": {
-   "what": "Python environment with totalspineseg 20260807 and kornia 0.7.4"
+   "what": "Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both"
   },
   "runtime-envs/nv-segment": {
    "what": "Python 3.11 environment for the brain steps of NV-Segment-CTMR"
@@ -1466,14 +1466,14 @@
    },
    "parts": [
     {
-     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/2e94e8131e4efaea371deba990b7e0daeee6e9b6",
-     "bytes": 216198086,
-     "tree_sha256": "55415d9f969e74400ba46a6adb09b9be80177284360a7d98287908d1bfb52ce6",
+     "url": "https://codeload.github.com/mafortin/GOUHFI/tar.gz/c62dd08075b35797a43591068df50ba7f1bd4b0f",
+     "bytes": 216203114,
+     "tree_sha256": "bf852aefb4a1bf8a727cd4a7b35f3eb4fd6ee9f2213c0bb36ff731853f102aba",
      "unpack": "tar",
      "place": {
       "": "sources/GOUHFI"
      },
-     "unpacked": 223467562,
+     "unpacked": 223484316,
      "name": "GOUHFI.tar.gz"
     },
     {
@@ -1492,10 +1492,10 @@
    ],
    "write": {
     "sources/GOUHFI/RTSEG_MANIFEST.json": {
-     "commit": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+     "commit": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
     }
    },
-   "version": "2e94e8131e4efaea371deba990b7e0daeee6e9b6"
+   "version": "c62dd08075b35797a43591068df50ba7f1bd4b0f"
   },
   "gouhfi-parc": {
    "title": "GOUHFI cortex parcellation",
@@ -9157,28 +9157,34 @@
   "isrt_ct_resunet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_segresnet": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_ct_swinunetr": {
    "files": [
     "source-isrt",
-    "isrt-ct"
+    "isrt-ct",
+    "raidionics-lungs"
    ],
    "runtimes": [
-    "envs/lnq"
+    "envs/lnq",
+    "envs/raidionics"
    ]
   },
   "isrt_pet1_early_deform": {

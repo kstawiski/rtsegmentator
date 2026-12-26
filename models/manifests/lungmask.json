@@ -1,6 +1,6 @@
 {
   "family": "lungmask",
-  "package_version": "0.2.21",
+  "package_version": "0.2.22",
   "repository": "https://github.com/JoHof/lungmask",
   "license": "Apache-2.0",
   "verified_at": "2026-08-10",
@@ -17,6 +17,8 @@
     }
   ],
   "acceptance": {
+    "package_version": "0.2.21",
+    "repeated_with_0_2_22": "lungmask_ltrc_lobes_r231 on LCTSC test case 101: five lobes, Dice 1.0 against 0.2.21",
     "input": "179-slice thoracic CT DICOM subset derived from the whole-body test series",
     "tasks": {
       "lungmask_r231": {"rois": 2, "referenced_images": 159, "rtstruct_bytes": 2898638},
