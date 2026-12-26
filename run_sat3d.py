@@ -8,8 +8,8 @@ import sys
 import types
 from pathlib import Path
 
+import nibabel as nib
 import numpy as np
-import SimpleITK as sitk
 import torch
 import torch.nn.functional as F
 
@@ -17,6 +17,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--input", required=True)
 parser.add_argument("--output", required=True)
 parser.add_argument("--prompt", required=True)
+parser.add_argument("--modality", required=True)
 args = parser.parse_args()
 
 model_root = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
@@ -44,26 +45,27 @@ sat_package = types.ModuleType("segment_anything_with_swin_conf")
 sat_package.__path__ = [str(repo / "segment_anything_with_swin_conf")]
 sys.modules["segment_anything_with_swin_conf"] = sat_package
 builder_path = repo / "segment_anything_with_swin_conf/build_samswin3D.py"
-builder_source = builder_path.read_text()
-# Repair two upstream aliases that refer to a nonexistent build_sam3D_swin;
-# the implemented constructor in this release is build_sam3D_swin2.
-builder_source = builder_source.replace("build_sam3D = build_sam3D_swin\n", "build_sam3D = build_sam3D_swin2\n")
-builder_source = builder_source.replace('"default": build_sam3D_swin,', '"default": build_sam3D_swin2,')
-builder_source = builder_source.replace('"swin_c": build_sam3D_swin,', '"swin_c": build_sam3D_swin2,')
+# Before 2026-09-14 the publisher's file defined build_sam3D_swin2 but called it build_sam3D_swin.
+builder_source = builder_path.read_text().replace("def build_sam3D_swin2(", "def build_sam3D_swin(")
 builder = types.ModuleType("segment_anything_with_swin_conf.build_samswin3D")
 builder.__package__ = "segment_anything_with_swin_conf"
 sys.modules[builder.__name__] = builder
 exec(compile(builder_source, str(builder_path), "exec"), builder.__dict__)
 sam_model_registry3D = builder.sam_model_registry3D
 
-image = sitk.ReadImage(args.input)
-zyx = sitk.GetArrayFromImage(image).astype(np.float32)
-xyz = np.transpose(zyx, (2, 1, 0))
+# The publisher turns every image to RAS and clips CT to -1000..1000 HU.
+image = nib.load(args.input)
+canonical = nib.as_closest_canonical(image)
+xyz = np.asanyarray(canonical.dataobj).astype(np.float32)
+if args.modality == "CT":
+    xyz = np.clip(xyz, -1000, 1000)
 prompt = json.loads(Path(args.prompt).read_text())
 points = [(p, 1) for p in prompt.get("positive_points", [])]
 points += [(p, 0) for p in prompt.get("negative_points", [])]
 if not any(label == 1 for _, label in points):
     raise SystemExit("SAT3D requires at least one positive point")
+to_canonical = np.linalg.inv(canonical.affine) @ image.affine
+points = [(nib.affines.apply_affine(to_canonical, p), label) for p, label in points]
 
 anchor = np.mean([p for p, label in points if label == 1], axis=0)
 size = 128
@@ -78,9 +80,9 @@ for dim, extent in enumerate(xyz.shape):
     source_slices.append(slice(source_start, source_end))
     target_slices.append(slice(target_start, target_start + source_end-source_start))
 crop[tuple(target_slices)] = xyz[tuple(source_slices)]
-mask = crop > 0
-if np.any(mask):
-    crop[mask] = (crop[mask] - crop[mask].mean()) / max(crop[mask].std(), 1e-6)
+# Mean and deviation of the voxels above zero, applied to the whole crop.
+foreground = crop[crop > 0] if np.any(crop > 0) else crop
+crop = (crop - foreground.mean()) / max(foreground.std(), 1e-6)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = sam_model_registry3D["swin_c"](checkpoint=None).to(device).eval()
@@ -124,6 +126,9 @@ full = np.zeros(xyz.shape, dtype=np.uint8)
 full[tuple(source_slices)] = prediction[tuple(target_slices)]
 if not np.any(full):
     raise SystemExit("SAT3D produced an empty mask")
-output = sitk.GetImageFromArray(np.transpose(full, (2, 1, 0)))
-output.CopyInformation(image)
-sitk.WriteImage(output, args.output)
+orientation = nib.orientations.io_orientation
+full = nib.orientations.apply_orientation(
+    full, nib.orientations.ornt_transform(orientation(canonical.affine), orientation(image.affine)))
+header = image.header.copy()
+header.set_data_dtype(np.uint8)
+nib.save(nib.Nifti1Image(full, image.affine, header), args.output)

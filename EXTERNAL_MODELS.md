@@ -151,7 +151,7 @@ Before a switch to version 3.1:
 - Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
 - The publisher withdrew v2.1 one day after its release. It is not used here.
 
-We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
+We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The runner then predicted once, after the last prompt; v2.0 now predicts after each prompt (see below). The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
 
 | Structure | One point | Second point on the error of v1.0 | Second point on the error of v2.0 | Box | Mean |
 | --- | --- | --- | --- | --- | --- |
@@ -184,9 +184,30 @@ We chose the order for v2.0 with a separate test on 2026-12-26: 32 structures fr
 | All | 32 | 0.737 | 0.759 | +0.021 |
 
 - The difference had a standard deviation of 0.05 over the structures and ranged from -0.08 to +0.16. The 95% bootstrap interval of its mean, drawn over cases, was 0.005 to 0.038. So the gain is small. 16 structures gained more than 0.01 and 4 lost more than 0.01.
-- **An added point can make a good result worse.** In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner predicts once, after the last point. Compare the result with the earlier one.
+- An added point often made a good result worse. In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner then predicted once, after the last point. The next section describes the repair.
 - The publisher trained the model on many public data sets. We did not check whether these cases were among them.
 - The images are from Pediatric-CT-SEG, Mediastinal-Lymph-Node-SEG, [Colorectal-Liver-Metastases](https://doi.org/10.7937/QXK2-QG03), [HCC-TACE-Seg](https://doi.org/10.7937/TCIA.5FNA-0924), [Vestibular-Schwannoma-SEG](https://doi.org/10.7937/TCIA.9YTJ-5Q73) and Prostate-MRI-US-Biopsy (CC BY 4.0), [C4KC-KiTS](https://doi.org/10.7937/TCIA.2019.IX49E8NX) (CC BY 3.0), [CHAOS](https://doi.org/10.5281/zenodo.3431873) (CC BY-NC-SA 4.0), [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.14710732) (CC BY-NC-SA 2.0).
+
+#### One prediction for each prompt
+
+`nninteractive_v2_prompted` now predicts after each prompt, in the order box, positive points, negative points. Each prompt corrects the mask of the prompts before it, as in the publisher's interactive program. Before, the runner predicted once, after the last prompt. The program centres a prediction on the last prompt, so a negative point beside the structure moved the only prediction away from it.
+
+We compared both ways on 2026-12-26 with the 32 structures of the axis-order test, directly with the models on a data centre GPU with 47 GB. We had fixed the rule before the test, for each version on its own: one prediction for each prompt is used if the mean Dice with more than one prompt is not lower. The table shows the mean Dice over the 32 structures.
+
+| Prompts | v2.0, one prediction | v2.0, one for each prompt | v1.0, one prediction | v1.0, one for each prompt |
+| --- | --- | --- | --- | --- |
+| Point and a correction on the error | 0.743 | 0.807 | 0.646 | 0.655 |
+| Point and one negative point | 0.731 | 0.758 | 0.604 | 0.609 |
+| Point and two negative points | 0.740 | 0.764 | 0.659 | 0.610 |
+| Box and one negative point | 0.781 | 0.790 | 0.713 | 0.731 |
+| Mean | 0.749 | 0.780 | 0.656 | 0.651 |
+
+- **v2.0 predicts after each prompt.** The Dice fell by more than 0.1 below the result of the first prompt with 15 of 160 added prompts before and with none after the repair. The largest fall is now 0.04.
+- The mean gain of v2.0 comes mostly from one liver, where the Dice rose from 0.25 to 0.96. Without it the gain is 0.009. The 95% bootstrap interval of the mean difference, drawn over cases, was -0.018 to 0.082. 17 structures gained more than 0.01 and 3 lost more than 0.01.
+- If the first prompt selects the wrong object, a negative point may not repair it. In one lesion a single point gave a Dice of 0.02 and a negative point left it at 0.03. The old way reached 0.72 there. Use a box in such a case.
+- **v1.0 keeps one prediction after the last prompt,** because its mean was not higher the other way.
+- A smaller check of v2.0 went through `run_task.py`, from DICOM to RTSTRUCT: six structures of four CT and MR series, each with a point or a box and one negative point. All 12 prompts gave a contour with the new runner. The old runner gave none for one of them. The mean Dice was 0.62 before and 0.61 after the repair.
+- With one prompt nothing changes. Program 2.5.1 of v1.0 places some of its prediction windows at random, so v1.0 can give different masks for the same prompt. With 7 of 32 boxes and 1 of 32 points two equal runs differed, once by 0.20 in Dice. Program 2.9.0 of v2.0 uses a fixed seed. Its Dice changed by at most 0.007 when we started the program again.
 
 #### Acceptance of v2.0
 
@@ -211,6 +232,82 @@ We compared both on 2026-12-26 with 17 structures from nine public series. Each 
 - Checkpoint 8 ran with program commit `b610242cf814016191403986f2f58483b4d707fc` and the publisher's image size of 504. Checkpoint 5 uses 1008.
 - `checkpoint_2D_ConMoAE_B5.pt` (December 2026) works on single slices and takes text only. It does not replace the 3D model.
 - The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability, all CC BY 4.0. We did not check whether the publisher trained on them.
+
+### Repairs after an audit of the prompted models
+
+An outside audit on 2026-12-26 compared our runners with the publishers' programs. The faults below were in our runners, not in the models. For each one we ran the old and the repaired runner through `run_task.py`, from DICOM to RTSTRUCT, on a data centre GPU with 47 GB. Both got the same public images with reference contours and the same prompts: a box 2 pixels wider than the reference on the slice with its largest area, or one click at the most central point of this slice. We had fixed the rule before the runs: a repair is used if every structure that had a result keeps one and the mean Dice is not lower by more than 0.02.
+
+These are technical comparisons on a few cases. They say nothing about clinical accuracy.
+
+#### MedSAM2: contours in the wrong place
+
+`medsam2_ct_lesion_prompted` gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+
+| CT | Prompts | Mean Dice before | Mean Dice after |
+| --- | --- | --- | --- |
+| 768 x 768, four tumours | 8 | 0.00 | 0.79 |
+| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 |
+| 512 x 512, one lesion | 2 | 0.62 | 0.62, the same contours |
+
+- **Before the repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
+- After the repair the Dice of these 16 prompts was 0.34 to 0.95.
+- The 768 x 768 series are two CTs of [CPTAC-CCRCC](https://doi.org/10.7937/K9/TCIA.2018.OBLAMN27) with the [tumour contours of its annotations](https://doi.org/10.7937/SKQ4-QX48) (both CC BY 4.0). The others are from Colorectal-Liver-Metastases and Mediastinal-Lymph-Node-SEG.
+
+#### Medical-SAM2: frames scaled twice, and the wrong part kept
+
+`medical_sam2_prompted_ct` had two faults.
+
+1. The runner scaled the frames to 0 to 1 and normalized them. The publisher's program did the same again, so the model saw an almost uniform image. The program now gets frames from 0 to 255, as in the publisher's data loader.
+2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. If the model draws nothing there, all parts stay.
+
+The table shows the mean Dice over 28 prompts, a box and a click for each of 14 structures on six public CT series (Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG).
+
+| Prompts | Before | First repair only | First repair, all parts kept | Both repairs |
+| --- | --- | --- | --- | --- |
+| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 |
+| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 |
+| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 |
+| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 |
+| All 28 | 0.23 | 0.33 | 0.36 | 0.49 |
+
+- The publisher's program keeps all parts. We had planned to follow it unless another way was better by more than 0.02 in the mean Dice. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
+- **Use a box around one organ.** With both repairs 3 of 14 boxes and 10 of 14 clicks still had a Dice below 0.5. With a click the model often draws much of the body.
+- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
+- MedSAM2 is another model. Its publisher keeps the largest part, and our runner does the same.
+
+#### SAT3D: did not start, and prepared the image differently
+
+`sat3d_prompted` stopped with an error when its program came from `rtseg-models`. The publisher renamed a function on 2026-09-14, and our runner still looked for the old name. The runner now works with both versions.
+
+It also prepared the image differently from the publisher. The program now gets the image in RAS order, a CT clipped to -1000 to 1000 HU, and the whole cube of 128 voxels normalized with the mean and standard deviation of its voxels above zero. Before, the runner used the order of the DICOM file, did not clip, and normalized only the voxels above zero.
+
+We gave the old and the new preparation one click in each of 18 structures. The old runner got the repair of the name, because it does not start without it. The Dice is measured inside the cube.
+
+| Structures | Mean Dice before | Mean Dice after |
+| --- | --- | --- |
+| CT, 4 tumours and lymph nodes | 0.36 | 0.43 |
+| CT, 10 organs | 0.25 | 0.37 |
+| MR, 3 prostates and a prostate lesion | 0.05 | 0.08 |
+| All 18 | 0.23 | 0.32 |
+
+- 10 structures gained more than 0.02 and 3 lost more than 0.02. One kidney fell from 0.57 to 0.16.
+- **The results stay weak with one click.** 13 of 18 had a Dice below 0.5. The publisher trained the model on tumours, so organs are outside its purpose. We did not test more clicks.
+- The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability. PET was not tested.
+
+#### MedSAM ViT-B: another grey scale
+
+`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The modality comes from the DICOM series.
+
+One box in each of 18 structures, Dice on the slice of the box:
+
+| Structures | Mean Dice before | Mean Dice after |
+| --- | --- | --- |
+| CT, 4 tumours and lymph nodes | 0.74 | 0.84 |
+| CT, 10 organs | 0.94 | 0.94 |
+| MR, 3 prostates and a prostate lesion | 0.90 | 0.89 |
+| All 18 | 0.89 | 0.91 |
+
+5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
 
 ### Other prompted models
 
@@ -472,7 +569,7 @@ models work and where the versions differ, not how accurate they are.
 | LN-Seg-FM variants | H&N CT | Source plus 4.5 GB Google Drive weights for original nnU-Net, ResEnc-M, ResEnc-L, and SwinUNETR downloaded | **PASS:** all four fold-0 automatic checkpoints ran on the 516-slice planning H&N CT and produced nonempty visible-node masks: original 2,649, ResEnc-M 5,881, ResEnc-L 2,561, and SwinUNETR 4,033 voxels. Each produced a valid one-ROI RTSTRUCT referencing respectively 51, 61, 60, and 89 source images. All four are portal-integrated; visible job (private job identifier withheld) completed and returned four downloadable RTSTRUCTs. The Swin release required its documented nnU-Net 2.5.1/MonAI 1.3.0 runtime, isolated from the shared environment. **2026-12-26, 1.3.0:** the downloads of `rtseg-models` ran on the public LNCTVSeg example CT, which covers head, neck and chest (200 slices of 3 mm). Original nnU-Net 16.5 mL, ResEnc-M 16.2 mL, ResEnc-L 20.7 mL, SwinUNETR 18.3 mL; the Dice values between the models are 0.86 to 0.96. All four outline the same nodes on both sides of the neck. ResEnc-L also marks the left eye (1.6 mL) and a spot on the right chest wall (1.5 mL), SwinUNETR the same spot (1.4 mL). Remove contours outside the neck. SwinUNETR needs `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` with PyTorch 2.6 and later, which `run_task.py` sets. These are visible-node candidate contours, not named elective neck levels |
 | PAM | CT/MR/PET + user prompt | Source plus both public checkpoints downloaded; portal-integrated | **PASS:** interactive DICOM slice viewer supplies a positive point or 2D box. On HNTS-MRG24 T2 MR, PAM propagated 83,487 foreground voxels over 51 slices. A geometry bug in the upstream tutorial was corrected by restoring origin and direction, and the resulting one-ROI RTSTRUCT passed strict validation. A portal job completed and is downloadable. |
 | BiomedParse v2 | supported text target on CT/MR/PET | Runner and offline contracts implemented | Weights available; per-device GPU acceptance and final bundle installation required |
-| SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias, isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |
+| SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias (the publisher repaired it later, see "Repairs after an audit of the prompted models"), isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |
 | SAM-Med2D | CT/MR/PET slices + box/point prompts | Source plus 2.56 GB official checkpoint downloaded; portal-integrated | **PASS, SLICE-WISE:** fixed the upstream eager torchvision/NMS dependency and PyTorch 2.6+ checkpoint-loading incompatibility. A box on MR slice 41 produced 1,720 foreground pixels and a valid one-ROI/one-referenced-image RTSTRUCT. A portal job completed. The portal explicitly states that users must prompt every desired slice; no unvalidated 3D propagation is implied. |
 
 ## Local modality fixtures
@@ -912,14 +1009,17 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   single-point propagation scored Dice 0.9073. The exact DICOM branch on MSD
   lung case 53 produced a one-ROI RTSTRUCT referencing 92 source images with
   zero physical bounding-box delta. The model is restricted to research and
-  education use, and every propagated lesion contour requires review.
+  education use, and every propagated lesion contour requires review. These
+  images were 512 x 512. The fault with other sizes was found and repaired on
+  2026-12-26 (see "Repairs after an audit of the prompted models").
 - The separate ImprintLab Medical-SAM2 release (Apache-2.0 in its licence file, GPL in its README) and its official 38.9M-
   parameter tiny checkpoint are also installed. All 468 checkpoint tensors
   load strictly. Box propagation ran on the public FLARE lesion technical
   fixture (Dice 0.4613, explicitly out of its BTCV domain), and the complete
   DICOM branch produced a one-ROI RTSTRUCT referencing 73 source images with
-  zero physical bounding-box delta. It remains clearly distinguished from the
-  higher-performing WangLab CT-lesion checkpoint in the model picker.
+  zero physical bounding-box delta. This Dice comes from the runner with the
+  faults that were repaired on 2026-12-26. The model picker distinguishes it
+  from the WangLab CT-lesion checkpoint.
 - nnInteractive 2.5.1 source commit
   `bbe12fdccc876cb2d4e0a47133811e362608e000` and the official v1.0 fold-0
   checkpoint are installed on NFS. The checkpoint SHA-256 is
@@ -1107,7 +1207,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `bamf_liver_lesions_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `lnctvseg_nnunet_v1` | `run_lnctvseg.py`, `case_0000.nii.gz` | `nonCT` mean and standard deviation after crop and resampling. |
 | `medical_sam3_3d_prompted` | `run_medical_sam3.py`, `input.nii.gz` | Per-frame finite-pixel percentiles. |
-| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Boxed-slice finite-pixel percentiles. |
+| `medsam_vit_b_box_2d` | `run_medsam.py`, `input.nii.gz` | Minimum and maximum of the boxed slice after the window from -160 to 240 HU. |
 | `monai_whole_body_ct` | `monai.bundle run`, `input.nii.gz` | Nonzero-voxel mean and standard deviation, then image min/max. |
 | `mrsegmentator` | `mrsegmentator`, `input.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `myeloma_spine_verse20_early_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |

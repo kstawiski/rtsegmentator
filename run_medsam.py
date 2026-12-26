@@ -13,6 +13,7 @@ import numpy as np
 import SimpleITK as sitk
 import torch
 import torch.nn.functional as functional
+from skimage import transform
 
 
 def main() -> None:
@@ -20,6 +21,7 @@ def main() -> None:
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--prompt", required=True)
+    parser.add_argument("--modality", required=True)
     parser.add_argument("--source", required=True)
     parser.add_argument("--checkpoint", required=True)
     args = parser.parse_args()
@@ -48,18 +50,24 @@ def main() -> None:
     if x1 <= x0 or y1 <= y0:
         raise SystemExit("MedSAM box must have non-zero width and height")
 
-    frame = volume[z]
-    finite = frame[np.isfinite(frame)]
-    low, high = np.percentile(finite, [0.5, 99.5]) if finite.size else (0.0, 1.0)
-    if high <= low:
-        high = low + 1.0
-    frame = np.clip((frame - low) / (high - low), 0, 1)
-    rgb = np.repeat(frame[None, None], 3, axis=1)
-    image_tensor = torch.from_numpy(rgb).float().cuda()
-    image_tensor = functional.interpolate(
-        image_tensor, size=(1024, 1024), mode="bicubic", align_corners=False
-    )
-    height, width = frame.shape
+    # The publisher's preparation (pre_CT_MR.py): the whole volume to 0-255, the slice to
+    # 1024 x 1024, then the slice to 0-1.
+    def unit(values):
+        return (values - values.min()) / max(float(values.max() - values.min()), 1e-8)
+
+    if args.modality == "CT":
+        low, high = -160, 240  # HU, level 40 and width 400
+    elif np.any(volume > 0):
+        low, high = np.percentile(volume[volume > 0], [0.5, 99.5])
+    else:
+        raise SystemExit("MedSAM requires an image with values above zero")
+    scaled = np.uint8(unit(np.clip(volume, low, high)) * 255)
+    if args.modality != "CT":
+        scaled[volume == 0] = 0
+    height, width = scaled[z].shape
+    frame = unit(transform.resize(scaled[z], (1024, 1024), order=3, preserve_range=True,
+                                  mode="constant", anti_aliasing=True))
+    image_tensor = torch.from_numpy(np.repeat(frame[None, None], 3, axis=1)).float().cuda()
     box_1024 = torch.tensor(
         [[[x0 / width * 1024, y0 / height * 1024,
            x1 / width * 1024, y1 / height * 1024]]],

@@ -12,14 +12,14 @@ const GROUPS = [
 const TERMINAL = new Set(['complete', 'failed', 'cancelled']);
 const PROMPT_HELP = {
   pam_prompted: 'PAM: one seed slice; points become disks and a box becomes a filled rectangle. Negatives are ignored. Mask/scribble input and the published Box2Mask workflow are not implemented.',
-  sat3d_prompted: 'SAT3D: at least one positive point is required. Negative points exclude adjacent structures within the prompt-centred 128-voxel region.',
+  sat3d_prompted: 'SAT3D: at least one positive point is required. Negative points exclude adjacent structures within the prompt-centred 128-voxel region. One click often gives a wrong or incomplete contour.',
   sam_med2d_prompted: 'SAM-Med2D: prompt every intended slice. It does not propagate to unprompted slices.',
   medsam_vit_b_box_2d: 'MedSAM ViT-B: draw a tight box on one slice. Only that slice is segmented.',
   medical_sam3_3d_prompted: 'Medical-SAM3: a box and a medical concept in Target description are required. Output covers the publisher’s eight-slice window.',
   sam_med3d_turbo_prompted: 'SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.',
   medsam2_ct_lesion_prompted: 'MedSAM2: points or a tight box on one axial lesion slice; a box overrides points. Propagates in both directions and retains only the largest 3D component.',
-  medical_sam2_prompted_ct: 'Medical-SAM2 (ImprintLab): place points or a box on one axial slice. This is a distinct model from MedSAM2.',
-  nninteractive_v2_prompted: 'nnInteractive v2: place a positive point or an axial box. Negative points can exclude adjacent structures. In a large organ a single point can select only a vessel or a small part: add a second point or use a box. An added point can also make the result worse, so compare it with the earlier one.',
+  medical_sam2_prompted_ct: 'Medical-SAM2 (ImprintLab): place a box around one organ on one axial slice. One click often selects the wrong region. Results in tumours and lymph nodes were poor. This is a distinct model from MedSAM2.',
+  nninteractive_v2_prompted: 'nnInteractive v2: place a positive point or an axial box. Negative points can exclude adjacent structures. In a large organ a single point can select only a vessel or a small part: add a second point or use a box. If the first prompt selects the wrong object, use a box instead of negative points.',
   nninteractive_v1_prompted: 'nnInteractive v1: the earlier version. Place a positive point or an axial box. Negative points can exclude adjacent structures.',
   vista3d_prompted_ct: 'VISTA3D: at least one positive point is required. Negative points can exclude adjacent structures.',
   segvol_prompted_ct: 'SegVol: use text, points or a 3D box. Text and spatial prompts can be combined; edit a 3D box in the JSON panel.',
