@@ -20,9 +20,8 @@ def test_stop_process_tree_kills_detached_child(portal, tmp_path, monkeypatch):
     monkeypatch.setattr(portal, "TASK_STOP_GRACE_SECONDS", .05)
     try:
         deadline = time.monotonic() + 5
-        while not marker.exists() and time.monotonic() < deadline:
+        while not (marker.exists() and marker.read_text()) and time.monotonic() < deadline:
             time.sleep(.01)
-        assert marker.exists()
         child_pid = int(marker.read_text())
         child_started = portal.proc_stat(child_pid)[2]
         portal.stop_process_tree(process)

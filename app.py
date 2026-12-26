@@ -20,7 +20,7 @@ import tarfile
 import zipfile
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, wait
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from threading import Event, current_thread
 
 import pydicom
@@ -72,7 +72,7 @@ REMOTE_NV_REASON_CT_COVERAGE_MODE = os.environ.get("RTSEG_NV_REASON_CT_COVERAGE_
 REMOTE_BASE = os.environ.get("REMOTE_JOB_ROOT", "/home/worker/jobs")
 REMOTE_PYTHON = os.environ.get("REMOTE_PYTHON", "/opt/rtsegmentator/venv/bin/python")
 REMOTE_RUNNER = os.environ.get("REMOTE_RUNNER", "/app/run_task.py")
-REMOTE_APP_ROOT = os.environ.get("REMOTE_APP_ROOT", str(Path(REMOTE_RUNNER).parent))
+REMOTE_APP_ROOT = os.environ.get("REMOTE_APP_ROOT", str(PurePosixPath(REMOTE_RUNNER).parent))
 REMOTE_MODEL_ROOT = os.environ.get("REMOTE_MODEL_ROOT", "/models")
 REMOTE_RUNTIME_ROOT = os.environ.get("REMOTE_RUNTIME_ROOT", REMOTE_MODEL_ROOT)
 REMOTE_SCRATCH_ROOT = os.environ.get("REMOTE_SCRATCH_ROOT", "")
@@ -450,7 +450,7 @@ EXTERNAL_TASKS["siam_v3_head_mr_ct"] = {
 }
 EXTERNAL_TASKS["medlsam_structseg_han_oars"] = {
     "modality": "CT",
-    "description": "MedLSAM head and neck OARs, located from three fixed example CTs of StructSeg. Research only. In a technical comparison on eight public CTs the mean Dice was 0.41. Spinal cord (at most 0.23), mandible (at most 0.47), lenses, optic nerves, chiasm and pituitary were poor.",
+    "description": "MedLSAM head and neck OARs, located from three fixed example CTs of StructSeg. Research only. In a technical comparison on eight public CTs the mean Dice was 0.41. Spinal cord (at most 0.17), mandible (at most 0.42), lenses, optic nerves, chiasm and pituitary were poor.",
     "structures": "Head-and-neck OARs including brainstem, eyes, lenses, optic apparatus, temporal lobes, pituitary, parotids, ears, TMJs, spinal cord and mandible",
     "reference": "https://github.com/openmedlab/MedLSAM",
     "blocked_status": "Not offered: the contours of the spinal cord and the mandible were clearly wrong in eight public head and neck CTs. The mean Dice was at most 0.17 for the spinal cord and 0.42 for the mandible.",
@@ -509,7 +509,7 @@ INFORMATIONAL_MODELS = {
         "prompt":"points_or_box", "status":"validated_research",
         "clinical_tag_ids":["lung_cancer","prostate_cancer","bladder_cancer","head_neck_cancer","breast_cancer","liver_cancer","pancreatic_cancer","kidney_cancer","colorectal_cancer","cervical_cancer","lymphoma","spine_tumors","sarcoma_soft_tissue","whole_body_metastatic"],
         "structures":"One point- or box-prompted 3-D CT object",
-        "description":"ImprintLab Medical-SAM2 prompt-propagation checkpoint, trained on organs. Research use only. In a technical comparison on public CT it needed a box: the mean Dice of ten organs was 0.81 with a box and 0.44 with one click. Results in tumours and lymph nodes were poor. Use another model for them.",
+        "description":"ImprintLab Medical-SAM2 prompt-propagation checkpoint, trained on organs. Research use only. In a technical comparison on public CT it needed a box: the mean Dice of ten organs was 0.81 with a box and 0.41 with one click. Results in tumours and lymph nodes were poor. Use another model for them.",
         "reference":"https://github.com/ImprintLab/Medical-SAM2"},
     "voxtell_v1_1_text_prompted": {"modality":"CT", "modalities":["CT","MR","PT"],
         "enabled":True, "licensed":False, "prompt":"text", "status":"validated",
@@ -1005,11 +1005,26 @@ def worker_archive_members(job, tasks):
     return members
 
 
+def require_worker_version():
+    """A job that waited during an update did not pass the model list, so the version is compared again before it runs."""
+    cp = subprocess.run(remote_command("cat", f"{REMOTE_APP_ROOT}/rtseg_version.py"), capture_output=True, text=True, timeout=30)
+    if cp.returncode == 255:  # The status of ssh itself. Any other failure means that the worker has no such file.
+        raise RuntimeError("The connection to the worker failed, so the job was not sent. Try again.")
+    check_version_file(cp.stdout)
+
+
+def require_shared_app_version():
+    """Automatic mode and Colab over NFS run the program files of REMOTE_APP_ROOT on this computer."""
+    path = Path(REMOTE_APP_ROOT) / "rtseg_version.py"
+    check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "")
+
+
 def prepare_worker_job(job, remote, tasks):
     data = metadata(job)
     if data.get('input_roles') and not input_manifest_complete(job, data):
         raise ValueError(INPUT_PREPARATION_ERROR)
     save_metadata(job, status="transferring", detail="Preparing selected DICOM series", progress=0)
+    require_worker_version()
     subprocess.run(remote_command("mkdir", "-p", f"{remote}/input", f"{remote}/output"), check=True, timeout=30)
     archive = job / "selected-series.tar"
     try:
@@ -1299,7 +1314,8 @@ def run_local_task(job: Path, task: str, index: int, total: int):
     worker_local = WORKER_MODE == "auto"
     runner = REMOTE_RUNNER if worker_local else LOCAL_RUNNER
     python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
-    environment.setdefault("RTSEG_APP_ROOT", REMOTE_APP_ROOT if worker_local else str(Path(runner).parent))
+    if worker_local: environment["RTSEG_APP_ROOT"] = REMOTE_APP_ROOT  # The files whose version was compared.
+    environment.setdefault("RTSEG_APP_ROOT", str(Path(runner).parent))
     environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if worker_local else "/models")
     environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if worker_local else environment["RTSEG_MODEL_ROOT"])
     run_monitored_task(job, task, index, total, [python, runner, str(job), task], environment=environment)
@@ -1424,8 +1440,11 @@ def run_colab_job(job: Path, tasks: list[str] | None = None, finalize: bool = Tr
         job_archive.unlink(missing_ok=True)
         result_archive.unlink(missing_ok=True)
         status_file.unlink(missing_ok=True)
-        subprocess.run(colab_command("stop", "-s", session), timeout=60,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            subprocess.run(colab_command("stop", "-s", session), timeout=60,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError) as exc:  # Must not discard results that are already here.
+            logger.warning("The Colab session %s may still run: %s", session, exc)
 
 def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Stage assets from worker NFS so large models never touch portal storage."""
@@ -1433,6 +1452,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
     session = f"rtseg-{job.name[-12:]}"
     remote = f"{REMOTE_BASE}/{job.name}"
     archive = job / "selected-series.tar"
+    require_worker_version()
     members = [name for name in input_directories(metadata(job)) if (job / name).is_dir()] + ["job.json"]
     if (job / "prompt.json").is_file(): members.append("prompt.json")
     try:
@@ -1441,7 +1461,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
         transfer_to_worker(job, archive, f"{remote}/selected-series.tar")
         subprocess.run(remote_command("tar", "-C", remote, "-xf", f"{remote}/selected-series.tar"),
                        check=True, timeout=600)
-        command = remote_command(REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
+        command = remote_command(REMOTE_PYTHON, f"{REMOTE_APP_ROOT}/run_colab_remote.py",
                                  remote, "--session", session, "--gpu", COLAB_GPU,
                                  "--app-root", REMOTE_APP_ROOT, "--model-root", REMOTE_MODEL_ROOT,
                                  "--runtime-root", REMOTE_RUNTIME_ROOT, *(["--tasks", *tasks] if tasks else []))
@@ -1461,12 +1481,14 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
         if finalize: finalize_results(job)
     finally:
         archive.unlink(missing_ok=True)
-        subprocess.run(remote_command("rm", "-rf", "--", remote), timeout=60,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cleanup_worker_job(job, remote)
 
 def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Run the NFS-aware Colab orchestrator directly on the model worker."""
     reject_multirole_colab(job)
+    require_shared_app_version()
+    for task in tasks or metadata(job)["models"]:  # Colab replaces what an earlier attempt reported about these models.
+        if (job / f"{task}.log").is_file(): os.replace(job / f"{task}.log", job / f"{task}.log.earlier")
     session = f"rtseg-{job.name[-12:]}"
     command = [REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
                str(job), "--session", session, "--gpu", COLAB_GPU,
@@ -1690,6 +1712,7 @@ UNFETCHED_RESULTS = "The results could not be fetched from the worker. They are 
 
 def settle_stopped(job: Path, remote=None, error=None):
     """End a cancelled job, or a failed one with its error. Finished models stay downloadable, and the input stays for a retry."""
+    drop_results_of_another_version(job)
     data = metadata(job)
     recorded_empty = data.get("empty_models", [])
     # A failed job whose results could not be fetched keeps the worker copy.
@@ -2249,7 +2272,7 @@ def process(job: Path):
             fail_input_preparation(job)
             return
         tasks_to_run = ordered_tasks(data["models"])
-        drop_results_of_another_version(job, data)
+        drop_results_of_another_version(job)
         if withdrawn := withdrawn_models(data):
             raise RuntimeError(WITHDRAWN.format(", ".join(withdrawn)))
         if compute:
@@ -2275,6 +2298,7 @@ def process(job: Path):
             return True
 
         if WORKER_MODE == "auto":
+            if not all(map(task_uses_remote, tasks_to_run)): require_shared_app_version()
             prior = metadata(job)
             if prior.get("fallback_reason") == "gpu_oom":
                 # The worker GPU settled some tasks before it ran out of memory; one of these without a file was empty.
@@ -2459,23 +2483,29 @@ def tasks():
 
 class WorkerVersionError(RuntimeError):
     """The worker runs the program files of another version."""
+    def __init__(self, version):
+        # An older worker makes contours with the faults that this version corrected.
+        super().__init__(f"The program files on the worker are from {'version ' + version if version else 'a version before 1.3.0'}, "
+                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+
+
+def check_version_file(text):
+    found = re.search(r'^__version__ = "([^"]+)"', text or "", re.M)
+    if not found or found[1] != __version__: raise WorkerVersionError(found and found[1])
 
 
 def read_preflight(output):
     result = json.loads(output.strip().splitlines()[-1])
     if not isinstance(result, dict): raise ValueError("Preflight did not return an object")
     version = result.pop("@version", None)
-    if version != __version__:
-        # An older worker makes contours with the faults that this version corrected.
-        raise WorkerVersionError(f"The program files on the worker are from {'version ' + str(version) if version else 'a version before 1.3.0'}, "
-                                 f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+    if version != __version__: raise WorkerVersionError(version)
     return result
 
 
 def remote_preflight():
     selected = ["--tasks", *sorted(REMOTE_GPU_TASKS)] if WORKER_MODE in {"local", "auto"} and REMOTE_GPU_TASKS else []
     cp = subprocess.run(remote_command(*remote_environment(), REMOTE_PYTHON,
-                        str(Path(REMOTE_APP_ROOT) / "model_preflight.py"), *selected),
+                        f"{REMOTE_APP_ROOT}/model_preflight.py", *selected),
                         capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True)
     return read_preflight(cp.stdout)
 
@@ -2525,7 +2555,7 @@ def build_catalog():
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
             cp=subprocess.run([LOCAL_PYTHON,"-c",code],env=model_environment(),capture_output=True,text=True,timeout=20,check=True,**NO_WINDOW)
-        elif WORKER_MODE in {"ssh", "colab"}:
+        elif WORKER_MODE == "ssh" or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "worker"):
             cp=subprocess.run(remote_command(REMOTE_PYTHON,"-c",code),capture_output=True,text=True,timeout=20,check=True)
         elif compute:
             cp=compute.run_python(code)
@@ -2534,16 +2564,18 @@ def build_catalog():
         remote=json.loads(cp.stdout.strip().splitlines()[-1]); licensed=set(remote["licensed"])
         internal={"test","total_highres_test","total_v1","vertebrae_pp","vertebrae_pp_refined"}
         names=[n for n in remote["tasks"] if n not in internal and not n.endswith("_auxiliary")]
-    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute else (FALLBACK_TASKS,set())
+    except Exception: names,licensed=(sorted({*FALLBACK_TASKS,*LICENSED_TASKS,*NEW_TASKS}),LICENSED_TASKS) if compute or WORKER_MODE == "colab" else (FALLBACK_TASKS,set())
     preflight, version_error = {}, None
     try:
         if WORKER_MODE in {"local", "auto"} or (WORKER_MODE == "colab" and COLAB_ORCHESTRATOR == "nfs"):
             environment = model_environment()
-            app_root = REMOTE_APP_ROOT if COLAB_ORCHESTRATOR == "nfs" else str(Path(LOCAL_RUNNER).parent)
-            python = REMOTE_PYTHON if COLAB_ORCHESTRATOR == "nfs" else LOCAL_PYTHON
+            worker_local = WORKER_MODE != "local"  # As run_local_task() does.
+            app_root = REMOTE_APP_ROOT if worker_local else str(Path(LOCAL_RUNNER).parent)
+            python = REMOTE_PYTHON if worker_local else LOCAL_PYTHON
+            if worker_local: environment["RTSEG_APP_ROOT"] = app_root
             environment.setdefault("RTSEG_APP_ROOT", app_root)
-            environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if COLAB_ORCHESTRATOR == "nfs" else "/models")
-            environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if COLAB_ORCHESTRATOR == "nfs" else environment["RTSEG_MODEL_ROOT"])
+            environment.setdefault("RTSEG_MODEL_ROOT", REMOTE_MODEL_ROOT if worker_local else "/models")
+            environment.setdefault("RTSEG_RUNTIME_ROOT", REMOTE_RUNTIME_ROOT if worker_local else environment["RTSEG_MODEL_ROOT"])
             cp = subprocess.run([python, str(Path(app_root) / "model_preflight.py")],
                                 env=environment, capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True,
                                 **NO_WINDOW)
@@ -2554,7 +2586,8 @@ def build_catalog():
             raise RuntimeError("No persistent Colab runtime for model preflight")
         if cp is not None: preflight = read_preflight(cp.stdout)
     except WorkerVersionError as exc:
-        version_error = str(exc)
+        # Without an orchestrator on a worker, Colab gets the program files of this portal.
+        if WORKER_MODE != "colab" or COLAB_ORCHESTRATOR != "direct": version_error = str(exc)
     except Exception:
         pass
     routed_preflight = {}
@@ -2777,7 +2810,7 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
     """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
     with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
-        total = data["received_bytes"]
+        total, again = data["received_bytes"], [key for key in contents if key in data["files"]]
         for key, content in contents.items():
             record = data["files"].get(key)
             if record and (record["size"] != len(content) or record["name"] != names[key]):
@@ -2788,8 +2821,13 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
         if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
         data["received_bytes"] = total
         # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
+        # A file that is sent again is marked until all are in place, so that no earlier one stays between the new ones.
+        for key in again: data["files"][key]["replacing"] = True
         save_session(session, data)
+        for key in again: (session / "files" / key).unlink(missing_ok=True)
         for key, path in paths.items(): replace_file(path, session / "files" / key)
+        for key in again: del data["files"][key]["replacing"]
+        if again: save_session(session, data)
         return {"files":len(contents), "received_bytes":total}
 
 
@@ -2804,6 +2842,9 @@ def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int
         name = upload_name(name)
         key = str(file_index); record = data["files"].get(key)
         target = session / "files" / key
+        if record and record.pop("replacing", None):  # Sending it again was interrupted: the file can be the earlier one.
+            target.unlink(missing_ok=True)
+            save_session(session, data)
         received = target.stat().st_size if target.exists() else 0
         if record and (record["size"] != size or record["name"] != name):
             raise HTTPException(400, "File name and size must stay the same")
@@ -2901,7 +2942,7 @@ def get_upload_session(session_id: str):
 
 def complete_session_files(session: Path, data: dict):
     if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
-    if not data["files"] or any(not (session / "files" / key).exists() or
+    if not data["files"] or any(item.get("replacing") or not (session / "files" / key).exists() or
             (session / "files" / key).stat().st_size != item["size"] for key, item in data["files"].items()):
         raise HTTPException(409, "Upload session has no files or incomplete files")
 
@@ -3105,14 +3146,15 @@ def withdrawn_models(data) -> list[str]:
 WITHDRAWN = "This version no longer offers these models for this series: {}. Start a new job without them."
 
 
-def drop_results_of_another_version(job, data):
+def drop_results_of_another_version(job):
     """A job from before an update runs completely again: its finished results can hold faults that were corrected since."""
+    data = metadata(job)
     if data.get("app_version") != __version__:
         for task in data["models"]: reset_task_output(job, task)
         # Results that wait on the GPU worker are old too. They must not be fetched; they are deleted with the job.
-        kept = bool(data.get("remote_results_retained"))
-        save_metadata(job, app_version=__version__, completed_models=[], empty_models=[], remote_results_retained=False,
-                      remote_cleanup_pending=kept or bool(data.get("remote_cleanup_pending")))
+        kept = any(data.get(key) for key in ("remote_results_retained", "remote_task_active", "remote_cleanup_pending"))
+        save_metadata(job, app_version=__version__, completed_models=[], empty_models=[], fallback_reason=None,
+                      remote_results_retained=False, remote_task_active=None, remote_cleanup_pending=kept)
 
 
 def validate_job_selection(models, catalog, *, assessed=False, batch=False):
@@ -3719,6 +3761,9 @@ def retry_job(jid: str):
             require_compute(data["models"])
         settled = []
         try:
+            if not data.get("tool"):
+                drop_results_of_another_version(job)
+                data = metadata(job)
             if compute and not data.get("tool"): settled = compute.reset_for_retry(job, data)
             else: reset_job_output(job, data)
         except ValueError as exc: raise HTTPException(409, str(exc)) from exc

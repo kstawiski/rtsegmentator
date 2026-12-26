@@ -23,13 +23,15 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   was in version 3.2.2 of the MOOSE program. The task now needs moosez 4.0.1 in the environment
   `envs/moose` and refuses version 3. The other MOOSE tasks did not have this error.
 - **MedSAM2 (`medsam2_ct_lesion_prompted`) on CT that is not 512 x 512 pixels:** the contour was in
-  the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.79
-  in CTs of 768 x 768 pixels and 0.60 in CTs cut to 400 x 352 pixels. CT of 512 x 512 pixels was
-  not affected.
+  the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.78
+  in CTs of 768 x 768 pixels and 0.61 in CTs cut to 400 x 352 pixels. In CT of 512 x 512 pixels the
+  place was right, but the portal kept only the largest part of the result. The lesion at the prompt
+  could therefore be missing.
 - **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
   portal could keep a wrong part of the result. With a box around an organ the overlap rose from
-  0.41 to 0.81. Results with one click (0.44) and in tumours and lymph nodes are still poor. Use a
-  box around one organ, and use another model for tumours and nodes.
+  0.41 to 0.81. Results with one click (0.41) and in tumours and lymph nodes are still poor. Use a
+  box around one organ, and use another model for tumours and nodes. If the model draws nothing at
+  the box or the points, the job now stops with a message.
 - **Head and neck nodes on MRI (`cerr_mr_hn_nodule_smit`):** the model received a wrong grey scale.
   The overlap rose from 0.02 to 0.50 in ten patients.
 - **Vertebrae (`myeloma_spine_verse20_early_ct`, `_stable_ct` and `_mm_ct`) on sagittal or coronal
@@ -43,7 +45,9 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   the prostate. In 32 MR images its mean overlap rose from 0.78 to 0.81, and in one of them from
   0.01 to 0.74. The peripheral zone stayed at 0.67.
 - **FastSurfer (`fastsurfervinn_t1_mr`) on slices of 3 mm and more:** most structures were missing or
-  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.82 for slices of 3 mm.
+  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.83
+  for slices of 3 mm. In images longer than 256 mm in one direction, a part of the brain could also be
+  missing, for example the lower cerebellum. The portal now cuts such images around the brain.
 - **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices:** with slices of 5 mm, most of a tumour
   could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
   authors require. The overlap of the enhancing tumour rose from 0.51 to 0.83.
@@ -52,8 +56,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - **SynthSeg (`synthseg_v1_brain`) on CT:** almost all structures were missing. With a repair, large
   parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
 - **MedLSAM (`medlsam_structseg_han_oars`):** the model received a wrong grey scale. After the
-  repair, the spinal cord (overlap at most 0.23) and the mandible (at most 0.47) were still clearly
-  wrong in eight CTs. The task is no longer offered.
+  repair, the spinal cord (mean overlap at most 0.17) and the mandible (at most 0.42) were still
+  clearly wrong in eight CTs. The task is no longer offered.
 - **MONAI whole brain (`monai_whole_brain_unest_mr`):** it drew labels in the air around the head. It
   needs a head that is aligned to a template, and the portal does not do this. The task is no longer
   offered.
@@ -71,7 +75,7 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - If you retry a job from an earlier version, all its models run again, so no old contour stays in
   the result. A job with a model that is no longer offered for its images cannot be retried.
 - The portal compares its version with the program files on a GPU worker. If they differ, it offers
-  no model of that worker and says what to do.
+  no model of that worker, sends it no waiting job and says what to do.
 - The error of a failed job starts with the reason. Before, it could show only progress bars.
 - Before a job starts, the page warns about missing slices and uneven slice distances, also in
   a paired CT or another input series. The job can still run.
@@ -141,15 +145,17 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   `Femora_Upper`, and `Ilium` is now `Bone_Pelvic`. The contours are the same.
 - SAT3D starts again. The files from `rtseg-models` did not work with version 1.2.0. With one click
   its results are weak: the mean overlap was 0.43 in four tumours and lymph nodes on CT. It now takes
-  only CT, because its contours on MRI were not usable and PET was not tested.
+  only CT, because its contours on MRI were not usable and PET was not tested. If the positive points
+  lie too far apart for the part of the image that the model sees, the job stops with a message.
 - MedSAM (`medsam_vit_b_box_2d`) uses the grey scale of its publisher. The mean overlap in four
   tumours and lymph nodes on CT rose from 0.74 to 0.84. In organs it did not change.
 - The Raidionics models run with raidionicsseg 1.5.2.
 - Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
   better in large organs, but worse in lesions and lymph nodes.
 - Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
-  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). The same two
-  changed in `cads_research_557_brain_tissues`.
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). In
+  `cads_research_557_brain_tissues`, the new names are `head vessels` and `rectus eye muscles`, with
+  spaces.
 - TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
   We compared its preliminary version on public CT and MR images. The
   [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.

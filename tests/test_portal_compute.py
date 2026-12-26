@@ -899,7 +899,8 @@ def server_job(portal, *models, **changes):
     job = portal.BASE / portal.new_job_id()
     (job / "input").mkdir(parents=True); (job / "output").mkdir()
     (job / "input/a").write_bytes(b"x")
-    (job / "job.json").write_text(json.dumps({"id": job.name, "status": "queued", "created": time.time(), "models": list(models), **changes}))
+    (job / "job.json").write_text(json.dumps({"id": job.name, "status": "queued", "created": time.time(), "models": list(models),
+                                              "app_version": portal.__version__, **changes}))
     portal.save_metadata(job, input_manifest=portal.job_input_manifest(job))
     return job
 

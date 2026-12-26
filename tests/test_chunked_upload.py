@@ -1,5 +1,6 @@
 """CPU coverage for the upload contracts named in deployment validation notes."""
 import json
+from pathlib import Path
 import pytest
 import time
 
@@ -94,7 +95,7 @@ def test_small_files_travel_together_with_one_record_per_request(portal, synthet
     for _ in range(2):  # A lost reply: the same request again changes nothing.
         reply = client.put(url + "/files", content=batch(*files))
         assert reply.json() == {"files": len(files), "received_bytes": total}
-    assert len(saved) == 2 and not opened
+    assert len(saved) == 3 and not opened  # The second request records also that all files are in place.
     session = portal.BASE / created["session_id"]
     assert {p.name: p.read_bytes() for p in (session / "files").iterdir()} == {str(i): c for i, _, c in files}
     assert sorted(p.name for p in session.iterdir()) == ["files", "session.json"]
@@ -102,6 +103,41 @@ def test_small_files_travel_together_with_one_record_per_request(portal, synthet
     deadline = time.monotonic() + 5
     while (state := client.get(url).json())["status"] == "assessing" and time.monotonic() < deadline: time.sleep(.01)
     assert state["result"]["series"][0]["slices"] == len(files)
+
+
+def test_an_interrupted_second_batch_leaves_no_mixture(portal, monkeypatch):
+    client = TestClient(portal.app, raise_server_exceptions=False)
+    sid = client.post("/api/v1/upload-sessions").json()["session_id"]
+    url = f"/api/v1/upload-sessions/{sid}"
+    assert client.put(url + "/files", content=batch((0, "a.dcm", b"old"), (1, "b.dcm", b"old"))).status_code == 200
+    replace_file, moved = portal.replace_file, []
+    def interrupted(source, target):
+        if target.parent.name == "files": moved.append(target)
+        if len(moved) == 2: raise OSError("Synthetic interruption")
+        replace_file(source, target)
+    with monkeypatch.context() as patch:
+        patch.setattr(portal, "replace_file", interrupted)
+        assert client.put(url + "/files", content=batch((0, "a.dcm", b"new"), (1, "b.dcm", b"new"))).status_code == 500
+    assert client.post(url + "/assess").status_code == 409
+    assert client.put(url + "/files", content=batch((0, "a.dcm", b"new"), (1, "b.dcm", b"new"))).status_code == 200
+    assert {p.read_bytes() for p in (portal.BASE / sid / "files").iterdir()} == {b"new"}
+
+    # Interrupted while the earlier files are removed. The client goes on in slices and must not find an earlier file.
+    unlink, removed = Path.unlink, []
+    def stop_removing(path, **kwargs):
+        if path.parent.name == "files": removed.append(path)
+        if len(removed) == 2: raise OSError("Synthetic interruption")
+        unlink(path, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", stop_removing)
+        assert client.put(url + "/files", content=batch((0, "a.dcm", b"3rd"), (1, "b.dcm", b"3rd"))).status_code == 500
+    for index, name in enumerate(("a.dcm", "b.dcm")):
+        assert client.post(url + "/assess").status_code == 409
+        for offset, part in ((0, b"3"), (1, b"rd")):
+            sent = client.put(f"{url}/files/{index}", params={"name": name, "offset": offset, "size": 3}, content=part)
+            assert sent.status_code == 200, sent.text
+    assert {p.read_bytes() for p in (portal.BASE / sid / "files").iterdir()} == {b"3rd"}
+    assert client.get(url).json()["received_bytes"] == 6
 
 
 def test_a_batch_keeps_the_checks_of_single_files(portal, monkeypatch):

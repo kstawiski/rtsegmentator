@@ -86,10 +86,10 @@ def main() -> None:
     target_size = 512 if args.implementation == "wanglab" else 1024
     frames = np.empty((depth, 3, target_size, target_size), dtype=np.float32)
     for index, frame in enumerate(scaled):
-        resized = np.asarray(Image.fromarray(frame).resize(
-            (target_size, target_size), Image.Resampling.BILINEAR
+        # Both programs use Pillow's default filter.
+        frames[index] = np.asarray(Image.fromarray(frame).resize(
+            (target_size, target_size), Image.Resampling.BICUBIC
         ))
-        frames[index] = resized
     if args.implementation == "wanglab":  # Medical-SAM2 scales and normalizes the 0-255 frames itself.
         means = np.asarray([0.485, 0.456, 0.406], dtype=np.float32)[None, :, None, None]
         stds = np.asarray([0.229, 0.224, 0.225], dtype=np.float32)[None, :, None, None]
@@ -109,15 +109,16 @@ def main() -> None:
 
     def seed(state):  # Both programs scale the coordinates of the source image themselves.
         kwargs = {"inference_state": state, "frame_idx": z, "obj_id": 1}
-        if box_xyxy is not None:
-            if args.implementation == "wanglab":
-                predictor.add_new_points_or_box(**kwargs, box=box_xyxy)
-            else:
-                predictor.add_new_bbox(**kwargs, bbox=box_xyxy)
+        if args.implementation == "wanglab":
+            # This checkpoint's program turns the prompt into a mask of the slice and propagates the mask.
+            given = ({"box": box_xyxy} if box_xyxy is not None
+                     else {"points": point_coords, "labels": point_labels})
+            _, _, logits = predictor.add_new_points_or_box(**kwargs, **given)
+            predictor.add_new_mask(**kwargs, mask=logits[0, 0].cpu().numpy() > 0)
+        elif box_xyxy is not None:
+            predictor.add_new_bbox(**kwargs, bbox=box_xyxy)
         else:
-            method = (predictor.add_new_points_or_box if args.implementation == "wanglab"
-                      else predictor.add_new_points)
-            method(**kwargs, points=point_coords, labels=point_labels)
+            predictor.add_new_points(**kwargs, points=point_coords, labels=point_labels)
 
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
         if args.implementation == "wanglab":
@@ -132,21 +133,17 @@ def main() -> None:
         for frame_index, _, logits in predictor.propagate_in_video(state, reverse=True):
             output_zyx[frame_index, logits[0, 0].cpu().numpy() > 0] = 1
         predictor.reset_state(state)
-    if np.any(output_zyx):
-        components, _ = ndimage.label(output_zyx)
-        keep = []
-        if args.implementation == "imprintlab":
-            # Medical-SAM2 often adds a larger part elsewhere: keep the part at the prompt.
-            if box_xyxy is not None:
-                sizes = np.bincount(components[z, y0:y1 + 1, x0:x1 + 1].ravel()); sizes[0] = 0
-                keep = [sizes.argmax()] if sizes.any() else []
-            else:
-                keep = [part for x, y, _ in points if (part := components[z, y, x])]
+    if np.any(output_zyx) and args.implementation == "imprintlab":
+        # Medical-SAM2 often adds a larger part elsewhere: keep the part at the prompt.
+        components, _ = ndimage.label(output_zyx, np.ones((3, 3, 3)))
+        if box_xyxy is not None:
+            sizes = np.bincount(components[z, y0:y1 + 1, x0:x1 + 1].ravel()); sizes[0] = 0
+            keep = [sizes.argmax()] if sizes.any() else []
         else:
-            sizes = np.bincount(components.ravel()); sizes[0] = 0
-            keep = [sizes.argmax()]
-        if keep:
-            output_zyx = np.uint8(np.isin(components, keep))
+            keep = [part for x, y, _ in points if (part := components[z, y, x])]
+        if not keep:
+            raise SystemExit("Medical-SAM2 drew nothing at the prompt, only elsewhere in the CT. Move the prompt or use another model.")
+        output_zyx = np.uint8(np.isin(components, keep))
     if not np.any(output_zyx):
         raise SystemExit("MedSAM2 produced an empty mask")
 

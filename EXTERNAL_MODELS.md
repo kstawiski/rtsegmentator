@@ -91,18 +91,36 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - **Also with the flag, SynthSeg missed large parts of the brain on CT.** Both patients of centre B lost the cerebellum and several deep nuclei, and one patient of centre C lost most of the cerebellum. The portal therefore offers the task for MRI only since 1.3.0. **Do not use contours that an earlier version made with it on CT.**
 - The result on MRI does not change.
 
-### FastSurferVINN on thick slices (`fastsurfervinn_t1_mr`)
+### FastSurferVINN on thick slices and in long images (`fastsurfervinn_t1_mr`)
 
 - By default [FastSurfer](https://github.com/Deep-MI/FastSurfer) first makes the image isotropic at its smallest voxel size, and at 1 mm if that size is above 0.95 mm. The runner switched this off (`--vox_size any`), so the network received thick slices as they were. The runner now uses the default (`--vox_size min`) and puts the labels back on the voxels of the series.
+- FastSurfer handles only 256 mm in each direction. At 1 mm it cuts the image to its middle 256 mm (`--image_size auto`). With `--image_size fov` it keeps the image, but the deep layers of each view model still see only the first 256 mm of their plane, counted from the right, upper and posterior edge ([`interpol1`](https://github.com/Deep-MI/FastSurfer/blob/cdfccea89e6c2bdbd6a2abb3f033f2e618a54538/FastSurferCNN/models/networks.py), crop position `top_left`).
+- The runner uses `--image_size fov`. If an image is longer than 256 mm, it first cuts a window of 256 mm from the middle. If the brain comes closer than 20 mm to a cut, the window moves to the middle of the brain and the model runs again. The brain is the largest connected group of labels. If there are no labels, or if no window holds the whole brain after five runs, the task stops with a message.
 - Test: 3 heads of the SynthStrip dataset (FSM, 1 mm voxels), as stored and as axial series with 3 mm and 5 mm slices. The reference is the FreeSurfer segmentation of the dataset, an automatic contour, with the parts of the cortex joined.
 
 | Series | Structures found, old / new | Mean Dice, old / new |
 | --- | --- | --- |
 | 1 mm isotropic | 95 / 95 | 0.85 / 0.85, every voxel the same |
-| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.82 |
-| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.79 |
+| 3 mm slices | 51 to 55 / 95 | 0.13 / 0.83 |
+| 5 mm slices | 29 to 33 / 95 | 0.09 / 0.80 |
 
-- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
+- **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one. This series ran before `--image_size fov` was added.
+- `auto` and `fov` were compared on the same nine series, none longer than 256 mm. The rule was written down before the results: `fov` is taken if its mean Dice is not lower by more than 0.01 and a long image keeps all 95 structures. Mean Dice `auto` / `fov`: 0.849 / 0.849 at 1 mm (every voxel the same), 0.818 / 0.830 with 3 mm slices, 0.788 / 0.796 with 5 mm slices, 0.818 / 0.825 over all nine. Every run found 95 structures.
+- Long images: one of the heads (1 mm) was placed in a larger field of view, with air added. The rule, written down before the results: 95 structures, a mean Dice of at least 0.835, no part of the brain cut off, and the same result in every voxel for images that are not longer than 256 mm. Every run found 95 structures, so their number does not show the fault. "Brain without contour" counts only the part of the cerebrum, cerebellum and brainstem that lies beyond the first 256 mm. The images with 130 mm of air and with the head further to the left were added after the first results, because the other images hardly showed the fault. The rule stayed the same.
+
+| Image | Mean Dice, `fov` only / window | Brain without contour, `fov` only / window | Runs of the model |
+| --- | --- | --- | --- |
+| 330 mm sagittal, skin 5 mm under the upper edge | 0.845 / 0.845 | no brain there | 2 |
+| 330 mm sagittal, 80 mm of air above the head | 0.845 / 0.845 | no brain there | 1 |
+| 330 mm sagittal, 130 mm of air above the head | 0.802 / 0.845 | 90 / 9 of 143 mL | 2 |
+| Cube of 320 mm, head in the middle | 0.845 / 0.845 | no brain there | 1 |
+| Cube of 320 mm, head 45 mm further to the front | 0.844 / 0.845 | 4 / 3 of 53 mL | 2 |
+| Cube of 320 mm, head 45 mm further to the left | 0.844 / 0.846 | 14 / 4 of 54 mL | 2 |
+
+- With 130 mm of air above the head, `fov` alone lost most of the lower cerebellum and of the lower brainstem. In the other directions the loss was smaller. The few mL that remain with the window are the usual difference from the reference (49 of 1258 mL in the head as stored). With `auto`, the first image in the table lost 35 mL at the top of the cerebrum.
+- One head as stored and with 3 mm slices gave the same result in every voxel as before the window was added.
+- Releases 1.0.0 to 1.2.0 have the same fault in long images. Their runner gave the same numbers as `fov` alone in the two cubes in which it was tested (head in the middle and further to the front).
+- All long images were made from one head. A real T1 series longer than 256 mm and long images with voxels smaller than 1 mm were not tested.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
 
 ### HD-CTBET (`hd_ctbet_ct`): five folds measured and not added
@@ -357,41 +375,49 @@ An outside audit on 2026-12-26 compared our runners with the publishers' program
 
 These are technical comparisons on a few cases. They say nothing about clinical accuracy.
 
-#### MedSAM2: contours in the wrong place
+#### MedSAM2: contours in the wrong place, and the program of another checkpoint
 
-`medsam2_ct_lesion_prompted` gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+`medsam2_ct_lesion_prompted` had two faults.
 
-| CT | Prompts | Mean Dice before | Mean Dice after |
-| --- | --- | --- | --- |
-| 768 x 768, four tumours | 8 | 0.00 | 0.79 |
-| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 |
-| 512 x 512, one lesion | 2 | 0.62 | 0.62, the same contours |
+1. It gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+2. The runner followed the publisher's program for another checkpoint. Our checkpoint, `medsam2_FLARE25_RECIST_baseline.pt`, belongs to `medsam2_infer_CT_lesion_npz_recist.py`. This program first turns the prompt into a contour of its slice. It then propagates this contour, not the prompt, in both directions and keeps all parts of the result. Our runner propagated the prompt and kept only the largest part, so it could delete the lesion at the prompt and keep another structure. The runner now does the same as the publisher's program, also when it resizes the slices.
 
-- **Before the repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
-- After the repair the Dice of these 16 prompts was 0.34 to 0.95.
+| CT | Prompts | Before | First repair | Both repairs |
+| --- | --- | --- | --- | --- |
+| 768 x 768, four tumours | 8 | 0.00 | 0.79 | 0.78 |
+| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 | 0.61 |
+| 512 x 512, one liver metastasis | 2 | 0.62 | 0.62, the same contours | 0.63 |
+
+The numbers are the mean Dice.
+
+- **Before the first repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
+- With both repairs the Dice of these 16 prompts was 0.32 to 0.95.
+- We compared three ways to treat the parts of the result on 48 prompts: the 18 of the table, and a box and a click for five further liver metastases and ten further lymph nodes. We had written the rule before the runs: all parts stay, as in the publisher's program, unless the mean Dice with only the part at the prompt is higher by more than 0.02. It was 0.714 with all parts, 0.713 with the part at the prompt and 0.713 with the largest part. So all parts stay, and you must check for contours elsewhere.
+- We also ran the publisher's program itself on one CT of 768 x 768 and one of 512 x 512, with a box and with five points. Our runner gave exactly the same voxels.
+- In the further prompts the mean Dice was 0.88 in the metastases and 0.66 in the lymph nodes. In the nodes a box (0.72) was better than a click (0.60).
 - The 768 x 768 series are two CTs of [CPTAC-CCRCC](https://doi.org/10.7937/K9/TCIA.2018.OBLAMN27) with the [tumour contours of its annotations](https://doi.org/10.7937/SKQ4-QX48) (both CC BY 4.0). The others are from Colorectal-Liver-Metastases and Mediastinal-Lymph-Node-SEG.
 
 #### Medical-SAM2: frames scaled twice, and the wrong part kept
 
-`medical_sam2_prompted_ct` had two faults.
+`medical_sam2_prompted_ct` had two faults, and it resized the frames with another filter than the publisher's program (now the same).
 
 1. The runner scaled the frames to 0 to 1 and normalized them. The publisher's program did the same again, so the model saw an almost uniform image. The program now gets frames from 0 to 255, as in the publisher's data loader.
-2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. If the model draws nothing there, all parts stay.
+2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. Voxels that touch with an edge or a corner belong together. If the model draws nothing there, the task stops with a message.
 
 The table shows the mean Dice over 28 prompts, a box and a click for each of 14 structures on six public CT series (Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG).
 
-| Prompts | Before | First repair only | First repair, all parts kept | Both repairs |
-| --- | --- | --- | --- | --- |
-| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 |
-| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 |
-| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 |
-| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 |
-| All 28 | 0.23 | 0.33 | 0.36 | 0.49 |
+| Prompts | Before | First repair only | First repair, all parts kept | Both repairs | Both repairs and the publisher's filter (now) |
+| --- | --- | --- | --- | --- | --- |
+| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 | 0.81 |
+| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 | 0.41 |
+| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 | 0.34 |
+| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
+| All 28 | 0.23 | 0.33 | 0.36 | 0.49 | 0.49 |
 
-- The publisher's program keeps all parts. We had planned to follow it unless another way was better by more than 0.02 in the mean Dice. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
-- **Use a box around one organ.** With both repairs 3 of 14 boxes and 10 of 14 clicks still had a Dice below 0.5. With a click the model often draws much of the body.
-- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
-- MedSAM2 is another model. Its publisher keeps the largest part, and our runner does the same.
+- The publisher's program keeps all parts. Our rule was to use the way with the highest mean Dice, or the publisher's way if the difference was at most 0.005. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
+- **Use a box around one organ.** With both repairs and the filter, 3 of 14 boxes and 10 of 14 clicks still have a Dice below 0.5. With a click the model often draws much of the body.
+- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.77, the other seven at most 0.36.
+- MedSAM2 is another model. The program of its checkpoint keeps all parts, and our runner does the same.
 
 #### SAT3D: did not start, and prepared the image differently
 
@@ -416,7 +442,7 @@ We gave the old and the new preparation one click in each of 18 structures. The 
 
 #### MedSAM ViT-B: another grey scale
 
-`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The modality comes from the DICOM series.
+`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The result is calculated as in `MedSAM_Inference.py`: first the probabilities, then their enlargement to the size of the image. The modality comes from the DICOM series.
 
 One box in each of 18 structures, Dice on the slice of the box:
 
@@ -428,6 +454,8 @@ One box in each of 18 structures, Dice on the slice of the box:
 | All 18 | 0.89 | 0.91 |
 
 5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
+
+We also ran the publisher's `MedSAM_Inference.py` itself on one slice of each of two CTs. Its contour and ours differed in 2 of 834 voxels in one slice and in no voxel in the other.
 
 #### MedLSAM: the normalization of an older checkpoint
 
@@ -453,6 +481,7 @@ We ran both ways on eight public head and neck CTs with reference contours: the 
 
 - **The task is no longer offered.** The spinal cord and the mandible were clearly wrong in all eight CTs. Lenses, optic nerves, chiasm and pituitary were poor too. Versions 1.0.0 to 1.2.0 offered this model with even lower values: do not use its earlier contours.
 - The runner gives MedSAM one box for each organ on all its slices. The publisher calls this Whole-Patch Localization. One box fits the mandible and the spinal cord badly, because their place changes from slice to slice. The [publication](https://arxiv.org/abs/2306.14752) reports the same: 0.12 for the spinal cord and 0.23 / 0.26 for the mandible with one box, and 0.35 and 0.67 / 0.66 with several boxes along the patient.
+- We also tried several boxes for each organ on the first two HaN-Seg CTs. The mandible rose from 0.34 to 0.68 and from 0.27 to 0.60, but the spinal cord only from 0.06 to 0.26 and from 0.08 to 0.23. Optic nerves, chiasm and pituitary did not change. The task therefore stays off, and the runner keeps one box for each organ.
 
 ### Other prompted models
 

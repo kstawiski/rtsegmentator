@@ -3,10 +3,11 @@
 import argparse, hashlib, json
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pydicom
 
-from rtstruct_geometry import SMALL_STRUCTURE_ML, contour_areas, contour_centre, exchanged_sides
+from rtstruct_geometry import SMALL_STRUCTURE_ML, contour_centre, exchanged_sides
 
 p=argparse.ArgumentParser()
 p.add_argument("--task",required=True); p.add_argument("--dicom",required=True)
@@ -20,6 +21,7 @@ for f in source.iterdir():
         uid=str(ds.SOPInstanceUID); images[uid]=f
         if hasattr(ds,"ImagePositionPatient"):
             positions.append([float(x) for x in ds.ImagePositionPatient]); axes=np.asarray(ds.ImageOrientationPatient,float)
+            row_mm,column_mm=map(float,ds.PixelSpacing)
     except Exception: pass
 if not images or not positions: raise SystemExit("source DICOM geometry is unavailable")
 ds=pydicom.dcmread(result)
@@ -29,17 +31,32 @@ if str(getattr(ds,"StructureSetName","")) != expected: raise SystemExit("wrong S
 if str(getattr(ds,"SeriesDescription","")) != expected: raise SystemExit("wrong SeriesDescription")
 
 origins=np.asarray(positions)
-gaps=np.diff(np.unique((origins@np.cross(axes[:3],axes[3:])).round(2)))
+heights=origins@np.cross(axes[:3],axes[3:])
+planes=len(np.unique(heights.round(2)))
 names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
+
+
+def count_voxels(planes):
+    """Voxels in and on the contours, filled on the pixels of each image as the round-trip check of the exporter does."""
+    grid=np.stack([axes[:3]/column_mm,axes[3:]/row_mm],1); count=0
+    for pieces in planes.values():
+        pixels=[np.rint((piece-pieces[0][0])@grid).astype(np.int32) for piece in pieces]
+        low=np.concatenate(pixels).min(0); size=np.concatenate(pixels).max(0)-low+1
+        count+=cv2.fillPoly(np.zeros(size[::-1],np.uint8),[piece-low for piece in pixels],1).sum()
+    return int(count)
+
+
 refs=set(); points=[]; centres={}
 for roi in getattr(ds,"ROIContourSequence",[]):
-    first=len(points)
+    first=len(points); filled={}
     for contour in getattr(roi,"ContourSequence",[]):
         values=np.asarray(contour.ContourData,dtype=float).reshape(-1,3); points.append(values)
-        for image in getattr(contour,"ContourImageSequence",[]): refs.add(str(image.ReferencedSOPInstanceUID))
+        used=[str(image.ReferencedSOPInstanceUID) for image in getattr(contour,"ContourImageSequence",[])]
+        refs.update(used); filled.setdefault(tuple(used),[]).append(values)
     pieces=points[first:]
+    volume=count_voxels(filled)*row_mm*column_mm*np.ptp(heights)/(planes-1)/1000 if pieces and planes>1 else np.inf
     # A false speck can lie anywhere, so it says nothing about the sides.
-    if pieces and (not len(gaps) or contour_areas(pieces).sum()*np.median(gaps)/1000>=SMALL_STRUCTURE_ML):
+    if pieces and volume>=SMALL_STRUCTURE_ML:
         centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)
 if not points or not refs or not refs.issubset(images): raise SystemExit("empty or foreign contour references")
 points=np.concatenate(points)

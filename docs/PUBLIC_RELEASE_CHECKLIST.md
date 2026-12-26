@@ -24,7 +24,7 @@
 
 The workflow makes a draft of the release, builds and tests the apps, attaches them with `SHA256SUMS.txt` and pushes the container image with its full version number. Only then does it publish the release and move the image tags `latest` and `X.Y`. GitHub creates the tag together with the public release.
 
-If a step fails, the release stays a draft that visitors do not see. The image with the full version number may already be public. Correct the fault and start the workflow with the same tag again. Pushing the tag yourself starts the same workflow, but then the tag stays at the faulty commit.
+If a step fails before the publication, the release stays a draft that visitors do not see. The image with the full version number may already be public. If moving the image tags fails, the release is public, but `latest` or `X.Y` can still name the version before, and the first `X.Y` of a new series does not exist yet. The image with the full version number works. Correct the fault and start the workflow with the same tag again. Pushing the tag yourself starts the same workflow, but then the tag stays at the faulty commit.
 
 You can also start the workflow for a public release. It builds the files again and replaces them. For an older version, choose its tag instead of `main` under **Use workflow from**, because the build scripts may have changed since. `latest` stays with the newest version.
 
