@@ -5,7 +5,7 @@ import nibabel as nib
 import numpy as np
 import pydicom
 from pydicom.uid import RTStructureSetStorage
-from rtstruct_geometry import add_roi, slice_geometry, create_rtstruct, report_omissions, dicom_grid, unique_roi_names, validate_reference_identity, validate_roi_completeness, staged_rtstruct
+from rtstruct_geometry import add_roi, slice_geometry, create_rtstruct, contour_centre, report_doubts, report_omissions, dicom_grid, unique_roi_names, validate_reference_identity, validate_roi_completeness, staged_rtstruct
 from orientation_contract import exact_orientation, restore_image, write_export_record, sidecar_path
 from rtstruct_roundtrip import CroppedMask, has_coordinates, label_boxes, read_rtstruct, source_plane_geometry, validate_roi_roundtrip, validate_rtstruct_extent
 from task_progress import Progress
@@ -55,6 +55,7 @@ def main():
     plane_geometry = [slice_geometry(ds) for ds in rtstruct.series_data]
     expected_bounds = {}
     expected_boxes = {}
+    written = {}
     progress = Progress()
     progress.emit("rtstruct_contours", 0, len(present))
     done = 0
@@ -73,6 +74,7 @@ def main():
             continue
         expected_bounds[class_name] = bounds
         expected_boxes[class_name] = (class_idx, box)
+        written[class_name] = int(np.count_nonzero(binary)), box[2]
         del binary
         done += 1
         progress.emit("rtstruct_contours", done, len(present))
@@ -107,13 +109,13 @@ def main():
             spacing=np.asarray(inp.header.get_zooms()[:3],dtype=float)
             tolerance=max(2.1,float(spacing.max())*2.1)
             source_geometry = source_plane_geometry(rtstruct.series_data)
-            max_delta=0.0; roundtrip={}
+            max_delta=0.0; roundtrip={}; centres={}
             for done, roi in enumerate(contours, 1):
                 name=roi_names[int(roi.ReferencedROINumber)]
                 pieces=[np.asarray(c.ContourData,dtype=float).reshape(-1,3)
                         for c in getattr(roi,"ContourSequence",[]) if has_coordinates(getattr(c,"ContourData",None))]
                 if not pieces or name not in expected_bounds: raise SystemExit(f"missing contour geometry for {name}")
-                points=np.concatenate(pieces); expected_min,expected_max=expected_bounds[name]
+                points=np.concatenate(pieces); centres[name]=contour_centre(pieces); expected_min,expected_max=expected_bounds[name]
                 delta=float(np.max(np.maximum(np.abs(points.min(0)-expected_min),
                                               np.abs(points.max(0)-expected_max))))
                 max_delta=max(max_delta,delta)
@@ -135,6 +137,7 @@ def main():
                 "geometry_tolerance_mm":round(tolerance,4),"physical_roundtrip":roundtrip,
                 "omitted_rois":omitted,"bytes":partial.stat().st_size})
             os.replace(partial, a.output)
+            report_doubts(a.output, written, centres, inp.affine, data.shape[2])
             print(summary)
     except (Exception, SystemExit):
         Path(a.output).unlink(missing_ok=True)

@@ -98,7 +98,7 @@ test('models and transfers name the place where a desktop job runs',()=>{
   assert.match(ui.jobProgress(own,1000).warning,/^No answer from your compute server for/);
   const {compute_note,...server}=silent;
   assert.match(ui.transferText(server),/sent to the worker$/);
-  assert.match(ui.jobProgress(server,1000).warning,/Automatic recovery is pending/);
+  assert.match(ui.jobProgress(server,1000).warning,/The portal will restart or stop it on its own/);
 });
 
 test('the desktop header shows what the app reports',()=>{

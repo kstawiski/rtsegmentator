@@ -66,8 +66,8 @@ APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
 _venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
-TOTAL_SEGMENTATOR = (str(_venv_totalsegmentator) if _venv_totalsegmentator.is_file()
-                     else shutil.which("TotalSegmentator") or str(_venv_totalsegmentator))
+TOTAL_SEGMENTATOR = ([sys.executable, str(APP_ROOT / "run_totalsegmentator.py")] if _venv_totalsegmentator.is_file()
+                     else [shutil.which("TotalSegmentator") or str(_venv_totalsegmentator)])
 DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"  # Used by the TotalSegmentator tasks.
 if DEVICE not in {"gpu", "mps", "cpu"}: raise SystemExit("RTSEG_DEVICE must be gpu, mps or cpu")
 logger = logging.getLogger(__name__)
@@ -741,8 +741,7 @@ try:
              str(job / "input"), str(nifti)])
         env = os.environ.copy()
         results = work / "nnunet-results"
-        configuration = Path("nnUNet") / spec["configuration"]
-        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / configuration
+        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
         task_name = str(spec["task"])
         if task_name.isdigit():
             candidates = [p.name for p in source.iterdir()
@@ -751,7 +750,7 @@ try:
                 raise ValueError(f"Expected one nnU-Net task for {task_name}: {candidates}")
             task_name = candidates[0]
         shutil.rmtree(results, ignore_errors=True)
-        writable_mirror(source / task_name, results / configuration / task_name)
+        writable_mirror(source / task_name, results / "nnUNet" / spec["configuration"] / task_name)
         env["RESULTS_FOLDER"] = str(results)
         command = [str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
                    "-i", str(input_dir), "-o", str(prediction_dir), "-t", spec["task"],
@@ -860,7 +859,8 @@ try:
         run([str(RUNTIME_ROOT / "envs/rano2/bin/python"), str(APP_ROOT / "run_rano2.py"),
              "--input", str(nifti), "--work", str(work / "pipeline"), "--output", str(prediction),
              "--source", str(source), "--task-dir", str(task_dir),
-             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")])
+             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")],
+            env={**os.environ, "HOME": str(MODEL_ROOT / "runtime-homes/hd-bet")})
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
@@ -1315,7 +1315,7 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(full_nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(full_nifti), "-o", str(lung_dir), "--roi_subset",
              "lung_lower_lobe_left", "lung_upper_lobe_left", "lung_lower_lobe_right",
              "lung_upper_lobe_right", "lung_middle_lobe_right"])
@@ -1607,7 +1607,7 @@ test_time_augmentation_iteration=0
         labels.write_text(json.dumps({str(k): v for k, v in class_map[task].items()}, indent=2))
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(nifti), "-o", str(prediction), "--task", task,
              "--ml", "--device", DEVICE, "--nr_thr_saving", "1"])
         # TotalSegmentator strips auxiliary training labels only for tasks with a "<task>_auxiliary" class map;

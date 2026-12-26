@@ -149,6 +149,13 @@ def image_geometry(ds):
             int(attribute(ds, "NumberOfFrames", 1) or 1))
 
 
+def slice_positions(images):
+    """The positions of the images along the slice normal, in ascending order as in the viewer."""
+    (a, b, c), (d, e, f) = images[0][1][:3], images[0][1][3:]
+    normal = (b * f - c * e, c * d - a * f, a * e - b * d)
+    return sorted(sum(x * n for x, n in zip(image[0], normal)) for image in images)
+
+
 def primary_volume_problem(images, repeated_uids=False):
     """Why a model cannot segment this series, or an empty string. `images` holds image_geometry of every file.
 
@@ -167,14 +174,58 @@ def primary_volume_problem(images, repeated_uids=False):
                 "Upload the slices without the other images")
     if any(abs(a - b) > 1e-3 * abs(b) for s in spacings for a, b in zip(s, spacings[0])):
         return "The series mixes images of different pixel spacing. Upload one volume as its own series"
-    (a, b, c), (d, e, f) = orientations[0][:3], orientations[0][3:]
-    normal = (b * f - c * e, c * d - a * f, a * e - b * d)
-    along = sorted(sum(x * n for x, n in zip(p, normal)) for p in positions)
+    along = slice_positions(images)
     planes = 1 + sum(high - low > 1e-3 for low, high in zip(along, along[1:]))
     if planes < len(images):
         return (f"The series has {len(images)} images but only {planes} slice positions, for example several phases, "
                 "echoes or b-values. Upload a series with one image for each slice position")
     return ""
+
+
+def spacing_warning(images):
+    """Tell the user when the slices of a usable volume are not evenly spaced, or return an empty string.
+
+    The image reader gives the models one slice distance, the mean, whatever the positions are."""
+    along = slice_positions(images)
+    steps = [high - low for low, high in zip(along, along[1:])]
+    if len(steps) < 2:
+        return ""
+    usual = sorted(steps)[(len(steps) - 1) // 2]
+    # Rounded positions change a distance by up to 0.1 mm. dcm2niix allows 0.2 mm too.
+    tolerance = min(0.2, usual / 2)
+    runs = []  # [first image, last image, distance], counted from 1 as in the viewer
+    for image, step in enumerate(steps, 1):
+        if abs(step - usual) <= tolerance:
+            continue
+        if runs and runs[-1][1] == image and abs(step - runs[-1][2]) <= tolerance:
+            runs[-1][1] = image + 1
+        else:
+            runs.append([image, image + 1, step])
+    # Lost images leave a few double or larger distances. Five equal ones in a row are how the scan was made.
+    missing = [run for run in runs if run[2] >= 2 * usual - tolerance and run[1] - run[0] < 5]
+    changed = [run for run in runs if run not in missing]
+
+    def listed(items):
+        return ", ".join(items[:3]) + (f", and {len(items) - 3} more" if len(items) > 3 else "")
+
+    def mm(distance):
+        return f"{round(distance, 2):g} mm"
+
+    notes = []
+    if missing:
+        gaps = [f"{image} and {image + 1}" for first, last, _ in missing for image in range(first, last)]
+        notes.append(f"Slices are missing{f' in {len(gaps)} places' if len(gaps) > 1 else ''}, between images {listed(gaps)} "
+                     f"({'up to ' if len(gaps) > 1 else ''}{mm(max(run[2] for run in missing))} apart, usually {mm(usual)}).")
+    if changed:
+        notes.append("The distance between slices changes: images " + listed(
+            [f"{first} {'to' if last - first > 1 else 'and'} {last} are {mm(step)} apart" for first, last, step in changed])
+            + f", usually {mm(usual)}.")
+    if notes:
+        notes.append("The model sees the scan as if all slices were evenly spaced, so "
+                     + ("the size and shape of structures" if changed else "structures near a gap") + " can be wrong.")
+        notes.append("Export the complete series if you can." if missing else
+                     "Use a series with one slice distance if you have one.")
+    return " ".join(notes)
 
 
 def finish_mr_series(series):

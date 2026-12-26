@@ -21,8 +21,10 @@ from run_lnq_atlas import (lnq_python, total_python as lnq_total_python, total_w
                            validate_orientation as validate_lnq_orientation,
                            probe_interpreter_device as probe_lnq_device,
                            device_supported, device_refusal_message)
-from cads_variants import (TASK_IDS as CADS_RESEARCH_IDS, gpu_preflight as cads_gpu_preflight,
-                           research_requirements, validate_research_acceptance,
+from cads_variants import (CHECKPOINT_RELATIVE as CADS_CHECKPOINT, METADATA_FILES as CADS_METADATA,
+                           TASK_IDS as CADS_RESEARCH_IDS, TRAINER as CADS_TRAINER,
+                           gpu_preflight as cads_gpu_preflight, required_task_ids, research_requirements,
+                           validate_research_acceptance, weight_directory,
                            validate_orientation as validate_cads_orientation)
 from nv_segment_logic import MODES as NV_SEGMENT_MODES, validate_acceptance
 import lnctvseg_bundle
@@ -43,6 +45,7 @@ from gtrc_models import (
     verify_runtime_cuda_compatibility as gtrc_verify_cuda,
     verify_weight_inventory as gtrc_verify_weights,
 )
+from structure_labels import REPO_LABEL_FILES
 
 MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
@@ -73,6 +76,25 @@ CHOI_MODEL = "weights/tmlI-choi/results/nnUNet/3d_fullres/Task001_LN/nnUNetTrain
 COMMON = ["dicom_series_to_nifti.py", "dicom_series.py", "orientation_contract.py", "convert_validate_rtstruct.py",
           "rtstruct_geometry.py", "rtstruct_roundtrip.py"]
 LNQ_WEIGHTS = "weights/lnq-atlas-20261015/weights"
+
+
+def nnunet_v2(folder, fold="fold_*", checkpoint="checkpoint_final.pth"):
+    return [f"{folder}/dataset.json", f"{folder}/plans.json", f"{folder}/{fold}/{checkpoint}"]
+
+
+def nnunet_v1(folder, fold="fold_*"):
+    return [f"{folder}/plans.pkl", *[f"{folder}/{fold}/model_final_checkpoint.{end}" for end in ("model", "model.pkl")]]
+
+
+def raidionics(model):
+    return [f"weights/raidionics/lymphnodes/{model}/hr/{name}" for name in ("pre_processing.ini", "model.onnx")]
+
+
+# HD-BET looks for its parameters only below the home directory that run_task.py gives it.
+HD_BET_FILES = nnunet_v2("runtime-homes/hd-bet/hd-bet_params/release_2.0.0", fold="fold_all")
+
+# What the runner of each model opens. "@" marks a file of this application. In a path with "*" at least one entry has
+# to match, and every folder that matches has to hold the file after it, because nnU-Net loads every fold it finds.
 REQUIREMENTS = {
     "lnq_atlas": ["@run_lnq_atlas.py", "@run_total_v1.py", "@labels/lnq-atlas.json",
                   "@models/manifests/totalsegmentator-v1.5.7.json",
@@ -213,20 +235,22 @@ REQUIREMENTS = {
     "hippunfold_adni_t1_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
         "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
         "images/hippunfold/hippunfold-v1.5.3.sif",
-        "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
-        "weights/hippunfold/t1-v1/nnUNet/3d_fullres/Task301_ADNI_T1w_successful/Task301_ADNI_T1w_successful__nnUNetPlansv2.1/fold_0/nnUNetTrainer.model",
+        "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlas/bigbrain",
         "validation/hippunfold_adni_t1_subfields_mr.json",
     ],
     "hippunfold_maguire_t2_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
-        "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",
-        "sources/HippUnfold/hippunfold/workflow/Snakefile",
+        "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json", "@hippunfold_offline.smk",
         "images/hippunfold/hippunfold-dev-v2.0.0.sif",
         "runtime-homes/hippunfold-v2-overlay-dir",
-        "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
-        "weights/hippunfold/t2-v2/nnunet_v2/Dataset001_HippUnfoldMag/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_best.pth",
+        "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
+        "runtime-homes/hippunfold-cache/template/CITI168",
+        "runtime-homes/hippunfold-cache/template/upenn",
+        "runtime-homes/hippunfold-cache/atlases/tpl-multihist7",
         "validation/hippunfold_maguire_t2_subfields_mr.json",
     ],
     "brats_toolkit_legacy_ensemble_mr": [
@@ -242,49 +266,72 @@ REQUIREMENTS = {
     ],
     "siam_v3_head_mr_ct": ["@labels/siam-v3.json", "envs/segmentation-modern/bin/python",
         "sources/SIAM/SIAMpred/entry_point.py", "sources/SIAM/SIAMpred/nn_prediction.py",
-        "weights/siam/v0.3/pred_DS108_LcsfP_Ano/fold_0/checkpoint_final.pth",
+        *nnunet_v2("weights/siam/v0.3/pred_DS108_LcsfP_Ano", "fold_0"),
         "weights/siam/v0.3/pred_DS108_LcsfP_Ano/fold_4/checkpoint_final.pth",
         "validation/siam_v3_head_mr_ct.json"],
     "lungtumormask_ct": ["@run_lungtumormask.py", "@labels/lung-tumor.json",
                            "envs/lnq/bin/python", "envs/segmentation-modern/bin/lungmask",
                            "sources/LungTumorMask/lungtumormask/network.py",
                            "weights/lungtumormask/dc_student.pth",
+                           "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],
     "dotatate_pet_lesions": ["@run_dotatate_onnx.py", "envs/dotatate/bin/python", "sources/dotatate-nnunet/infer_on_onnx_models/main.py", "sources/dotatate-nnunet/infer_on_onnx_models/segment_utils.py", "weights/dotatate-onnx/onnx_pretrained_models/Task521_PET_5foldEnsemble_nnunet.onnx", "validation/dotatate_pet_lesions.json"],
-    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", "weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/models/unmerged_model/fold0/checkpoint_epoch=1000.pt", "validation/rano2_assist_t1c_mr.json"],
-    "synthseg_v1_brain": ["@labels/synthseg-v1.json", "envs/synthseg/bin/python",
+    "rano2_assist_t1c_mr": ["@run_rano2.py", "envs/rano2/bin/python", "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES, "sources/rano2.0-assist/dynunet_pipeline/src/inference.py", *[f"weights/rano2-assist/rano2.0-assist/dynunet_pipeline/data/tasks/task4000_brats24/{name}" for name in ("config/infer_args.json", "models/unmerged_model/fold0/checkpoint_epoch=1000.pt")], "validation/rano2_assist_t1c_mr.json"],
+    "synthseg_v1_brain": ["@labels/synthseg-v1.json", "@resample_label_to_reference.py", "envs/synthseg/bin/python",
                            "sources/SynthSeg/scripts/commands/SynthSeg_predict.py",
                            "sources/SynthSeg/models/synthseg_1.0.h5",
                            "validation/synthseg_v1_brain.json"],
-    "mrsegmentator": ["@labels/mrsegmentator.json", "envs/mrsegmentator/bin/mrsegmentator", "weights/mrsegmentator/base/plans.json", "validation/mrsegmentator.json"],
-    "mrsegmentator_body_comp": ["@labels/mrsegmentator-body-comp.json", "envs/mrsegmentator/bin/mrsegmentator", "weights/mrsegmentator/body_comp/plans.json", "validation/mrsegmentator_body_comp.json"],
-    "mrisegmentator": ["@labels/mrisegmentator.json", "envs/segmentation-modern/bin/MRISegmentator", "weights/mrisegmentator/nnUNetTrainer__nnUNetPlans__3d_fullres_New/plans.json", "validation/mrisegmentator.json"],
-    "vibesegmentator": ["@run_vibesegmentator.py", "envs/segmentation-modern/bin/python", "sources/VIBESegmentator/run_VIBESegmentator.py", "weights/vibesegmentator/nnUNet_results/Dataset100", "validation/vibesegmentator.json"],
-    "dentalsegmentator": ["@run_moose.py", "envs/moose/bin/python", "weights/moose/Dataset112_DentalSegmentator_v100", "validation/dentalsegmentator.json"],
-    "totalspineseg": ["@labels/totalspineseg.json", "envs/totalspineseg/bin/totalspineseg", "weights/totalspineseg/nnUNet/results/r20260730/Dataset101_TotalSpineSeg_step1", "weights/totalspineseg/nnUNet/results/r20260730/Dataset102_TotalSpineSeg_step2", "validation/totalspineseg.json"],
+    "mrsegmentator": ["@labels/mrsegmentator.json", "envs/mrsegmentator/bin/mrsegmentator", "weights/mrsegmentator/base/version.json", *nnunet_v2("weights/mrsegmentator/base", "fold_0"), "validation/mrsegmentator.json"],
+    "mrsegmentator_body_comp": ["@labels/mrsegmentator-body-comp.json", "envs/mrsegmentator/bin/mrsegmentator", "weights/mrsegmentator/body_comp/version.json", *nnunet_v2("weights/mrsegmentator/body_comp", "fold_0"), "validation/mrsegmentator_body_comp.json"],
+    "mrisegmentator": ["@labels/mrisegmentator.json", "envs/segmentation-modern/bin/MRISegmentator", *nnunet_v2("weights/mrisegmentator/nnUNetTrainer__nnUNetPlans__3d_fullres_New"), "validation/mrisegmentator.json"],
+    "vibesegmentator": ["@run_vibesegmentator.py", "envs/segmentation-modern/bin/python", "sources/VIBESegmentator/run_VIBESegmentator.py", *nnunet_v2("weights/vibesegmentator/nnUNet_results/Dataset100/*__*"), "validation/vibesegmentator.json"],
+    "dentalsegmentator": ["@run_moose.py", "envs/moose/bin/python", *nnunet_v2("weights/moose/Dataset112_DentalSegmentator_v100/*__*"), "validation/dentalsegmentator.json"],
+    "totalspineseg": ["@labels/totalspineseg.json", "envs/totalspineseg/bin/totalspineseg", *[path for step in ("Dataset101_TotalSpineSeg_step1", "Dataset102_TotalSpineSeg_step2") for path in nnunet_v2(f"weights/totalspineseg/nnUNet/results/r20260730/{step}/*__*", "fold_0", "checkpoint_*.pth")], "validation/totalspineseg.json"],
     "pam_prompted": ["@run_pam.py", "envs/pam/bin/python", "sources/PAM/tutorials/3d-propagation.ipynb", "weights/pam/propmask.pth"],
     "sam_med2d_prompted": ["@run_sam_med2d.py", "envs/pam/bin/python", "sources/SAM-Med2D/segment_anything/build_sam.py", "weights/sam-med2d/sam-med2d_b.pth"],
     "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
-    "hnlnl_2d3d": ["envs/nnunet-v1/bin/nnUNet_predict", "envs/nnunet-v1/bin/nnUNet_ensemble", "weights/hnlnl/model", "validation/hnlnl_2d3d.json"],
-    "dbdmp_lnq": ["@run_dbdmp.py", "envs/lnq/bin/python", "sources/LNQ2023_training_code/nnUNet", "results/dbdmp/model"],
-    "compai_lnq": ["@run_compai_predict.py", "envs/lnq/bin/python", "sources/CompAI_MediastinalLymphNodeSegmentation/lnq_segmentation/nnunet/nnUNet_results/Dataset050_LNQ_Bouget_NSCLC/nnUNetTrainer__nnUNetPlans__3d_fullres"],
+    "hnlnl_2d3d": ["envs/nnunet-v1/bin/nnUNet_predict", "envs/nnunet-v1/bin/nnUNet_ensemble",
+                   *[path for mode in ("2d", "3d_fullres") for path in nnunet_v1(f"weights/hnlnl/model/nnUNet/{mode}/Task110_HNLNFixed_MirrorBest/nnUNetTrainerV2__nnUNetPlansv2.1")],
+                   "weights/hnlnl/model/ensembles/Task110_HNLNFixed_MirrorBest/ensemble_3d_fullres__nnUNetTrainerV2__nnUNetPlansv2.1--2d__nnUNetTrainerV2__nnUNetPlansv2.1/postprocessing.json", "validation/hnlnl_2d3d.json"],
+    "dbdmp_lnq": ["@run_dbdmp.py", "envs/lnq/bin/python", "sources/LNQ2023_training_code/nnUNet",
+                  *nnunet_v2("results/dbdmp/model/Dataset081_LNQ2023/nnUNetPreTrainerVNetv2__nnUNetPlans__3d_fullres", "fold_all")],
+    "compai_lnq": ["@run_compai_predict.py", "@crop_to_mask.py", "@resample_label_to_reference.py", "envs/lnq/bin/python",
+                   "sources/CompAI_MediastinalLymphNodeSegmentation/lnq_segmentation/nnunet/nnunet_code_changes",
+                   *nnunet_v2("sources/CompAI_MediastinalLymphNodeSegmentation/lnq_segmentation/nnunet/nnUNet_results/Dataset050_LNQ_Bouget_NSCLC/nnUNetTrainer__nnUNetPlans__3d_fullres", "fold_all")],
     # lnq-segmenter owns its versioned cache and downloads missing releases itself.
-    "lnq_inguinal_v1": ["envs/lnq/bin/lnq-segmenter"],
-    "lnq_abdominopelvic_v1": ["envs/lnq/bin/lnq-segmenter"],
-    "lnq_axillary_v1": ["envs/lnq/bin/lnq-segmenter"],
-    "lnq_mediastinal_v1": ["envs/lnq/bin/lnq-segmenter"],
-    "raidionics_mediastinal_lymphnodes": ["envs/raidionics/bin/raidionicsseg", "weights/raidionics/lymphnodes/CT_Lungs/hr", "weights/raidionics/lymphnodes/CT_LymphNodes/hr"],
-    "pediatric_thoracic_lymphoma": ["envs/raidionics/bin/raidionicsseg", "envs/nnunet-v1/bin/nnUNet_predict", "weights/raidionics/lymphnodes/CT_Lungs/hr", "weights/lymphoma/results"],
-    "uwlair_hntsmrg_pre_t2": ["@run_uwlair_pre.py", "envs/lnq/bin/python", "sources/HNTS-MRG24-UWLAIR/inference/Task1_preRT/segmenter.py", "weights/hntsmrg-uwlair/extracted/preRT_models"],
+    "lnq_inguinal_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
+    "lnq_abdominopelvic_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
+    "lnq_axillary_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
+    "lnq_mediastinal_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
+    "raidionics_mediastinal_lymphnodes": ["envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"), *raidionics("CT_LymphNodes")],
+    "pediatric_thoracic_lymphoma": ["@crop_to_mask.py", "@resample_label_to_reference.py", "envs/raidionics/bin/raidionicsseg",
+                                    "envs/nnunet-v1/bin/nnUNet_predict", *raidionics("CT_Lungs"),
+                                    *nnunet_v1("weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma/nnUNetTrainerV2__nnUNetPlansv2.1")],
+    "uwlair_hntsmrg_pre_t2": ["@run_uwlair_pre.py", "envs/lnq/bin/python", "sources/HNTS-MRG24-UWLAIR/inference/Task1_preRT/segmenter.py", *[f"weights/hntsmrg-uwlair/extracted/preRT_models/model_{i}.pt" for i in range(10)]],
 }
 
-for task in ("lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm_swinunetr"):
-    REQUIREMENTS[task] = ["envs/lnq/bin/nnUNetv2_predict_from_modelfolder", "weights/ln-seg-fm"]
-for task in ("isrt_ct_resunet", "isrt_ct_segresnet", "isrt_ct_swinunetr"):
-    REQUIREMENTS[task] = ["envs/lnq/bin/python", "envs/raidionics/bin/raidionicsseg", "sources/ISRT-CTV-AutoSeg/CT_only",
-                          "weights/isrt/CT_only", "weights/raidionics/lymphnodes/CT_Lungs/hr"]
-for task in ("isrt_pet1_early_deform", "isrt_pet1_early_rigid", "isrt_pet1_late_deform", "isrt_pet1_late_rigid"):
-    REQUIREMENTS[task] = ["envs/lnq/bin/python", "sources/ISRT-CTV-AutoSeg", "weights/isrt/PET_1_deform", "weights/isrt/PET_1_rigid"]
+for task, folder in {"lnsegfm_nnunet": "nnUNetTrainer__nnUNetPlans__3d_fullres",
+                     "lnsegfm_resenc_m": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+                     "lnsegfm_resenc_l": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+                     "lnsegfm_swinunetr": "nnUNetTrainer_SwinUNETR__nnUNetPlans__3d_swinunetr"}.items():
+    REQUIREMENTS[task] = ["envs/lnq/bin/nnUNetv2_predict_from_modelfolder", "results/ln-seg-fm/labels.json",
+                          *nnunet_v2(f"weights/ln-seg-fm/{folder}", "fold_0")]
+REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130", "results/ln-seg-fm/nnunet251"]
+for task, architecture, source in (("isrt_ct_resunet", "ResUNet", "ResUNet"), ("isrt_ct_segresnet", "SegResNet", "SegResNet"),
+                                   ("isrt_ct_swinunetr", "SwinUNETR", "SwinUNTER")):
+    REQUIREMENTS[task] = ["@average_probabilities.py", "@crop_to_mask.py", "@resample_label_to_reference.py",
+                          "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
+                          "envs/lnq/bin/python", "envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"),
+                          f"sources/ISRT-CTV-AutoSeg/CT_only/{source}/run.py",
+                          *[f"weights/isrt/CT_only/{architecture}/model_{i}.pt" for i in range(1, 4)]]
+for fusion in ("early", "late"):
+    for registration in ("deform", "rigid"):
+        source = f"sources/ISRT-CTV-AutoSeg/{fusion.title()}_fusion/SwinUNETR"
+        REQUIREMENTS[f"isrt_pet1_{fusion}_{registration}"] = [
+            "@average_probabilities.py", "@pet_bqml_to_suv1000.py", "@prepare_isrt_pet_config.py",
+            "@resample_image_to_reference.py", "@threshold_probability.py", "envs/lnq/bin/python",
+            f"{source}/run.py", f"{source}/configs/hyper_parameters.yaml",
+            *[f"weights/isrt/PET_1_{registration}/{fusion.title()}_fusion/model_{i}.pt" for i in range(1, 4)]]
 
 MOOSE_DATASETS = {
     "moose_clin_ct_body": "Dataset001_body",
@@ -299,56 +346,61 @@ MOOSE_DATASETS = {
     "moose_clin_ct_body_composition": "Dataset778_Body_composition",
 }
 for task, dataset in MOOSE_DATASETS.items():
-    REQUIREMENTS[task] = ["@run_moose.py", "envs/moose/bin/python", f"weights/moose/{dataset}",
+    REQUIREMENTS[task] = ["@run_moose.py", "envs/moose/bin/python", *nnunet_v2(f"weights/moose/{dataset}/*__*"),
                           f"validation/{task}.json"]
-REQUIREMENTS["moose_clin_ct_body_composition"].append("weights/moose/Dataset112_FastVertebrae")
+REQUIREMENTS["moose_clin_ct_body_composition"] += nnunet_v2("weights/moose/Dataset112_FastVertebrae/*__*")
 
 NNUNET_V2_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v2.json").read_text())
 for task, details in NNUNET_V2_TASKS.items():
-    REQUIREMENTS[task] = ["@run_nnunet_v2.py", "envs/segmentation-modern/bin/nnUNetv2_predict_from_modelfolder",
-                          details["model_folder"], f"validation/{task}.json"]
+    checkpoint = details.get("checkpoint", "checkpoint_final.pth")
+    REQUIREMENTS[task] = ["@run_nnunet_v2.py", "envs/segmentation-modern/bin/python",
+                          "envs/segmentation-modern/bin/nnUNetv2_predict_from_modelfolder",
+                          *nnunet_v2(details["model_folder"], checkpoint=checkpoint), f"validation/{task}.json"]
+    if "lowres_model_folder" in details:
+        REQUIREMENTS[task] += nnunet_v2(details["lowres_model_folder"], checkpoint=checkpoint)
     if "masks" in details:
         REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
     if details.get("preprocessing") == "hd_bet_percentile":
-        REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "envs/segmentation-modern/bin/hd-bet",
-                               "weights/hd-bet/release_2.0.0/fold_all/checkpoint_final.pth"]
+        REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "@resample_label_to_reference.py", "envs/segmentation-modern/bin/hd-bet",
+                               *HD_BET_FILES]
 
 NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text())
 for task, details in NNUNET_V1_TASKS.items():
     model = f"weights/nnunet-v1/model-zoo/{details['configuration']}/{details['task']}/{details['trainer']}__{details['plans']}"
-    REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", model, f"validation/{task}.json"]
+    REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", *nnunet_v1(model), f"validation/{task}.json"]
 
 MULTITALENT_V1_TASKS = json.loads((APP_ROOT / "catalog/multitalent-v1.json").read_text())
 for task, details in MULTITALENT_V1_TASKS.items():
     REQUIREMENTS[task] = ["@run_multitalent_v1.py", "@convert_masks_validate_rtstruct.py",
-                          "envs/nnunet-v1/bin/python", "sources/MultiTalentV1",
-                          details["model_folder"], "@labels/multitalent-v1-masks.json",
+                          "envs/nnunet-v1/bin/python", "sources/MultiTalentV1/nnunet/inference/predict_MultiTalent.py",
+                          *nnunet_v1(details["model_folder"], "all"), "@labels/multitalent-v1-masks.json",
                           f"validation/{task}.json"]
 
 MONAI_BUNDLE_TASKS = json.loads((APP_ROOT / "catalog/monai-bundles.json").read_text())
+MONAI_FILES = {  # Opened besides the configuration and the checkpoint
+    "multi_organ_segmentation-0.0.7": ["models/search_code_18590.pt"],
+    "pancreas_ct_dints_segmentation-0.5.4": ["models/search_code_18590.pt"],
+    "pediatric_abdominal_ct_segmentation": ["scripts/monai_utils.py"],
+    "renalStructures_UNEST_segmentation": ["scripts/networks/unest.py"],
+    "wholeBody_ct_segmentation": ["models/model_lowres.pt"],
+    "wholeBrainSeg_Large_UNEST_segmentation": ["scripts/networks/unest_base_patch_4.py"],
+}
 for task, details in MONAI_BUNDLE_TASKS.items():
-    REQUIREMENTS[task] = ["envs/lnq/bin/python",
-                          f"weights/monai-bundles/{details['bundle']}/{details['config']}",
-                          f"weights/monai-bundles/{details['bundle']}/{details.get('checkpoint', 'models/model.pt')}",
-                          f"validation/{task}.json"]
+    bundle = f"weights/monai-bundles/{details['bundle']}"
+    files = [details["config"], details.get("checkpoint", "models/model.pt"), *MONAI_FILES.get(details["bundle"], ())]
+    if details["bundle"] == "wholeBody_ct_segmentation":
+        files.remove("models/model.pt")  # The portal runs the model for 3 mm, which has its own checkpoint.
+    if details.get("labels_from_metadata"): files.append("configs/metadata.json")
+    REQUIREMENTS[task] = ["envs/lnq/bin/python", *[f"{bundle}/{name}" for name in files], f"validation/{task}.json"]
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
 
 CADS_OPEN_TASKS = json.loads((APP_ROOT / "catalog/cads-open.json").read_text())
-CADS_DATASETS = {
-    551: "Dataset551_Totalseg251", 552: "Dataset552_Totalseg252",
-    553: "Dataset553_Totalseg253", 554: "Dataset554_Totalseg254",
-    555: "Dataset555_Totalseg255", 556: "Dataset556_GC256",
-    557: "Dataset557_Brain257", 558: "Dataset558_OAR258",
-    559: "Dataset559_Saros259",
-}
 for task, details in CADS_OPEN_TASKS.items():
-    task_id = details["task_id"]
-    requirements = ["envs/cads/bin/python", "sources/CADS/cads/scripts/predict_images.py",
-                    f"weights/cads/open/{CADS_DATASETS[task_id]}", f"validation/{task}.json"]
-    if task_id in (557, 558):
-        requirements.append("weights/cads/open/Dataset553_Totalseg253")
-    if task_id == 558:
-        requirements.append("weights/cads/open/Dataset552_Totalseg252")
-    REQUIREMENTS[task] = requirements
+    REQUIREMENTS[task] = ["envs/cads/bin/python", "sources/CADS/cads/scripts/predict_images.py", f"validation/{task}.json"]
+    for task_id in required_task_ids(details["task_id"]):
+        folder = weight_directory("open", task_id)
+        REQUIREMENTS[task] += [f"{folder}/{CADS_CHECKPOINT}", *[f"{folder}/{CADS_TRAINER}/{name}" for name in CADS_METADATA]]
 
 for task, task_id in CADS_RESEARCH_IDS.items():
     REQUIREMENTS[task] = research_requirements(task, task_id)
@@ -361,38 +413,67 @@ for task, details in UNIVERSAL_MODEL_TASKS.items():
 
 MRANNOTATOR_TASKS = json.loads((APP_ROOT / "catalog/mrannotator.json").read_text())
 for task, details in MRANNOTATOR_TASKS.items():
-    REQUIREMENTS[task] = ["@reorient_nifti.py", "envs/cads/bin/nnUNetv2_predict_from_modelfolder",
-                          details["model_folder"], f"validation/{task}.json"]
+    REQUIREMENTS[task] = ["@reorient_nifti.py", "@resample_label_to_reference.py",
+                          "envs/cads/bin/nnUNetv2_predict_from_modelfolder",
+                          *nnunet_v2(details["model_folder"], "fold_0"), f"validation/{task}.json"]
 
 PYCAD_TASKS = json.loads((APP_ROOT / "catalog/pycad-model-zoo.json").read_text())
 for task, details in PYCAD_TASKS.items():
     REQUIREMENTS[task] = ["envs/cads/bin/nnUNetv2_predict_from_modelfolder",
-                          details["model_folder"], f"validation/{task}.json"]
+                          *nnunet_v2(details["model_folder"], "fold_0"), f"validation/{task}.json"]
 
 ANTSPYNET_TASKS = json.loads((APP_ROOT / "catalog/antspynet.json").read_text())
+ANTSPYNET_FILES = {
+    "brain_extraction": [],
+    "deep_atropos": ["croppedMni152.nii.gz", "croppedMni152Priors.nii.gz", "sixTissueOctantBrainSegmentationWithPriors1.h5"],
+    "hippmapp3r": ["mprage_hippmapp3r.nii.gz", "hippMapp3rInitial.h5", "hippMapp3rRefine.h5"],
+    "hypothalamus": ["hypothalamus.h5"],
+    "deep_flash": ["deepFlashTemplateT1SkullStripped.nii.gz", "deepFlashPriors.nii.gz",
+                   "deepFlashLeftT1Hierarchical_ri.h5", "deepFlashRightT1Hierarchical_ri.h5"],
+    "cerebellum": ["magetTemplate.nii.gz", "magetTemplateBrainMask.nii.gz", "magetCerebellumTemplate.nii.gz",
+                   "magetCerebellumTemplatePriors.nii.gz", "magetCerebellumxTemplate0GenericAffine.mat",
+                   "cerebellumWhole.h5", "cerebellumTissue.h5", "cerebellumLabels.h5"],
+    "dkt": ["croppedMni152.nii.gz", "priorDktLabels.nii.gz", "dktOuterWithSpatialPriors.h5", "dktInner.h5"],
+}
 for task, details in ANTSPYNET_TASKS.items():
+    files = ANTSPYNET_FILES[details["runner_task"]]
+    if details["runner_task"] != "hypothalamus":  # All others extract the brain first.
+        files = ["brainExtractionRobustT1.h5", "S_template3.nii.gz", *files]
     REQUIREMENTS[task] = ["@run_antspynet.py", "envs/antspynet/bin/python",
-                          "weights/antspynet/cache", f"validation/{task}.json"]
+                          *[f"weights/antspynet/cache/{name}" for name in files], f"validation/{task}.json"]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
 
 SCT_TASKS = json.loads((APP_ROOT / "catalog/sct.json").read_text())
+DOWNLOADS = json.loads((APP_ROOT / "catalog/downloads.json").read_text(encoding="utf-8"))
 for task, details in SCT_TASKS.items():
     REQUIREMENTS[task] = ["@combine_sct_outputs.py", "@convert_masks_validate_rtstruct.py",
                           "runtime-homes/sct/sct_7.3/bin/sct_deepseg",
                           "runtime-homes/sct/sct_7.3/python/envs/venv_sct/bin/python3.10",
-                          "runtime-homes/sct/sct_7.3/data/deepseg_models", f"validation/{task}.json"]
+                          f"validation/{task}.json"]
+    # SCT downloads a model without its source.json again, during the job. It installs the spine model itself.
+    models = [target for name in DOWNLOADS["models"][task]["files"] for target in DOWNLOADS["files"][name]["targets"]]
+    REQUIREMENTS[task] += [f"{model}/source.json" for model in models or [
+        "runtime-homes/sct/sct_7.3/data/deepseg_models/model_seg_spine_contrast_agnostic"]]
     if "labels_file" in details:
         REQUIREMENTS[task].append("@" + details["labels_file"])
+
+
+def gouhfi_model(name):
+    folder = f"sources/GOUHFI/trained_model/{name}"
+    return [*nnunet_v2(folder, checkpoint="checkpoint_best.pth"), f"{folder}/crossval_results_folds_0_1_2_3_4/postprocessing.pkl"]
+
 
 GOUHFI_TASKS = json.loads((APP_ROOT / "catalog/gouhfi.json").read_text())
 for task, details in GOUHFI_TASKS.items():
     requirements=["@run_gouhfi.py","@lut_to_labels.py","@resample_label_to_reference.py",
-                  "envs/segmentation-modern/bin/python","envs/segmentation-modern/bin/hd-bet",
+                  "envs/segmentation-modern/bin/python","envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES,
                   "sources/GOUHFI/run_inference/gouhfi_inference_postpro_reo.py",
-                  f"sources/GOUHFI/{details['lut']}","sources/GOUHFI/trained_model/Dataset020_gouhfi_2p0n2",
+                  "sources/GOUHFI/data_utils/conform_images.py", f"sources/GOUHFI/{details['lut']}",
+                  *gouhfi_model("Dataset020_gouhfi_2p0n2/my_nnUNetTrainer_GOUHFI__plans-resencl-gouhfi-2p0n2__3d_fullres"),
                   f"validation/{task}.json"]
-    if details["mode"] == "parcellation": requirements.append("sources/GOUHFI/trained_model/Dataset024_gouhfi_parc")
+    if details["mode"] == "parcellation":
+        requirements += gouhfi_model("Dataset024_gouhfi_parc/my_trainer_gouhfi_parc__plans-resencl-3dlin-nonorm__3d_fullres")
     REQUIREMENTS[task]=requirements
 
 FASTSURFER_TASKS = json.loads((APP_ROOT / "catalog/fastsurfer.json").read_text())
@@ -426,7 +507,7 @@ for task, details in CERR_TASKS.items():
         ]
     elif details.get("runner") == "legacy_prostate":
         REQUIREMENTS[task] = [
-            "@run_cerr_legacy.py", "runtime-homes/cerr/env6-prostate/bin/python",
+            "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python", "runtime-homes/cerr/env6-prostate/bin/python",
             "runtime-homes/cerr/env6-prostate/lib/python3.5/site-packages/tensorflow/__init__.py",
             f"sources/cerr/{details['upstream_model']}/model_wrapper/run_inference_nii.py",
             details["checkpoint"], f"validation/{task}.json",
@@ -444,8 +525,7 @@ REQUIREMENTS["lungmask_ltrc_lobes_r231"] = ["@labels/lungmask-lobes.json",
                                              "weights/torch/hub/checkpoints/unet_ltrclobes-3a07043d.pth",
                                              "validation/lungmask_ltrc_lobes_r231.json"]
 REQUIREMENTS["hd_bet_mr"] = ["@labels/hd-bet.json",
-                               "envs/segmentation-modern/bin/hd-bet",
-                               "weights/hd-bet/release_2.0.0/fold_all/checkpoint_final.pth",
+                               "envs/segmentation-modern/bin/hd-bet", *HD_BET_FILES,
                                "validation/hd_bet_mr.json"]
 REQUIREMENTS["hd_ctbet_ct"] = ["@labels/hd-bet.json",
                                 "@models/patches/hd-ctbet-export-shape.patch",
@@ -523,6 +603,8 @@ for task in GTRC_TASKS:
 
 REQUIREMENTS[biomedparse.TASK] = biomedparse.requirements()
 
+for task, label_file in REPO_LABEL_FILES.items():
+    if f"@{label_file}" not in REQUIREMENTS[task]: REQUIREMENTS[task].append(f"@{label_file}")
 for _task in CT_PADDING_TASKS & REQUIREMENTS.keys():  # TotalSegmentator tasks have no entry here
     REQUIREMENTS[_task].append("@ct_padding.py")
 
@@ -534,6 +616,18 @@ def accepts_checkpoint(record, manifest):
         return value["result"] == "passed" and value["checkpoint_sha256"] == pinned["checkpoint_sha256"]
     except (OSError, ValueError, TypeError, KeyError):
         return False
+
+
+def absent(root: Path, requirement: str) -> list[str]:
+    """The missing files of one requirement. See REQUIREMENTS for the meaning of "*"."""
+    head, star, tail = requirement.rpartition("*")
+    if not star:
+        return [] if (root / requirement).exists() else [requirement]
+    rest, _, name = tail.partition("/")
+    found = [path for path in sorted(root.glob(head + star + rest)) if not name or path.is_dir()]
+    if not found:
+        return [requirement]
+    return [f"{path.relative_to(root).as_posix()}/{name}" for path in found if name and not (path / name).exists()]
 
 
 def audit(tasks=None) -> dict[str, dict]:
@@ -560,20 +654,14 @@ def audit_tasks(tasks=None) -> dict[str, dict]:
         missing = []
         for requirement in [*("@" + item for item in COMMON), *requirements]:
             if task == "lnq_atlas" and requirement == "runtime-envs/lnq-atlas-total-v1/bin/python":
-                path = lnq_total_python(MODEL_ROOT)
+                missing += [] if lnq_total_python(MODEL_ROOT).exists() else [requirement]
             elif task == "nv_reason_ct_report" and requirement == "envs/nv-reason-ct/bin/python":
-                path = nv_reason_python()
-            elif requirement.startswith("@"):
-                path = APP_ROOT / requirement[1:]
-            elif requirement.startswith("envs/"):
-                path = RUNTIME_ROOT / requirement
-            elif requirement.startswith("runtime-envs/"):
-                # Bundle-owned environments (NV-Segment and prostate models).
-                path = MODEL_ROOT / requirement
-            else:
-                path = MODEL_ROOT / requirement
-            if not path.exists():
-                missing.append(requirement.lstrip("@"))
+                missing += [] if nv_reason_python().exists() else [requirement]
+            elif requirement.endswith("/hr/model.onnx") and (MODEL_ROOT / requirement).parent.joinpath("0/model.onnx").exists():
+                pass  # The layout of the newer Raidionics archives
+            else:  # runtime-envs/ holds the environments that belong to one model.
+                root = APP_ROOT if requirement.startswith("@") else RUNTIME_ROOT if requirement.startswith("envs/") else MODEL_ROOT
+                missing += absent(root, requirement.removeprefix("@"))
         if task == "choi_tmli":
             try:
                 confirmed_labels(APP_ROOT / "labels/choi-tmli.json")

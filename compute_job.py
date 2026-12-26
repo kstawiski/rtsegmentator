@@ -17,6 +17,7 @@ from pathlib import Path
 
 from colab_vm_worker import Worker
 from local_runtime import MIN_GPU_MB, nvidia_cards
+from run_totalsegmentator import COMPLETE
 
 APP_ROOT = Path(__file__).resolve().parent
 DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"
@@ -29,7 +30,6 @@ NO_GPU = ("The compute server has no access to an NVIDIA GPU. Its administrator 
 SILENT_DRIVER = "The NVIDIA driver of the compute server does not answer. Its administrator has to restart the container."
 SMALL_SHARED_MEMORY = ("The container of the compute server has too little shared memory for the models. Its administrator has "
                        "to start it with --shm-size 8g.")
-COMPLETE = ".rtsegmentator-complete"
 
 # PyTorch also reports a GPU that is too new or too old for it. Only a calculation shows that it works.
 PROBE = """
@@ -111,26 +111,15 @@ class Job(Worker):
         super().run_task(task, environment)
 
     def remove_weights(self):
-        """TotalSegmentator takes every existing folder for a complete one, also after a stopped download.
-
-        So only folders stay that a finished prediction has used. Folders that this version of TotalSegmentator no
-        longer names go as well. No other task runs at this moment.
-        """
+        """Keep the complete model parts that this version of TotalSegmentator names. No other task runs at this moment."""
         from totalsegmentator.map_tasks_config import TASK_ID_WEIGHTS_CONFIGS
-        named = {Path(entry.get("rel_path") or entry["foldername"]).parts[0] for entry in TASK_ID_WEIGHTS_CONFIGS.values()}
+        named = {self.weights / (entry.get("rel_path") or "") / entry["foldername"]
+                 for entry in TASK_ID_WEIGHTS_CONFIGS.values()}
         self.weights.mkdir(exist_ok=True)
-        for path in self.weights.iterdir():
-            if path.name not in named or not (path / COMPLETE).is_file():
+        folders = {self.weights, *(path.parent for path in named)}
+        for path in [path for folder in folders if folder.is_dir() for path in folder.iterdir()]:
+            if path not in folders and not (path in named and (path / COMPLETE).is_file()):
                 shutil.rmtree(path) if path.is_dir() else path.unlink()
-
-    def tidy(self, task):
-        # The conversion can still fail after the prediction, for example when the model found nothing.
-        if (self.state["tasks"][task]["status"] == "done"
-                or (self.job / "external" / task / "prediction.nii.gz").is_file()):
-            for path in self.weights.iterdir():
-                if path.is_dir():
-                    (path / COMPLETE).touch()
-        super().tidy(task)
 
     def wait_for_release(self):
         """The server deletes the job, not the machine."""

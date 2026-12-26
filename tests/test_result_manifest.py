@@ -191,6 +191,21 @@ def test_client_submit_wait_download_verify(live_portal, synthetic_ct, tmp_path)
     assert (tmp_path / "extracted/total_RTSTRUCT.dcm").is_file()
 
 
+def test_client_sends_small_files_together_and_one_by_one_to_an_older_portal(live_portal, portal, synthetic_ct, monkeypatch):
+    monkeypatch.setattr(portal, "MAX_REQUEST_BYTES", 32 * 1024**2)
+    files = rtseg_client.collect_files([synthetic_ct])
+    for batch_files, expected in ((5, 3), (0, 12)):
+        monkeypatch.setattr(portal, "MAX_BATCH_FILES", batch_files)
+        client, sent, steps = rtseg_client.RTsegClient(live_portal), [], []
+        request = client._request
+        client._request = lambda method, path, **kw: (sent.append(method), request(method, path, **kw))[1]
+        session = portal.BASE / client.upload_files(files, progress=lambda done, total: steps.append((done, total)))
+        assert sent.count("PUT") == expected
+        size = sum(f.stat().st_size for f in files)
+        assert steps[-1] == (size, size)
+        assert [(session / "files" / str(i)).read_bytes() for i in range(12)] == [f.read_bytes() for f in files]
+
+
 def test_client_cli_verify_and_errors(portal, synthetic_ct, capsys, tmp_path):
     job, _ = finished_job(portal, synthetic_ct)
     capsys.readouterr()  # rt-utils prints while the fixture RTSTRUCT is written

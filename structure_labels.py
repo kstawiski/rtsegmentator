@@ -27,6 +27,20 @@ def unique_roi_names(names):
     return normalised
 
 
+SIDE = re.compile(r"(?<![a-z0-9])(left|right|lh|rh|l|r)(?![a-z0-9])", re.IGNORECASE)
+
+
+def side_pairs(names):
+    """The (left, right) names that differ only in the side, such as Eye_L and Eye_R or ctx-lh-insula and ctx-rh-insula."""
+    found = {}
+    for name in names:
+        # The dental number of a tooth contains the side a second time. LungLeft has the side without a separator.
+        text = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", re.sub(r"_fdi\d+$", "", name))
+        if len(sides := SIDE.findall(text)) == 1:
+            found.setdefault(SIDE.sub("*", text).lower(), {})[sides[0][0].lower()] = name
+    return [(pair["l"], pair["r"]) for pair in found.values() if len(pair) == 2]
+
+
 def final_roi_names(labels):
     """Return validated foreground names in numeric label-index order.
 
