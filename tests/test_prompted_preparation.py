@@ -110,3 +110,60 @@ def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, implem
     _, mask = medsam2(tmp_path, implementation, prompt)
     assert mask.sum() == voxels["box" if "box" in prompt else "point"]
     assert mask[14, 9, 2] == (implementation == "imprintlab")
+
+
+SAT3D = """
+import os
+import numpy as np
+import torch
+class Model:
+    def __init__(self, checkpoint=None): self.prompt_encoder = Points()
+    def to(self, *_): return self
+    def eval(self): return self
+    def load_state_dict(self, *_, **__): pass
+    def __call__(self, values): return values
+    def image_encoder(self, image): self.image = image; return image
+    def mask_decoder(self, **_):
+        np.save(os.environ["SEEN"], self.image[0, 0])
+        [[point]], [[label]] = self.prompt_encoder.given
+        assert label == 1 and self.image[0, 0][tuple(point.astype(int))] == self.image.max()  # the point is on the brightest voxel
+        return np.where(self.image == self.image.max(), 9.0, -9.0).view(torch.Tensor), None
+class Points:
+    def __call__(self, points, boxes, masks, conf): self.given = points; return None, None
+    def get_dense_pe(self): return None
+Discriminator = Model
+"""
+# The publisher's file before and after 2026-09-14, when the constructor got the name that the file uses.
+SAT3D_BUILDER = """
+from networks import Model
+def {}(checkpoint=None): return Model(checkpoint)
+sam_model_registry3D = {{"swin_c": build_sam3D_swin}}
+"""
+SAT3D_TORCH = TORCH + """
+class cuda: is_available = staticmethod(lambda: False)
+def device(name): return name
+def load(*_, **__): return {"model_state_dict": {}}
+def zeros(shape, device=None): return tensor(np.zeros(shape, np.float32))
+def sigmoid(values): return 1 / (1 + np.exp(-values))
+"""
+
+
+@pytest.mark.parametrize("modality, lowest, constructor", [("CT", -1000, "build_sam3D_swin"), ("MR", -3000, "build_sam3D_swin2")])
+def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest, constructor):
+    """The publisher clips CT to -1000..1000 HU and applies mean and deviation of the voxels above zero to every voxel."""
+    image = np.full((30, 20, 8), -3000, np.int16)  # left, posterior, head
+    image[4:20, 5:18] = -100
+    image[6:10, 5:18] = 60
+    image[7, 6, 5] = 900
+    crop, mask = run(tmp_path, "run_sat3d.py", image, {"positive_points": [[7, 6, 5]]}, {
+        "torch/__init__.py": SAT3D_TORCH, "torch/nn/__init__.py": "class Module: pass\nclass init: trunc_normal_ = None\n",
+        "torch/nn/functional.py": "def interpolate(values, size, **_): return values\n",
+        "../sources/SAT3D/networks.py": SAT3D,
+        "../sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py": SAT3D_BUILDER.format(constructor)}, "--modality", modality)
+    expected = np.zeros_like(mask)
+    expected[7, 6, 5] = 1
+    np.testing.assert_array_equal(mask, expected)
+    above = image[image > 0]
+    # Seen from the right, column 9 comes before the point in column 7, column 5 and the air in column 3 after it.
+    seen = [crop[x, 64, 64] for x in (62, 64, 66, 68)] + [crop[0, 0, 0]]
+    np.testing.assert_allclose(seen, (np.array([60, 900, -100, lowest, 0]) - above.mean()) / above.std(), rtol=1e-4)

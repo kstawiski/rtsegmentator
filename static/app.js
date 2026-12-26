@@ -12,7 +12,7 @@ const GROUPS = [
 const TERMINAL = new Set(['complete', 'failed', 'cancelled']);
 const PROMPT_HELP = {
   pam_prompted: 'PAM: one seed slice; points become disks and a box becomes a filled rectangle. Negatives are ignored. Mask/scribble input and the published Box2Mask workflow are not implemented.',
-  sat3d_prompted: 'SAT3D: at least one positive point is required. Negative points exclude adjacent structures within the prompt-centred 128-voxel region.',
+  sat3d_prompted: 'SAT3D: at least one positive point is required. Negative points exclude adjacent structures within the prompt-centred 128-voxel region. One click often gives a wrong or incomplete contour.',
   sam_med2d_prompted: 'SAM-Med2D: prompt every intended slice. It does not propagate to unprompted slices.',
   medsam_vit_b_box_2d: 'MedSAM ViT-B: draw a tight box on one slice. Only that slice is segmented.',
   medical_sam3_3d_prompted: 'Medical-SAM3: a box and a medical concept in Target description are required. Output covers the publisher’s eight-slice window.',

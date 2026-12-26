@@ -710,7 +710,7 @@ INFORMATIONAL_MODELS = {
         "reference":"https://github.com/czifan/PAM"},
     "sat3d_prompted": {"modality":"CT", "modalities":["CT","MR","PT"], "enabled":True, "prompt":"points",
         "status":"validated", "structures":"One prompt-selected 3D tumour volume, including primary tumour or GTVn where applicable",
-        "description":"SAT3D interactive 3D tumour segmentation in a prompt-centred 128-voxel ROI. Requires at least one positive point and accepts additional negative points. Tested end-to-end on MR with a strictly validated RTSTRUCT.",
+        "description":"SAT3D interactive 3D tumour segmentation in a prompt-centred 128-voxel ROI. Requires at least one positive point and accepts additional negative points. In a technical comparison on public images with one click, the mean Dice was 0.43 in four tumours and lymph nodes on CT and 0.08 in four prostate structures on MR.",
         "reference":"https://github.com/himashi92/SAT3D"},
     "sam_med2d_prompted": {"modality":"CT", "modalities":["CT","MR","PT"], "enabled":True, "prompt":"points_or_box",
         "status":"validated_slice_wise", "structures":"One prompt-selected 2D object contour on each explicitly prompted slice",

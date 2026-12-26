@@ -275,6 +275,25 @@ The table shows the mean Dice over 28 prompts, a box and a click for each of 14 
 - **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
 - MedSAM2 is another model. Its publisher keeps the largest part, and our runner does the same.
 
+#### SAT3D: did not start, and prepared the image differently
+
+`sat3d_prompted` stopped with an error when its program came from `rtseg-models`. The publisher renamed a function on 2026-09-14, and our runner still looked for the old name. The runner now works with both versions.
+
+It also prepared the image differently from the publisher. The program now gets the image in RAS order, a CT clipped to -1000 to 1000 HU, and the whole cube of 128 voxels normalized with the mean and standard deviation of its voxels above zero. Before, the runner used the order of the DICOM file, did not clip, and normalized only the voxels above zero.
+
+We gave the old and the new preparation one click in each of 18 structures. The old runner got the repair of the name, because it does not start without it. The Dice is measured inside the cube.
+
+| Structures | Mean Dice before | Mean Dice after |
+| --- | --- | --- |
+| CT, 4 tumours and lymph nodes | 0.36 | 0.43 |
+| CT, 10 organs | 0.25 | 0.37 |
+| MR, 3 prostates and a prostate lesion | 0.05 | 0.08 |
+| All 18 | 0.23 | 0.32 |
+
+- 10 structures gained more than 0.02 and 3 lost more than 0.02. One kidney fell from 0.57 to 0.16.
+- **The results stay weak with one click.** 13 of 18 had a Dice below 0.5. The publisher trained the model on tumours, so organs are outside its purpose. We did not test more clicks.
+- The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability. PET was not tested.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.
@@ -535,7 +554,7 @@ models work and where the versions differ, not how accurate they are.
 | LN-Seg-FM variants | H&N CT | Source plus 4.5 GB Google Drive weights for original nnU-Net, ResEnc-M, ResEnc-L, and SwinUNETR downloaded | **PASS:** all four fold-0 automatic checkpoints ran on the 516-slice planning H&N CT and produced nonempty visible-node masks: original 2,649, ResEnc-M 5,881, ResEnc-L 2,561, and SwinUNETR 4,033 voxels. Each produced a valid one-ROI RTSTRUCT referencing respectively 51, 61, 60, and 89 source images. All four are portal-integrated; visible job (private job identifier withheld) completed and returned four downloadable RTSTRUCTs. The Swin release required its documented nnU-Net 2.5.1/MonAI 1.3.0 runtime, isolated from the shared environment. **2026-12-26, 1.3.0:** the downloads of `rtseg-models` ran on the public LNCTVSeg example CT, which covers head, neck and chest (200 slices of 3 mm). Original nnU-Net 16.5 mL, ResEnc-M 16.2 mL, ResEnc-L 20.7 mL, SwinUNETR 18.3 mL; the Dice values between the models are 0.86 to 0.96. All four outline the same nodes on both sides of the neck. ResEnc-L also marks the left eye (1.6 mL) and a spot on the right chest wall (1.5 mL), SwinUNETR the same spot (1.4 mL). Remove contours outside the neck. SwinUNETR needs `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` with PyTorch 2.6 and later, which `run_task.py` sets. These are visible-node candidate contours, not named elective neck levels |
 | PAM | CT/MR/PET + user prompt | Source plus both public checkpoints downloaded; portal-integrated | **PASS:** interactive DICOM slice viewer supplies a positive point or 2D box. On HNTS-MRG24 T2 MR, PAM propagated 83,487 foreground voxels over 51 slices. A geometry bug in the upstream tutorial was corrected by restoring origin and direction, and the resulting one-ROI RTSTRUCT passed strict validation. A portal job completed and is downloadable. |
 | BiomedParse v2 | supported text target on CT/MR/PET | Runner and offline contracts implemented | Weights available; per-device GPU acceptance and final bundle installation required |
-| SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias, isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |
+| SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias (the publisher repaired it later, see "Repairs after an audit of the prompted models"), isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |
 | SAM-Med2D | CT/MR/PET slices + box/point prompts | Source plus 2.56 GB official checkpoint downloaded; portal-integrated | **PASS, SLICE-WISE:** fixed the upstream eager torchvision/NMS dependency and PyTorch 2.6+ checkpoint-loading incompatibility. A box on MR slice 41 produced 1,720 foreground pixels and a valid one-ROI/one-referenced-image RTSTRUCT. A portal job completed. The portal explicitly states that users must prompt every desired slice; no unvalidated 3D propagation is implied. |
 
 ## Local modality fixtures

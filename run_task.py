@@ -1128,6 +1128,9 @@ try:
         nifti = work / "input.nii.gz"
         prediction = work / "prediction.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
+        from dicom_series import ordered_dicom_files
+        # Modality comes from the staged DICOM, never browser-supplied metadata.
+        modality = str(pydicom.dcmread(ordered_dicom_files(job / "input")[0], stop_before_pixels=True).Modality)
         model_prompt = work / "prompt.json"
         run([sys.executable, str(APP_ROOT / "orientation_contract.py"),
              "--prompt", str(job / "prompt.json"), "--model-input", str(nifti),
@@ -1218,7 +1221,7 @@ try:
                  "--prompt", str(model_prompt)])
         else:
             run([str(RUNTIME_ROOT / "envs/pam/bin/python"), str(APP_ROOT / "run_sat3d.py"),
-                 "--input", str(nifti), "--output", str(prediction),
+                 "--input", str(nifti), "--output", str(prediction), "--modality", modality,
                  "--prompt", str(model_prompt)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
