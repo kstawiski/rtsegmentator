@@ -1098,7 +1098,7 @@ try:
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
         if os.environ.get("RTSEG_BIOMEDPARSE_ACCEPTANCE_AUDIT") != "1":
             shutil.rmtree(work, ignore_errors=True)
-    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
+    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
         root = MODEL_ROOT
         work = job / "external" / task
         work.mkdir(parents=True, exist_ok=True)
@@ -1170,14 +1170,15 @@ try:
                  "--checkpoint", str(MODEL_ROOT / "weights/vista3d/NV-Segment-CT/model.pt"),
                  "--runtime-python", str(RUNTIME_ROOT / "envs/lnq/bin/python"),
                  "--work", str(work / "pipeline")])
-        elif task == "nninteractive_v1_prompted":
+        elif task in {"nninteractive_v1_prompted", "nninteractive_v2_prompted"}:
+            latest = task == "nninteractive_v2_prompted"
             run([str(RUNTIME_ROOT / "envs/segmentation-modern/bin/python"),
                  str(APP_ROOT / "run_nninteractive.py"),
                  "--input", str(nifti), "--output", str(prediction),
                  "--prompt", str(model_prompt),
-                 "--model-dir", str(MODEL_ROOT / "weights/nninteractive/nnInteractive_v1.0"),
-                 "--source", str(MODEL_ROOT / "sources/nnInteractive"),
-                 "--site-packages", str(MODEL_ROOT / "runtime-homes/nninteractive-site")])
+                 "--model-dir", str(MODEL_ROOT / ("weights/nninteractive/nnInteractive_v2.0" if latest else "weights/nninteractive/nnInteractive_v1.0")),
+                 "--source", str(MODEL_ROOT / ("sources/nnInteractive-2.9.0" if latest else "sources/nnInteractive")),
+                 "--site-packages", str(MODEL_ROOT / ("runtime-homes/nninteractive-2.9.0-site" if latest else "runtime-homes/nninteractive-site"))])
         elif task == "pam_prompted":
             modality = json.loads(model_prompt.read_text()).get("modality")
             if modality not in {"CT", "MR", "PT"}:

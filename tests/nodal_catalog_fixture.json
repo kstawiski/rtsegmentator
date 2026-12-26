@@ -204,6 +204,19 @@
     "status": "validated"
   },
   {
+    "name": "nninteractive_v2_prompted",
+    "enabled": true,
+    "modality": "CT",
+    "modalities": [
+      "CT",
+      "MR",
+      "PT"
+    ],
+    "prompt": "points_or_box",
+    "noncommercial": true,
+    "status": "validated"
+  },
+  {
     "name": "segvol_prompted_ct",
     "enabled": true,
     "modality": "CT",

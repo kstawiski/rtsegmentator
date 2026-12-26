@@ -178,7 +178,7 @@ def test_catalog_licence_badges_have_separate_key_and_noncommercial_flags(tmp_pa
     assert not [name for name, item in entries.items() if item.get("licensed")]
     noncommercial = {
         "nv_segment_ctmr_ct_body", "nv_segment_ctmr_mri_body", "nv_segment_ctmr_mri_brain",
-        "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "nninteractive_v1_prompted",
+        "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "nninteractive_v1_prompted", "nninteractive_v2_prompted",
         "multitalent_v1_unet_ct", "multitalent_v1_resenc_ct", "lnq_atlas",
     }
     for name in noncommercial:

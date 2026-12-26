@@ -27,7 +27,7 @@ EXPECTED = {
     'bamf_liver_lesions_ct', 'lnctvseg_nnunet_v1', 'medical_sam3_3d_prompted',
     'medsam_vit_b_box_2d', 'monai_whole_body_ct', 'myeloma_spine_verse20_early_ct',
     'myeloma_spine_verse20_mm_ct', 'myeloma_spine_verse20_stable_ct',
-    'nninteractive_v1_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
+    'nninteractive_v1_prompted', 'nninteractive_v2_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
     'voxtell_v1_1_text_prompted', 'mrsegmentator', 'siam_v3_head_mr_ct', 'synthseg_v1_brain',
     'totalspineseg', 'teeth', 'thigh_shoulder_muscles',
 }

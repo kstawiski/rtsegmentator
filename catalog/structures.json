@@ -3352,6 +3352,15 @@
     "source": "Prompt target exporter label map",
     "note": "One ROI per prompt-selected target, named Prompted_Target. Multiple seed points select the same target."
   },
+  "nninteractive_v2_prompted": {
+    "kind": "prompted",
+    "names": [
+      "Prompted_Target"
+    ],
+    "count": null,
+    "source": "Prompt target exporter label map",
+    "note": "One ROI per prompt-selected target, named Prompted_Target. Multiple seed points select the same target."
+  },
   "nnunetv1_acdc_cardiac": {
     "kind": "fixed",
     "names": [

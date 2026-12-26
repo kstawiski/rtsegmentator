@@ -199,6 +199,17 @@ REQUIREMENTS = {
         "weights/nninteractive/nnInteractive_v1.0/dataset.json",
         "validation/nninteractive_v1_prompted.json",
     ],
+    "nninteractive_v2_prompted": [
+        "@run_nninteractive.py", "@prompted-target-label.json",
+        "envs/segmentation-modern/bin/python",
+        "sources/nnInteractive-2.9.0/nnInteractive/inference/inference_session.py",
+        "runtime-homes/nninteractive-2.9.0-site/nninteractive-2.9.0.dist-info/METADATA",
+        "weights/nninteractive/nnInteractive_v2.0/fold_0/checkpoint_final.pth",
+        "weights/nninteractive/nnInteractive_v2.0/plans.json",
+        "weights/nninteractive/nnInteractive_v2.0/dataset.json",
+        "weights/nninteractive/nnInteractive_v2.0/inference_info.json",
+        "validation/nninteractive_v2_prompted.json",
+    ],
     "hippunfold_adni_t1_subfields_mr": [
         "@run_hippunfold.py", "@combine_hippunfold_subfields.py",
         "@resample_label_to_reference.py", "@labels/hippunfold-bigbrain.json",

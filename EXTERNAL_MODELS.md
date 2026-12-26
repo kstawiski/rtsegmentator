@@ -38,6 +38,40 @@ Before a switch to version 3.1:
 3. The new weights are `.safetensors` files. `local_runtime.py` deletes a weight folder without a `.pth` file as an incomplete download.
 4. `thigh_shoulder_muscles`, `thigh_shoulder_muscles_mr`, `aortic_dissection` and `renal_arteries` no longer need a licence key. Update the lists in `portal_compute.py` and `colab_backend.py`.
 
+## Prompted models (2026-12-26)
+
+### nnInteractive v2.0
+
+`nninteractive_v2_prompted` runs the v2.0 weights with nninteractive 2.9.0. The publisher [names v2.0 as the default model](https://github.com/MIC-DKFZ/nnInteractive). `nninteractive_v1_prompted` keeps its program, its weights and its results, so older requests still work.
+
+- Program: tag `v2.9.0`, commit `cb2c0874f71690bb6fa5f6ccf20f1f8e1e062863`, Apache-2.0. It needs blosc2 4.15 or later.
+- Weights: Hugging Face revision `363751c68475583a239472aa9fbcf1dc3e8b2ff7`, 410,830,829 bytes, SHA-256 `72d0ab9e82da353b590aab0983d2f172bcec3de7f7d74f9ea3479a1d5c08442a`, CC BY-NC-SA 4.0 (non-commercial).
+- Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
+- The publisher withdrew v2.1 one day after its release. It is not used here.
+
+The comparison of the two versions is **not finished**. So far both ran through `run_task.py` on a GeForce RTX 2080 Ti with two public CT series ([Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706), CC BY 4.0). The table shows the Dice against the published liver contour for identical prompts.
+
+| Liver, public CT | v1.0, scan 1 | v2.0, scan 1 | v1.0, scan 2 | v2.0, scan 2 |
+| --- | --- | --- | --- | --- |
+| One click | below 0.01 | below 0.01 | below 0.01 | below 0.01 |
+| Second click on the largest error of v1.0 | 0.817 | 0.934 | 0.962 | 0.965 |
+| Second click on the largest error of v2.0 | 0.109 | 0.937 | open | open |
+| One box | 0.789 | 0.866 | open | open |
+
+In scan 1 the first click lay beside a hepatic vein, and both versions drew only the vessel. Small organs, lesions, lymph nodes, MR and the memory need are open. The task needs its own acceptance record before the portal offers it.
+
+### Other prompted models
+
+We compared every pin with the publisher's pages on 2026-12-26.
+
+| Model | Result |
+| --- | --- |
+| MedSAM, MedSAM2, Medical-SAM2, SAM-Med2D, SAM-Med3D, SegVol, SAT3D, PAM, MedLSAM, NV-Segment-CTMR, NV-Reason-CT | The pin is the newest version. |
+| NV-Segment-CT (VISTA3D) | The weights are the newest. Later program commits do not change inference. |
+| UniverSeg | One later commit changes only the README. |
+| BiomedParse v2 | The weights are unchanged. A later commit removes a dependency and adds training code. The weights need an account, so we did not test it. |
+| VoxTell | v1.1 is the newest model. Program release 0.1.2 repairs a leak of graphics memory after errors and needs less main memory. We have not tested it, so the pin stays. |
+
 ## NVIDIA NV-Segment automatic tasks (2026-10-15)
 
 Four automatic tasks are integrated behind separate installation, acceptance and orientation gates. Acceptance and orientation markers are kept in the model bundle, not in this repository. The existing `vista3d_prompted_ct` source, runner and acceptance remain unchanged.
@@ -756,6 +790,7 @@ each task that preflight checks; the two TotalSegmentator tasks have no prefligh
 | `myeloma_spine_verse20_mm_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `myeloma_spine_verse20_stable_ct` | `run_nnunet_v2.py`, `case_0000.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |
 | `nninteractive_v1_prompted` | `run_nninteractive.py`, `input.nii.gz` | Mean and standard deviation within a nonzero-projection bounding box. |
+| `nninteractive_v2_prompted` | `run_nninteractive.py`, `input.nii.gz` | Mean and standard deviation within a nonzero-projection bounding box. |
 | `sam_med2d_prompted` | `run_sam_med2d.py`, `input.nii.gz` | Prompted-slice finite-pixel percentiles. |
 | `segvol_prompted_ct` | `run_segvol.py`, `input.nii.gz` | Whole-image mean used to select foreground before selected-voxel statistics. |
 | `siam_v3_head_mr_ct` | `SIAMpred.entry_point`, `case.nii.gz` | Unmasked mean and standard deviation after nonzero crop. |

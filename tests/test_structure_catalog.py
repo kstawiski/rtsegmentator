@@ -123,8 +123,9 @@ def test_named_spot_checks_and_aggregate_node_export():
     assert CATALOG['lnq_mediastinal_v1']['kind'] == 'fixed'
     assert CATALOG['lnq_mediastinal_v1']['names'] == ['Mediastinal_LN_Candidates']
     assert 'aggregate ROI' in CATALOG['lnq_mediastinal_v1']['note']
-    assert CATALOG['nninteractive_v1_prompted']['kind'] == 'prompted'
-    assert CATALOG['nninteractive_v1_prompted']['names'] == ['Prompted_Target']
+    for task in ('nninteractive_v1_prompted', 'nninteractive_v2_prompted'):
+        assert CATALOG[task]['kind'] == 'prompted'
+        assert CATALOG[task]['names'] == ['Prompted_Target']
 
 
 def test_no_structure_totals_in_presentation_overrides():

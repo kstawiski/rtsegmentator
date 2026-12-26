@@ -19,7 +19,8 @@ const PROMPT_HELP = {
   sam_med3d_turbo_prompted: 'SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.',
   medsam2_ct_lesion_prompted: 'MedSAM2: points or a tight box on one axial lesion slice; a box overrides points. Propagates in both directions and retains only the largest 3D component.',
   medical_sam2_prompted_ct: 'Medical-SAM2 (ImprintLab): place points or a box on one axial slice. This is a distinct model from MedSAM2.',
-  nninteractive_v1_prompted: 'nnInteractive: place a positive point or an axial box. Negative points can exclude adjacent structures.',
+  nninteractive_v1_prompted: 'nnInteractive v1: the earlier version. Place a positive point or an axial box. Negative points can exclude adjacent structures.',
+  nninteractive_v2_prompted: 'nnInteractive v2: place a positive point or an axial box. Negative points can exclude adjacent structures.',
   vista3d_prompted_ct: 'VISTA3D: at least one positive point is required. Negative points can exclude adjacent structures.',
   segvol_prompted_ct: 'SegVol: use text, points or a 3D box. Text and spatial prompts can be combined; edit a 3D box in the JSON panel.',
   biomedparse_prompted: 'BiomedParse v2: enter one documented target for this modality (for example spleen on CT or whole-body lesion on PET). Unsupported text is rejected. CT uses the target-specific README window; optional ct_window in JSON: soft_tissue, lung, brain or bone.',
@@ -359,7 +360,7 @@ function validatePrompt(value, tasks, series) {
   }
   const has = (...n) => n.some(x => names.includes(x)), text = typeof value.text === 'string' ? value.text.trim() : '';
   if (!coords.length && !text) return 'Add a point, box or target description for the selected model.';
-  if (has('pam_prompted', 'nninteractive_v1_prompted', 'sam_med3d_turbo_prompted') && !positives.length && !box) return 'This model requires a positive point or a box.';
+  if (has('pam_prompted', 'nninteractive_v1_prompted', 'nninteractive_v2_prompted', 'sam_med3d_turbo_prompted') && !positives.length && !box) return 'This model requires a positive point or a box.';
   if (has('sat3d_prompted', 'vista3d_prompted_ct') && !positives.length) return 'SAT3D and VISTA3D require at least one positive point.';
   if (has('sam_med2d_prompted', 'medsam2_ct_lesion_prompted', 'medical_sam2_prompted_ct') && !coords.length) return 'The selected model requires points or a box.';
   if (has('medsam_vit_b_box_2d', 'medical_sam3_3d_prompted') && !box) return 'MedSAM ViT-B and Medical-SAM3 require a two-corner box.';
@@ -1956,7 +1957,7 @@ if (typeof document !== 'undefined') {
     const sections=nodalSections(catalog,region.id,state.metadata);
     return `<div class="nodal-picker"><div class="nodal-regions button-row" role="group" aria-label="Lymph-node region">${data.regions.map(r=>`<button type="button" data-nodal-region="${esc(r.id)}" aria-pressed="${r.id===region.id}">${esc(r.title)}</button>`).join('')}</div>
       <div class="nodal-intro"><h3>${esc(region.title)}</h3><p>${esc(region.note)}</p><button type="button" data-nodal-preset="${esc(region.id)}">Select ${esc(region.title.toLowerCase())} defaults</button><p class="small">${esc(data.preset_basis)}</p><p class="small muted">${esc(data.preset_action)}</p><p class="small muted">All modalities and unavailable models remain visible here; selection follows the chosen series.</p><p class="preset-notice" role="status">${esc(state.presetNotice)}</p></div>
-      ${sections.map(section=>`<section class="nodal-section" data-nodal-section="${esc(section.id)}"><h4>${esc(section.title)}</h4>${section.note?`<p class="nodal-note">${esc(section.note)}</p>`:''}${section.id==='interactive'?`<p class="nodal-note">${esc(region.prompt_note)}</p><p class="nodal-note">${esc(data.guidance.nninteractive_v1_prompted)}</p><p class="nodal-note">${esc(data.guidance.segvol_prompted_ct)}</p>`:''}${section.tasks.map(modelRow).join('')}${!section.tasks.length&&!section.note?'<p class="nodal-note">No models match the current filters.</p>':''}</section>`).join('')}</div>`;
+      ${sections.map(section=>`<section class="nodal-section" data-nodal-section="${esc(section.id)}"><h4>${esc(section.title)}</h4>${section.note?`<p class="nodal-note">${esc(section.note)}</p>`:''}${section.id==='interactive'?`<p class="nodal-note">${esc(region.prompt_note)}</p><p class="nodal-note">${esc(data.guidance.nninteractive_v2_prompted)}</p><p class="nodal-note">${esc(data.guidance.segvol_prompted_ct)}</p>`:''}${section.tasks.map(modelRow).join('')}${!section.tasks.length&&!section.note?'<p class="nodal-note">No models match the current filters.</p>':''}</section>`).join('')}</div>`;
   }
   function renderCatalog(){
     if(!state.seriesKeys.length)return;
