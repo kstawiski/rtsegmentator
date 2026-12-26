@@ -4448,7 +4448,7 @@
    "version": "none stated"
   },
   "mrisegmentator": {
-   "title": "MRISegmentator abdomen MR",
+   "title": "MRISegmentator T1-weighted abdomen MR",
    "licence": {
     "name": "NIH software terms of use, research only",
     "url": "https://github.com/rsummers11/MRISegmenter/blob/main/Software%20Terms%20of%20MRISegmentator.pdf",

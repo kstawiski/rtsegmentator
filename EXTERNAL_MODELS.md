@@ -484,7 +484,8 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   not supplied by the release. Exact upstream label strings are retained (the
   ambiguous `CP` and `tumsomething` names are not silently reinterpreted).
 - `mrisegmentator` 0.4.2 and its official five-fold Box checkpoint are
-  installed and portal-integrated. On the 208-slice MRI fixture it produced
+  installed and portal-integrated. The publisher made it for
+  [T1-weighted abdominal MRI](https://github.com/rsummers11/MRISegmenter). On the 208-slice MRI fixture it produced
   16 non-empty structures from its 62-class label map; the RTSTRUCT references
   all 208 source images and passed strict validation. The upstream CLI help
   currently says 68 structures, but its distributed `dataset.json` contains

@@ -55,7 +55,7 @@
     "mrisegmentator": {
       "title": "Body organs · MRISegmentator",
       "group": "whole",
-      "purpose": "Thoracic and abdominal anatomy on T1-weighted MR."
+      "purpose": "Organs, vessels, muscles and bones on T1-weighted MR of the abdomen."
     },
     "vibesegmentator": {
       "title": "Torso anatomy · VIBESegmentator",
@@ -354,22 +354,22 @@
     "isrt_pet1_early_deform": {
       "title": "Hodgkin lymphoma CTV · PET/CT · early fusion, deformable weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_early_rigid": {
       "title": "Hodgkin lymphoma CTV · PET/CT · early fusion, rigid weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_late_deform": {
       "title": "Hodgkin lymphoma CTV · PET/CT · late fusion, deformable weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_late_rigid": {
       "title": "Hodgkin lymphoma CTV · PET/CT · late fusion, rigid weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "lnsegfm_nnunet": {
       "title": "Head and neck lymph-node candidates · nnU-Net",
@@ -678,7 +678,7 @@
               "isrt_pet1_late_deform",
               "isrt_pet1_late_rigid"
             ],
-            "note": "Paediatric Hodgkin lymphoma. PET variants are excluded from presets because channel semantics and registration remain unresolved."
+            "note": "Paediatric Hodgkin lymphoma. The PET models are not in the presets, because RTsegmentator does not register PET and CT."
           },
           {
             "id": "interactive",
