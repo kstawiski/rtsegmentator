@@ -130,6 +130,26 @@ We chose the order for v2.0 with a separate test on 2026-12-26: 32 structures fr
 
 The orientation audit passed on 2026-12-26 on a public CT (liver, Dice 0.94) and a public MR (prostate, Dice 0.90), with the final axis order. PET was not tested. The records are `models/validation/nninteractive_v2_prompted.json` and `models/orientation-validation/nninteractive_v2_prompted.json`. A server offers the task only when both records are in its own model folder.
 
+### Medical-SAM3 stays on checkpoint 5
+
+`medical_sam3_3d_prompted` keeps `checkpoint_3D.pt` (checkpoint 5) and its program. The publisher now names `checkpoint_3D_checkpoint8.pt` (checkpoint 8) and removed checkpoint 5 from the main page as superseded. The pinned revision still offers checkpoint 5 with the same size and SHA-256.
+
+We compared both on 2026-12-26 with 17 structures from nine public series. Each structure got the same box and the same text, and every run went through `run_task.py` from DICOM to the checked RTSTRUCT. The model fills eight slices around the box, so the Dice was taken in these slices. We had fixed the rule before the test: checkpoint 8 is used only if no result is lost, the mean Dice is not lower and no group is more than 0.05 lower.
+
+| Group | Structures | Checkpoint 5 | Checkpoint 8 | Difference |
+| --- | --- | --- | --- | --- |
+| Liver, spleen and kidneys, CT | 6 | 0.882 | 0.963 | +0.082 |
+| Gallbladder and pancreas, CT | 4 | 0.700 | 0.703 | +0.004 |
+| Liver metastases and mediastinal lymph nodes, CT | 4 | 0.570 | 0.438 | -0.132 |
+| Prostate, T2 MR | 3 | 0.958 | 0.957 | -0.001 |
+| All | 17 | 0.779 | 0.777 | -0.002 |
+
+- **Checkpoint 8 was better in large organs and worse in lesions and nodes.** In one lymph-node mass the Dice fell from 0.76 to 0.32, in one kidney it rose from 0.65 to 0.96. By the rule, checkpoint 5 stays.
+- All 34 runs gave an RTSTRUCT. Checkpoint 5 needed 7.2 GB of graphics memory and checkpoint 8 needed 6.3 GB. Both needed about 15 GB of main memory.
+- Checkpoint 8 ran with program commit `b610242cf814016191403986f2f58483b4d707fc` and the publisher's image size of 504. Checkpoint 5 uses 1008.
+- `checkpoint_2D_ConMoAE_B5.pt` (December 2026) works on single slices and takes text only. It does not replace the 3D model.
+- The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability, all CC BY 4.0. We did not check whether the publisher trained on them.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.
