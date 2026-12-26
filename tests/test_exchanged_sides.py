@@ -149,16 +149,19 @@ def test_very_small_structures_say_nothing_about_the_sides(portal, synthetic_ct,
     assert json.loads((tmp_path / "audit.json").read_text())["side_pairs_checked"] == 0
 
 
-@pytest.mark.parametrize("spacing, width, checked", [
-    ((1, 1), 5, True),       # 0.060 mL each, but 0.040 mL inside their contours
-    ((.5, 1), 8, False),     # 0.048 mL each. Half of the larger spacing around the contour gave 0.055 mL.
-    ((1, .5), 8, False),
-    ((1.001, .5), 9, True)])  # 0.054 mL
-def test_the_audit_measures_small_structures_like_the_exporter(synthetic_ct, tmp_path, spacing, width, checked):
+@pytest.mark.parametrize("spacing, width, hole, checked", [
+    ((1, 1), 5, 0, True),       # 0.060 mL each, but 0.040 mL inside their contours
+    ((1, 1), 5, 1, True),       # 0.054 mL each
+    ((1, 1), 5, 2, False),      # 0.048 mL each
+    ((.5, 1), 8, 0, False),     # 0.048 mL each. Half of the larger spacing around the contour gave 0.055 mL.
+    ((1, .5), 8, 0, False),
+    ((1.001, .5), 9, 0, True)])  # 0.054 mL each
+def test_the_audit_measures_small_structures_like_the_exporter(synthetic_ct, tmp_path, spacing, width, hole, checked):
     source = tmp_path / "source"
     make_series(synthetic_ct, source, spacing=spacing)
     mask = np.zeros((48, 32, 6), np.uint8)
     mask[4:4 + width, 8:14, 2], mask[34:34 + width, 8:14, 2] = 1, 2
+    mask[5:8, 10:10 + hole, 2] = mask[35:38, 10:10 + hole, 2] = 0
     image, prediction, _ = inputs(source, tmp_path, mask)
     result, output = convert(source, tmp_path, image, prediction, labels={"1": "OAR_Eye_AL", "2": "OAR_Eye_AR"})
     assert ('"exchanged": [["OAR_Eye_AL", "OAR_Eye_AR"]]' in result.stderr) == checked, result.stderr
