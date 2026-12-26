@@ -36,7 +36,7 @@ terms behind each entry.
 | Task | Modality | Structures | Licence | Reference | Catalog role |
 | --- | --- | --- | --- | --- | --- |
 | `abdominal_muscles` | CT | fixed (22) | TotalSegmentator terms; some tasks need a licence key | [link](https://github.com/wasserth/TotalSegmentator) | segmentation task |
-| `accurate_petct_desktop` | PT | unresolved | Not recorded in the catalog; see the reference | [link](https://zenodo.org/records/3908203) | informational: windows_idl_application_no_reusable_checkpoint |
+| `accurate_petct_desktop` | PT | unresolved | Not recorded in the catalog; see the reference | [link](https://zenodo.org/records/14884114) | informational: windows_idl_application_no_reusable_checkpoint |
 | `adaptive_male_pelvis_t2_mr` | MR | fixed (10) | CC BY 4.0 | [link](https://zenodo.org/records/15746134) | segmentation task |
 | `adipose_tissue_dixon_fat_mr` | MR | fixed (2) | CC BY 4.0 | [link](https://zenodo.org/records/7229667) | segmentation task |
 | `antspynet_brain_extraction_t1` | MR | fixed (1) | Apache-2.0 | [link](https://github.com/ANTsX/ANTsPyNet) | segmentation task |
