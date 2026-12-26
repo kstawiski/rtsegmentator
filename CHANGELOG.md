@@ -88,6 +88,11 @@ or clinically correct.
 - Other model programs are at their newest versions: nnU-Net 2.8.1, lungmask 0.2.22,
   TotalSpineSeg 20261119, TPTBox 1.1.1 and GOUHFI 2.0.1. On public images, the models that we
   compared gave almost the same contours as before.
+- The Spinal Cord Toolbox models use version 7.4. The spinal canal is now drawn completely on T1
+  images. In one lumbar test image, version 7.3 named the vertebrae two levels too low, so check
+  the level names in contours that you made with `sct_spine` before.
+- The spinal cord and canal models can draw a small false contour on an image without a spinal
+  cord, such as a prostate MRI. This was so with the earlier version too.
 - The MOOSE tasks and DentalSegmentator now also run on virtual GPUs.
 - Use DentalSegmentator only on images of the head. On a CT with the shoulders, it marked
   shoulder bones and the couch as skull, and parts of the clavicle as teeth. The portal now says so.
