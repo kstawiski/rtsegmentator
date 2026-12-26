@@ -114,7 +114,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 ### From 1.2.0 to 1.3.0
 
 - Several models gave wrong contours in versions 1.0.0 to 1.2.0. The [changelog](https://github.com/kstawiski/rtsegmentator/blob/main/CHANGELOG.md) lists them under "Do not use these earlier results". Run those jobs again from the images.
-- `monai_whole_brain_unest_mr` is no longer offered. `synthseg_v1_brain` now accepts only MRI.
+- `monai_whole_brain_unest_mr` and `medlsam_structseg_han_oars` are no longer offered. `synthseg_v1_brain` now accepts only MRI.
 - Copy the new program files to every GPU worker together with the portal. The portal now compares the versions. If the worker has another version, the portal offers none of its models and says so in the model list.
 - Update compute servers together with the apps. The app still accepts an older server, but the contours from that server can have the errors of its version.
 - If you retry a job from an earlier version, all its models run again. A job with a model that is no longer offered for its images cannot be retried. Start a new job without that model.

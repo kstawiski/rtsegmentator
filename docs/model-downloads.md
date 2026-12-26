@@ -6,8 +6,8 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 [model catalog](models.md) need files from their publishers. The command `rtseg-models` downloads these files,
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
-The [table](#models) lists 231 models. The command can download 212 of them, 6 models fetch their files
-themselves, and 13 cannot be downloaded. The addresses were checked on 26 December 2026.
+The [table](#models) lists 231 models. The command can download 211 of them, 6 models fetch their files
+themselves, and 14 cannot be downloaded. The addresses were checked on 26 December 2026.
 
 ## Download a model
 
@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.1 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 328.9 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -171,7 +171,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `matto_gbm_remaining_models` | 19.9 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 21453119](https://zenodo.org/records/21453119) | `get` |
 | `medical_sam2_prompted_ct` | 101.6 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [No licence stated](https://huggingface.co/jiayuanz3/MedSAM2_pretrain) | [Hugging Face jiayuanz3/MedSAM2_pretrain](https://huggingface.co/jiayuanz3/MedSAM2_pretrain/tree/0197acaea6c400b283361b60e7fdb2f99481bef5), [ImprintLab/Medical-SAM2](https://github.com/ImprintLab/Medical-SAM2/tree/18b0f5bcea75cb0c212d652ff22ad063bf39ee3a) | `get` |
 | `medical_sam3_3d_prompted` | 10.3 GB | [SAM License](https://github.com/AIM-Research-Lab/Medical-SAM3/blob/main/LICENSE); [MIT on the model page, SAM License in the program](https://huggingface.co/ChongCong/Medical-SAM3) | [Hugging Face ChongCong/Medical-SAM3](https://huggingface.co/ChongCong/Medical-SAM3/tree/fdc32741b5435168797d2c906559b4de4b3c853a), [AIM-Research-Lab/Medical-SAM3](https://github.com/AIM-Research-Lab/Medical-SAM3/tree/4164d261b5a8c9fc1015a2e21537280a19c972c5) | `get` |
-| `medlsam_structseg_han_oars` | 1.6 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [No licence stated](https://structseg2019.grand-challenge.org/) | [Google Drive](https://drive.google.com/file/d/1cwoHS5yNPI22-jgMnoUo_yqj0U9Rab3E/view), [Zenodo 10689643](https://zenodo.org/records/10689643), [openmedlab/MedLSAM](https://github.com/openmedlab/MedLSAM/tree/4144407eeb99213dba34dd5540278e26b1d76ea7) | `get` |
+| `medlsam_structseg_han_oars` |  |  |  | Not available. RTsegmentator no longer offers this model. Its contours of the spinal cord and the mandible were clearly wrong in eight public head and neck CTs. |
 | `medsam2_ct_lesion_prompted` | 175.2 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-SA 4.0, research and education only](https://huggingface.co/wanglab/MedSAM2) | [Hugging Face wanglab/MedSAM2](https://huggingface.co/wanglab/MedSAM2/tree/e4a6f35edd7e091619cbc0750f462f1574e23955), [bowang-lab/MedSAM2](https://github.com/bowang-lab/MedSAM2/tree/332f30d420f1d1b08e2a79b3ae6a602458808383) | `get` |
 | `medsam_vit_b_box_2d` | 408.4 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 10689643](https://zenodo.org/records/10689643), [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM/tree/d71e8a1a99ad751840a22a7fa3ecfb4166fb1488) | `get` |
 | `mnms_cardiac_cine_mr` | 2.3 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 4288464](https://zenodo.org/records/4288464) | `get` |

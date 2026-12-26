@@ -450,10 +450,10 @@ EXTERNAL_TASKS["siam_v3_head_mr_ct"] = {
 }
 EXTERNAL_TASKS["medlsam_structseg_han_oars"] = {
     "modality": "CT",
-    "description": "MedLSAM head and neck OARs, located from three fixed example CTs of StructSeg. Research only. In a technical comparison on eight public CTs the mean Dice was 0.41. Spinal cord (at most 0.23), mandible (at most 0.47), lenses, optic nerves, chiasm and pituitary were poor. Use another model for them.",
+    "description": "MedLSAM head and neck OARs, located from three fixed example CTs of StructSeg. Research only. In a technical comparison on eight public CTs the mean Dice was 0.41. Spinal cord (at most 0.23), mandible (at most 0.47), lenses, optic nerves, chiasm and pituitary were poor.",
     "structures": "Head-and-neck OARs including brainstem, eyes, lenses, optic apparatus, temporal lobes, pituitary, parotids, ears, TMJs, spinal cord and mandible",
     "reference": "https://github.com/openmedlab/MedLSAM",
-    "status": "validated",
+    "blocked_status": "Not offered: the contours of the spinal cord and the mandible were clearly wrong in eight public head and neck CTs. The mean Dice was at most 0.17 for the spinal cord and 0.42 for the mandible.",
     "clinical_tag_ids": ["head_neck_cancer", "brain_metastases", "glioblastoma_glioma"],
 }
 

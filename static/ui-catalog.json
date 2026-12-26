@@ -95,7 +95,7 @@
     "medlsam_structseg_han_oars": {
       "title": "Head and neck OARs · MedLSAM",
       "group": "oar",
-      "purpose": "22 organs at risk. Results in spinal cord, mandible, lenses, optic nerves, chiasm and pituitary were poor: use another model for them."
+      "purpose": "22 organs at risk. Not offered, because the spinal cord and the mandible were clearly wrong on public CTs."
     },
     "cervix_cbct": {
       "title": "Cervical target and pelvic organs · CBCT",

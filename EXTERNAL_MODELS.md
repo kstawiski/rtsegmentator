@@ -408,7 +408,7 @@ We ran both ways on eight public head and neck CTs with reference contours: the 
 | Middle ears, left / right | no reference | no reference | 0.61 / 0.52 | 0.79 / 0.73 |
 | TMJs, left / right | no reference | no reference | 0.34 / 0.26 | 0.49 / 0.40 |
 
-- **Spinal cord, mandible, lenses, optic nerves, chiasm and pituitary are not usable.** Use another model for them. Versions 1.0.0 to 1.2.0 were also poor in the parotids.
+- **The task is no longer offered.** The spinal cord and the mandible were clearly wrong in all eight CTs. Lenses, optic nerves, chiasm and pituitary were poor too. Versions 1.0.0 to 1.2.0 offered this model with even lower values: do not use its earlier contours.
 - The runner gives MedSAM one box for each organ on all its slices. The publisher calls this Whole-Patch Localization. One box fits the mandible and the spinal cord badly, because their place changes from slice to slice. The [publication](https://arxiv.org/abs/2306.14752) reports the same: 0.12 for the spinal cord and 0.23 / 0.26 for the mandible with one box, and 0.35 and 0.67 / 0.66 with several boxes along the patient.
 
 ### Other prompted models
