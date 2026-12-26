@@ -4994,12 +4994,14 @@
      "md5": "1bc89143f70fe5f8236cef359518516a",
      "unpack": "zip",
      "place": {
+      "2d/Task114_heart_MNMs": "weights/nnunet-v1/model-zoo/2d/Task114_heart_MNMs",
       "3d_fullres/Task114_heart_MNMs": "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
      },
-     "unpacked": 1225636180
+     "unpacked": 2427544898
     }
    ],
    "targets": [
+    "weights/nnunet-v1/model-zoo/2d/Task114_heart_MNMs",
     "weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs"
    ],
    "version": "Zenodo 4288464"

@@ -227,10 +227,10 @@
   },
   "mnms_cardiac_cine_mr": {
     "modality": "MR",
-    "description": "M&Ms Challenge five-fold nnU-Net v1 cardiac cine MRI model",
+    "description": "M&Ms Challenge nnU-Net v1 ensemble of five 2D and five 3D networks for short-axis cardiac cine MRI",
     "structures": "Left-ventricular cavity, myocardium and right-ventricular cavity",
     "reference": "https://zenodo.org/records/4288464",
-    "task": "Task114_heart_MNMs", "configuration": "3d_fullres",
+    "task": "Task114_heart_MNMs", "configuration": "3d_fullres", "ensemble": ["2d", "3d_fullres"],
     "trainer": "nnUNetTrainerV2_MMS", "plans": "nnUNetPlansv2.1",
     "labels": {"1": "Left_Ventricle", "2": "Myocardium", "3": "Right_Ventricle"}
   },

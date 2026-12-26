@@ -757,16 +757,27 @@ try:
                 raise ValueError(f"Expected one nnU-Net task for {task_name}: {candidates}")
             task_name = candidates[0]
         shutil.rmtree(results, ignore_errors=True)
-        writable_mirror(source / task_name, results / "nnUNet" / spec["configuration"] / task_name)
+        configurations = spec.get("ensemble", [spec["configuration"]])
+        for configuration in configurations:
+            writable_mirror(source.parent / configuration / task_name,
+                            results / "nnUNet" / configuration / task_name)
         env["RESULTS_FOLDER"] = str(results)
         command = [str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
-                   "-i", str(input_dir), "-o", str(prediction_dir), "-t", spec["task"],
-                   "-m", spec["configuration"], "-tr", spec["trainer"], "-p", spec["plans"],
+                   "-i", str(input_dir), "-t", spec["task"],
+                   "-tr", spec["trainer"], "-p", spec["plans"],
                    "-chk", "model_final_checkpoint", "--num_threads_preprocessing", "1",
                    "--num_threads_nifti_save", "1"]
         if spec.get("disable_tta"):
             command.append("--disable_tta")
-        run(command, env=env)
+        if len(configurations) == 1:
+            run([*command, "-m", *configurations, "-o", str(prediction_dir)], env=env)
+        else:
+            # The publisher averages the probabilities of these configurations.
+            members = [work / configuration for configuration in configurations]
+            for member in members:
+                run([*command, "-m", member.name, "-o", str(member), "--save_npz"], env=env)
+            run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_ensemble"),
+                 "-f", *map(str, members), "-o", str(prediction_dir)], env=env)
         prediction = prediction_dir / "case.nii.gz"
         if spec.get("input_axcodes"):
             restored = work / "prediction-on-input.nii.gz"

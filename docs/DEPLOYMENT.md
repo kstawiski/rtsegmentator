@@ -127,6 +127,7 @@ Keep the preceding image and configuration until the replacement passes import, 
     | --- | --- | --- |
     | HD-BET, also for `gouhfi_v2_*` and `rano2_assist_t1c_mr` | `weights/hd-bet/release_2.0.0` | `runtime-homes/hd-bet/hd-bet_params/release_2.0.0` |
     | `monai_multi_organ_ct` and `monai_pancreas_dints_ct` | `weights/monai-bundles/multi_organ_segmentation` and `weights/monai-bundles/pancreas_ct_dints_segmentation` | Download both again. They are new versions in the folders `multi_organ_segmentation-0.0.7` and `pancreas_ct_dints_segmentation-0.5.4` |
+    | `mnms_cardiac_cine_mr` | `weights/nnunet-v1/model-zoo/3d_fullres/Task114_heart_MNMs` | Download it again. The model now also needs `weights/nnunet-v1/model-zoo/2d/Task114_heart_MNMs` |
     | HippUnfold | `weights/hippunfold` | `runtime-homes/hippunfold-cache/model`, see [HippUnfold](HIPPUNFOLD.md) |
     | nnU-Net version 1 | `weights/nnunet-v1/model-zoo/nnUNet/CONFIGURATION` | `weights/nnunet-v1/model-zoo/CONFIGURATION` |
 
@@ -135,7 +136,7 @@ Keep the preceding image and configuration until the replacement passes import, 
 - Renew the acceptance of these tasks on each GPU worker that runs them. The catalog keeps the tasks with a bound marker disabled until then:
     - Marker bound to source files that changed: `gtrc_fdg_petct_ttb`, `gtrc_psma_petct_ttb`, `biomedparse_prompted`, `nci_monai_prostate_lesion_bpmri`, `umambamtl_cspca_bpmri`.
     - New program or model version: all `moose_clin_ct_*`, `dentalsegmentator`, `lungmask_*`, `lungtumormask_ct`, `totalspineseg`, `vibesegmentator`, `gouhfi_v2_*`, all `sct_*`, `raidionics_mediastinal_lymphnodes`, `pediatric_thoracic_lymphoma`, `isrt_ct_*`, `monai_multi_organ_ct`, `monai_pancreas_dints_ct`, `monai_prostate_anatomy_mr`, `voxtell_v1_1_text_prompted`, and every task of the environment `envs/segmentation-modern` when you rebuild it.
-    - Changed preparation of the images or of the result: `fastsurfervinn_t1_mr`, `rano2_assist_t1c_mr`, `mars_brainstem_t1_mr`, `myeloma_spine_verse20_*`, `cerr_mr_hn_nodule_smit`, `cerr_mr_rectum_gtv_smit`, `cerr_ct_hn_smit`, `mrannotator_pelvis_prostate_mr`, `medsam2_ct_lesion_prompted`, `medical_sam2_prompted_ct`, `medsam_vit_b_box_2d`, `sat3d_prompted`.
+    - Changed preparation of the images or of the result: `fastsurfervinn_t1_mr`, `rano2_assist_t1c_mr`, `mars_brainstem_t1_mr`, `myeloma_spine_verse20_*`, `cerr_mr_hn_nodule_smit`, `cerr_mr_rectum_gtv_smit`, `cerr_ct_hn_smit`, `cerr_ct_lung_oar_mrrn`, `mnms_cardiac_cine_mr`, `mrannotator_pelvis_prostate_mr`, `medsam2_ct_lesion_prompted`, `medical_sam2_prompted_ct`, `medsam_vit_b_box_2d`, `sat3d_prompted`.
     - New tasks: `urinary_oars_t2_mr`, `nninteractive_v2_prompted`.
 - Repeat the orientation audit for tasks with left and right structures, `moose_clin_ct_lungs` first. The audit now also compares the sides. See [Operations](OPERATIONS.md).
 - Scripts that read ROI names: two structures of the CADS brain models have new names. In `cads_open_557_brain_tissues`, `blood` is now `head_vessels` and `head_muscles` is now `rectus_eye_muscles`. In `cads_research_557_brain_tissues`, `blood` is now `head vessels` and `head muscles` is now `rectus eye muscles`, with spaces.

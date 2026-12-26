@@ -133,6 +133,65 @@ def test_rectal_tumour_is_one_part_without_holes(tmp_path, monkeypatch):
     assert result.sum() == prediction.sum() + 1 - 4
 
 
+@pytest.mark.parametrize('size', [(400, 512), (512, 512), (640, 555)])
+def test_lung_organ_model_gets_512_pixels_and_its_labels_return(tmp_path, monkeypatch, size):
+    import run_cerr_legacy
+    source, weights = tmp_path / 'source/model_wrapper', tmp_path / 'weights.pth'
+    source.mkdir(parents=True)
+    weights.write_bytes(b'weights')
+    (source / 'run_inference_nii.py').write_text('    model.load_state_dict(torch.load(modelWeightsPath))\n')
+    affine = np.diag([-0.9, -0.9, 3, 1])
+    x, y = size[0] // 2, size[1] // 2
+    image = np.full((*size, 4), -1000, np.int16)
+    image[x, y, 2] = 700
+    (tmp_path / 'input').mkdir()
+    nib.save(nib.Nifti1Image(image, affine), tmp_path / 'input/case_0000.nii.gz')
+
+    def run(command, cwd, **kwargs):
+        program = (cwd / 'model_wrapper/run_inference_nii.py').read_text()
+        assert 'map_location=device' in program and 'eval()' not in program  # the publisher stays in training mode
+        path, = Path(command[-2]).iterdir()
+        seen = nib.load(path)
+        values = np.asarray(seen.dataobj)
+        assert values.shape == (512, 512, 4) and values.min() == -1000
+        labels = np.zeros(values.shape, np.uint8)
+        (a, b, c), = np.argwhere(values == 700)
+        labels[a, b, c - 1:c + 1] = 3
+        labels[a + 60, b, c] = 3    # a second part of the heart
+        labels[a, b + 20, 0:3] = 1
+        nib.save(nib.Nifti1Image(labels, seen.affine), Path(command[-1]) / 'case.nii.gz')
+
+    monkeypatch.setattr(run_cerr_legacy.subprocess, 'run', run)
+    run_cerr_legacy.run_lung_mrrn(tmp_path / 'source', weights, tmp_path / 'input', tmp_path / 'output', tmp_path)
+    result, = (tmp_path / 'output').iterdir()
+    result = nib.load(result)
+    assert np.allclose(result.affine, affine)
+    assert np.argwhere(np.asarray(result.dataobj) == 3).tolist() == [[x, y, 1], [x, y, 2]]
+    assert np.argwhere(np.asarray(result.dataobj) == 1).tolist() == [[x, y + 20, z] for z in range(3)]
+
+
+@linux
+def test_cardiac_cine_model_averages_the_2d_and_3d_networks(tmp_path, monkeypatch, synthetic_ct):
+    for configuration in ('2d', '3d_fullres'):
+        (tmp_path / 'weights/nnunet-v1/model-zoo' / configuration / 'Task114_heart_MNMs').mkdir(parents=True)
+    predicted, averaged = [], []
+
+    def model(command):
+        option = lambda name: command[command.index(name) + 1]
+        image = nib.load(tmp_path / 'job/external/mnms_cardiac_cine_mr/input/case_0000.nii.gz')
+        Path(option('-o')).mkdir(exist_ok=True)
+        nib.save(nib.Nifti1Image(np.ones(image.shape, np.uint8), image.affine), Path(option('-o')) / 'case.nii.gz')
+        if Path(command[0]).name == 'nnUNet_ensemble':
+            averaged.extend(command[command.index('-f') + 1:command.index('-o')])
+        else:
+            assert '--save_npz' in command
+            predicted.append((option('-m'), option('-o')))
+
+    dispatch(tmp_path, monkeypatch, synthetic_ct, 'mnms_cardiac_cine_mr', model)
+    assert [name for name, _ in predicted] == ['2d', '3d_fullres']
+    assert averaged == [folder for _, folder in predicted]
+
+
 @linux
 def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monkeypatch, synthetic_ct):
     sources = []

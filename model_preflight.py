@@ -375,8 +375,13 @@ for task, details in NNUNET_V2_TASKS.items():
 
 NNUNET_V1_TASKS = json.loads((APP_ROOT / "catalog/nnunet-v1.json").read_text())
 for task, details in NNUNET_V1_TASKS.items():
-    model = f"weights/nnunet-v1/model-zoo/{details['configuration']}/{details['task']}/{details['trainer']}__{details['plans']}"
-    REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", *nnunet_v1(model, *details.get("folds", [])), f"validation/{task}.json"]
+    configurations = details.get("ensemble", [details["configuration"]])
+    REQUIREMENTS[task] = ["envs/nnunet-v1/bin/nnUNet_predict", f"validation/{task}.json"]
+    for configuration in configurations:
+        model = f"weights/nnunet-v1/model-zoo/{configuration}/{details['task']}/{details['trainer']}__{details['plans']}"
+        REQUIREMENTS[task] += nnunet_v1(model, *details.get("folds", []))
+    if len(configurations) > 1:
+        REQUIREMENTS[task].append("envs/nnunet-v1/bin/nnUNet_ensemble")
     if "input_axcodes" in details:
         REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
 
@@ -516,7 +521,7 @@ for task, details in CERR_TASKS.items():
             REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_mrrn":
         REQUIREMENTS[task] = [
-            "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python",
+            "@run_cerr_legacy.py", "@run_cerr_smit.py", "envs/segmentation-modern/bin/python",
             f"sources/cerr/{details['upstream_model']}/run_inference_lung_oars.py",
             details["checkpoint"], f"validation/{task}.json",
         ]

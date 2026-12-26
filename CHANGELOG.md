@@ -129,6 +129,12 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   If the CT shows no lung, the job stops with an error. Before, it gave an empty result.
 - The CERR rectal tumour model (`cerr_mr_rectum_gtv_smit`) now keeps only the largest part of its
   result, as the publisher does. Before, it could also mark parts of other organs.
+- The heart model for cine MRI (`mnms_cardiac_cine_mr`) now runs all ten networks of its publisher.
+  Before, it ran five. The mean overlap in ten patients rose from 0.87 to 0.89. Download the model
+  again.
+- The CERR lung organ model (`cerr_ct_lung_oar_mrrn`) now prepares and cleans the images as its
+  publisher does. The overlap rose from 0.71 to 0.78 for the spinal cord and from 0.73 to 0.74 for
+  the esophagus in six CTs.
 - The CERR head and neck model (`cerr_ct_hn_smit`) now names its 16 structures. Before, they had
   numbers.
 - MRAnnotator (`mrannotator_pelvis_prostate_mr`) named two structures wrongly. `FemoralHeads` is now
