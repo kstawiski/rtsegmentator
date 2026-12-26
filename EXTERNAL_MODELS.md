@@ -463,8 +463,13 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   moosez 4.0.1 with the same model files. **Version 3.2.2 exchanged left and right
   in `moose_clin_ct_lungs`.** Lung lobes that this task made with moosez 3.2.2 carry
   the name of the other side. Run the task again from the images and do not use the
-  old structures. The six other groups that were compared on a public CT keep their
-  sides, with a mean Dice from 0.90 to 0.97 between the versions.
+  old structures. On 2026-12-26 the nine other groups were compared on a public CT
+  (CMB-CRC MSB-03725, The Cancer Imaging Archive, CC BY 4.0). They keep their sides,
+  with a mean Dice from 0.90 to 0.97 between the versions.
+- `lion_fdg_pet_lesions` ran on 2026-12-26 on an FDG PET of a patient with lung cancer
+  (ACRIN-NSCLC-FDG-PET-131, The Cancer Imaging Archive, CC BY 3.0). It marked one
+  region of 174 mL with high uptake in the right lung. The RTSTRUCT references 21
+  source images and passed strict validation.
 - The BAMF LiTS and Cervix-Cancer-CBCT-Segmentator nnU-Net v2 archives were
   downloaded from Zenodo, verified against both published MD5 values and local
   SHA-256 hashes, and run as full five-fold ensembles. BAMF produced seven
@@ -652,6 +657,9 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   bundle. On an 82-slice head-and-neck T2 MRI fixture it produced a non-empty
   brain mask and a strictly valid 370,834-byte RTSTRUCT. The contour references
   28 source images; no geometry or image outside the selected series is used.
+  Repeated on 2026-12-26 with nnU-Net 2.8.1 on a T1 MRI of the head (UPENN-GBM-00001,
+  The Cancer Imaging Archive, CC BY 4.0): a brain mask of 1,381 mL in the right place,
+  the same as with nnU-Net 2.8.0 (Dice 1.0).
 - HD-CTBET 1.1 is installed from upstream commit `78da973b` with its official
   fold-0 CT checkpoint. Upstream's exporter compared a 3-D array directly to a
   three-element target shape and failed with a broadcasting error; the retained
