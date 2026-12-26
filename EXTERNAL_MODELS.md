@@ -105,6 +105,13 @@ An audit compared the brain runners with the code of each publisher. The faults 
 - **On thick slices the old contours were not usable.** A clinical axial T1 with 5 mm slices (UPENN-GBM-00094, no reference) showed the same by eye: 13 structures with the old runner, 94 with the new one.
 - The publisher asks for voxels of 0.7 to 1 mm and slices of at most 1.5 mm. The catalogue now says so.
 
+### HD-CTBET with all five folds (`hd_ctbet_ct`)
+
+- By default the [publisher](https://github.com/CAAI/HD-CTBET) averages five models with mirroring (`-mode accurate -tta 1`). The options that the runner used (`-mode fast -tta 0`) take one model without mirroring and are meant for computers without a graphics card.
+- The runner now uses the default. The download has all five folds (1.8 GB instead of 361 MB), and the readiness check asks for all of them. An installation with fold 0 alone has to download the model again with `rtseg-models get hd_ctbet_ct --accept-licences`.
+- Test: the CTs of the same 6 patients of SynthRAD2023. The reference is HD-BET on the T1 MRI of the same head. The mean Dice was 0.974 before and after, and the volume changed by at most 6 mL. A run took 2 to 4.5 minutes instead of about 1 minute.
+- So the old contours were not wrong. The change follows the publisher and showed no gain in this test.
+
 ### MATTO enhancing tumour (`matto_gbm_enhancing_t1ce_mr`): registration measured and not added
 
 - The [publisher's program](https://github.com/MATTO-GBM-TRANSCAN/Segmentation/tree/faace05ef907d83b70d298d12a679b989cb2f5a0) registers the image to the BraTS atlas (rigid, ANTs), extracts the brain there, takes the 0.1 and 99.9 percentiles of the whole atlas image and brings the labels back. RTsegmentator extracts the brain in the series itself and takes the percentiles inside the brain. nnU-Net v2 then resamples to 1 mm by itself.
@@ -709,7 +716,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   brain mask and a strictly valid 370,834-byte RTSTRUCT. The contour references
   28 source images; no geometry or image outside the selected series is used.
 - HD-CTBET 1.1 is installed from upstream commit `78da973b` with its official
-  fold-0 CT checkpoint. Upstream's exporter compared a 3-D array directly to a
+  fold-0 CT checkpoint (all five folds since 2026-12-26). Upstream's exporter compared a 3-D array directly to a
   three-element target shape and failed with a broadcasting error; the retained
   one-line patch compares `seg_old_size.shape`, with the exact patch and hashes
   recorded in `models/manifests/hd-ctbet.json`. On a 142-slice head CT it
