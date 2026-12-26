@@ -66,7 +66,7 @@
   "cerr_ct_lung_oar_mrrn": {
     "modality": "CT", "runner": "legacy_mrrn", "upstream_model": "CT_LungOAR_incrMRRN",
     "checkpoint": "weights/cerr/CT_LungOAR_incrMRRN/model/seg_best_net_Seg_A.pth",
-    "description": "CERR incremental-MRRN thoracic OAR model", "structures": "Left and right lungs, heart, esophagus, spinal cord and proximal bronchial tree",
+    "description": "CERR incremental-MRRN thoracic OAR model for axial planning CT in head-first supine position", "structures": "Left and right lungs, heart, esophagus, spinal cord and proximal bronchial tree",
     "labels": {"1":"Lung_Left","2":"Lung_Right","3":"Heart","4":"Esophagus","5":"Spinal_Cord","6":"Proximal_Bronchial_Tree"},
     "reference": "https://github.com/cerr/CT_LungOAR_incrMRRN"
   },

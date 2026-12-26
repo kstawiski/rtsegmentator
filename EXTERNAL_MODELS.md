@@ -145,6 +145,23 @@ Test: the end-diastolic image of the first ten test patients of ACDC (patients 1
 
 Eight patients became better, one stayed the same and one became worse (0.879 to 0.861).
 
+### CERR lung organs at risk on CT
+
+pyCERR brings every slice to 512 × 512 pixels before `cerr_ct_lung_oar_mrrn` and keeps only the largest part of each organ afterwards. RTsegmentator left out both steps. It had also switched the network to evaluation mode, which the publisher's program does not do. All three points now follow the publisher. A second run gave the same contours. The description asks for axial planning CT in head-first supine position.
+
+Test: the first six test patients of [LCTSC](https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08) (CC BY 3.0), which have reference contours of five organs.
+
+| Mean Dice | Before | Publisher's steps, evaluation mode | After |
+| --- | --- | --- | --- |
+| Left lung | 0.952 | 0.953 | 0.954 |
+| Right lung | 0.956 | 0.956 | 0.955 |
+| Heart | 0.931 | 0.931 | 0.932 |
+| Esophagus | 0.726 | 0.683 | 0.741 |
+| Spinal cord | 0.712 | 0.723 | 0.778 |
+| All five | 0.856 | 0.849 | 0.872 |
+
+In evaluation mode the esophagus was broken in two of the six patients, and only its largest part stayed. For the first two patients we also cut the CT to 400 × 400 pixels: mean Dice 0.844 before and 0.862 after.
+
 ## TotalSegmentator 3 (2026-12-25)
 
 RTsegmentator stays on TotalSegmentator 2.18.0, the newest version on PyPI. The authors list the GitHub tag `v3.0.1` (commit `f3f68e2eaedaad338ef34465c4a60c786b3b6b6c`) as an [intermediate release that was never on PyPI](https://github.com/wasserth/TotalSegmentator/blob/bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b/CHANGELOG.md). Its MR model (datasets 870 and 871) is not in their development branch for version 3.1 (commit `bc73e9042d1fa6d7764b89dc9fc3d108eb8b0b5b`), which has another one (dataset 865). Version 2.18.0 has no option to run either.

@@ -130,6 +130,43 @@ def test_rectal_tumour_is_one_part_without_holes(tmp_path, monkeypatch):
     assert result.sum() == prediction.sum() + 1 - 4
 
 
+@pytest.mark.parametrize('size', [(400, 512), (512, 512), (640, 555)])
+def test_lung_organ_model_gets_512_pixels_and_its_labels_return(tmp_path, monkeypatch, size):
+    import run_cerr_legacy
+    source, weights = tmp_path / 'source/model_wrapper', tmp_path / 'weights.pth'
+    source.mkdir(parents=True)
+    weights.write_bytes(b'weights')
+    (source / 'run_inference_nii.py').write_text('    model.load_state_dict(torch.load(modelWeightsPath))\n')
+    affine = np.diag([-0.9, -0.9, 3, 1])
+    x, y = size[0] // 2, size[1] // 2
+    image = np.full((*size, 4), -1000, np.int16)
+    image[x, y, 2] = 700
+    (tmp_path / 'input').mkdir()
+    nib.save(nib.Nifti1Image(image, affine), tmp_path / 'input/case_0000.nii.gz')
+
+    def run(command, cwd, **kwargs):
+        program = (cwd / 'model_wrapper/run_inference_nii.py').read_text()
+        assert 'map_location=device' in program and 'eval()' not in program  # the publisher stays in training mode
+        path, = Path(command[-2]).iterdir()
+        seen = nib.load(path)
+        values = np.asarray(seen.dataobj)
+        assert values.shape == (512, 512, 4) and values.min() == -1000
+        labels = np.zeros(values.shape, np.uint8)
+        (a, b, c), = np.argwhere(values == 700)
+        labels[a, b, c - 1:c + 1] = 3
+        labels[a + 60, b, c] = 3    # a second part of the heart
+        labels[a, b + 20, 0:3] = 1
+        nib.save(nib.Nifti1Image(labels, seen.affine), Path(command[-1]) / 'case.nii.gz')
+
+    monkeypatch.setattr(run_cerr_legacy.subprocess, 'run', run)
+    run_cerr_legacy.run_lung_mrrn(tmp_path / 'source', weights, tmp_path / 'input', tmp_path / 'output', tmp_path)
+    result, = (tmp_path / 'output').iterdir()
+    result = nib.load(result)
+    assert np.allclose(result.affine, affine)
+    assert np.argwhere(np.asarray(result.dataobj) == 3).tolist() == [[x, y, 1], [x, y, 2]]
+    assert np.argwhere(np.asarray(result.dataobj) == 1).tolist() == [[x, y + 20, z] for z in range(3)]
+
+
 @linux
 def test_cardiac_cine_model_averages_the_2d_and_3d_networks(tmp_path, monkeypatch, synthetic_ct):
     for configuration in ('2d', '3d_fullres'):
