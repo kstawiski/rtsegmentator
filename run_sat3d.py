@@ -71,6 +71,9 @@ anchor = np.mean([p for p, label in points if label == 1], axis=0)
 size = 128
 starts = [int(round(anchor[d])) - size // 2 for d in range(3)]
 ends = [s + size for s in starts]
+if any(not 0 <= p[d] - starts[d] < size for p, label in points if label == 1 for d in range(3)):
+    raise SystemExit("SAT3D sees a cube of 128 voxels around the middle of the positive points, and a positive point "
+                     "lies outside it. Place the positive points closer together or run one job for each structure.")
 crop = np.zeros((size, size, size), dtype=np.float32)
 source_slices = []
 target_slices = []
@@ -103,8 +106,6 @@ for point, label in points:
     local = [float(point[d]) - starts[d] for d in range(3)]
     if all(0 <= local[d] < size for d in range(3)):
         coordinates.append(local); labels.append(label)
-if not coordinates:
-    raise SystemExit("No supplied SAT3D points fall inside the prompt-centred ROI")
 coordinates = torch.tensor(coordinates, dtype=torch.float32, device=device)[None]
 labels = torch.tensor(labels, dtype=torch.int64, device=device)[None]
 

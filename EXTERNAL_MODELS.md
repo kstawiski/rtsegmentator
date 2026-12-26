@@ -367,6 +367,7 @@ We gave the old and the new preparation one click in each of 18 structures. The 
 
 - 10 structures gained more than 0.02 and 3 lost more than 0.02. One kidney fell from 0.57 to 0.16.
 - **The results stay weak with one click.** 13 of 18 had a Dice below 0.5. The publisher trained the model on tumours, so organs are outside its purpose. We did not test more clicks.
+- The cube lies around the middle of the positive points. If they are far apart, a point can lie outside it. The model then saw only the other points, or only a negative one. The job now stops and asks for points closer together or for one job for each structure.
 - The images are from Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG, Prostate-MRI-US-Biopsy and QIN-PROSTATE-Repeatability. PET was not tested.
 - **`sat3d_prompted` now takes CT only.** A mean Dice of 0.08 on MR is not useful, and PET was not tested. The runner itself still prepares all three as the publisher does.
 

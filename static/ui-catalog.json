@@ -1004,7 +1004,7 @@
       "voxtell_v1_1_text_prompted": "VoxTell: one text target per job. Points and boxes are ignored. Cached terms do not prove elective-region accuracy.",
       "medical_sam3_3d_prompted": "Medical-SAM3: text and one box; eight adjacent axial slices only, with zero output outside the window. Points are ignored. Exact nodal training wording is unverified.",
       "pam_prompted": "PAM: one seed slice. Positive points become disks and a box becomes a filled rectangle; negative points are ignored. Mask/scribble input and the published Box2Mask workflow are not implemented.",
-      "sat3d_prompted": "SAT3D, CT only: points select one local object within a 128³ native-voxel crop; output outside the crop is zero.",
+      "sat3d_prompted": "SAT3D, CT only: points select one local object within a 128³ native-voxel crop. Output outside the crop is zero. The job stops if a positive point lies outside the crop.",
       "vista3d_prompted_ct": "VISTA3D: at least one positive CT point; negatives can exclude adjacent tissue. No text contract.",
       "sam_med3d_turbo_prompted": "SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.",
       "medsam2_ct_lesion_prompted": "MedSAM2: points or a box on one axial slice. A box overrides points; only the largest 3D component is retained.",

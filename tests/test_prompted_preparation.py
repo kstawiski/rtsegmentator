@@ -154,6 +154,19 @@ def sigmoid(values): return 1 / (1 + np.exp(-values))
 """
 
 
+def sat3d(tmp_path, image, prompt, modality="CT", constructor="build_sam3D_swin"):
+    return run(tmp_path, "run_sat3d.py", image, prompt, {
+        "torch/__init__.py": SAT3D_TORCH, "torch/nn/__init__.py": "class Module: pass\nclass init: trunc_normal_ = None\n",
+        "torch/nn/functional.py": "def interpolate(values, size, **_): return values\n",
+        "../sources/SAT3D/networks.py": SAT3D,
+        "../sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py": SAT3D_BUILDER.format(constructor)}, "--modality", modality)
+
+
+def test_sat3d_stops_when_a_positive_point_is_outside_its_cube(tmp_path):
+    with pytest.raises(AssertionError, match="Place the positive points closer together or run one job for each structure"):
+        sat3d(tmp_path, np.zeros((140, 8, 8), np.int16), {"positive_points": [[4, 4, 4], [136, 4, 4]], "negative_points": [[70, 4, 4]]})
+
+
 @pytest.mark.parametrize("modality, lowest, constructor", [("CT", -1000, "build_sam3D_swin"), ("MR", -3000, "build_sam3D_swin2")])
 def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest, constructor):
     """The publisher clips CT to -1000..1000 HU and applies mean and deviation of the voxels above zero to every voxel."""
@@ -161,11 +174,7 @@ def test_sat3d_gets_the_whole_crop_normalized_in_ras(tmp_path, modality, lowest,
     image[4:20, 5:18] = -100
     image[6:10, 5:18] = 60
     image[7, 6, 5] = 900
-    crop, mask = run(tmp_path, "run_sat3d.py", image, {"positive_points": [[7, 6, 5]]}, {
-        "torch/__init__.py": SAT3D_TORCH, "torch/nn/__init__.py": "class Module: pass\nclass init: trunc_normal_ = None\n",
-        "torch/nn/functional.py": "def interpolate(values, size, **_): return values\n",
-        "../sources/SAT3D/networks.py": SAT3D,
-        "../sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py": SAT3D_BUILDER.format(constructor)}, "--modality", modality)
+    crop, mask = sat3d(tmp_path, image, {"positive_points": [[7, 6, 5]]}, modality, constructor)
     expected = np.zeros_like(mask)
     expected[7, 6, 5] = 1
     np.testing.assert_array_equal(mask, expected)
