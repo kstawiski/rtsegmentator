@@ -191,6 +191,28 @@ These are technical comparisons on a few cases. They say nothing about clinical 
 - After the repair the Dice of these 16 prompts was 0.34 to 0.95.
 - The 768 x 768 series are two CTs of [CPTAC-CCRCC](https://doi.org/10.7937/K9/TCIA.2018.OBLAMN27) with the [tumour contours of its annotations](https://doi.org/10.7937/SKQ4-QX48) (both CC BY 4.0). The others are from Colorectal-Liver-Metastases and Mediastinal-Lymph-Node-SEG.
 
+#### Medical-SAM2: frames scaled twice, and the wrong part kept
+
+`medical_sam2_prompted_ct` had two faults.
+
+1. The runner scaled the frames to 0 to 1 and normalized them. The publisher's program did the same again, so the model saw an almost uniform image. The program now gets frames from 0 to 255, as in the publisher's data loader.
+2. The runner kept only the largest connected part of the result. After the first repair the model often drew the right organ and also a larger wrong part, so the right one was deleted. The runner now keeps the part at the prompt: the parts under the positive points, or the part with the most voxels inside the box. If the model draws nothing there, all parts stay.
+
+The table shows the mean Dice over 28 prompts, a box and a click for each of 14 structures on six public CT series (Pediatric-CT-SEG, Colorectal-Liver-Metastases, Mediastinal-Lymph-Node-SEG).
+
+| Prompts | Before | First repair only | First repair, all parts kept | Both repairs |
+| --- | --- | --- | --- | --- |
+| Box, 10 organs | 0.41 | 0.45 | 0.53 | 0.81 |
+| Click, 10 organs | 0.10 | 0.41 | 0.40 | 0.44 |
+| Box, 4 tumours and lymph nodes | 0.30 | 0.14 | 0.17 | 0.32 |
+| Click, 4 tumours and lymph nodes | 0.02 | 0.02 | 0.02 | 0.02 |
+| All 28 | 0.23 | 0.33 | 0.36 | 0.49 |
+
+- The publisher's program keeps all parts. We had planned to follow it unless another way was better by more than 0.02 in the mean Dice. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
+- **Use a box around one organ.** With both repairs 3 of 14 boxes and 10 of 14 clicks still had a Dice below 0.5. With a click the model often draws much of the body.
+- **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
+- MedSAM2 is another model. Its publisher keeps the largest part, and our runner does the same.
+
 ### Other prompted models
 
 We compared every pin with the publisher's pages on 2026-12-26.
@@ -827,8 +849,9 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   load strictly. Box propagation ran on the public FLARE lesion technical
   fixture (Dice 0.4613, explicitly out of its BTCV domain), and the complete
   DICOM branch produced a one-ROI RTSTRUCT referencing 73 source images with
-  zero physical bounding-box delta. It remains clearly distinguished from the
-  higher-performing WangLab CT-lesion checkpoint in the model picker.
+  zero physical bounding-box delta. This Dice comes from the runner with the
+  faults that were repaired on 2026-12-26. The model picker distinguishes it
+  from the WangLab CT-lesion checkpoint.
 - nnInteractive 2.5.1 source commit
   `bbe12fdccc876cb2d4e0a47133811e362608e000` and the official v1.0 fold-0
   checkpoint are installed on NFS. The checkpoint SHA-256 is

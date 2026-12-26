@@ -507,7 +507,7 @@ INFORMATIONAL_MODELS = {
         "prompt":"points_or_box", "status":"validated_research",
         "clinical_tag_ids":["lung_cancer","prostate_cancer","bladder_cancer","head_neck_cancer","breast_cancer","liver_cancer","pancreatic_cancer","kidney_cancer","colorectal_cancer","cervical_cancer","lymphoma","spine_tumors","sarcoma_soft_tissue","whole_body_metastatic"],
         "structures":"One point- or box-prompted 3-D CT object",
-        "description":"ImprintLab Medical-SAM2 prompt-propagation checkpoint. Research use only; technical fixture accuracy was substantially below the WangLab CT-lesion checkpoint.",
+        "description":"ImprintLab Medical-SAM2 prompt-propagation checkpoint, trained on organs. Research use only. In a technical comparison on public CT it needed a box: the mean Dice of ten organs was 0.81 with a box and 0.44 with one click. Results in tumours and lymph nodes were poor. Use another model for them.",
         "reference":"https://github.com/ImprintLab/Medical-SAM2"},
     "voxtell_v1_1_text_prompted": {"modality":"CT", "modalities":["CT","MR","PT"],
         "enabled":True, "licensed":False, "prompt":"text", "status":"validated",

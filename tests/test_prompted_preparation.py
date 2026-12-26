@@ -25,7 +25,7 @@ from_numpy = tensor
 def autocast(*_, **__): return contextlib.nullcontext()
 no_grad = inference_mode = contextlib.nullcontext
 """
-# Fills the prompt on its own slice. The coordinates are those of the source image.
+# Fills the prompt on its own slice. The coordinates are those of the source image. ELSEWHERE adds a whole wrong slice.
 VIDEO = """
 import os
 import numpy as np
@@ -41,7 +41,9 @@ class Predictor:
     add_new_points = add_new_points_or_box
     def add_new_bbox(self, inference_state, frame_idx, obj_id, bbox):
         self.add_new_points_or_box(inference_state, frame_idx, obj_id, box=bbox)
-    def propagate_in_video(self, state, reverse=False): return [(i, [1], torch.tensor(m)) for i, m in enumerate(self.masks)]
+    def propagate_in_video(self, state, reverse=False):
+        if os.environ.get("ELSEWHERE"): self.masks[0] = 1
+        return [(i, [1], torch.tensor(m)) for i, m in enumerate(self.masks)]
     def reset_state(self, state): self.masks[:] = -1
 def build_sam2_video_predictor(*_, **__): return Predictor()
 build_sam2_video_predictor_npz = build_sam2_video_predictor
@@ -76,6 +78,14 @@ def medsam2(tmp_path, implementation, prompt):
                "--checkpoint", "unused", "--site-packages", str(tmp_path / "site"), "--implementation", implementation)
 
 
+def test_medical_sam2_gets_frames_from_0_to_255(tmp_path):
+    """Its loader divides by 255 and normalizes. The runner must not do the same before it."""
+    frames, _ = medsam2(tmp_path, "imprintlab", {"box": [[8, 3, 2], [14, 9, 2]]})
+    assert frames.shape == (4, 3, 1024, 1024)
+    assert (frames.min(), frames.max()) == (0, 255)
+    assert frames[0, 0, 512, 800] == 127  # 50 HU in the window from -200 to 300 HU
+
+
 def test_medsam2_gets_normalized_frames(tmp_path):
     frames, _ = medsam2(tmp_path, "wanglab", {"box": [[8, 3, 2], [14, 9, 2]]})
     np.testing.assert_allclose(frames[0, :, 0, 0], [-0.485 / 0.229, -0.456 / 0.224, -0.406 / 0.225], atol=1e-5)
@@ -90,3 +100,13 @@ def test_medsam2_prompt_stays_in_place_when_the_image_is_not_512_wide(tmp_path, 
     expected = np.zeros((30, 20, 4), np.uint8)
     expected[8 if "box" in prompt else 14:15, 3 if "box" in prompt else 9:10, 2] = 1
     np.testing.assert_array_equal(mask, expected)
+
+
+@pytest.mark.parametrize("implementation, voxels", [("imprintlab", {"box": 49, "point": 1}), ("wanglab", {"box": 600, "point": 600})])
+@pytest.mark.parametrize("prompt", [{"box": [[8, 3, 2], [14, 9, 2]]}, {"positive_points": [[14, 9, 2]]}])
+def test_medical_sam2_keeps_the_part_at_the_prompt(tmp_path, monkeypatch, implementation, voxels, prompt):
+    """MedSAM2 keeps the largest part, as its publisher's program does."""
+    monkeypatch.setenv("ELSEWHERE", "1")
+    _, mask = medsam2(tmp_path, implementation, prompt)
+    assert mask.sum() == voxels["box" if "box" in prompt else "point"]
+    assert mask[14, 9, 2] == (implementation == "imprintlab")

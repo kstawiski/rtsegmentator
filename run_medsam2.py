@@ -86,10 +86,12 @@ def main() -> None:
         resized = np.asarray(Image.fromarray(frame).resize(
             (target_size, target_size), Image.Resampling.BILINEAR
         ))
-        frames[index] = np.repeat(resized[None], 3, axis=0) / 255.0
-    means = np.asarray([0.485, 0.456, 0.406], dtype=np.float32)[None, :, None, None]
-    stds = np.asarray([0.229, 0.224, 0.225], dtype=np.float32)[None, :, None, None]
-    tensor = torch.from_numpy((frames - means) / stds).cuda()
+        frames[index] = resized
+    if args.implementation == "wanglab":  # Medical-SAM2 scales and normalizes the 0-255 frames itself.
+        means = np.asarray([0.485, 0.456, 0.406], dtype=np.float32)[None, :, None, None]
+        stds = np.asarray([0.229, 0.224, 0.225], dtype=np.float32)[None, :, None, None]
+        frames = (frames / 255.0 - means) / stds
+    tensor = torch.from_numpy(frames).cuda()
 
     if args.implementation == "wanglab":
         config = "//" + str(Path(args.source).resolve() /
@@ -128,10 +130,20 @@ def main() -> None:
             output_zyx[frame_index, logits[0, 0].cpu().numpy() > 0] = 1
         predictor.reset_state(state)
     if np.any(output_zyx):
-        components, count = ndimage.label(output_zyx)
-        if count:
+        components, _ = ndimage.label(output_zyx)
+        keep = []
+        if args.implementation == "imprintlab":
+            # Medical-SAM2 often adds a larger part elsewhere: keep the part at the prompt.
+            if box_xyxy is not None:
+                sizes = np.bincount(components[z, y0:y1 + 1, x0:x1 + 1].ravel()); sizes[0] = 0
+                keep = [sizes.argmax()] if sizes.any() else []
+            else:
+                keep = [part for x, y, _ in points if (part := components[z, y, x])]
+        else:
             sizes = np.bincount(components.ravel()); sizes[0] = 0
-            output_zyx = np.uint8(components == sizes.argmax())
+            keep = [sizes.argmax()]
+        if keep:
+            output_zyx = np.uint8(np.isin(components, keep))
     if not np.any(output_zyx):
         raise SystemExit("MedSAM2 produced an empty mask")
 
