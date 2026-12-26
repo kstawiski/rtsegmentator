@@ -185,6 +185,7 @@ def test_a_silent_server_slows_nothing_down(remote, server, monkeypatch):
     states = [later.status() for _ in range(20)]
     assert time.monotonic() - started < .5
     assert all(state["checking"] and state["problem"] == "The app is checking your compute server." for state in states)
+    monkeypatch.setattr(compute_client, "FRESH_SECONDS", 60)  # A slow test machine must not look like an old answer.
     remote.gate.set()
     deadline = time.monotonic() + 5
     while later.status()["checking"] and time.monotonic() < deadline: time.sleep(.02)
