@@ -52,6 +52,10 @@ or clinically correct.
 - New task `urinary_oars_t2_mr` for T2 MRI: bladder, prostate, rectum, ureters, bladder
   trigone, bladder neck and three parts of the urethra. The trigone, the bladder neck and the
   part of the urethra inside the prostate overlap the whole bladder and prostate.
+- New task `nninteractive_v2_prompted` with nnInteractive v2.0. It takes points or a box, as
+  version 1.0 does. In a large organ, one point can select only a vessel or a small part. An
+  added point can also make the result worse, so compare it with the earlier one. The weights
+  are for non-commercial use. `nninteractive_v1_prompted` still runs version 1.0.
 - The four LN-Seg-FM models for visible lymph nodes in the head and neck can be downloaded.
   On a CT that also shows the chest and head, two of them marked places outside the neck.
   Delete such contours.
