@@ -38,13 +38,19 @@ def main() -> None:
     xyz = np.asanyarray(image.dataobj).astype(np.float32)
     if xyz.ndim != 3 or not np.any(np.isfinite(xyz)):
         raise SystemExit(f"MedSAM2 requires a finite 3-D CT, got {xyz.shape}")
+
+    def voxel(point):  # A point near the edge of the outer voxel can round to an index outside the image.
+        if any(not -1 <= float(v) <= extent for v, extent in zip(point, xyz.shape)):
+            raise SystemExit(f"MedSAM2 prompt {point} is outside the image {xyz.shape}")
+        return [min(max(round(float(v)), 0), extent - 1) for v, extent in zip(point, xyz.shape)]
+
     prompt = json.loads(Path(args.prompt).read_text())
     box = prompt.get("box")
     positive = prompt.get("positive_points", [])
     if box:
         if not isinstance(box, list) or len(box) != 2:
             raise SystemExit("MedSAM2 box requires two [column,row,slice] corners")
-        corners = [[int(round(float(v))) for v in point] for point in box]
+        corners = [voxel(point) for point in box]
         if corners[0][2] != corners[1][2]:
             raise SystemExit("MedSAM2 requires a 2-D box on one axial slice")
         x0, x1 = sorted((corners[0][0], corners[1][0]))
@@ -53,15 +59,14 @@ def main() -> None:
         box_xyxy = np.asarray([x0, y0, x1, y1], dtype=np.float32)
         point_coords = point_labels = None
     elif positive:
-        points = [[int(round(float(v))) for v in point] for point in positive]
+        points = [voxel(point) for point in positive]
         slices = {point[2] for point in points}
         if len(slices) != 1:
             raise SystemExit("MedSAM2 positive points must lie on one axial seed slice")
         z = slices.pop()
         point_coords = np.asarray([[p[0], p[1]] for p in points], dtype=np.float32)
         point_labels = np.ones(len(points), dtype=np.int32)
-        negative = [[int(round(float(v))) for v in point]
-                    for point in prompt.get("negative_points", [])]
+        negative = [voxel(point) for point in prompt.get("negative_points", [])]
         if any(point[2] != z for point in negative):
             raise SystemExit("MedSAM2 negative points must lie on the seed slice")
         if negative:
@@ -72,8 +77,6 @@ def main() -> None:
         box_xyxy = None
     else:
         raise SystemExit("MedSAM2 requires a positive point or 2-D box")
-    if z < 0 or z >= xyz.shape[2]:
-        raise SystemExit(f"MedSAM2 seed slice {z} is outside image depth {xyz.shape[2]}")
 
     zyx = xyz.transpose(2, 1, 0)
     clipped = np.clip(zyx, args.window_low, args.window_high)

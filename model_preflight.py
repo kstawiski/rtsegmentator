@@ -98,8 +98,8 @@ def raidionics(model):
 # HD-BET looks for its parameters only below the home directory that run_task.py gives it.
 HD_BET_FILES = nnunet_v2("runtime-homes/hd-bet/hd-bet_params/release_2.0.0", "fold_all")
 
-# Version 3 of MOOSE exchanged the left and right lung lobes, so an environment with it is not ready.
-MOOSE_PROGRAM = ["envs/moose/bin/python", "envs/moose/lib/python*/site-packages/moosez-4.*.dist-info"]
+# Version 3 of MOOSE exchanged the left and right lung lobes. run_moose.py refuses every version before 4.0.1.
+MOOSE_PROGRAM = ["envs/moose/bin/python", "envs/moose/lib/python*/site-packages/moosez-4.0.[1-9]*.dist-info"]
 
 # What the runner of each model opens. "@" marks a file of this application. In a path with "*" at least one entry has
 # to match, and every folder that matches has to hold the file after it.
@@ -278,6 +278,7 @@ REQUIREMENTS = {
         "validation/siam_v3_head_mr_ct.json"],
     "lungtumormask_ct": ["@run_lungtumormask.py", "@labels/lung-tumor.json",
                            "envs/lnq/bin/python", "envs/segmentation-modern/bin/lungmask",
+                           "sources/LungTumorMask/lungtumormask/dataprocessing.py",
                            "weights/lungtumormask/dc_student.pth",
                            "weights/torch/hub/checkpoints/unet_r231-d5d2fc3d.pth",
                            "validation/lungtumormask_ct.json"],
@@ -295,7 +296,7 @@ REQUIREMENTS = {
     "totalspineseg": ["@labels/totalspineseg.json", "envs/totalspineseg/bin/totalspineseg", *[path for step in ("Dataset101_TotalSpineSeg_step1", "Dataset102_TotalSpineSeg_step2") for path in nnunet_v2(f"weights/totalspineseg/nnUNet/results/r20260730/{step}/*__*", "fold_0", checkpoint="checkpoint_*.pth")], "validation/totalspineseg.json"],
     "pam_prompted": ["@run_pam.py", "envs/pam/bin/python", "sources/PAM/tutorials/3d-propagation.ipynb", "weights/pam/propmask.pth"],
     "sam_med2d_prompted": ["@run_sam_med2d.py", "envs/pam/bin/python", "sources/SAM-Med2D/segment_anything/build_sam.py", "weights/sam-med2d/sam-med2d_b.pth"],
-    "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
+    "sat3d_prompted": ["@run_sat3d.py", "envs/pam/bin/python", "sources/SAT3D/networks/__init__.py", "sources/SAT3D/segment_anything_with_swin_conf/build_samswin3D.py", "weights/sat3d/sam_model_dice_best.pth", "weights/sat3d/critic_dice_best.pth"],
     "hnlnl_2d3d": ["envs/nnunet-v1/bin/nnUNet_predict", "envs/nnunet-v1/bin/nnUNet_ensemble",
                    *[path for mode in ("2d", "3d_fullres") for path in nnunet_v1(f"weights/hnlnl/model/nnUNet/{mode}/Task110_HNLNFixed_MirrorBest/nnUNetTrainerV2__nnUNetPlansv2.1")],
                    "weights/hnlnl/model/ensembles/Task110_HNLNFixed_MirrorBest/ensemble_3d_fullres__nnUNetTrainerV2__nnUNetPlansv2.1--2d__nnUNetTrainerV2__nnUNetPlansv2.1/postprocessing.json", "validation/hnlnl_2d3d.json"],
@@ -311,8 +312,7 @@ REQUIREMENTS = {
     "lnq_axillary_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "lnq_mediastinal_v1": ["@nrrd_to_nifti.py", "envs/lnq/bin/lnq-segmenter"],
     "raidionics_mediastinal_lymphnodes": ["envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"), *raidionics("CT_LymphNodes")],
-    "pediatric_thoracic_lymphoma": ["@crop_to_mask.py", "@resample_label_to_reference.py", "envs/raidionics/bin/raidionicsseg",
-                                    "envs/nnunet-v1/bin/nnUNet_predict", *raidionics("CT_Lungs"),
+    "pediatric_thoracic_lymphoma": ["envs/nnunet-v1/bin/nnUNet_predict",
                                     *nnunet_v1("weights/lymphoma/results/nnUNet/3d_fullres/Task066_Lymphoma/nnUNetTrainerV2__nnUNetPlansv2.1")],
     "uwlair_hntsmrg_pre_t2": ["@run_uwlair_pre.py", "envs/lnq/bin/python", "sources/HNTS-MRG24-UWLAIR/inference/Task1_preRT/segmenter.py", *[f"weights/hntsmrg-uwlair/extracted/preRT_models/model_{i}.pt" for i in range(10)]],
 }
@@ -326,9 +326,8 @@ REQUIREMENTS["lnsegfm_swinunetr"] += ["results/ln-seg-fm/monai130/monai/networks
                                       "results/ln-seg-fm/nnunet251/nnunetv2/training/nnUNetTrainer/nnUNetTrainer_SwinUNETR.py"]
 for task, architecture, source in (("isrt_ct_resunet", "ResUNet", "ResUNet"), ("isrt_ct_segresnet", "SegResNet", "SegResNet"),
                                    ("isrt_ct_swinunetr", "SwinUNETR", "SwinUNTER")):
-    REQUIREMENTS[task] = ["@average_probabilities.py", "@crop_to_mask.py", "@resample_label_to_reference.py",
-                          "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
-                          "envs/lnq/bin/python", "envs/raidionics/bin/raidionicsseg", *raidionics("CT_Lungs"),
+    REQUIREMENTS[task] = ["@average_probabilities.py", "@threshold_probability.py", f"@isrt_ct_{architecture.lower()}.yaml",
+                          "envs/lnq/bin/python",
                           f"sources/ISRT-CTV-AutoSeg/CT_only/{source}/run.py",
                           *[f"weights/isrt/CT_only/{architecture}/model_{i}.pt" for i in range(1, 4)]]
 for fusion in ("early", "late"):
@@ -367,6 +366,8 @@ for task, details in NNUNET_V2_TASKS.items():
         REQUIREMENTS[task] += nnunet_v2(details["lowres_model_folder"], *details.get("folds", []), checkpoint=checkpoint)
     if "masks" in details:
         REQUIREMENTS[task].append("@convert_masks_validate_rtstruct.py")
+    if "input_axcodes" in details:
+        REQUIREMENTS[task] += ["@reorient_nifti.py", "@resample_label_to_reference.py"]
     if details.get("preprocessing") == "hd_bet_percentile":
         REQUIREMENTS[task] += ["@normalize_masked_nifti.py", "@resample_label_to_reference.py", "envs/segmentation-modern/bin/hd-bet",
                                *HD_BET_FILES]
@@ -510,6 +511,8 @@ for task, details in CERR_TASKS.items():
             f"sources/cerr/{details['upstream_model']}/{entrypoint}",
             details["checkpoint"], f"validation/{task}.json",
         ]
+        if details["upstream_model"] == "MR_HN_Nodule_SMIT":
+            REQUIREMENTS[task].append("sources/cerr/MR_HN_Nodule_SMIT/preprocess.py")
     elif details.get("runner") == "legacy_mrrn":
         REQUIREMENTS[task] = [
             "@run_cerr_legacy.py", "envs/segmentation-modern/bin/python",

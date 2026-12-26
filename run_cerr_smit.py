@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import SimpleITK as sitk
+
 
 CONFIGS = {
     "CT_HN_SMIT": dict(a_min=-750, a_max=1750, spacing=(1.5, 1.5, 1.5),
@@ -103,6 +105,11 @@ def command_for_rectum(args, case_dir: Path, result_dir: Path, work: Path):
     ]
 
 
+def largest_component(mask: sitk.Image) -> sitk.Image:
+    """Keep the largest component, with voxels that touch at a corner as one, like pyCERR."""
+    return sitk.RelabelComponent(sitk.ConnectedComponent(mask, True)) == 1
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True,
@@ -121,7 +128,12 @@ def main():
     case_dir.mkdir(parents=True, exist_ok=True)
     result_dir.mkdir(parents=True, exist_ok=True)
     model_input = case_dir / "case.nii.gz"
-    shutil.copyfile(args.input, model_input)
+    if args.model == "MR_HN_Nodule_SMIT":
+        # The publisher runs this program before the network. It scales the image between percentiles 1 and 99.
+        subprocess.run([sys.executable, str(args.source / "preprocess.py"), str(args.input), str(case_dir)], check=True)
+        (case_dir / f"preproc_{args.input.name}").rename(model_input)
+    else:
+        shutil.copyfile(args.input, model_input)
     (case_dir / "data.json").write_text(
         json.dumps({"val": [{"image": model_input.name}]}, indent=2) + "\n"
     )
@@ -145,7 +157,12 @@ def main():
             f"{args.model} produced {len(predictions)} NIfTI predictions in {result_dir}"
         )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(predictions[0], args.output)
+    if args.model == "MR_Rectum_GTV_SMIT":
+        # pyCERR finishes the result of this model in the same way (ai_models/post/MR_Rectum_GTV_SMIT.py).
+        mask = largest_component(sitk.ReadImage(str(predictions[0]), sitk.sitkUInt8) == 1)
+        sitk.WriteImage(sitk.BinaryFillhole(mask, False), str(args.output), True)
+    else:
+        shutil.copyfile(predictions[0], args.output)
 
 
 if __name__ == "__main__":

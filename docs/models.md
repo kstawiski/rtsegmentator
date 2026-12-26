@@ -196,7 +196,7 @@ terms behind each entry.
 | `monai_swin_unetr_btcv_ct` | CT | fixed (13) | Apache-2.0 | [link](https://huggingface.co/MONAI/swin_unetr_btcv_segmentation) | segmentation task |
 | `monai_ventricular_short_axis_mr` | MR | fixed (3) | MIT | [link](https://huggingface.co/MONAI/ventricular_short_axis_3label) | segmentation task |
 | `monai_whole_body_ct` | CT | fixed (104) | Apache-2.0 | [link](https://huggingface.co/MONAI/wholeBody_ct_segmentation) | segmentation task |
-| `monai_whole_brain_unest_mr` | MR | fixed (132) | Apache-2.0 | [link](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation) | not offered |
+| `monai_whole_brain_unest_mr` | MR | fixed (132) | Not recorded in the catalog; see the reference | [link](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation) | not offered |
 | `moose_clin_ct_body` | CT | fixed (4) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |
 | `moose_clin_ct_body_composition` | CT | fixed (3) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |
 | `moose_clin_ct_cardiac` | CT | fixed (13) | Apache-2.0 | [link](https://pypi.org/project/moosez/) | segmentation task |

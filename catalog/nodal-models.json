@@ -302,7 +302,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; planning-CT-only three-checkpoint ensemble.",
-    "limitations": "This is an involved-site target, not an elective station atlas.",
+    "limitations": "This is an involved-site target, not an elective station atlas. It needs a graphics card with 24 GB of memory.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -314,7 +314,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; planning-CT-only three-checkpoint ensemble.",
-    "limitations": "This is an involved-site target, not an elective station atlas.",
+    "limitations": "This is an involved-site target, not an elective station atlas. It needs a graphics card with 24 GB of memory.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -326,7 +326,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; planning-CT-only three-checkpoint ensemble.",
-    "limitations": "This is an involved-site target, not an elective station atlas.",
+    "limitations": "This is an involved-site target, not an elective station atlas. It needs a graphics card with 24 GB of memory.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -338,7 +338,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; PET1 fusion variant.",
-    "limitations": "Runner duplicates the selected CT into planning/acquisition CT channels and resamples PET without registration. Rigid/deformable names describe weights, not performed registration. Excluded from regional presets.",
+    "limitations": "The publisher trained this model with the planning CT and with the PET/CT from before chemotherapy, registered to the planning CT. RTsegmentator uses the CT that you select in place of both CT images. It does not register the PET: it lays it over the CT by the coordinates in the files. Check that PET and CT match before you use the contour. Rigid or deformable in the name tells how the training images were registered. Not part of the regional presets.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -350,7 +350,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; PET1 fusion variant.",
-    "limitations": "Runner duplicates the selected CT into planning/acquisition CT channels and resamples PET without registration. Rigid/deformable names describe weights, not performed registration. Excluded from regional presets.",
+    "limitations": "The publisher trained this model with the planning CT and with the PET/CT from before chemotherapy, registered to the planning CT. RTsegmentator uses the CT that you select in place of both CT images. It does not register the PET: it lays it over the CT by the coordinates in the files. Check that PET and CT match before you use the contour. Rigid or deformable in the name tells how the training images were registered. Not part of the regional presets.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -362,7 +362,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; PET1 fusion variant.",
-    "limitations": "Runner duplicates the selected CT into planning/acquisition CT channels and resamples PET without registration. Rigid/deformable names describe weights, not performed registration. Excluded from regional presets.",
+    "limitations": "The publisher trained this model with the planning CT and with the PET/CT from before chemotherapy, registered to the planning CT. RTsegmentator uses the CT that you select in place of both CT images. It does not register the PET: it lays it over the CT by the coordinates in the files. Check that PET and CT match before you use the contour. Rigid or deformable in the name tells how the training images were registered. Not part of the regional presets.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -374,7 +374,7 @@
     "code_license": "Unverified in the inspected release",
     "weights_license": "Separate checkpoint licence not found",
     "description": "Paediatric high-risk Hodgkin lymphoma ISRT CTV; PET1 fusion variant.",
-    "limitations": "Runner duplicates the selected CT into planning/acquisition CT channels and resamples PET without registration. Rigid/deformable names describe weights, not performed registration. Excluded from regional presets.",
+    "limitations": "The publisher trained this model with the planning CT and with the PET/CT from before chemotherapy, registered to the planning CT. RTsegmentator uses the CT that you select in place of both CT images. It does not register the PET: it lays it over the CT by the coordinates in the files. Check that PET and CT match before you use the contour. Rigid or deformable in the name tells how the training images were registered. Not part of the regional presets.",
     "evidence_note": "AHOD1331: 288 patients (230 development, 58 external). Best published DSC 0.72/HD95 34.43 mm uses CT + PET1 + PET2 and must not be assigned to this variant.",
     "evidence_sources": [
       "https://github.com/xtie97/ISRT-CTV-AutoSeg",
@@ -523,7 +523,7 @@
   "medical_sam2_prompted_ct": {
     "code_license": "Apache-2.0 in the licence file, GPL in the README",
     "weights_license": "Checkpoint terms unresolved",
-    "description": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in two lymph nodes were poor: use another model.",
+    "description": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in tumours and lymph nodes were poor: use another model.",
     "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
     "evidence_note": "Dice 0.01 to 0.18 with a click or a box in two mediastinal lymph nodes on public CT (2026-12-26). The publisher states no licence for the checkpoint.",
     "evidence_sources": [

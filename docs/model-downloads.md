@@ -6,8 +6,8 @@ TotalSegmentator downloads the files of its own tasks at the first use. The othe
 [model catalog](models.md) need files from their publishers. The command `rtseg-models` downloads these files,
 compares their checksums and puts them into the folders where RTsegmentator looks for them.
 
-The [table](#models) lists 231 models. The command can download 213 of them, 6 models fetch their files
-themselves, and 12 cannot be downloaded. The addresses were checked on 24 December 2026.
+The [table](#models) lists 231 models. The command can download 212 of them, 6 models fetch their files
+themselves, and 13 cannot be downloaded. The addresses were checked on 26 December 2026.
 
 ## Download a model
 
@@ -29,7 +29,7 @@ and run `python model_download.py`.
 | `rtseg-models list` | Shows every model with its size, state and licence |
 | `rtseg-models get NAME` | Shows the licences and the size, and downloads nothing |
 | `rtseg-models get NAME --accept-licences` | Downloads the model |
-| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.5 GB in total |
+| `rtseg-models get --all --accept-licences` | Downloads all available models, 330.1 GB in total |
 | `rtseg-models check` | Asks every address and downloads nothing |
 
 Read the licences before you accept them. Many models are for research or non-commercial use only. Where a
@@ -136,9 +136,9 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `hippunfold_adni_t1_subfields_mr` | 2.5 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [BSD-3-Clause](https://osf.io/v8acf/) | [Zenodo 15297857](https://zenodo.org/records/15297857), [OSF v8acf](https://osf.io/v8acf/) | `get` |
 | `hippunfold_maguire_t2_subfields_mr` | 1.2 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [BSD-3-Clause](https://osf.io/v8acf/); [MIT](https://opensource.org/license/mit) | [Zenodo 18432751](https://zenodo.org/records/18432751), [OSF v8acf](https://osf.io/v8acf/), [Zenodo 18451323](https://zenodo.org/records/18451323) | `get` |
 | `hnlnl_2d3d` | 2.3 GB | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [putzfn/HNLNL_autosegmentation_trained_models](https://github.com/putzfn/HNLNL_autosegmentation_trained_models/releases/tag/nnUnet_model_export) | `get` |
-| `isrt_ct_resunet` | 5.8 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg); [BSD-2-Clause](https://github.com/raidionics/Raidionics-models/blob/master/LICENSE) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [raidionics/Raidionics-models](https://github.com/raidionics/Raidionics-models/releases/tag/1.2.0), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
-| `isrt_ct_segresnet` | 5.8 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg); [BSD-2-Clause](https://github.com/raidionics/Raidionics-models/blob/master/LICENSE) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [raidionics/Raidionics-models](https://github.com/raidionics/Raidionics-models/releases/tag/1.2.0), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
-| `isrt_ct_swinunetr` | 5.8 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg); [BSD-2-Clause](https://github.com/raidionics/Raidionics-models/blob/master/LICENSE) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [raidionics/Raidionics-models](https://github.com/raidionics/Raidionics-models/releases/tag/1.2.0), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
+| `isrt_ct_resunet` | 5.7 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
+| `isrt_ct_segresnet` | 5.7 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
+| `isrt_ct_swinunetr` | 5.7 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
 | `isrt_pet1_early_deform` | 3.6 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
 | `isrt_pet1_early_rigid` | 3.6 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
 | `isrt_pet1_late_deform` | 3.6 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
@@ -186,7 +186,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `monai_swin_unetr_btcv_ct` | 256.4 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/swin_unetr_btcv_segmentation](https://huggingface.co/MONAI/swin_unetr_btcv_segmentation/tree/a8d25bd111011a9876b30fd3cc9facdc9e57c496) | `get` |
 | `monai_ventricular_short_axis_mr` | 6.6 MB | [MIT](https://opensource.org/license/mit) | [Hugging Face MONAI/ventricular_short_axis_3label](https://huggingface.co/MONAI/ventricular_short_axis_3label/tree/eefc17c8e002cc8a567bbfce8f02d7d3116408f4) | `get` |
 | `monai_whole_body_ct` | 150.5 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/wholeBody_ct_segmentation](https://huggingface.co/MONAI/wholeBody_ct_segmentation/tree/4688842179cfeba0b084f2aaf4fe5495d9c18052) | `get` |
-| `monai_whole_brain_unest_mr` | 349.0 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [Hugging Face MONAI/wholeBrainSeg_Large_UNEST_segmentation](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/d54e0a61744c2315e5792ba2070af996eaafabad) | `get` |
+| `monai_whole_brain_unest_mr` |  |  |  | Not available. RTsegmentator no longer offers this model. It needs a head that is aligned to a template, and RTsegmentator does not do this. |
 | `moose_clin_ct_body` | 469.5 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |
 | `moose_clin_ct_body_composition` | 1.1 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |
 | `moose_clin_ct_cardiac` | 459.1 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | [ENHANCE-PET/MOOSE](https://github.com/ENHANCE-PET/MOOSE/releases/tag/moosez-v.3.1.3) | `get` |
@@ -235,7 +235,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `pam_prompted` | 449.6 MB | [No licence stated](https://github.com/czifan/PAM) | [Google Drive](https://drive.google.com/file/d/1tDL1b5KtWawkkQR8KpmZ7CQy75RKkYaW/view), [czifan/PAM](https://github.com/czifan/PAM/tree/5f9f6005ea9f012e6bd93bc29a5ab5cf32cd66b3) | `get` |
 | `pdac_tumor_organs_ct` | 4.8 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 14782552](https://zenodo.org/records/14782552) | `get` |
 | `pdac_vessels_ct` | 2.3 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 14782552](https://zenodo.org/records/14782552) | `get` |
-| `pediatric_thoracic_lymphoma` | 5.1 GB | [BSD-2-Clause](https://github.com/raidionics/Raidionics-models/blob/master/LICENSE); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [raidionics/Raidionics-models](https://github.com/raidionics/Raidionics-models/releases/tag/1.2.0), [Zenodo 7243636](https://zenodo.org/records/7243636) | `get` |
+| `pediatric_thoracic_lymphoma` | 5.0 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7243636](https://zenodo.org/records/7243636) | `get` |
 | `pelvic_13_oar_unet` |  |  |  | Not available. The publisher released a thesis, but no model file. |
 | `picai_nnunet_semisupervised_bpmri` | 1.8 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [DIAGNijmegen/picai_nnunet_semi_supervised_gc_algorithm](https://github.com/DIAGNijmegen/picai_nnunet_semi_supervised_gc_algorithm/tree/6129f7e0fe3fc3994064672aa2c7f629584004a3) | `get` |
 | `picai_nnunet_supervised_bpmri` | 1.8 GB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial | [DIAGNijmegen/picai_nnunet_gc_algorithm](https://github.com/DIAGNijmegen/picai_nnunet_gc_algorithm/tree/fbea30efc5f57adab0445e554f3de3c0a2dca64a) | `get` |
@@ -331,7 +331,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `runtime-envs/umamba` | Python environment for U-MambaMTL, see docs/PROSTATE_MODELS.md |  |
 | `runtime-envs/umu-nnunetv2` | Python environment for the Umea model, see docs/PROSTATE_MODELS.md |  |
 | `runtime-homes/cerr/env6-prostate` | Python 3.5 environment with TensorFlow, published by CERR as a conda-pack archive. scripts/install-cerr-models.sh downloads the archive but does not unpack it |  |
-| `runtime-homes/cerr/monai08-overlay` | Python folder with MONAI 0.8 for the CERR programs |  |
+| `runtime-homes/cerr/monai08-overlay` | Python folder for the CERR programs with monai 0.8.0, numpy 1.26.4, ml-collections 0.1.1, absl-py and contextlib2 |  |
 | `runtime-homes/fastsurfer-python` | Python folder with h5py 3.16 |  |
 | `runtime-homes/hippunfold-v2-overlay-dir` | Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md |  |
 | `runtime-homes/medical-sam3-site` | Python folder with ftfy and pycocotools |  |

@@ -25,7 +25,7 @@ def put(root, name):
 
 def install(root, task):
     """Put every file on the list of the task into the folder, with two folders where the list says "*/"."""
-    return [put(root, name.replace("*", fold)) for name in model_preflight.REQUIREMENTS[task] if not name.startswith("@")
+    return [put(root, name.replace("[1-9]*", "1").replace("*", fold)) for name in model_preflight.REQUIREMENTS[task] if not name.startswith("@")
             for fold in ("01" if "*/" in name and "site-packages" not in name else "0")]
 
 
@@ -68,6 +68,16 @@ def test_a_model_is_not_ready_without_one_of_its_files(tmp_path, monkeypatch, ta
         name = "moosez-4." if "site-packages" in path.parts else path.relative_to(tmp_path).as_posix()
         assert not report["ready"] and name in " ".join(report["missing"])
         path.touch()
+
+
+def test_moose_4_0_0_is_not_ready(tmp_path, monkeypatch):
+    """run_moose.py refuses it."""
+    monkeypatch.setattr(model_preflight, "MODEL_ROOT", tmp_path)
+    monkeypatch.setattr(model_preflight, "RUNTIME_ROOT", tmp_path)
+    program = next(path for path in install(tmp_path, "moose_clin_ct_organs") if path.name == "moosez-4.0.1.dist-info")
+    assert model_preflight.audit_tasks(["moose_clin_ct_organs"])["moose_clin_ct_organs"]["ready"]
+    program.rename(program.with_name("moosez-4.0.0.dist-info"))
+    assert not model_preflight.audit_tasks(["moose_clin_ct_organs"])["moose_clin_ct_organs"]["ready"]
 
 
 @pytest.mark.parametrize("folder, ready", [("hr", True), ("hr/0", True), ("other", False)])
