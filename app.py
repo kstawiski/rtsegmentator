@@ -2467,8 +2467,8 @@ def read_preflight(output):
     version = result.pop("@version", None)
     if version != __version__:
         # An older worker makes contours with the faults that this version corrected.
-        raise WorkerVersionError(f"The worker has {'version ' + str(version) if version else 'a version before 1.3.0'} of the "
-                                 f"program files, and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+        raise WorkerVersionError(f"The program files on the worker are from {'version ' + str(version) if version else 'a version before 1.3.0'}, "
+                                 f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
     return result
 
 
