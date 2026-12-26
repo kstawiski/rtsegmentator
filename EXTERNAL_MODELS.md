@@ -314,18 +314,26 @@ An outside audit on 2026-12-26 compared our runners with the publishers' program
 
 These are technical comparisons on a few cases. They say nothing about clinical accuracy.
 
-#### MedSAM2: contours in the wrong place
+#### MedSAM2: contours in the wrong place, and the program of another checkpoint
 
-`medsam2_ct_lesion_prompted` gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+`medsam2_ct_lesion_prompted` had two faults.
 
-| CT | Prompts | Mean Dice before | Mean Dice after |
-| --- | --- | --- | --- |
-| 768 x 768, four tumours | 8 | 0.00 | 0.79 |
-| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 |
-| 512 x 512, one lesion | 2 | 0.62 | 0.62, the same contours |
+1. It gave a contour in the wrong place for every CT that is not 512 x 512. The runner converted the points and the box to the size that the model uses, and the publisher's program then converted them again. The runner now gives the program the coordinates of the source image.
+2. The runner followed the publisher's program for another checkpoint. Our checkpoint, `medsam2_FLARE25_RECIST_baseline.pt`, belongs to `medsam2_infer_CT_lesion_npz_recist.py`. This program first turns the prompt into a contour of its slice. It then propagates this contour, not the prompt, in both directions and keeps all parts of the result. Our runner propagated the prompt and kept only the largest part, so it could delete the lesion at the prompt and keep another structure. The runner now does the same as the publisher's program, also when it resizes the slices.
 
-- **Before the repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
-- After the repair the Dice of these 16 prompts was 0.34 to 0.95.
+| CT | Prompts | Before | First repair | Both repairs |
+| --- | --- | --- | --- | --- |
+| 768 x 768, four tumours | 8 | 0.00 | 0.79 | 0.78 |
+| Cut to 400 x 352, four lesions and nodes | 8 | 0.01 | 0.60 | 0.61 |
+| 512 x 512, one liver metastasis | 2 | 0.62 | 0.62, the same contours | 0.63 |
+
+The numbers are the mean Dice.
+
+- **Before the first repair, 15 of the 16 contours on images of another size did not touch the target at all.** The job ended without a warning. Delete such contours from earlier versions and run the task again.
+- With both repairs the Dice of these 16 prompts was 0.32 to 0.95.
+- We compared three ways to treat the parts of the result on 48 prompts: the 18 of the table, and a box and a click for five further liver metastases and ten further lymph nodes. We had written the rule before the runs: all parts stay, as in the publisher's program, unless the mean Dice with only the part at the prompt is higher by more than 0.02. It was 0.714 with all parts, 0.713 with the part at the prompt and 0.713 with the largest part. So all parts stay, and you must check for contours elsewhere.
+- We also ran the publisher's program itself on one CT of 768 x 768 and one of 512 x 512, with a box and with five points. Our runner gave exactly the same voxels.
+- In the further prompts the mean Dice was 0.88 in the metastases and 0.66 in the lymph nodes. In the nodes a box (0.72) was better than a click (0.60).
 - The 768 x 768 series are two CTs of [CPTAC-CCRCC](https://doi.org/10.7937/K9/TCIA.2018.OBLAMN27) with the [tumour contours of its annotations](https://doi.org/10.7937/SKQ4-QX48) (both CC BY 4.0). The others are from Colorectal-Liver-Metastases and Mediastinal-Lymph-Node-SEG.
 
 #### Medical-SAM2: frames scaled twice, and the wrong part kept
@@ -348,7 +356,7 @@ The table shows the mean Dice over 28 prompts, a box and a click for each of 14 
 - The publisher's program keeps all parts. We had planned to follow it unless another way was better by more than 0.02 in the mean Dice. We wrote this rule before the runs that compare the parts, but after we had seen 24 of the 56 runs of the first repair.
 - **Use a box around one organ.** With both repairs 3 of 14 boxes and 10 of 14 clicks still had a Dice below 0.5. With a click the model often draws much of the body.
 - **Do not use it for tumours or lymph nodes.** The best of these eight prompts reached 0.72, the other seven at most 0.33.
-- MedSAM2 is another model. Its publisher keeps the largest part, and our runner does the same.
+- MedSAM2 is another model. The program of its checkpoint keeps all parts, and our runner does the same.
 
 #### SAT3D: did not start, and prepared the image differently
 

@@ -510,7 +510,7 @@
   "medsam2_ct_lesion_prompted": {
     "code_license": "Unverified in the inspected release",
     "weights_license": "CC BY-SA 4.0; model card adds research/education wording",
-    "description": "MedSAM2: points or a box on one axial slice. A box overrides points; only the largest 3D component is retained.",
+    "description": "MedSAM2: points or a box on one axial slice. A box overrides points. All parts of the result are kept, so check for contours elsewhere.",
     "limitations": "One binary Prompted_Target ROI. No verified elective nodal atlas contract.",
     "evidence_note": "Historical publisher-lesion Dice 0.90983 (box) and 0.90727 (points); these are not nodal-region results. The portal uses the FLARE25 RECIST checkpoint.",
     "evidence_sources": [
