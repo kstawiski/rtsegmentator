@@ -94,8 +94,9 @@ access key.
 The app accepts an address with `http://` only for a private network, for Tailscale and for the same computer. Every other
 address needs `https://`.
 
-The first job with a model takes longer, because the server downloads the weights of the model. The server runs one job at
-a time. Other jobs wait in the order in which they were started.
+The first job with a model takes longer, because the server downloads the weights of the model in up to six parts. If this
+is interrupted, start the job again. The parts that are complete stay. The server runs one job at a time. Other jobs wait in
+the order in which they were started.
 
 ## Use it outside the hospital network
 
