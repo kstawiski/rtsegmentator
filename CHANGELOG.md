@@ -46,7 +46,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   0.01 to 0.74. The peripheral zone stayed at 0.67.
 - **FastSurfer (`fastsurfervinn_t1_mr`) on slices of 3 mm and more:** most structures were missing or
   wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.83
-  for slices of 3 mm.
+  for slices of 3 mm. In images longer than 256 mm in one direction, a part of the brain could also be
+  missing, for example the lower cerebellum. The portal now cuts such images around the brain.
 - **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices:** with slices of 5 mm, most of a tumour
   could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
   authors require. The overlap of the enhancing tumour rose from 0.51 to 0.83.
