@@ -20,7 +20,7 @@
    "what": "Python 3.11 with PyTorch 2.13.0, MONAI 1.6.0, nnU-Net 2 and lnq-segmenter"
   },
   "envs/moose": {
-   "what": "Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0"
+   "what": "Python 3.11 with moosez 4.0.1, which installs nnU-Net 2.9.0. It also installs the newest PyTorch, so for an older graphics driver install a PyTorch that fits the driver first"
   },
   "envs/pam": {
    "what": "Python environment with PyTorch for the prompted models"
