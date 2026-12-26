@@ -51,6 +51,9 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
   missing. Sagittal images now give the same contours as axial images.
 - **SynthSeg (`synthseg_v1_brain`) on CT:** almost all structures were missing. With a repair, large
   parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
+- **MedLSAM (`medlsam_structseg_han_oars`):** the model received a wrong grey scale. After the
+  repair, the spinal cord (overlap at most 0.23) and the mandible (at most 0.47) were still clearly
+  wrong in eight CTs. The task is no longer offered.
 - **MONAI whole brain (`monai_whole_brain_unest_mr`):** it drew labels in the air around the head. It
   needs a head that is aligned to a template, and the portal does not do this. The task is no longer
   offered.
@@ -131,7 +134,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - MRAnnotator (`mrannotator_pelvis_prostate_mr`) named two structures wrongly. `FemoralHeads` is now
   `Femora_Upper`, and `Ilium` is now `Bone_Pelvic`. The contours are the same.
 - SAT3D starts again. The files from `rtseg-models` did not work with version 1.2.0. With one click
-  its results are weak: the mean overlap was 0.43 in four tumours and lymph nodes on CT.
+  its results are weak: the mean overlap was 0.43 in four tumours and lymph nodes on CT. It now takes
+  only CT, because its contours on MRI were not usable and PET was not tested.
 - MedSAM (`medsam_vit_b_box_2d`) uses the grey scale of its publisher. The mean overlap in four
   tumours and lymph nodes on CT rose from 0.74 to 0.84. In organs it did not change.
 - The Raidionics models run with raidionicsseg 1.5.2.
