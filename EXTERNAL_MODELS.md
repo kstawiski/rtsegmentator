@@ -144,7 +144,7 @@ We compared both ways on 2026-12-26 with the 32 structures of the axis-order tes
 - The mean gain of v2.0 comes mostly from one liver, where the Dice rose from 0.25 to 0.96. Without it the gain is 0.009. The 95% bootstrap interval of the mean difference, drawn over cases, was -0.018 to 0.082. 17 structures gained more than 0.01 and 3 lost more than 0.01.
 - If the first prompt selects the wrong object, a negative point may not repair it. In one lesion a single point gave a Dice of 0.02 and a negative point left it at 0.03. The old way reached 0.72 there. Use a box in such a case.
 - **v1.0 keeps one prediction after the last prompt,** because its mean was not higher the other way.
-- With one prompt nothing changes. Program 2.5.1 of v1.0 places some of its prediction windows at random, so v1.0 can give slightly different masks for the same prompt. With 7 of 32 boxes and 1 of 32 points two equal runs differed, once by 0.20 in Dice. Program 2.9.0 of v2.0 uses a fixed seed. Its Dice changed by at most 0.007 when we started the program again.
+- With one prompt nothing changes. Program 2.5.1 of v1.0 places some of its prediction windows at random, so v1.0 can give different masks for the same prompt. With 7 of 32 boxes and 1 of 32 points two equal runs differed, once by 0.20 in Dice. Program 2.9.0 of v2.0 uses a fixed seed. Its Dice changed by at most 0.007 when we started the program again.
 
 #### Acceptance of v2.0
 
