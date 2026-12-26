@@ -21,7 +21,7 @@ docker compose run --rm --no-deps -v /srv/models:/model-store -e RTSEG_MODEL_ROO
 
 The second folder name is necessary. Compose keeps `/models` read-only, even if you mount it again with `-v`.
 `compose.yaml` also asks for a GPU. On a computer without one, start the call with
-`docker run --rm -v /srv/models:/models rtsegmentator:1.2 rtseg-models`. Without a container, set `RTSEG_MODEL_ROOT`
+`docker run --rm -v /srv/models:/models rtsegmentator:1.3 rtseg-models`. Without a container, set `RTSEG_MODEL_ROOT`
 and run `python model_download.py`.
 
 | Command | What it does |
