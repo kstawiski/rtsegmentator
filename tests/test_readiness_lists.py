@@ -24,9 +24,9 @@ def put(root, name):
 
 
 def install(root, task):
-    """Put every file on the list of the task into the folder, with two folds where the list says "fold_*"."""
+    """Put every file on the list of the task into the folder, with two folders where the list says "*/"."""
     return [put(root, name.replace("*", fold)) for name in model_preflight.REQUIREMENTS[task] if not name.startswith("@")
-            for fold in ("01" if "*" in name else "0")]
+            for fold in ("01" if "*/" in name and "site-packages" not in name else "0")]
 
 
 def dispatch(root, task, test, run, **names):
@@ -54,7 +54,8 @@ def test_every_folder_that_matches_a_pattern_has_to_be_complete(tmp_path):
 
 @pytest.mark.parametrize("task", ["hnlnl_2d3d", "lnsegfm_nnunet", "lnsegfm_resenc_m", "lnsegfm_resenc_l", "lnsegfm_swinunetr",
                                   "lnq_mediastinal_v1", "nnunetv1_spleen", "moose_clin_ct_organs",
-                                  "rano2_assist_t1c_mr", "hd_bet_mr", "antspynet_dkt_t1", "sct_lesion_ms"])
+                                  "rano2_assist_t1c_mr", "hd_bet_mr", "antspynet_dkt_t1", "sct_lesion_ms", "siam_v3_head_mr_ct",
+                                  "bamf_breast_tumor_mr", "lung_five_region_mr", "dbdmp_lnq"])
 def test_a_model_is_not_ready_without_one_of_its_files(tmp_path, monkeypatch, task):
     monkeypatch.setattr(model_preflight, "MODEL_ROOT", tmp_path)
     monkeypatch.setattr(model_preflight, "RUNTIME_ROOT", tmp_path)
@@ -64,7 +65,8 @@ def test_a_model_is_not_ready_without_one_of_its_files(tmp_path, monkeypatch, ta
     for path in files:
         path.unlink()
         report = model_preflight.audit_tasks([task])[task]
-        assert not report["ready"] and path.relative_to(tmp_path).as_posix() in " ".join(report["missing"])
+        name = "moosez-4." if "site-packages" in path.parts else path.relative_to(tmp_path).as_posix()
+        assert not report["ready"] and name in " ".join(report["missing"])
         path.touch()
 
 
@@ -91,7 +93,7 @@ def test_the_nnunet_v1_runner_uses_the_folder_on_the_list(tmp_path):
             if command[0].endswith("nnUNet_predict"):
                 model = Path(env["RESULTS_FOLDER"], "nnUNet", spec["configuration"], spec["task"],
                              f"{spec['trainer']}__{spec['plans']}")
-                assert (model / "plans.pkl").is_file() and (model / "fold_1/model_final_checkpoint.model").is_file()
+                assert (model / "plans.pkl").is_file() and (model / "fold_0/model_final_checkpoint.model").is_file()
                 checked.append(task)
         dispatch(root, task, "task in NNUNET_V1_TASKS", run, NNUNET_V1_TASKS=tasks)
     assert checked == list(tasks)

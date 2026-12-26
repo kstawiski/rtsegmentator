@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--model-root", required=True)
     args = parser.parse_args()
 
-    if int(version("moosez").split(".")[0]) < 4:
+    if tuple(int(number) for number in version("moosez").split(".")[:3]) < (4, 0, 1):
         raise SystemExit("MOOSE needs moosez 4.0.1. Version 3 exchanges the left and right lung lobes")
     os.environ["MOOSE_MODELS_DIR"] = args.model_root  # Read when moosez is imported.
     from moosez import models, moose

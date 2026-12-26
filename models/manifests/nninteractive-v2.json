@@ -13,7 +13,10 @@
   "checkpoint_license": "CC-BY-NC-SA-4.0",
   "input_contract": "one 3D DICOM series plus at least one positive point or 2D box prompt",
   "accepted_prompts": ["positive_points", "negative_points", "boxes_2d"],
-  "status": "checkpoint_verified_gpu_acceptance_pending",
+  "status": "validated",
+  "validation": "validation/nninteractive_v2_prompted.json",
+  "orientation_validation": "orientation-validation/nninteractive_v2_prompted.json",
   "geometry_mapping": "direct [DICOM column,row,slice] to rt-utils [row,column,slice]",
+  "model_axis_order": "slice,row,column",
   "verified_at": "2026-12-26"
 }

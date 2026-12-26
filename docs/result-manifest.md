@@ -3,7 +3,7 @@
 Every segmentation result ZIP contains `rtsegmentator_manifest.json` at its root.
 Software that consumes RTsegmentator output should read this file instead of
 inferring meaning from file names. `GET /api/v1/jobs/{id}/manifest` returns the same
-document for a completed job, and for a cancelled job with finished models.
+document for a completed job, and for a cancelled or failed job with finished models.
 
 The structure is published as a JSON Schema in
 [`schemas/result-manifest-1.0.schema.json`](https://github.com/kstawiski/rtsegmentator/blob/main/schemas/result-manifest-1.0.schema.json)
@@ -16,14 +16,14 @@ requires version 2.
 | Field | Content |
 | --- | --- |
 | `schema`, `schema_version` | `rtsegmentator.result-manifest` and `1.0`. |
-| `generator` | `{"name": "RTsegmentator", "version": "1.2.0"}` |
+| `generator` | `{"name": "RTsegmentator", "version": "1.3.0"}` |
 | `created_utc` | When the package was written. |
 | `job` | Job ID, creation time, batch ID and position, requested models and post-processing. |
 | `source_series` | SeriesInstanceUID, modality, slice count, rows, columns and the CBCT flag of the segmented series. Descriptions and dates are omitted. |
 | `input_roles` | For multi-sequence MRI jobs: the series used for each role and how it was selected. |
 | `models` | One entry per requested model (below). |
 | `files` | Every other member of the ZIP with its `size` in bytes and `sha256`. |
-| `notes` | Conversion and post-processing notes, for example structures with exchanged sides, labels a model predicts but the exporter omits, very small structures, or missing slices in the scan. A cancelled job names the models that did not finish. |
+| `notes` | Conversion and post-processing notes, for example structures with exchanged sides, labels a model predicts but the exporter omits, very small structures, or missing slices in the scan. A cancelled or failed job names the models that did not finish. |
 
 Each `models` entry contains:
 
@@ -38,7 +38,7 @@ Each `models` entry contains:
 | `sidecars` | Files that share the `<task>_RTSTRUCT.dcm.` prefix: orientation evidence, lesion tables, provenance records and spatial maps. |
 | `license`, `code_license`, `weights_license`, `noncommercial`, `licensed`, `limitations`, `reference`, `description` | The catalog's descriptive text for the model, copied when present. |
 | `execution_backend` | Desktop app only: `local` if the model ran on the user's computer, `server` if it ran on the user's compute server, `colab` if it ran on Google Colab. |
-| `finished` | `false` for a model that a cancelled job did not finish. Its `outcome` is `no_rtstruct`, which then says nothing about the images. Absent otherwise. |
+| `finished` | `false` for a model that a cancelled or failed job did not finish. Its `outcome` is `no_rtstruct`, which then says nothing about the images. Absent otherwise. |
 | `requested` | `false` for an RTSTRUCT whose task was not in the job's model list. Absent otherwise. |
 
 ## Example
@@ -47,7 +47,7 @@ Each `models` entry contains:
 {
   "schema": "rtsegmentator.result-manifest",
   "schema_version": "1.0",
-  "generator": {"name": "RTsegmentator", "version": "1.2.0"},
+  "generator": {"name": "RTsegmentator", "version": "1.3.0"},
   "created_utc": "2026-12-24T10:15:02Z",
   "job": {"id": "20261224-101203-...-1a2b3c4d", "created_utc": "2026-12-24T10:12:03Z",
           "batch_id": "batch-20261224-101203-...", "batch_index": 1, "batch_size": 1,

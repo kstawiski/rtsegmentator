@@ -29,7 +29,7 @@ Every segmentation result ZIP contains `rtsegmentator_manifest.json`, returned a
 
 Other routes:
 
-- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.2.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
+- `GET /api/v1/config` (alias `/api/config`) — public configuration, without credentials or storage paths. The response has exactly these fields: `{"retention_hours": 24, "max_upload_bytes": 8589934592, "worker_mode": "local", "remote_gpu_tasks": [], "version": "1.3.0", "report_task": "nv_reason_ct_report"}`. Retention and upload limits are integers reflecting the configured values; mode/version are strings and remote tasks are a sorted list of strings.
 - `GET /api/v1/health` — portal mode, worker reachability, `catalog_built_at` (Unix timestamp of the last successful build, or `null`), `catalog_refreshing` (boolean), and `catalog_error` (`null` or a short failure summary). A refresh error makes health `degraded`; the last good catalog remains available. Errors clear after a successful refresh. The models endpoint returns HTTP `503` if the first build fails. `gpu_free_mb` and `gpu_total_mb` give GPU memory in MiB, or `null` if it is not known. They describe the one GPU that jobs use, on the SSH worker or in local mode on the portal host: the first one in `CUDA_VISIBLE_DEVICES`, otherwise GPU 0. In SSH mode the portal asks the worker at most every 20 seconds. If a check takes longer than 1.5 seconds, health returns the previous answer when that is less than 2 minutes old. After 8 seconds without a result, health reports the worker as not reachable.
 - `GET /api/v1/models` — model catalog, modalities, outputs, availability, and curated `clinical_tags` for tumor-site discovery. Tags mean a model may be useful in that planning workflow; they do not imply tumor-segmentation capability or a clinical indication.
   Each task includes `structure_kind` (`fixed`, `variable`, `prompted`, `report`, or `unresolved`),
@@ -155,7 +155,7 @@ HTTP `409` with a reason in `detail` means that the job cannot be cancelled:
 - it is a prostate SBRT crop, which ends on its own
 - it is running under `WORKER_MODE=colab` or `auto`, where only queued jobs can be cancelled
 
-`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
+`cancelled` is a final status. Neither the watchdog nor a restart resumes the job. The unfinished result of the running model is discarded. If other models finished before, `partial_results` is true, and the result, manifest and viewer routes serve what they produced. The same applies to a `failed` job in which other models finished before the error. The [manifest](result-manifest.md) marks the models that did not finish. Report and target routes need a complete job.
 
 `POST /api/v1/jobs/{id}/retry` queues a failed or cancelled job again with its retained input. Retention and cleanup can remove those inputs. A server runs every model again, except that a job with the CT report model keeps its finished contours. The desktop app keeps every model that finished.
 
@@ -240,11 +240,12 @@ it can still supply the high-b-value images for another series. An image that wa
 uploaded twice is used once and counted in `ignored`. RTSTRUCT, dose and text files are
 left out of the job.
 
-A series whose slices are not evenly spaced gets a `spacing_warning`. It names the images
-beside a gap, or the images with another slice distance, and counts them from 1 as the viewer
-does. Deviations up to 0.2 mm are ignored. The models read one slice distance for the whole
-scan, the mean, so structures there can be wrong. The job still starts. Its `input_notes`
-repeat the warning, also for a paired CT or another input series, and so do the job status,
+A series whose slices are not evenly spaced gets a `spacing_warning`. It names the
+images beside a gap, or the images with another slice distance, and counts them from 1
+as the viewer does. An entry of `hbv_options` has its own `spacing_warning`. Deviations
+up to 0.2 mm are ignored. The models read one slice distance for the whole scan, the
+mean, so structures there can be wrong. The job still starts. Its `input_notes` repeat
+the warning, also for a paired CT or another input series, and so do the job status,
 `CONVERSION_NOTES.txt` and the `notes` of the result manifest.
 
 Jobs store the reference in `input/`, companions in `input_<role>/`, and the chosen
@@ -326,7 +327,8 @@ that the examination does not contain.
 `ids` name the supplied items behind each sentence. `unused` lists findings that no kept sentence cites.
 
 The volume route returns `{"structures":[{"model":"total","name":"liver","volume_ml":1512.4}]}`. A structure under
-0.05 mL also has `"small":true`. It can be false or real, so check it on the images.
+0.05 mL also has `"small":true`. It can be false or real, so check it on the images. A structure in `exchanged_sides`
+of the job has `"exchanged":true`. Do not use its volume.
 Each volume counts the voxels inside or on the contour, as the target engine does, and uses the acquired slice
 positions. Built guideline targets, structures without a contour on the series, structures with a self-intersecting
 contour and single-slice series are left out.
@@ -415,7 +417,7 @@ slice count, when present).
 | `task_pid`, `task_pid_started` | Internal local runner/SSH-client process identity for liveness checks; cleared after the attempt. |
 | `recovery_count`, `interrupted_status` | Existing interrupted-job recovery count and prior state. |
 | `cancel_requested`, `cancel_reason` | Unix time of the request to cancel, and why the app itself cancelled the job. The job is still stopping while `status` is not `cancelled`. |
-| `partial_results` | True when a cancelled job has downloadable results. |
+| `partial_results` | True when a cancelled or failed job has downloadable results. |
 | `small_structures` | Object keyed by task that lists written structures under 0.05 mL with `name`, `volume_ml` and `at_scan_end` (on the first or last slice). The viewer route repeats the last two as `small` of the structure. |
 | `exchanged_sides` | Object keyed by task that lists pairs of written structures whose `left` one lies further to the patient's right than its `right` one. The viewer route marks both with `exchanged`. |
 | `execution_backend` | Where the current model runs. In the desktop app `local`, `server` or `colab`. |

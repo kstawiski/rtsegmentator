@@ -141,6 +141,7 @@ def sign_windows(*files):
     while left := [file for file in files if not signed(file)][:50]:
         try:
             run(*SSIGN, *left)
+            failures = 0
         except subprocess.CalledProcessError:
             failures += 1
             if failures == 5:

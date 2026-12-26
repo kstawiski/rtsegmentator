@@ -19,7 +19,7 @@ const PROMPT_HELP = {
   sam_med3d_turbo_prompted: 'SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.',
   medsam2_ct_lesion_prompted: 'MedSAM2: points or a tight box on one axial lesion slice; a box overrides points. Propagates in both directions and retains only the largest 3D component.',
   medical_sam2_prompted_ct: 'Medical-SAM2 (ImprintLab): place points or a box on one axial slice. This is a distinct model from MedSAM2.',
-  nninteractive_v2_prompted: 'nnInteractive v2: place a positive point or an axial box. Negative points can exclude adjacent structures. In a large organ a single point can select only a vessel or a small part: add a second point or use a box.',
+  nninteractive_v2_prompted: 'nnInteractive v2: place a positive point or an axial box. Negative points can exclude adjacent structures. In a large organ a single point can select only a vessel or a small part: add a second point or use a box. An added point can also make the result worse, so compare it with the earlier one.',
   nninteractive_v1_prompted: 'nnInteractive v1: the earlier version. Place a positive point or an axial box. Negative points can exclude adjacent structures.',
   vista3d_prompted_ct: 'VISTA3D: at least one positive point is required. Negative points can exclude adjacent structures.',
   segvol_prompted_ct: 'SegVol: use text, points or a 3D box. Text and spatial prompts can be combined; edit a 3D box in the JSON panel.',
@@ -271,7 +271,7 @@ function groupBatchJobs(jobs) {
 }
 // Only the desktop app writes compute_note. A server that uses Colab calls it the worker.
 function ownRemote(job) { return job.compute_note===undefined?'':{server:'your compute server',colab:'Google Colab'}[job.execution_backend]||''; }
-function hasResults(job) { return job.status === 'complete' || (job.status === 'cancelled' && Boolean(job.partial_results)); }
+function hasResults(job) { return job.status === 'complete' || (['cancelled', 'failed'].includes(job.status) && Boolean(job.partial_results)); }
 function canRetry(job) { return ['failed', 'cancelled'].includes(job.status); }
 function cancelling(job) { return Boolean(job.cancel_requested) && !TERMINAL.has(job.status); }
 function canDeleteJob(job) { return !!job && TERMINAL.has(job.status); }
@@ -432,7 +432,7 @@ function modelChecklist(job, now = Date.now()/1000, title = name => name) {
     const timing=(job.task_timings||{})[name]||{},done=(job.completed_models||[]).includes(name)||(job.no_structures_found||[]).includes(name)||timing.status==='done';
     const running=job.status==='processing'&&job.current_task===name;
     const failed=timing.status==='failed'||(job.status==='failed'&&job.current_task===name);
-    const status=done?'done':running?'running':failed?'failed':job.status==='cancelled'?'not finished':'waiting';
+    const status=done?'done':running?'running':failed?'failed':['cancelled','failed'].includes(job.status)?'not finished':'waiting';
     const place=(job.task_backends||{})[name],where={local:'this computer',server:'your compute server',colab:'Google Colab'}[place];
     const seconds=done?timing.duration:running&&timing.started?now-timing.started:null;
     return {name,status,text:`${done?'✓ ':''}${title(name)} · ${status}${Number.isFinite(seconds)?' · '+duration(seconds):''}${where?' · '+where:''}`};
@@ -1913,7 +1913,7 @@ if (typeof document !== 'undefined') {
   function previewURL(s,index){return `/api/uploads/${encodeURIComponent(state.upload.upload_id)}/preview?series_key=${encodeURIComponent(s.key)}&index=${index}`;}
   function seriesWarning(s){
     if(seriesProblem(s))return seriesProblem(s).replace(/\.?$/,'.')+(!s.unavailable_reason&&s.hbv_options?.length?' You can still choose its diffusion images for a model that runs on another series.':'');
-    const notes=[s.spacing_warning],ct=s.modality==='PT'&&pairedCT(s,state.upload.series);
+    const ct=s.modality==='PT'&&pairedCT(s,state.upload.series),notes=[s.spacing_warning,ct?.spacing_warning&&`Paired CT: ${ct.spacing_warning}`];
     if(s.cbct)notes.push(`AI draft report unavailable for CBCT: ${s.cbct_reason||'CBCT detected'}.`);
     else if(s.modality==='PT')notes.push(ct?`Paired CT found: ${ct.description||'CT series'} (${counted(ct.slices,'image')}). Matching Study and Frame of Reference does not establish registration.`:
       'No matching CT in this upload. Paired PET models require a CT in the same Study and Frame of Reference; PET-only models remain available.');
@@ -2079,9 +2079,14 @@ if (typeof document !== 'undefined') {
     return `<fieldset class="sequence-roles"><legend>MRI inputs</legend><p class="small">Reference: ${esc(series.description||'Selected primary series')}. Choose companion volumes from this examination.</p>${roles.map(role=>{
       const review=reviewedRole(series,state.upload.series,role,state.roles[series.key]||{}),id=`role-${state.upload.series.indexOf(series)}-${role.role}`;
       const difference=review.selected&&review.selected.series.frame_uid!==series.frame_uid;
+      const spacing=review.selected&&(review.selected.volume||review.selected.series).spacing_warning;
       const unavailable=state.upload.series.filter(s=>s.modality==='MR'&&s.key!==series.key&&s.study_uid===series.study_uid&&(role.role==='hbv'?s.unavailable_reason||(!review.options.length&&s.hbv_unavailable_reason):seriesProblem(s))).map(s=>`${s.description}: ${s.unavailable_reason||(role.role==='hbv'?s.hbv_unavailable_reason:s.volume_problem)}`).join(' · ');
-      return `<label for="${esc(id)}">${esc(role.label||role.role)}${role.required===false?' (optional)':''}</label><select id="${esc(id)}" data-role="${esc(role.role)}" data-primary="${esc(series.key)}"><option value="" ${!review.selected?'selected':''}>${esc(review.reason||'No companion selected')}</option>${review.options.map((o,i)=>`<option value="${i}" ${o===review.selected?'selected':''}>${esc(roleOptionLabel(o,series))}</option>`).join('')}</select>${review.selected?`<p class="small muted">${esc(roleOptionLabel(review.selected,series))}</p>`:''}${difference?'<p class="series-warning">Frame of Reference differs. Check the source images for alignment.</p>':''}${unavailable?`<p class="small">${esc(unavailable)}</p>`:''}`;
+      return `<label for="${esc(id)}">${esc(role.label||role.role)}${role.required===false?' (optional)':''}</label><select id="${esc(id)}" data-role="${esc(role.role)}" data-primary="${esc(series.key)}"><option value="" ${!review.selected?'selected':''}>${esc(review.reason||'No companion selected')}</option>${review.options.map((o,i)=>`<option value="${i}" ${o===review.selected?'selected':''}>${esc(roleOptionLabel(o,series))}</option>`).join('')}</select>${review.selected?`<p class="small muted">${esc(roleOptionLabel(review.selected,series))}</p>`:''}${spacing?`<p class="series-warning">${esc(spacing)}</p>`:''}${difference?'<p class="series-warning">Frame of Reference differs. Check the source images for alignment.</p>':''}${unavailable?`<p class="small">${esc(unavailable)}</p>`:''}`;
     }).join('')}</fieldset>`;
+  }
+  function spacingWarnings(p){
+    const ct=p.models.some(t=>t.requires_ct)&&pairedCT(p.series,state.upload.series);
+    return [p.series.spacing_warning,ct&&ct.spacing_warning&&`Paired CT: ${ct.spacing_warning}`].filter(Boolean);
   }
   let promptOwner=null;
   function renderReview(){
@@ -2089,7 +2094,7 @@ if (typeof document !== 'undefined') {
     if(promptOwner!==state.series?.key){promptOwner=state.series?.key;resetPrompt();}
     const tasks=chosen().sort((a,b)=>Number(a.output==='report')-Number(b.output==='report')),plans=plan();
     const invalid=tasks.filter(t=>reason(t));
-    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p>${p.series.spacing_warning?`<p class="series-warning">${esc(p.series.spacing_warning)}</p>`:''}<ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
+    $('reviewContent').innerHTML=plans.map(p=>`<article class="review-card" data-plan-series="${esc(p.series.key)}"><h3>${esc(p.series.description||'No series description')}</h3><p><span class="pill">${esc(modalityName(p.series.modality))}</span> · ${counted(p.series.slices,'image')}</p>${spacingWarnings(p).map(warning=>`<p class="series-warning">${esc(warning)}</p>`).join('')}<ul>${p.models.map(t=>`<li><strong>${esc(meta(t).title)}</strong><span class="small muted">${t.output==='report'?'AI draft report · JSON, Markdown and HTML':`RTSTRUCT contours · ${esc(t.structure_kind==='fixed'?counted(t.structure_count,'structure'):structureInfo(t).label)}`}${isRemote(t)?' · remote GPU':''}${t.requires_ct?' · paired CT included':''}</span><div class="badges">${badges(t)}</div></li>`).join('')}</ul>${renderRoles(p.series)}${p.skipped.map(x=>`<p class="series-warning">${esc(meta(state.catalog.find(t=>t.name===x.name)).title)} will not run: ${esc(x.reason)}</p>`).join('')}${p.reason?`<p class="error">${esc(p.reason)}</p>`:''}<button type="button" data-edit-series>Edit series selection</button></article>`).join('');
     $('reviewContent').querySelectorAll('[data-edit-series]').forEach(b=>b.onclick=()=>goStep(1));
     $('reviewContent').querySelectorAll('[data-role]').forEach(select=>select.onchange=()=>{
       const series=state.upload.series.find(s=>s.key===select.dataset.primary),role=companionRoles(series).find(r=>r.role===select.dataset.role);

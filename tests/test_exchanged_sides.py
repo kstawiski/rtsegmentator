@@ -117,16 +117,33 @@ def test_an_exchange_is_named_everywhere(portal, synthetic_ct, tmp_path, positio
     assert set(manifest["models"][0]["rtstruct"]["roi_names"]) == set(names)  # Nothing is deleted.
     rois = poll(TestClient(portal.app), f"/api/v1/jobs/{job.name}/viewer")["structure_sets"][0]["rois"]
     assert {roi["name"]: roi.get("exchanged") for roi in rois} == dict.fromkeys(names, True if exchanged else None)
+    for _ in range(2):  # Measured, then read from the stored volumes.
+        volumes = poll(TestClient(portal.app), f"/api/v1/jobs/{job.name}/volumes")["structures"]
+        assert {s["name"]: s.get("exchanged") for s in volumes} == dict.fromkeys(names, True if exchanged else None)
 
 
 def test_very_small_structures_say_nothing_about_the_sides(portal, synthetic_ct, tmp_path):
     source = tmp_path / "source"
     make_series(synthetic_ct, source)
     mask = np.zeros((48, 32, 6), np.uint8)
-    mask[4:6, 8:10, 2], mask[34:36, 8:10, 2] = 1, 2
+    mask[4:8, 8:14, 2], mask[34:38, 8:14, 2] = 1, 2  # 0.048 mL each
     image, prediction, _ = inputs(source, tmp_path, mask)
     result, output = convert(source, tmp_path, image, prediction, labels={"1": "lung_left", "2": "lung_right"})
     assert result.returncode == 0, result.stdout + result.stderr
     record = json.loads(next(line for line in result.stderr.splitlines()
                              if line.startswith("RTSTRUCT_DOUBTS ")).partition(" ")[2])
     assert len(record["small"]) == 2 and record["exchanged"] == []
+
+    # The audit agrees, also when rounding moves the origin of some images sideways.
+    for index, path in enumerate(sorted(source.iterdir())):
+        ds = pydicom.dcmread(path)
+        ds.ImagePositionPatient[0] += .02 * (index % 3)
+        ds.save_as(path)
+    ds = pydicom.dcmread(output)
+    ds.StructureSetLabel, ds.StructureSetName, ds.SeriesDescription = "total", "RTSEG: total", "RTSEG: total"
+    ds.save_as(output)
+    audit = subprocess.run([sys.executable, str(ROOT / "audit_rtstruct_orientation.py"), "--task", "total", "--dicom",
+                            str(source), "--rtstruct", str(output), "--output", str(tmp_path / "audit.json")],
+                           capture_output=True, text=True)
+    assert audit.returncode == 0, audit.stderr
+    assert json.loads((tmp_path / "audit.json").read_text())["side_pairs_checked"] == 0

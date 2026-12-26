@@ -2002,7 +2002,7 @@ test('report draft · sends the entered items, shows sources, rejections and unu
   let measured = 0, answer = draft;
   const {host, request, requests, control, press, submit} = reportPage(t, {configured:true,model:'m',patient_data_approved:false},
     url => url.endsWith('/volumes') ? (measured += 1, {structures:[{model:'total',name:'liver',volume_ml:900},
-      {model:'total',name:'kidney_left',volume_ml:36.9}]}) : answer);
+      {model:'total',name:'kidney_left',volume_ml:36.9},{model:'total',name:'lung_left',volume_ml:2150,exchanged:true}]}) : answer);
   reportDraft.show(host, reportJob, request);
   await settled();
   assert.match(host.textContent,/not from the images/);
@@ -2014,7 +2014,8 @@ test('report draft · sends the entered items, shows sources, rejections and unu
   control('Finding').value = 'Small left kidney.';
   await press('Add a structure volume');
   const volumes = control('Add a structure volume');
-  assert.deepEqual(volumes.find('option').map(o => o.label),['Choose a structure','liver · 900 mL','kidney left · 36.9 mL']);
+  assert.deepEqual(volumes.find('option').map(o => o.label),['Choose a structure','liver · 900 mL','kidney left · 36.9 mL','lung left · 2150 mL · left and right look exchanged']);
+  assert.deepEqual(volumes.find('option').map(o => Boolean(o.disabled)),[false,false,false,true]);
   volumes.value = '1';
   volumes.onchange();
   press('Add finding');

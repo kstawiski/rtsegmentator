@@ -89,26 +89,46 @@ Before a switch to version 3.1:
 - Prompts are the same as for v1.0: positive and negative points, or a box on one axial slice.
 - The publisher withdrew v2.1 one day after its release. It is not used here.
 
-We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. For the Dice we repeated the prompts directly with the models, because the masks can then be compared without the contour step. The table shows the Dice against the published contour as v1.0 / v2.0.
+We compared v1.0 (program 2.5.1) and v2.0 (program 2.9.0) on 2026-12-26 with identical prompts. Every prompt ran through `run_task.py` on a GeForce RTX 2080 Ti with 11 GB, from DICOM to an RTSTRUCT that the converter checked against the source grid. The table shows the Dice against the published contour as v1.0 / v2.0. For v1.0 it comes from the mask of the model, for v2.0 from the RTSTRUCT.
 
 | Structure | One point | Second point on the error of v1.0 | Second point on the error of v2.0 | Box | Mean |
 | --- | --- | --- | --- | --- | --- |
-| Liver, CT | 0.00 / 0.01 | 0.81 / 0.94 | 0.11 / 0.94 | 0.82 / 0.86 | 0.44 / 0.69 |
-| Gallbladder, CT | 0.81 / 0.89 | 0.84 / 0.87 | 0.81 / 0.79 | 0.86 / 0.89 | 0.83 / 0.86 |
-| Mediastinal lymph-node mass, CT | 0.49 / 0.47 | 0.57 / 0.64 | 0.57 / 0.64 | 0.50 / 0.52 | 0.53 / 0.57 |
-| Prostate, T2 MR | 0.61 / 0.89 | 0.81 / 0.89 | 0.78 / 0.87 | 0.82 / 0.73 | 0.75 / 0.85 |
-| Peripheral zone of the prostate, T2 MR | 0.32 / 0.40 | 0.22 / 0.71 | 0.17 / 0.68 | 0.36 / 0.57 | 0.26 / 0.59 |
-| Prostate lesion, T2 MR | 0.10 / 0.09 | 0.36 / 0.43 | 0.33 / 0.44 | 0.15 / 0.22 | 0.24 / 0.29 |
+| Liver, CT | 0.00 / 0.00 | 0.81 / 0.94 | 0.11 / 0.94 | 0.82 / 0.84 | 0.44 / 0.68 |
+| Gallbladder, CT | 0.81 / 0.90 | 0.84 / 0.90 | 0.81 / 0.86 | 0.86 / 0.87 | 0.83 / 0.88 |
+| Mediastinal lymph-node mass, CT | 0.49 / 0.48 | 0.57 / 0.72 | 0.57 / 0.72 | 0.50 / 0.54 | 0.53 / 0.61 |
+| Prostate, T2 MR | 0.61 / 0.88 | 0.81 / 0.91 | 0.78 / 0.90 | 0.82 / 0.88 | 0.75 / 0.89 |
+| Peripheral zone of the prostate, T2 MR | 0.32 / 0.37 | 0.22 / 0.68 | 0.17 / 0.49 | 0.36 / 0.64 | 0.26 / 0.54 |
+| Prostate lesion, T2 MR | 0.10 / 0.09 | 0.36 / 0.31 | 0.33 / 0.38 | 0.15 / 0.19 | 0.24 / 0.24 |
 | Mean of the six | | | | | 0.51 / 0.64 |
 
 Each structure comes from one public case, so the table is a technical comparison and says nothing about clinical accuracy. The images are from [Pediatric-CT-SEG](https://doi.org/10.7937/TCIA.X0H0-1706), [Mediastinal-Lymph-Node-SEG](https://doi.org/10.7937/QVAZ-JA09), [Prostate-MRI-US-Biopsy](https://doi.org/10.7937/TCIA.2020.A61IOC1A) and [QIN-PROSTATE-Repeatability](https://doi.org/10.7937/K9/TCIA.2018.MR1CKGND), all CC BY 4.0.
 
-- **v2.0 was not better with every prompt.** After a box on the prostate it drew 80 mL and v1.0 64 mL. The reference has 48 mL.
-- **A single point is not enough for a large organ.** We set 26 single points in the livers of two public CT series, directly with the models. Each version reached a Dice of 0.8 with 10 of them. None of the 5 points within 5 mm of a contrast-filled vessel reached it. Often the model drew only a vessel or a small part.
-- **A single point can also select too much.** One point in the lesion or in the peripheral zone gave most of the prostate with both versions.
-- **Axis order.** The runner passes the image as column, row, slice. The example of the publisher uses slice, row, column. In that order v2.0 reached a Dice of 0.8 with 14 of the 26 points, but the mean of the six structures stayed at 0.64. The runner keeps its order.
+- **v2.0 was not better with every prompt.** With one point in the lymph-node mass and with two of the four prompts in the lesion it was slightly worse.
+- **A single point is not enough for a large organ.** We set 26 single points in the livers of two public CT series, directly with the models. v1.0 reached a Dice of 0.8 with 10 of them and v2.0 with 14. None of the 5 points within 5 mm of a contrast-filled vessel reached it. Often the model drew only a vessel or a small part.
+- **A single point can also select too much.** One point in the 2 mL lesion gave 30 mL with v1.0 and 41 mL with v2.0. One point in the 6 mL reference of the peripheral zone gave 30 mL and 24 mL.
 
-The orientation audit of `nninteractive_v2_prompted` is still open. The task needs its acceptance and orientation records before the portal offers it.
+#### Axis order of v2.0
+
+The runner gives v2.0 the image as slice, row, column, like the example of the publisher. v1.0 keeps the order column, row, slice, so its results stay the same.
+
+We chose the order for v2.0 with a separate test on 2026-12-26: 32 structures from 20 public cases, 16 on CT and 16 on MR, that we had not used before. Each structure got one point, a point with a correction, and a box. The prompts were the same in both orders. We had fixed the rule before the test: the publisher's order is used if its mean Dice is higher and no group is more than 0.05 lower.
+
+| Group | Structures | Column, row, slice | Slice, row, column | Difference |
+| --- | --- | --- | --- | --- |
+| Large organs | 8 | 0.842 | 0.866 | +0.024 |
+| Small organs | 8 | 0.723 | 0.773 | +0.050 |
+| Lymph nodes | 8 | 0.790 | 0.789 | -0.001 |
+| Lesions | 8 | 0.594 | 0.606 | +0.012 |
+| All | 32 | 0.737 | 0.759 | +0.021 |
+
+- The difference had a standard deviation of 0.05 over the structures and ranged from -0.08 to +0.16. The 95% bootstrap interval of its mean, drawn over cases, was 0.005 to 0.038. So the gain is small. 16 structures gained more than 0.01 and 4 lost more than 0.01.
+- **An added point can make a good result worse.** In the chosen order the Dice fell by more than 0.1 with 7 of 27 negative and 3 of 37 positive corrections. In one liver it fell from 0.96 to 0.00 after a negative point and to 0.14 after a second positive point. The runner predicts once, after the last point. Compare the result with the earlier one.
+- The publisher trained the model on many public data sets. We did not check whether these cases were among them.
+- The images are from Pediatric-CT-SEG, Mediastinal-Lymph-Node-SEG, [Colorectal-Liver-Metastases](https://doi.org/10.7937/QXK2-QG03), [HCC-TACE-Seg](https://doi.org/10.7937/TCIA.5FNA-0924), [Vestibular-Schwannoma-SEG](https://doi.org/10.7937/TCIA.9YTJ-5Q73) and Prostate-MRI-US-Biopsy (CC BY 4.0), [C4KC-KiTS](https://doi.org/10.7937/TCIA.2019.IX49E8NX) (CC BY 3.0), [CHAOS](https://doi.org/10.5281/zenodo.3431873) (CC BY-NC-SA 4.0), [HNTS-MRG 2024](https://doi.org/10.5281/zenodo.11199559) (CC BY-NC 4.0) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.14710732) (CC BY-NC-SA 2.0).
+
+#### Acceptance of v2.0
+
+The orientation audit passed on 2026-12-26 on a public CT (liver, Dice 0.94) and a public MR (prostate, Dice 0.90), with the final axis order. PET was not tested. The records are `models/validation/nninteractive_v2_prompted.json` and `models/orientation-validation/nninteractive_v2_prompted.json`. A server offers the task only when both records are in its own model folder.
 
 ### Medical-SAM3 checkpoint 8
 
@@ -319,7 +339,7 @@ TotalSegmentator `total --fast` (3 mm) is the default coverage mode, without an 
 | CompAI LNQ Model 7 | thoracic CT | GitLab source and exact 249 MB LFS checkpoint downloaded; Apache-2.0 | **PASS; PORTAL ENABLED:** release-specific lung normalization and Model 7 checkpoint produced 494 candidate voxels in standalone validation. The exact portal branch was then smoke-tested on the 735-slice CT: TotalSegmentator lung cropping, custom nnU-Net preprocessing, inference, full-geometry restoration and strict RTSTRUCT conversion all passed, yielding one ROI with 76 source-image references. PyTorch 2.6 release-checkpoint loading is handled explicitly and temporary data are cleaned. |
 | DBDMP LNQ | CT | Source and 298 MB Google Drive checkpoint downloaded | **PASS; PORTAL ENABLED:** deeper inspection found that public `crop2lung` assigns z/y/x voxel indices directly as an x/y/z physical origin—twice and without spacing/direction. The repaired geometry-preserving implementation on the 735-slice whole-body CT produced 44,550 raw foreground voxels, of which 44,524 met the release intensity gate and 44,271 survived official component refinement. The strictly valid RTSTRUCT has one ROI and 64 referenced CT images. PyTorch 2.6 checkpoint loading was also made explicit for this trusted release. The checkpoint names an unavailable trainer (`nnUNetTrainer_LNQ4Tversky3`), so the compatible VNetv2 implementation is selected from its documented inference export. |
 | WCODE-PIA LNQ | CT | Source cloned | Weights are distributed through Baidu; download/access remains blocked outside that service |
-| LN-Seg-FM variants | H&N CT | Source plus 4.5 GB Google Drive weights for original nnU-Net, ResEnc-M, ResEnc-L, and SwinUNETR downloaded | **PASS:** all four fold-0 automatic checkpoints ran on the 516-slice planning H&N CT and produced nonempty visible-node masks: original 2,649, ResEnc-M 5,881, ResEnc-L 2,561, and SwinUNETR 4,033 voxels. Each produced a valid one-ROI RTSTRUCT referencing respectively 51, 61, 60, and 89 source images. All four are portal-integrated; visible job (private job identifier withheld) completed and returned four downloadable RTSTRUCTs. The Swin release required its documented nnU-Net 2.5.1/MonAI 1.3.0 runtime, isolated from the shared environment. These are visible-node candidate contours, not named elective neck levels |
+| LN-Seg-FM variants | H&N CT | Source plus 4.5 GB Google Drive weights for original nnU-Net, ResEnc-M, ResEnc-L, and SwinUNETR downloaded | **PASS:** all four fold-0 automatic checkpoints ran on the 516-slice planning H&N CT and produced nonempty visible-node masks: original 2,649, ResEnc-M 5,881, ResEnc-L 2,561, and SwinUNETR 4,033 voxels. Each produced a valid one-ROI RTSTRUCT referencing respectively 51, 61, 60, and 89 source images. All four are portal-integrated; visible job (private job identifier withheld) completed and returned four downloadable RTSTRUCTs. The Swin release required its documented nnU-Net 2.5.1/MonAI 1.3.0 runtime, isolated from the shared environment. **2026-12-26, 1.3.0:** the downloads of `rtseg-models` ran on the public LNCTVSeg example CT, which covers head, neck and chest (200 slices of 3 mm). Original nnU-Net 16.5 mL, ResEnc-M 16.2 mL, ResEnc-L 20.7 mL, SwinUNETR 18.3 mL; the Dice values between the models are 0.86 to 0.96. All four outline the same nodes on both sides of the neck. ResEnc-L also marks the left eye (1.6 mL) and a spot on the right chest wall (1.5 mL), SwinUNETR the same spot (1.4 mL). Remove contours outside the neck. SwinUNETR needs `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` with PyTorch 2.6 and later, which `run_task.py` sets. These are visible-node candidate contours, not named elective neck levels |
 | PAM | CT/MR/PET + user prompt | Source plus both public checkpoints downloaded; portal-integrated | **PASS:** interactive DICOM slice viewer supplies a positive point or 2D box. On HNTS-MRG24 T2 MR, PAM propagated 83,487 foreground voxels over 51 slices. A geometry bug in the upstream tutorial was corrected by restoring origin and direction, and the resulting one-ROI RTSTRUCT passed strict validation. A portal job completed and is downloadable. |
 | BiomedParse v2 | supported text target on CT/MR/PET | Runner and offline contracts implemented | Weights available; per-device GPU acceptance and final bundle installation required |
 | SAT3D | CT/MR/PET + 3D prompt | Source plus model and critic checkpoints downloaded | **PASS; PORTAL ENABLED:** repaired the public release's stale `build_sam3D_swin` alias, isolated its optional `timm`/`torchvision` dependency issue, and added prompt-centred 128³ inference with positive/negative point support. A T2 H&N MRI WebUI job produced 25,017 foreground voxels across 27 slices and a strictly valid one-ROI RTSTRUCT with 27 referenced source images. Requires at least one positive 3D point. |

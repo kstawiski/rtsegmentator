@@ -145,6 +145,7 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
     assert records == [{'task': task, 'ct_padding_replaced_voxels': int(exterior.sum()) if padded else 0,
                         'ct_padding_residual_low_voxels': 0, 'ct_padding_fill_hu': -1024}]
     assert 'model' in seen
+    assert ('--slice-first' in seen['model']) == (task == 'nninteractive_v2_prompted')  # v1.0 keeps its axis order
     assert source.read_bytes() == b'synthetic source sentinel'
     assert fixture.read_bytes() == original_bytes
 

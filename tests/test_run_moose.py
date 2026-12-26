@@ -30,7 +30,7 @@ def moose(image, name, output_dir, accelerator):
 """
 
 
-@pytest.mark.parametrize("version, works", [("3.2.2", False), ("4.0.1", True)])
+@pytest.mark.parametrize("version, works", [("3.2.2", False), ("4.0.0", False), ("4.0.1", True), ("4.1", True)])
 def test_moose_version_and_model_folder(tmp_path, version, works):
     site = tmp_path / "site"
     (site / "moosez").mkdir(parents=True)
