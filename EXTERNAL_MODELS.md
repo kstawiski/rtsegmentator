@@ -469,6 +469,11 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   old structures. On 2026-12-26 the nine other groups were compared on a public CT
   (CMB-CRC MSB-03725, The Cancer Imaging Archive, CC BY 4.0). They keep their sides,
   with a mean Dice from 0.90 to 0.97 between the versions.
+- Virtual GPUs do not support the expandable memory segments that nnU-Net 2.9.0 turns
+  on. `run_moose.py` turns them off unless `PYTORCH_CUDA_ALLOC_CONF` or
+  `PYTORCH_ALLOC_CONF` is set. With this setting all ten groups and `dentalsegmentator`
+  ran to the end on a virtual data centre GPU with 47 GB on 2026-12-26. Each of the ten
+  groups used at most 3.3 GiB of its memory.
 - `lion_fdg_pet_lesions` ran on 2026-12-26 on an FDG PET of a patient with lung cancer
   (ACRIN-NSCLC-FDG-PET-131, The Cancer Imaging Archive, CC BY 3.0). It marked one
   region of 174 mL with high uptake in the right lung. The RTSTRUCT references 21
