@@ -20,7 +20,7 @@ import tarfile
 import zipfile
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, wait
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from threading import Event, current_thread
 
 import pydicom
@@ -72,7 +72,7 @@ REMOTE_NV_REASON_CT_COVERAGE_MODE = os.environ.get("RTSEG_NV_REASON_CT_COVERAGE_
 REMOTE_BASE = os.environ.get("REMOTE_JOB_ROOT", "/home/worker/jobs")
 REMOTE_PYTHON = os.environ.get("REMOTE_PYTHON", "/opt/rtsegmentator/venv/bin/python")
 REMOTE_RUNNER = os.environ.get("REMOTE_RUNNER", "/app/run_task.py")
-REMOTE_APP_ROOT = os.environ.get("REMOTE_APP_ROOT", str(Path(REMOTE_RUNNER).parent))
+REMOTE_APP_ROOT = os.environ.get("REMOTE_APP_ROOT", str(PurePosixPath(REMOTE_RUNNER).parent))
 REMOTE_MODEL_ROOT = os.environ.get("REMOTE_MODEL_ROOT", "/models")
 REMOTE_RUNTIME_ROOT = os.environ.get("REMOTE_RUNTIME_ROOT", REMOTE_MODEL_ROOT)
 REMOTE_SCRATCH_ROOT = os.environ.get("REMOTE_SCRATCH_ROOT", "")
@@ -1449,7 +1449,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
         transfer_to_worker(job, archive, f"{remote}/selected-series.tar")
         subprocess.run(remote_command("tar", "-C", remote, "-xf", f"{remote}/selected-series.tar"),
                        check=True, timeout=600)
-        command = remote_command(REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
+        command = remote_command(REMOTE_PYTHON, f"{REMOTE_APP_ROOT}/run_colab_remote.py",
                                  remote, "--session", session, "--gpu", COLAB_GPU,
                                  "--app-root", REMOTE_APP_ROOT, "--model-root", REMOTE_MODEL_ROOT,
                                  "--runtime-root", REMOTE_RUNTIME_ROOT, *(["--tasks", *tasks] if tasks else []))
@@ -2492,7 +2492,7 @@ def read_preflight(output):
 def remote_preflight():
     selected = ["--tasks", *sorted(REMOTE_GPU_TASKS)] if WORKER_MODE in {"local", "auto"} and REMOTE_GPU_TASKS else []
     cp = subprocess.run(remote_command(*remote_environment(), REMOTE_PYTHON,
-                        str(Path(REMOTE_APP_ROOT) / "model_preflight.py"), *selected),
+                        f"{REMOTE_APP_ROOT}/model_preflight.py", *selected),
                         capture_output=True, text=True, timeout=PREFLIGHT_TIMEOUT_SECONDS, check=True)
     return read_preflight(cp.stdout)
 
