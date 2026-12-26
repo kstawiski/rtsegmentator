@@ -117,6 +117,19 @@ def test_head_and_neck_nodule_model_gets_the_image_of_the_publishers_preprocessi
     assert 'sources/cerr/MR_HN_Nodule_SMIT/preprocess.py' in model_preflight.REQUIREMENTS['cerr_mr_hn_nodule_smit']
 
 
+def test_rectal_tumour_is_one_part_without_holes(tmp_path, monkeypatch):
+    prediction = np.zeros((12, 12, 6), np.uint8)
+    prediction[1:8, 1:8, 1:5] = 1
+    prediction[3, 3, 3] = 0       # a hole
+    prediction[8, 8, 5] = 1       # touches the tumour at a corner only
+    prediction[10:, 10:, 0] = 1   # a second part
+    program = {'run_segmentation_rectum.py':
+               "args.pretrained_model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model_final.pt')"}
+    _, _, result = run_smit(tmp_path, monkeypatch, 'MR_Rectum_GTV_SMIT', program, prediction)
+    assert result[3, 3, 3] == result[8, 8, 5] == 1 and not result[10:, 10:].any()
+    assert result.sum() == prediction.sum() + 1 - 4
+
+
 @linux
 def test_lung_tumour_model_uses_the_preparation_of_the_publisher(tmp_path, monkeypatch, synthetic_ct):
     sources = []

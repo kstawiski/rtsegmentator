@@ -101,10 +101,16 @@ Seven cases became better and three worse. In lung_006 the model now misses the 
 
 - Twelve names of the publisher fit. Mean Dice with the reference: brainstem 0.80, left and right parotid gland 0.78 and 0.76, left and right submandibular gland 0.78 and 0.71, mandible 0.84, oral cavity 0.83. HaN-Seg has no masseter, no brachial plexus and no whole larynx. For these five the pictures and the side fit.
 - Class 13 is the thyroid gland (Dice 0.78), not the thyroid cartilage.
-- Classes 9 and 10 are the medial pterygoid muscles, not the lateral ones. On one case the `head_muscles` model of TotalSegmentator agreed with a Dice of 0.80 and 0.84, against 0.04 and 0.02 for the lateral muscles.
+- Classes 9 and 10 are the medial pterygoid muscles, not the lateral ones. On two of the cases the `head_muscles` model of TotalSegmentator agreed with a Dice of 0.80 to 0.84, against 0.04 or less for the lateral muscles.
 - Class 8 fills the spinal canal, not only the cord (Dice with the cord 0.33). It is called `SpinalCanal`.
 
 The publisher trained the model on planning CT in head-first supine position and warns of poorer results on diagnostic CT and in other positions. The description now says so.
+
+### CERR rectal tumour on MR
+
+pyCERR keeps the largest part of the mask of `cerr_mr_rectum_gtv_smit` and fills its holes. RTsegmentator exported the mask as it came from the network. It now does what pyCERR does. The description asks for an axial oblique T2 image, as the publisher does.
+
+We found no public T2 series with a reference contour of a rectal tumour. We looked at three axial T2 series of one patient of [TCGA-READ](https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU) (CC BY 3.0). On the pelvic series without fat suppression the old mask had 25.1 mL, with parts in the wall of the rectum, in other bowel loops and in the penis. Only the part of 15.4 mL in the rectum remained. Two series with fat suppression, one of the pelvis and one of the upper abdomen, gave a false contour before and after the repair. The model does not refuse such an image.
 
 ## TotalSegmentator 3 (2026-12-25)
 

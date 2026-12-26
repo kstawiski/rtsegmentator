@@ -46,7 +46,7 @@
     "runner": "smit",
     "upstream_model": "MR_Rectum_GTV_SMIT",
     "checkpoint": "weights/cerr/MR_Rectum_GTV_SMIT/model_final.pt",
-    "description": "CERR SMIT rectal gross-tumor-volume model for MRI",
+    "description": "CERR SMIT rectal gross-tumor-volume model for axial oblique T2-weighted MRI",
     "structures": "Rectal gross tumor volume",
     "clinical_tag_ids": ["colorectal_cancer"],
     "labels": {"1":"Rectal_GTV"},
