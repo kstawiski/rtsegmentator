@@ -83,9 +83,9 @@ def main() -> None:
             dense_prompt_embeddings=dense,
             multimask_output=False,
         )
-        probability = torch.sigmoid(functional.interpolate(
-            logits, size=(height, width), mode="bilinear", align_corners=False
-        ))[0, 0].cpu().numpy()
+        probability = functional.interpolate(
+            torch.sigmoid(logits), size=(height, width), mode="bilinear", align_corners=False
+        )[0, 0].cpu().numpy()
     mask = probability > 0.5
     if not np.any(mask):
         raise SystemExit("MedSAM produced an empty mask")

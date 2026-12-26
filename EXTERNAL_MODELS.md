@@ -417,7 +417,7 @@ We gave the old and the new preparation one click in each of 18 structures. The 
 
 #### MedSAM ViT-B: another grey scale
 
-`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The modality comes from the DICOM series.
+`medsam_vit_b_box_2d` took the grey scale from percentiles of the boxed slice. The runner now does the same as the publisher's `pre_CT_MR.py`. On CT it uses the window from -160 to 240 HU. On MR and PET it uses the 0.5th and 99.5th percentile of the voxels above zero in the whole volume, and zero stays zero. After the resize to 1024 x 1024 the slice is scaled to 0 to 1 again. The result is calculated as in `MedSAM_Inference.py`: first the probabilities, then their enlargement to the size of the image. The modality comes from the DICOM series.
 
 One box in each of 18 structures, Dice on the slice of the box:
 
@@ -429,6 +429,8 @@ One box in each of 18 structures, Dice on the slice of the box:
 | All 18 | 0.89 | 0.91 |
 
 5 structures gained more than 0.02 and 2 lost more than 0.02. One pancreas fell from 0.89 to 0.76. The images are the same as for SAT3D. PET was not tested.
+
+We also ran the publisher's `MedSAM_Inference.py` itself on one slice of each of two CTs. Its contour and ours differed in 2 of 834 voxels in one slice and in no voxel in the other.
 
 #### MedLSAM: the normalization of an older checkpoint
 
