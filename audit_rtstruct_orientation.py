@@ -3,6 +3,7 @@
 import argparse, hashlib, json
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pydicom
 
@@ -35,27 +36,25 @@ planes=len(np.unique(heights.round(2)))
 names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
 
 
-def count_voxels(pieces):
-    """The exporter draws through the centres of the outer voxels, and around a hole in the opposite direction.
-    Pick's theorem gives the number of voxels in and on a contour, and of those in a hole."""
-    grid=np.stack([axes[:3]/column_mm,axes[3:]/row_mm],1)
-    area,edge=np.zeros(len(pieces)),np.zeros(len(pieces))
-    for i,piece in enumerate(pieces):
-        points=(piece-piece[0])@grid; steps=np.roll(points,-1,0)-points
-        area[i]=(points[:,0]@steps[:,1]-points[:,1]@steps[:,0])/2
-        edge[i]=np.rint(np.abs(steps)).max(1).sum()
-    hole=area*area[np.abs(area).argmax()]<0
-    return np.where(hole,-1,1)@(np.abs(area)+1)+edge.sum()/2
+def count_voxels(planes):
+    """Voxels in and on the contours, filled on the pixels of each image as the round-trip check of the exporter does."""
+    grid=np.stack([axes[:3]/column_mm,axes[3:]/row_mm],1); count=0
+    for pieces in planes.values():
+        pixels=[np.rint((piece-pieces[0][0])@grid).astype(np.int32) for piece in pieces]
+        low=np.concatenate(pixels).min(0); size=np.concatenate(pixels).max(0)-low+1
+        count+=cv2.fillPoly(np.zeros(size[::-1],np.uint8),[piece-low for piece in pixels],1).sum()
+    return int(count)
 
 
 refs=set(); points=[]; centres={}
 for roi in getattr(ds,"ROIContourSequence",[]):
-    first=len(points)
+    first=len(points); filled={}
     for contour in getattr(roi,"ContourSequence",[]):
         values=np.asarray(contour.ContourData,dtype=float).reshape(-1,3); points.append(values)
-        for image in getattr(contour,"ContourImageSequence",[]): refs.add(str(image.ReferencedSOPInstanceUID))
+        used=[str(image.ReferencedSOPInstanceUID) for image in getattr(contour,"ContourImageSequence",[])]
+        refs.update(used); filled.setdefault(tuple(used),[]).append(values)
     pieces=points[first:]
-    volume=count_voxels(pieces)*row_mm*column_mm*np.ptp(heights)/(planes-1)/1000 if pieces and planes>1 else np.inf
+    volume=count_voxels(filled)*row_mm*column_mm*np.ptp(heights)/(planes-1)/1000 if pieces and planes>1 else np.inf
     # A false speck can lie anywhere, so it says nothing about the sides.
     if pieces and volume>=SMALL_STRUCTURE_ML:
         centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)
