@@ -653,8 +653,7 @@ The two shared converters report nonempty labels with no valid polygon by ROI na
   model is visible but disabled because its class is defined by uploaded 2-D
   support images and masks, an input type the current portal does not accept.
   Reusing a fixed unrelated support set would not implement few-shot contouring.
-- HippUnfold source commit `544fdb6e37eb42567b1ad3c7f4901a180bdb19b8`
-  and both catalog checkpoint releases are staged on NFS. The ADNI T1 archive
+- Both catalog checkpoint releases of HippUnfold are staged on NFS. The ADNI T1 archive
   is 2,452,807,680 bytes (SHA-256
   `55be492ccc65b4fd60bdd18dde2e63c0c5676060cb950b2bbbd2fd12ea57ebf8`)
   and contains all five nnU-Net-v1 folds. The Maguire T2 archive is

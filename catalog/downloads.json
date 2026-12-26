@@ -113,13 +113,13 @@
    "what": "Files of the container image freesurfer/synthstrip:1.8"
   },
   "runtime-homes/hippunfold-v2-overlay-dir": {
-   "what": "Writable layer for the HippUnfold 2 container image, see docs/HIPPUNFOLD.md"
+   "what": "Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md"
   },
   "images/hippunfold/hippunfold-v1.5.3.sif": {
-   "what": "apptainer pull docker://khanlab/hippunfold:v1.5.3"
+   "what": "apptainer pull docker://khanlab/hippunfold@sha256:b14d6593839d09de56c21c585df2c02fe78e045d53f445f9d52727dd766a408a"
   },
   "images/hippunfold/hippunfold-dev-v2.0.0.sif": {
-   "what": "apptainer pull docker://khanlab/hippunfold:dev-v2.0.0"
+   "what": "Image khanlab/hippunfold:dev-v2.0.0 of August 2026. The publisher has replaced it, see docs/HIPPUNFOLD.md"
   },
   "images/brats-toolkit/mic-dkfz.sif": {
    "what": "apptainer pull docker://fabianisensee/isen2018, changed as models/patches/brats-toolkit-mic-dkfz-cpu.patch shows"
@@ -1772,17 +1772,11 @@
      "url": "https://zenodo.org/records/15297857/files/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar?download=1",
      "bytes": 2452807680,
      "md5": "710f28fbc55e3d4855a3554d2c08dfea",
-     "unpack": "tar",
-     "place": {
-      "": "weights/hippunfold/t1-v1"
-     },
-     "unpacked": 2452711887,
-     "path": "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
+     "path": "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
     }
    ],
    "targets": [
-    "weights/hippunfold/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar",
-    "weights/hippunfold/t1-v1"
+    "runtime-homes/hippunfold-cache/model/trained_model.3d_fullres.Task301_ADNI_T1w_successful.nnUNetTrainer.tar"
    ],
    "version": "Zenodo 15297857"
   },
@@ -1798,19 +1792,346 @@
      "url": "https://zenodo.org/records/18432751/files/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz?download=1",
      "bytes": 1138683578,
      "md5": "fc2981e7b17b643b3326d3caab4912f7",
-     "unpack": "tar",
-     "place": {
-      "": "weights/hippunfold/t2-v2"
-     },
-     "unpacked": 1228215583,
-     "path": "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
+     "path": "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
     }
    ],
    "targets": [
-    "weights/hippunfold/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz",
-    "weights/hippunfold/t2-v2"
+    "runtime-homes/hippunfold-cache/model/Dataset001_HippUnfoldMag.nnUNetTrainer__nnUNetPlans__3d_fullres.tar.gz"
    ],
    "version": "Zenodo 18432751"
+  },
+  "hippunfold-templates": {
+   "title": "HippUnfold templates CITI168 and upenn",
+   "licence": {
+    "name": "BSD-3-Clause",
+    "url": "https://osf.io/v8acf/",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c21164d321224a5d7f6",
+     "bytes": 202,
+     "sha256": "6985f18f2e7b7fa8a0d2c86888f9377f2a3754efb45f075954be158ccd11663c",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/CoronalOblique_rigid.txt",
+     "name": "CoronalOblique_rigid.txt"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2087852d133da59d93",
+     "bytes": 28714,
+     "sha256": "cb1894042d84fc9be70ab8d0eca11ed6cab4d9425033fd0ec68ffa06dd97a3a0",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/Mask_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "Mask_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2187852d133da59d96",
+     "bytes": 30928,
+     "sha256": "6d51fc5db37ba74fc7393404dc429f17651bfb3e6ca1921db8edd981e6082512",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/Mask_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "Mask_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2187852d1337a59c00",
+     "bytes": 14514884,
+     "sha256": "0cd5cb0ef6e591c74f654c27396a50f9dc2f2ed2649e8be2907c84afbec59426",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "T1w_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2287852d133da59d98",
+     "bytes": 14507722,
+     "sha256": "028af78d34d9efb79363aea3b171417dffc82895d079271744af32f8e0dcd298",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "T1w_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c228a28b11240ffc6f3",
+     "bytes": 8332075,
+     "sha256": "d1bcb8b873c88b1d3d14f7f5761d776c91aeda37326986ee4a79a0a6fb43e2fa",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T1w_head_700um.nii.gz",
+     "name": "T1w_head_700um.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c248a28b11241ffc780",
+     "bytes": 2461310,
+     "sha256": "2e9e1267769b00f1bf07212a7f78bfb3984c0cfec1f4818e183564b26a1a8bcc",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_300umCoronalOblique_hemi-L.nii.gz",
+     "name": "T2w_300umCoronalOblique_hemi-L.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2487852d1337a59c03",
+     "bytes": 2444101,
+     "sha256": "a37c3e8c59a0a60abad5a94d33ebc72a5e1565d9c7108231c597c8a3e06c6231",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_300umCoronalOblique_hemi-R.nii.gz",
+     "name": "T2w_300umCoronalOblique_hemi-R.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c2413d27b123094c9cb",
+     "bytes": 38800521,
+     "sha256": "39bef46124c57dc664ef471192c8a3040e3feae0e953b40b01cdc9ab8fd2df6b",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/T2w_head_700um.nii.gz",
+     "name": "T2w_head_700um.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7ce6c2a400343187ecf",
+     "bytes": 189043,
+     "sha256": "ce7cc1a8b3a1139ecac99da659233ea08a282382c4078107834f5dc28cc99200",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dac3ab49039746af2a",
+     "bytes": 811824,
+     "sha256": "e8c650872e769a95c9a57db441f29dda0fc2b05ea7283a4e1b57bcbdec79fd99",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7ceb74cac03b3836c3f",
+     "bytes": 190411,
+     "sha256": "9d27f73a7cbce45bfff3766eba0a2fdd34a40fe438a137070118f5ad6218513b",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dd6c2a40034c187955",
+     "bytes": 814757,
+     "sha256": "cac24cf12bfce3d769342bbe01b266478315ae999c0c8d981da8a0c2f73c553c",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-AP_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d3c3ab49039146b353",
+     "bytes": 196563,
+     "sha256": "498f148ece688f466f71ff20f64b65d76f6d216894f61d92bc8ac405578655c6",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7df6d0cb803b01a93cc",
+     "bytes": 912138,
+     "sha256": "789f0eaa23a1073c4c7805c2ec0a1371c01f8daea2aac4347ac97c370ee971b6",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d5c3ab49039646af0d",
+     "bytes": 198307,
+     "sha256": "3affa82c225a4a495ecdda1d04e589505dec651fa1235b67a36bef337ee2efe7",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7e0b74cac03b3836c59",
+     "bytes": 916425,
+     "sha256": "c5c1eb611157b455d9ff1afb902a0dbb56c088231d09003858d4cb6ee39f2521",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-IO_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d06c2a40034c187947",
+     "bytes": 193065,
+     "sha256": "cc4c4622f758a55912324b0aa1a5c23ae7e9c8d2e12d29f0039b13d4a181be80",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7dc6d0cb803a81a93e0",
+     "bytes": 813098,
+     "sha256": "88082e0de475da37468d52b1c63b3b6a49cc42e494bff2e97d3b40c0dfb51593",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-L_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d26c2a400343187ed1",
+     "bytes": 194791,
+     "sha256": "63b972e371df636329fa8e55ec2eff5cd9828a9ee9baac0c36ed0746280e4f32",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-dentate_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d9b74cac03b3836c52",
+     "bytes": 811228,
+     "sha256": "e144ea49e1a0c951ae3fda7a68ccc5cf15300fe7c1a2b638a309d51045c16e53",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz",
+     "name": "sub-CITI168_dir-PD_hemi-R_space-cropT1w_label-hipp_desc-laplace_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d6c3ab49039746af25",
+     "bytes": 211774,
+     "sha256": "44ece7c77c98dcdb450d80b902674760c15a690424322632c64fbf5cc5346cf5",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_hemi-L_space-cropT1w_desc-postproc_dseg.nii.gz",
+     "name": "sub-CITI168_hemi-L_space-cropT1w_desc-postproc_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65cfc7d8b74cac03b3836c4e",
+     "bytes": 214156,
+     "sha256": "9ec3e538acb350d68f7bd904010b360d2e0abb869448f1343ac19cb0764cc980",
+     "path": "runtime-homes/hippunfold-cache/template/CITI168/sub-CITI168_hemi-R_space-cropT1w_desc-postproc_dseg.nii.gz",
+     "name": "sub-CITI168_hemi-R_space-cropT1w_desc-postproc_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c942827451214b87083",
+     "bytes": 1227,
+     "sha256": "f6832424ce82a5118239a6d0aa97daba12e003ea47dc7c761d423c0fd62e135f",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/DGcoords.m",
+     "name": "DGcoords.m"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c968a28b11241ffc801",
+     "bytes": 3284,
+     "sha256": "f21627ebe7cc830beb0c0a26855f9435b37301e3aff8733b8021208c307700ce",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/Snakefile",
+     "name": "Snakefile"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9413d27b123094ca6f",
+     "bytes": 12258,
+     "sha256": "94ede48c000572204d3cd9bd7b30fe7c6f118473033705020fe92ccd0d1cd4ff",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/dag.pdf",
+     "name": "dag.pdf"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c958a28b11241ffc7ff",
+     "bytes": 39774,
+     "sha256": "13f8a770f1d3146505726dcc1130bbc209d00d6c4e183fa320ab10281c11edcd",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-DGtissue_dseg.nii.gz",
+     "name": "tpl-upenn_desc-DGtissue_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/67ae0129242da27659313d32",
+     "bytes": 110968,
+     "sha256": "0e5a066ae694dac5ff492c90a5d8809600ee874d5ce346514952ad3d16689251",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-hippdentate_dseg.nii.gz",
+     "name": "tpl-upenn_desc-hippdentate_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c96164d321223a5d849",
+     "bytes": 72618,
+     "sha256": "ac31f04bced70a5a464492b81ab1319e095b13795ee288ba41b2bd4c3e196bc4",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_desc-hipptissue_dseg.nii.gz",
+     "name": "tpl-upenn_desc-hipptissue_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9687852d133ca5984f",
+     "bytes": 119541,
+     "sha256": "66ed92669e8aa471df27f775d9acf62ab1f04854598014c8ad006b5da8d6b709",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-AP_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-AP_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9813d27b123094ca71",
+     "bytes": 792995,
+     "sha256": "3a5b06f54c75bff4224c2150f5e140703c7666385a6c7b9dfcc9233ba9c46ae9",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-AP_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-AP_label-hipp_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c98164d32121da5dffa",
+     "bytes": 120829,
+     "sha256": "e6a870c8ab7a193363cbd23c633084e5c1d0eb681b1f015c7fd1b401536a0118",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-IO_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-IO_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9a87852d133ca59851",
+     "bytes": 808878,
+     "sha256": "615a23e051f3f23edda12b47915a572f398fce16bfefee2d4b0f0b728d528536",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-IO_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-IO_label-hipp_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9b87852d1336a5988b",
+     "bytes": 120821,
+     "sha256": "c1ac7be6cf7d6a3e021c829e93610c92bf1d7d812f5a5086bcf6eeb760b99b73",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-PD_label-dentate_coords.nii.gz",
+     "name": "tpl-upenn_dir-PD_label-dentate_coords.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c9b164d321224a5d859",
+     "bytes": 743278,
+     "sha256": "abd0c9644e52c17e5121d8e2a4ede65b9ee27f8bd908b7b0e890d5d51cc31e44",
+     "path": "runtime-homes/hippunfold-cache/template/upenn/tpl-upenn_dir-PD_label-hipp_coords.nii.gz",
+     "name": "tpl-upenn_dir-PD_label-hipp_coords.nii.gz"
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/template/CITI168",
+    "runtime-homes/hippunfold-cache/template/upenn"
+   ],
+   "version": "OSF v8acf"
+  },
+  "hippunfold-bigbrain": {
+   "title": "HippUnfold atlas bigbrain",
+   "licence": {
+    "name": "BSD-3-Clause",
+    "url": "https://osf.io/v8acf/",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9787852d1336a59854",
+     "bytes": 971,
+     "sha256": "2d99ecadb61c963df35d383a50c7326e6a5d29022f30157bdbc0968ce43962f6",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/bigbrain_snaplabels.txt",
+     "name": "bigbrain_snaplabels.txt"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9787852d133ca59791",
+     "bytes": 124,
+     "sha256": "cccd5363bd06e5c1244f9175b759f41720225c316d4af08e50c34360e12fc88d",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/desc-subfields_atlas-bigbrain_dseg.tsv",
+     "name": "desc-subfields_atlas-bigbrain_dseg.tsv"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9687852d133da59d17",
+     "bytes": 64134,
+     "sha256": "7bdc35d33ade020c2c97301eeab61e75e2e56a0007c05613f21b8aa5d8636782",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_hemi-L_label-hipp_desc-manualsubfields_dseg.nii.gz",
+     "name": "sub-bigbrain_hemi-L_label-hipp_desc-manualsubfields_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b97164d321224a5d77f",
+     "bytes": 57902,
+     "sha256": "029ff3fcd61b192a2fac50d4f48feb8070df42176df2e9cf9077d9284706d2a2",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_hemi-R_label-hipp_desc-manualsubfields_dseg.nii.gz",
+     "name": "sub-bigbrain_hemi-R_label-hipp_desc-manualsubfields_dseg.nii.gz"
+    },
+    {
+     "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395b9887852d133da59d1a",
+     "bytes": 104,
+     "sha256": "9a680607f2b457e72d34c8396bf2810ae09b4ebf423cb12a0bc0bbb5a705af7e",
+     "path": "runtime-homes/hippunfold-cache/atlas/bigbrain/sub-bigbrain_labellist.txt",
+     "name": "sub-bigbrain_labellist.txt"
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/atlas/bigbrain"
+   ],
+   "version": "OSF v8acf"
+  },
+  "hippunfold-multihist7": {
+   "title": "HippUnfold atlas multihist7",
+   "licence": {
+    "name": "MIT",
+    "url": "https://opensource.org/license/mit",
+    "terms": "open"
+   },
+   "parts": [
+    {
+     "url": "https://zenodo.org/records/18451323/files/tpl-multihist7_flatdir.zip?download=1",
+     "bytes": 7342874,
+     "md5": "ac5300f0b2c760f47309eda668224422",
+     "unpack": "zip",
+     "place": {
+      "": "runtime-homes/hippunfold-cache/atlases/tpl-multihist7"
+     },
+     "unpacked": 10380221
+    }
+   ],
+   "targets": [
+    "runtime-homes/hippunfold-cache/atlases/tpl-multihist7"
+   ],
+   "version": "Zenodo 18451323"
   },
   "hnlnl": {
    "title": "HNLNL head and neck lymph node levels",
@@ -6846,36 +7167,6 @@
    },
    "version": "5ebc6774d178139b52abebbe926b4cafabe3e29d"
   },
-  "source-hippunfold": {
-   "title": "Program hippunfold",
-   "licence": {
-    "name": "MIT",
-    "url": "https://opensource.org/license/mit",
-    "terms": "open"
-   },
-   "parts": [
-    {
-     "url": "https://codeload.github.com/khanlab/hippunfold/tar.gz/544fdb6e37eb42567b1ad3c7f4901a180bdb19b8",
-     "bytes": 36949076,
-     "tree_sha256": "71b7525c36974c76c28242d9ab3d92636bd4be89137c64a9bf77a612880cb1d9",
-     "unpack": "tar",
-     "place": {
-      "": "sources/HippUnfold"
-     },
-     "unpacked": 43975455,
-     "name": "hippunfold.tar.gz"
-    }
-   ],
-   "targets": [
-    "sources/HippUnfold"
-   ],
-   "write": {
-    "sources/HippUnfold/RTSEG_MANIFEST.json": {
-     "commit": "544fdb6e37eb42567b1ad3c7f4901a180bdb19b8"
-    }
-   },
-   "version": "544fdb6e37eb42567b1ad3c7f4901a180bdb19b8"
-  },
   "source-isrt": {
    "title": "Program ISRT-CTV-AutoSeg",
    "licence": {
@@ -9177,8 +9468,9 @@
   },
   "hippunfold_adni_t1_subfields_mr": {
    "files": [
-    "source-hippunfold",
-    "hippunfold-t1"
+    "hippunfold-t1",
+    "hippunfold-templates",
+    "hippunfold-bigbrain"
    ],
    "runtimes": [
     "images/hippunfold/hippunfold-v1.5.3.sif"
@@ -9186,8 +9478,9 @@
   },
   "hippunfold_maguire_t2_subfields_mr": {
    "files": [
-    "source-hippunfold",
-    "hippunfold-t2"
+    "hippunfold-t2",
+    "hippunfold-templates",
+    "hippunfold-multihist7"
    ],
    "runtimes": [
     "images/hippunfold/hippunfold-dev-v2.0.0.sif",

@@ -133,8 +133,8 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `hd_ctbet_ct` | 360.8 MB | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 7973721](https://zenodo.org/records/7973721), [CAAI/HD-CTBET](https://github.com/CAAI/HD-CTBET/tree/78da973bb23a1264eec00183fb9c455dd219a677) | `get` |
 | `hd_glio_auto_four_sequence_mr` | 226.5 MB | [No licence stated](https://github.com/NeuroAI-HD/HD-GLIO-AUTO); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 4014850](https://zenodo.org/records/4014850), [NeuroAI-HD/HD-GLIO-AUTO](https://github.com/NeuroAI-HD/HD-GLIO-AUTO/tree/6acaad894c818b81e897e556415ba27f3bb5f4dc) | `get` |
 | `hecktor2020_petct_gtvt` | 696.9 MB | [MIT](https://opensource.org/license/mit); [No licence stated](https://github.com/iantsen/hecktor) | [www.dropbox.com](https://www.dropbox.com/sh/kkvqwn0bpnt1ynk/AABGNdpzTSiIKjiGV5K2ta0Na?dl=1), [iantsen/hecktor](https://github.com/iantsen/hecktor/tree/5ebc6774d178139b52abebbe926b4cafabe3e29d) | `get` |
-| `hippunfold_adni_t1_subfields_mr` | 2.5 GB | [MIT](https://opensource.org/license/mit); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 15297857](https://zenodo.org/records/15297857), [khanlab/hippunfold](https://github.com/khanlab/hippunfold/tree/544fdb6e37eb42567b1ad3c7f4901a180bdb19b8) | `get` |
-| `hippunfold_maguire_t2_subfields_mr` | 1.2 GB | [MIT](https://opensource.org/license/mit); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Zenodo 18432751](https://zenodo.org/records/18432751), [khanlab/hippunfold](https://github.com/khanlab/hippunfold/tree/544fdb6e37eb42567b1ad3c7f4901a180bdb19b8) | `get` |
+| `hippunfold_adni_t1_subfields_mr` | 2.5 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [BSD-3-Clause](https://osf.io/v8acf/) | [Zenodo 15297857](https://zenodo.org/records/15297857), [OSF v8acf](https://osf.io/v8acf/) | `get` |
+| `hippunfold_maguire_t2_subfields_mr` | 1.2 GB | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [BSD-3-Clause](https://osf.io/v8acf/); [MIT](https://opensource.org/license/mit) | [Zenodo 18432751](https://zenodo.org/records/18432751), [OSF v8acf](https://osf.io/v8acf/), [Zenodo 18451323](https://zenodo.org/records/18451323) | `get` |
 | `hnlnl_2d3d` | 2.3 GB | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [putzfn/HNLNL_autosegmentation_trained_models](https://github.com/putzfn/HNLNL_autosegmentation_trained_models/releases/tag/nnUnet_model_export) | `get` |
 | `isrt_ct_resunet` | 5.7 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
 | `isrt_ct_segresnet` | 5.7 GB | [No licence stated](https://github.com/xtie97/ISRT-CTV-AutoSeg); [No licence stated](https://huggingface.co/xtie/ISRT-CTV-AutoSeg) | [Hugging Face xtie/ISRT-CTV-AutoSeg](https://huggingface.co/xtie/ISRT-CTV-AutoSeg/tree/97d52d1651249efe907381ac33b34b183a87ac9f), [xtie97/ISRT-CTV-AutoSeg](https://github.com/xtie97/ISRT-CTV-AutoSeg/tree/d43e9d0644b8e93b615d3db518886b230fc06d8c) | `get` |
@@ -317,8 +317,8 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `images/brats-toolkit/scan.sif` | apptainer pull docker://mckinleyscan/brats:v1 |  |
 | `images/brats-toolkit/xfeng.sif` | apptainer pull docker://xf4j/brats18 |  |
 | `images/brats-toolkit/zyx-2019.sif` | apptainer pull docker://jiaocha/zyxbrats |  |
-| `images/hippunfold/hippunfold-dev-v2.0.0.sif` | apptainer pull docker://khanlab/hippunfold:dev-v2.0.0 |  |
-| `images/hippunfold/hippunfold-v1.5.3.sif` | apptainer pull docker://khanlab/hippunfold:v1.5.3 |  |
+| `images/hippunfold/hippunfold-dev-v2.0.0.sif` | Image khanlab/hippunfold:dev-v2.0.0 of August 2026. The publisher has replaced it, see docs/HIPPUNFOLD.md |  |
+| `images/hippunfold/hippunfold-v1.5.3.sif` | apptainer pull docker://khanlab/hippunfold@sha256:b14d6593839d09de56c21c585df2c02fe78e045d53f445f9d52727dd766a408a |  |
 | `runtime-envs/biomedparse-v2` | Python environment for BiomedParse, see docs/BIOMEDPARSE.md |  |
 | `runtime-envs/gtrc` | Python environment for GTRC-Net, see docs/GTRC_NET.md |  |
 | `runtime-envs/lnq-atlas-ref` | Python environment of the LNQ2023 program, see docs/LNQ_ATLAS_ADAPTER.md |  |
@@ -332,7 +332,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `runtime-homes/cerr/env6-prostate` | Python 3.5 environment with TensorFlow, published by CERR as a conda-pack archive. scripts/install-cerr-models.sh downloads the archive but does not unpack it |  |
 | `runtime-homes/cerr/monai08-overlay` | Python folder with MONAI 0.8 for the CERR programs |  |
 | `runtime-homes/fastsurfer-python` | Python folder with h5py 3.16 |  |
-| `runtime-homes/hippunfold-v2-overlay-dir` | Writable layer for the HippUnfold 2 container image, see docs/HIPPUNFOLD.md |  |
+| `runtime-homes/hippunfold-v2-overlay-dir` | Conda environments that the tested HippUnfold 2 image lacks. There is no download, see docs/HIPPUNFOLD.md |  |
 | `runtime-homes/medical-sam3-site` | Python folder with ftfy and pycocotools |  |
 | `runtime-homes/medsam2-site` | Python folder with hydra and iopath |  |
 | `runtime-homes/nninteractive-site` | Python folder with nninteractive 2.5.1 |  |
