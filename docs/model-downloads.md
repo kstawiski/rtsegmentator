@@ -308,7 +308,7 @@ In the last column, `get` means `rtseg-models get` with the name of the model.
 | `envs/rano2` | Python environment for the RANO 2.0 assist program |  |
 | `envs/segmentation-modern` | Shared Python environment, versions in requirements-segmentation-modern.txt | `scripts/bootstrap-segmentation-modern-runtime.sh` |
 | `envs/synthseg` | Python 3.8 with TensorFlow 2.2.0 and Keras 2.3.1 |  |
-| `envs/totalspineseg` | Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both |  |
+| `envs/totalspineseg` | Python environment with totalspineseg 20261119 and nnU-Net 2.8.1. The shared environment has both, so a link to `envs/segmentation-modern` is enough |  |
 | `envs/universal-model` | Python 3.10 with PyTorch 2.6.0, MONAI 0.9.0 and NumPy 1.26.4 |  |
 | `images/brats-toolkit/econib.sif` | apptainer pull docker://econib/brats-2018 |  |
 | `images/brats-toolkit/gbmnet.sif` | apptainer pull docker://nknuecht/gbmnet18 |  |
