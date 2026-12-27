@@ -75,10 +75,11 @@ for run in range(1, 6):
     room_before = np.where(start > 0, (first - start) * spacing, np.inf)
     room_after = np.where(start + size < shape, (start + size - 1 - last) * spacing, np.inf)
     centred = np.clip(np.round((first + last + 1 - size) / 2).astype(int), 0, shape - size)
-    if min(room_before.min(), room_after.min()) >= 20 or (centred == start).all():
+    room = min(room_before.min(), room_after.min())
+    if room >= 20 or (centred == start).all():
         break
     start = centred
-else:
+if (size < shape).any() and room < spacing.max():  # The labels reach a cut.
     raise SystemExit("FastSurfer could not find a window of 256 mm that holds the whole brain.")
 # SimpleITK does not ship MGZ ImageIO in the portal environment. Nibabel
 # preserves FastSurfer's affine and discrete values while writing portable NIfTI.

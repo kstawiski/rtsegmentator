@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import pydicom
 
-from rtstruct_geometry import SMALL_STRUCTURE_ML, contour_centre, exchanged_sides
+from rtstruct_geometry import SMALL_STRUCTURE_ML, contour_centre, exchanged_sides, single_plane_step
 
 p=argparse.ArgumentParser()
 p.add_argument("--task",required=True); p.add_argument("--dicom",required=True)
@@ -21,7 +21,7 @@ for f in source.iterdir():
         uid=str(ds.SOPInstanceUID); images[uid]=f
         if hasattr(ds,"ImagePositionPatient"):
             positions.append([float(x) for x in ds.ImagePositionPatient]); axes=np.asarray(ds.ImageOrientationPatient,float)
-            row_mm,column_mm=map(float,ds.PixelSpacing)
+            row_mm,column_mm=map(float,ds.PixelSpacing); alone=single_plane_step(ds)
     except Exception: pass
 if not images or not positions: raise SystemExit("source DICOM geometry is unavailable")
 ds=pydicom.dcmread(result)
@@ -33,6 +33,8 @@ if str(getattr(ds,"SeriesDescription","")) != expected: raise SystemExit("wrong 
 origins=np.asarray(positions)
 heights=origins@np.cross(axes[:3],axes[3:])
 planes=len(np.unique(heights.round(2)))
+# The distance that acquired_grid gives the exporter.
+slice_mm=np.linalg.norm(origins[heights.argmax()]-origins[heights.argmin()])/(planes-1) if planes>1 else alone or np.inf
 names={int(roi.ROINumber):str(roi.ROIName) for roi in getattr(ds,"StructureSetROISequence",[])}
 
 
@@ -54,7 +56,7 @@ for roi in getattr(ds,"ROIContourSequence",[]):
         used=[str(image.ReferencedSOPInstanceUID) for image in getattr(contour,"ContourImageSequence",[])]
         refs.update(used); filled.setdefault(tuple(used),[]).append(values)
     pieces=points[first:]
-    volume=count_voxels(filled)*row_mm*column_mm*np.ptp(heights)/(planes-1)/1000 if pieces and planes>1 else np.inf
+    volume=count_voxels(filled)*row_mm*column_mm*slice_mm/1000
     # A false speck can lie anywhere, so it says nothing about the sides.
     if pieces and volume>=SMALL_STRUCTURE_ML:
         centres[names[int(roi.ReferencedROINumber)]]=contour_centre(pieces)

@@ -1,4 +1,5 @@
 """CPU coverage for the upload contracts named in deployment validation notes."""
+import errno
 import json
 from pathlib import Path
 import pytest
@@ -95,7 +96,7 @@ def test_small_files_travel_together_with_one_record_per_request(portal, synthet
     for _ in range(2):  # A lost reply: the same request again changes nothing.
         reply = client.put(url + "/files", content=batch(*files))
         assert reply.json() == {"files": len(files), "received_bytes": total}
-    assert len(saved) == 3 and not opened  # The second request records also that all files are in place.
+    assert len(saved) == 4 and not opened  # The second request records also that it replaces files, and that all are in place.
     session = portal.BASE / created["session_id"]
     assert {p.name: p.read_bytes() for p in (session / "files").iterdir()} == {str(i): c for i, _, c in files}
     assert sorted(p.name for p in session.iterdir()) == ["files", "session.json"]
@@ -121,6 +122,15 @@ def test_an_interrupted_second_batch_leaves_no_mixture(portal, monkeypatch):
     assert client.post(url + "/assess").status_code == 409
     assert client.put(url + "/files", content=batch((0, "a.dcm", b"new"), (1, "b.dcm", b"new"))).status_code == 200
     assert {p.read_bytes() for p in (portal.BASE / sid / "files").iterdir()} == {b"new"}
+
+    # Interrupted before the new content is on the disk.
+    with monkeypatch.context() as patch:
+        def full(*args): raise OSError(errno.ENOSPC, "Synthetic full disk")
+        patch.setattr(portal, "incoming_files", full)
+        assert client.put(url + "/files", content=batch((0, "a.dcm", b"2nd"), (1, "b.dcm", b"2nd"))).status_code == 507
+    assert client.post(url + "/assess").status_code == 409
+    assert client.put(f"{url}/files/0", params={"name": "a.dcm", "offset": 0, "size": 3}, content=b"2nd").status_code == 200
+    assert client.post(url + "/assess").status_code == 409  # The second file is still the earlier one.
 
     # Interrupted while the earlier files are removed. The client goes on in slices and must not find an earlier file.
     unlink, removed = Path.unlink, []

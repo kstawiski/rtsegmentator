@@ -1007,16 +1007,36 @@ def worker_archive_members(job, tasks):
 
 def require_worker_version():
     """A job that waited during an update did not pass the model list, so the version is compared again before it runs."""
-    cp = subprocess.run(remote_command("cat", f"{REMOTE_APP_ROOT}/rtseg_version.py"), capture_output=True, text=True, timeout=30)
-    if cp.returncode == 255:  # The status of ssh itself. Any other failure means that the worker has no such file.
-        raise RuntimeError("The connection to the worker failed, so the job was not sent. Try again.")
-    check_version_file(cp.stdout)
+    for folder in program_folders():
+        cp = subprocess.run(remote_command("cat", f"{folder}/rtseg_version.py"), capture_output=True, text=True, timeout=30)
+        if cp.returncode == 255:  # The status of ssh itself. Any other failure means that the worker has no such file.
+            raise RuntimeError("The connection to the worker failed, so the job was not sent. Try again.")
+        check_version_file(cp.stdout)
+
+
+def program_folders():
+    """REMOTE_RUNNER can be set to a program outside REMOTE_APP_ROOT, for example one that an update left behind."""
+    return list(dict.fromkeys([str(PurePosixPath(REMOTE_APP_ROOT)), str(PurePosixPath(REMOTE_RUNNER).parent)]))
 
 
 def require_shared_app_version():
     """Automatic mode and Colab over NFS run the program files of REMOTE_APP_ROOT on this computer."""
-    path = Path(REMOTE_APP_ROOT) / "rtseg_version.py"
-    check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "")
+    for folder in program_folders():
+        path = Path(folder) / "rtseg_version.py"
+        check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "")
+
+
+def remove_temporary(*paths):
+    """Delete files that the job no longer needs. A file that stays must not discard results that are already here."""
+    for path in paths:
+        try: path.unlink(missing_ok=True)
+        except OSError as exc: logger.warning("Could not delete %s: %s", path, exc)
+
+
+def retire_model_logs(job, tasks=None):
+    """Colab replaces what an earlier attempt reported about these models, by default about all models of the job."""
+    for name in tasks or [*metadata(job)["models"], "colab", "colab-models"]:
+        if (job / f"{name}.log").is_file(): os.replace(job / f"{name}.log", job / f"{name}.log.earlier")
 
 
 def prepare_worker_job(job, remote, tasks):
@@ -1035,7 +1055,7 @@ def prepare_worker_job(job, remote, tasks):
                        check=True, timeout=600)
         subprocess.run(remote_command("rm", "-f", f"{remote}/selected-series.tar"), check=True, timeout=30)
     finally:
-        archive.unlink(missing_ok=True)
+        remove_temporary(archive)
 
 
 def copy_from_worker(job, sources, timeout=600):
@@ -1382,6 +1402,7 @@ def run_colab_job(job: Path, tasks: list[str] | None = None, finalize: bool = Tr
     job_archive = job / "colab-job.tar.gz"
     result_archive = job / "colab-results.zip"
     status_file = job / "colab-status.json"
+    retire_model_logs(job, tasks)
     save_metadata(job, status="transferring", detail=f"Provisioning Colab {COLAB_GPU} runtime", progress=0)
     try:
         subprocess.run(colab_command("new", "-s", session, "--gpu", COLAB_GPU), check=True, timeout=300)
@@ -1436,10 +1457,7 @@ def run_colab_job(job: Path, tasks: list[str] | None = None, finalize: bool = Tr
         if finalize:
             finalize_results(job)
     finally:
-        app_archive.unlink(missing_ok=True)
-        job_archive.unlink(missing_ok=True)
-        result_archive.unlink(missing_ok=True)
-        status_file.unlink(missing_ok=True)
+        remove_temporary(app_archive, job_archive, result_archive, status_file)
         try:
             subprocess.run(colab_command("stop", "-s", session), timeout=60,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -1453,6 +1471,7 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
     remote = f"{REMOTE_BASE}/{job.name}"
     archive = job / "selected-series.tar"
     require_worker_version()
+    retire_model_logs(job, tasks)
     members = [name for name in input_directories(metadata(job)) if (job / name).is_dir()] + ["job.json"]
     if (job / "prompt.json").is_file(): members.append("prompt.json")
     try:
@@ -1480,15 +1499,14 @@ def run_colab_job_via_worker(job: Path, tasks: list[str] | None = None, finalize
                        check=True, timeout=600)
         if finalize: finalize_results(job)
     finally:
-        archive.unlink(missing_ok=True)
+        remove_temporary(archive)
         cleanup_worker_job(job, remote)
 
 def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, finalize: bool = True):
     """Run the NFS-aware Colab orchestrator directly on the model worker."""
     reject_multirole_colab(job)
     require_shared_app_version()
-    for task in tasks or metadata(job)["models"]:  # Colab replaces what an earlier attempt reported about these models.
-        if (job / f"{task}.log").is_file(): os.replace(job / f"{task}.log", job / f"{task}.log.earlier")
+    retire_model_logs(job, tasks)
     session = f"rtseg-{job.name[-12:]}"
     command = [REMOTE_PYTHON, str(Path(REMOTE_APP_ROOT) / "run_colab_remote.py"),
                str(job), "--session", session, "--gpu", COLAB_GPU,
@@ -1514,7 +1532,7 @@ def run_colab_job_on_nfs_worker(job: Path, tasks: list[str] | None = None, final
         raise RuntimeError(log_error(log, "Colab orchestrator", process.returncode))
     if finalize:
         finalize_results(job)
-    progress_file.unlink(missing_ok=True)
+    remove_temporary(progress_file)
 
 def record_fallback_results(job: Path, tasks):
     """The Colab orchestrator returns all models at once. A later failure must not delete what it brought."""
@@ -2486,7 +2504,8 @@ class WorkerVersionError(RuntimeError):
     def __init__(self, version):
         # An older worker makes contours with the faults that this version corrected.
         super().__init__(f"The program files on the worker are from {'version ' + version if version else 'a version before 1.3.0'}, "
-                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker.")
+                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker "
+                         f"({', '.join(program_folders())}).")
 
 
 def check_version_file(text):
@@ -2808,20 +2827,27 @@ def incoming_files(session: Path, contents: dict):
 
 def commit_whole_files(session_id: str, names: dict, contents: dict):
     """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
-    with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
+    def files_sent_again(data):
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
-        total, again = data["received_bytes"], [key for key in contents if key in data["files"]]
+        again = [key for key in contents if key in data["files"]]
+        if any((data["files"][key]["size"], data["files"][key]["name"]) != (len(contents[key]), names[key]) for key in again):
+            raise HTTPException(400, "File name and size must stay the same")
+        return again
+    # A file that is sent again is marked before its new content is written until all files are in place,
+    # so that after an interruption no earlier one stays between the new ones.
+    with upload_session(session_id) as (session, data):
+        again = files_sent_again(data)
+        for key in again: data["files"][key]["replacing"] = True
+        if again: save_session(session, data)
+    with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
+        total, again = data["received_bytes"], files_sent_again(data)
         for key, content in contents.items():
-            record = data["files"].get(key)
-            if record and (record["size"] != len(content) or record["name"] != names[key]):
-                raise HTTPException(400, "File name and size must stay the same")
-            total += len(content) - (record["received"] if record else 0)
+            total += len(content) - (data["files"][key]["received"] if key in again else 0)
             data["files"][key] = {"name":names[key], "size":len(content), "received":len(content),
                                   "zip":zipfile.is_zipfile(io.BytesIO(content))}
         if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
         data["received_bytes"] = total
         # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
-        # A file that is sent again is marked until all are in place, so that no earlier one stays between the new ones.
         for key in again: data["files"][key]["replacing"] = True
         save_session(session, data)
         for key in again: (session / "files" / key).unlink(missing_ok=True)

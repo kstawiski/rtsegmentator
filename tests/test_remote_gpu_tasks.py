@@ -726,6 +726,12 @@ def test_a_job_is_not_sent_to_a_worker_with_other_program_files(portal, monkeypa
         with pytest.raises(error, match=message):
             portal.prepare_worker_job(job, '/jobs/test', ['total'])
         assert len(calls) == 1 and calls[0][-1].endswith('/rtseg_version.py')
+    # The runner can lie outside the folder of the other program files.
+    monkeypatch.setattr(portal, 'REMOTE_RUNNER', '/old/run_task.py')
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs: SimpleNamespace(
+        returncode=0, stdout='__version__ = "1.2.0"\n' if command[-1].endswith('/old/rtseg_version.py') else VERSION_FILE))
+    with pytest.raises(portal.WorkerVersionError, match='version 1.2.0.*, /old'):
+        portal.prepare_worker_job(job, '/jobs/test', ['total'])
     portal.check_version_file(VERSION_FILE)  # The file of this version passes.
 
 
@@ -740,7 +746,7 @@ def test_direct_colab_lists_the_models_of_its_own_runtime(portal, monkeypatch):
     assert not tasks['heartchambers_highres']['enabled'] and tasks['heartchambers_highres']['licensed']
 
 
-def test_colab_replaces_the_notes_of_an_earlier_attempt(portal, monkeypatch):
+def test_colab_replaces_the_notes_of_an_earlier_attempt(portal, monkeypatch, tmp_path):
     monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
     job = job_at(portal, ['total', 'body'])
     note = lambda task, name: "RTSTRUCT_CONVERSION_NOTE " + json.dumps({'output': f'{task}_RTSTRUCT.dcm', 'omitted_rois': [
@@ -753,6 +759,16 @@ def test_colab_replaces_the_notes_of_an_earlier_attempt(portal, monkeypatch):
     monkeypatch.setattr(portal.subprocess, 'Popen', Orchestrator)
     portal.run_colab_job_on_nfs_worker(job, tasks=['total'], finalize=False)
     assert {model: found[1] for model, found in portal.converter_log(job).items()} == {'total': ['liver'], 'body': ['skin']}
+
+    # Without an orchestrator on a worker Colab runs all models of the job.
+    (job / 'colab-models.log').write_text(note('body', 'skin'))
+    def no_session(*args, **kwargs): raise OSError('no session')
+    monkeypatch.setattr(portal.subprocess, 'run', no_session)
+    for run in (portal.run_colab_job, portal.run_colab_job_via_worker):
+        (job / 'total.log').write_text(note('total', 'spleen'))
+        monkeypatch.setattr(portal, 'require_worker_version', lambda: None)
+        with pytest.raises(OSError, match='no session'): run(job)
+        assert portal.converter_log(job) == {}
 
 
 @pytest.mark.parametrize('model,modality', [('synthseg_v1_brain', 'CT'), ('monai_whole_brain_unest_mr', 'MR')])

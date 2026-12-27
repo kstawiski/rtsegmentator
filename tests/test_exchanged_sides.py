@@ -149,16 +149,22 @@ def test_very_small_structures_say_nothing_about_the_sides(portal, synthetic_ct,
     assert json.loads((tmp_path / "audit.json").read_text())["side_pairs_checked"] == 0
 
 
-@pytest.mark.parametrize("spacing, width, hole, checked", [
-    ((1, 1), 5, 0, True),       # 0.060 mL each, but 0.040 mL inside their contours
-    ((1, 1), 5, 1, True),       # 0.054 mL each
-    ((1, 1), 5, 2, False),      # 0.048 mL each
-    ((.5, 1), 8, 0, False),     # 0.048 mL each. Half of the larger spacing around the contour gave 0.055 mL.
-    ((1, .5), 8, 0, False),
-    ((1.001, .5), 9, 0, True)])  # 0.054 mL each
-def test_the_audit_measures_small_structures_like_the_exporter(synthetic_ct, tmp_path, spacing, width, hole, checked):
+@pytest.mark.parametrize("spacing, width, hole, checked, shift", [
+    ((1, 1), 5, 0, True, 0),       # 0.060 mL each, but 0.040 mL inside their contours
+    ((1, 1), 5, 1, True, 0),       # 0.054 mL each
+    ((1, 1), 5, 2, False, 0),      # 0.048 mL each
+    ((.5, 1), 8, 0, False, 0),     # 0.048 mL each. Half of the larger spacing around the contour gave 0.055 mL.
+    ((1, .5), 8, 0, False, 0),
+    ((1.001, .5), 9, 0, True, 0),  # 0.054 mL each
+    ((1, 1), 4, 0, True, .75)])    # 0.048 mL each between the planes, and 0.051 mL along the shifted origins
+def test_the_audit_measures_small_structures_like_the_exporter(synthetic_ct, tmp_path, spacing, width, hole, checked, shift):
     source = tmp_path / "source"
     make_series(synthetic_ct, source, spacing=spacing)
+    if shift:
+        for path in source.iterdir():
+            ds = pydicom.dcmread(path)
+            ds.ImagePositionPatient[0] += shift * (int(ds.InstanceNumber) - 1)
+            ds.save_as(path)
     mask = np.zeros((48, 32, 6), np.uint8)
     mask[4:4 + width, 8:14, 2], mask[34:34 + width, 8:14, 2] = 1, 2
     mask[5:8, 10:10 + hole, 2] = mask[35:38, 10:10 + hole, 2] = 0

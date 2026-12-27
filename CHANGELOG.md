@@ -35,8 +35,8 @@ The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) d
 - **Head and neck nodes on MRI (`cerr_mr_hn_nodule_smit`):** the model received a wrong grey scale.
   The overlap rose from 0.02 to 0.50 in ten patients.
 - **Vertebrae (`myeloma_spine_verse20_early_ct`, `_stable_ct` and `_mm_ct`) on sagittal or coronal
-  CT:** the contours were not usable. The overlap rose from at most 0.08 to at least 0.88. Axial CT
-  was not affected.
+  CT:** the contours were not usable. In our sagittal test images, the overlap rose from at most 0.08
+  to at least 0.88. Axial CT was not affected.
 - **Lymphoma target models (`isrt_ct_resunet`, `isrt_ct_segresnet` and `isrt_ct_swinunetr`):** they
   received the CT with a wrong voxel size, and only a box around the lungs. In three public CTs of
   children, 1% to 73% of the lymphoma lay inside their contours. Now it is 82% to 99%. On a CT with

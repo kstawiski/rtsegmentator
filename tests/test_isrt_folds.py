@@ -17,7 +17,7 @@ IMAGE = nib.Nifti1Image(np.ones((8, 8, 8), np.uint8), np.eye(4))
 pytestmark = pytest.mark.skipif(not hasattr(os, "O_DIRECTORY"), reason="these models run on Linux")
 
 
-def run_task(tmp_path, monkeypatch, task, program):
+def run_task(tmp_path, monkeypatch, task, program, models=None):
     """Run the task until program(script, command) raises or the task ends itself."""
     job = tmp_path / 'job'
     (job / 'input').mkdir(parents=True)
@@ -37,6 +37,7 @@ def run_task(tmp_path, monkeypatch, task, program):
     monkeypatch.setenv('RTSEG_APP_ROOT', str(ROOT))
     for name in ('MODEL', 'RUNTIME', 'SCRATCH'):
         monkeypatch.setenv(f'RTSEG_{name}_ROOT', str(tmp_path))
+    if models: monkeypatch.setenv('RTSEG_MODEL_ROOT', models)
     monkeypatch.setattr(sys, 'argv', ['run_task.py', str(job), task])
     fd = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
     try:
@@ -63,12 +64,14 @@ def test_ct_fold_without_a_map_does_not_reuse_the_previous_one(tmp_path, monkeyp
         case, = json.loads((work / 'input/datalist.json').read_text())['testing']
         # The network gets the whole image of the series. A crop to the lungs would cut nodes of the neck and abdomen.
         assert nib.load(work / 'input' / case['image']).shape == IMAGE.shape
+        assert (work / 'bundle/ckpt_f1/model.pt').read_bytes() == b'weights'
         if len(folds) == 1:  # the second fold ends without an error and without a result
             (work / 'bundle/prediction_f1').mkdir(parents=True)
             nib.save(IMAGE, work / 'bundle/prediction_f1' / case['image'])
 
+    monkeypatch.chdir(tmp_path)
     with pytest.raises(SystemExit, match='fold 2 did not create its probability map'):
-        run_task(tmp_path, monkeypatch, 'isrt_ct_resunet', program)
+        run_task(tmp_path, monkeypatch, 'isrt_ct_resunet', program, models='.')  # Also with a relative folder.
     assert len(folds) == 2
 
 

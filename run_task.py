@@ -63,7 +63,7 @@ if CADS_RESEARCH_AUDIT and task not in CADS_RESEARCH_IDS:
     raise SystemExit('CADS research acceptance audit accepts only the nine CADS research tasks')
 child = None
 APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent))
-MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
+MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models")).absolute()  # Links to it lie in other folders.
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
 _venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
 TOTAL_SEGMENTATOR = ([sys.executable, str(APP_ROOT / "run_totalsegmentator.py")] if _venv_totalsegmentator.is_file()

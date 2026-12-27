@@ -139,6 +139,13 @@ def test_fastsurfer_gets_a_window_of_256_mm_around_the_brain(tmp_path, rows, low
     assert np.abs(found - expected).max() <= 1.01
 
 
+def test_fastsurfer_stops_when_the_labels_reach_both_ends_of_the_window(tmp_path):
+    head(tmp_path, 'sagittal', rows=160, low=10, high=150)
+    fastsurfer(tmp_path)
+    with pytest.raises(AssertionError, match='could not find a window of 256 mm that holds the whole brain'):
+        run_task(tmp_path, 'fastsurfervinn_t1_mr')
+
+
 def test_fastsurfer_stops_when_a_long_image_shows_no_brain(tmp_path):
     head(tmp_path, 'sagittal', rows=160, low=70, high=70)
     fastsurfer(tmp_path)
