@@ -83,6 +83,8 @@ def test_repo_derived_special_exporters():
     for task, spec in REGISTRIES['NNUNET_V2_TASKS'].items():
         if 'keep_label' in spec:
             assert CATALOG[task]['names'] == final_roi_names(kept_label(spec['keep_label'], spec.get('keep_name')))
+        if 'masks' in spec:
+            assert CATALOG[task]['names'] == list(spec['masks'])
 
 
 def test_shared_functions_remain_on_runner_paths():
@@ -123,8 +125,9 @@ def test_named_spot_checks_and_aggregate_node_export():
     assert CATALOG['lnq_mediastinal_v1']['kind'] == 'fixed'
     assert CATALOG['lnq_mediastinal_v1']['names'] == ['Mediastinal_LN_Candidates']
     assert 'aggregate ROI' in CATALOG['lnq_mediastinal_v1']['note']
-    assert CATALOG['nninteractive_v1_prompted']['kind'] == 'prompted'
-    assert CATALOG['nninteractive_v1_prompted']['names'] == ['Prompted_Target']
+    for task in ('nninteractive_v1_prompted', 'nninteractive_v2_prompted'):
+        assert CATALOG[task]['kind'] == 'prompted'
+        assert CATALOG[task]['names'] == ['Prompted_Target']
 
 
 def test_no_structure_totals_in_presentation_overrides():
@@ -137,7 +140,7 @@ def test_unknown_worker_task_is_disabled_until_contract_is_generated(portal, mon
     monkeypatch.setattr(portal, 'EXTERNAL_TASKS', {})
     monkeypatch.setattr(portal, 'INFORMATIONAL_MODELS', {})
     def metadata(command, **kwargs):
-        data = {} if any('model_preflight.py' in str(arg) for arg in command) else {'tasks': ['new_worker_task'], 'licensed': []}
+        data = {'@version': portal.__version__} if any('model_preflight.py' in str(arg) for arg in command) else {'tasks': ['new_worker_task'], 'licensed': []}
         return SimpleNamespace(stdout=json.dumps(data))
     monkeypatch.setattr(portal.subprocess, 'run', metadata)
     item = portal.build_catalog()['tasks'][0]

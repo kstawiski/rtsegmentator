@@ -475,11 +475,14 @@ def test_leftovers_are_removed_at_the_next_start(computer):
     good.parent.mkdir(parents=True)
     with zipfile.ZipFile(good, "w") as archive:
         archive.writestr("data.pkl", "weights")
+    for name in ("Dataset4_marked", "new/Dataset5_marked_but_not_moved"):
+        (root / "weights" / name).mkdir(parents=True)
+        (root / "weights" / name / ".rtsegmentator-complete").touch()
     runtime = computer.runtime()
     assert runtime.status()["state"] == "ready"
     assert len(list((root / "env").iterdir())) == 1
     assert [path.name for path in (root / "downloads").iterdir()] == [f"{torch}.part"]
-    assert [path.name for path in (root / "weights").iterdir()] == ["Dataset3_good"]
+    assert {path.name for path in (root / "weights").iterdir()} == {"Dataset3_good", "Dataset4_marked"}
     assert not (root / "cache").exists() and not (root / "tmp").exists()
 
 

@@ -86,6 +86,8 @@ def test_paired_tasks_require_assessed_companion(portal, monkeypatch, synthetic_
     ('pam_prompted', {'positive_points': [[2, 3, 0]]}),
     ('medsam_vit_b_box_2d', {'box': [[2, 3, 0], [8, 9, 0]]}),
     ('voxtell_v1_1_text_prompted', {'text': 'spleen'}),
+    ('nninteractive_v1_prompted', {'positive_points': [[2, 3, 0]]}),
+    ('nninteractive_v2_prompted', {'positive_points': [[2, 3, 0]], 'negative_points': [[8, 9, 0]]}),
 ])
 def test_assessed_valid_prompt_is_preserved(portal, monkeypatch, synthetic_ct, model, prompt):
     expose(portal, monkeypatch, [model])
@@ -102,7 +104,8 @@ def test_assessed_rejects_malformed_prompt(portal, monkeypatch, synthetic_ct, pr
                   'pam_prompted', prompt).status_code == 400
 
 
-@pytest.mark.parametrize('model', ['sam_med3d_turbo_prompted', 'medsam2_ct_lesion_prompted', 'medical_sam2_prompted_ct'])
+@pytest.mark.parametrize('model', ['sam_med3d_turbo_prompted', 'medsam2_ct_lesion_prompted', 'medical_sam2_prompted_ct',
+                                   'nninteractive_v1_prompted', 'nninteractive_v2_prompted'])
 def test_coordinate_models_reject_text_only(portal, monkeypatch, synthetic_ct, model):
     expose(portal, monkeypatch, [model])
     response = submit(TestClient(portal.app), 'assessed', next(synthetic_ct.iterdir()), model, {'text': 'spleen'})
@@ -111,13 +114,25 @@ def test_coordinate_models_reject_text_only(portal, monkeypatch, synthetic_ct, m
 
 @pytest.mark.parametrize('route', ['/api/v1/jobs', 'session', 'assessed'])
 def test_all_routes_honor_multiple_supported_modalities(portal, monkeypatch, synthetic_ct, route):
-    expose(portal, monkeypatch, ['synthseg_v1_brain'])
+    expose(portal, monkeypatch, ['siam_v3_head_mr_ct'])
     # Run session staging synchronously; no inference or writer threads escape the test.
     monkeypatch.setattr(portal, 'threading', SimpleNamespace(Thread=lambda target, args, **kwargs:
                         SimpleNamespace(start=lambda: target(*args))))
-    response = submit(TestClient(portal.app), route, next(synthetic_ct.iterdir()), 'synthseg_v1_brain')
+    response = submit(TestClient(portal.app), route, next(synthetic_ct.iterdir()), 'siam_v3_head_mr_ct')
     assert response.status_code in {200, 202}, response.text
     assert portal.metadata(portal.BASE / response.json()['id'])['status'] == 'queued'
+
+
+@pytest.mark.parametrize('modality', ['MR', 'PT'])
+def test_sat3d_takes_ct_only(portal, monkeypatch, synthetic_ct, modality):
+    """Its results on MR were not useful, and PET was not tested."""
+    expose(portal, monkeypatch, ['sat3d_prompted'])
+    source, prompt = next(synthetic_ct.iterdir()), {'positive_points': [[2, 3, 0]]}
+    assert submit(TestClient(portal.app), 'assessed', source, 'sat3d_prompted', prompt).status_code == 200
+    ds = pydicom.dcmread(source); ds.Modality = modality; ds.save_as(source, enforce_file_format=True)
+    response = submit(TestClient(portal.app), 'assessed', source, 'sat3d_prompted', prompt)
+    assert response.status_code == 400
+    assert f'Incompatible {modality} tasks' in response.json()['detail']
 
 
 def catalog_with(portal, monkeypatch, details, check, informational=False):
@@ -127,7 +142,7 @@ def catalog_with(portal, monkeypatch, details, check, informational=False):
     monkeypatch.setattr(portal, 'ENABLED_EXTERNAL_MODELS', set())
     monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
     def run(command, **kwargs):
-        value = ({name: check} if check is not None else {}) if any('model_preflight.py' in str(x) for x in command) else {'tasks': ['total'], 'licensed': []}
+        value = {'@version': portal.__version__, **({name: check} if check is not None else {})} if any('model_preflight.py' in str(x) for x in command) else {'tasks': ['total'], 'licensed': []}
         return SimpleNamespace(stdout=json.dumps(value))
     monkeypatch.setattr(portal.subprocess, 'run', run)
     return next(x for x in portal.build_catalog()['tasks'] if x['name'] == name)
@@ -292,9 +307,10 @@ def test_model_processes_do_not_get_the_language_model_key(portal, monkeypatch):
     monkeypatch.setattr(portal.subprocess, 'run', record)
     monkeypatch.setattr(portal.subprocess, 'Popen', record)
     monkeypatch.setattr(portal, 'run_monitored_task', lambda job, task, index, total, command, **kw: record(command, **kw))
+    monkeypatch.setattr(portal, 'require_shared_app_version', lambda: None)
     job = portal.BASE / 'synthetic'
     job.mkdir()
-    (job / 'job.json').write_text('{}')
+    (job / 'job.json').write_text('{"models": ["total"]}')
     portal.build_catalog()
     portal.run_local_task(job, 'total', 1, 1)
     portal.run_colab_job_on_nfs_worker(job, finalize=False)

@@ -27,7 +27,7 @@ validate: {enabled: false, ckpt_name: $@ckpt_path + '/model.pt'}
 infer: {enabled: true, ckpt_name: $@ckpt_path + '/model.pt', output_path: $@bundle_root + '/prediction_f1', data_list_key: testing}
 loss_fun: DiceCELoss
 loss: {_target_: $@loss_fun, include_background: false, squared_pred: false, smooth_nr: 1.0e-05, smooth_dr: 1.0e-05, softmax: $not @sigmoid, sigmoid: $@sigmoid, to_onehot_y: $not @sigmoid, batch: true}
-resample: false
+resample: true
 resample_resolution: [1.0, 1.0, 2.5]
 crop_mode: ratio
 num_epochs_per_validation: 2
@@ -44,3 +44,5 @@ multigpu: false
 image_size: [245, 179, 222]
 class_index: null
 intensity_bounds: [-1000, 1000]
+# As in the publisher's program, but with 4 windows at once instead of 8, which needs less memory of the graphics card.
+sliding_inferrer: {_target_: SlidingWindowInferer, roi_size: '@roi_size', sw_batch_size: 4, overlap: 0.625, mode: gaussian, cache_roi_weight_map: true, progress: true, cpu_thresh: '$512**3 // @output_classes'}

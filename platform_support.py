@@ -94,12 +94,12 @@ def _while_in_use(action, seconds=5):
         time.sleep(0.01)
 
 
-def replace_file(source, target):
-    """os.replace that waits for readers to close the target."""
+def replace_file(source, target, seconds=5):
+    """os.replace that waits for readers to close the files."""
     def replace():
         with FILE_IN_USE:
             os.replace(source, target)
-    _while_in_use(replace)
+    _while_in_use(replace, seconds)
 
 
 def read_text(path):

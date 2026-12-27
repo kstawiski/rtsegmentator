@@ -331,6 +331,14 @@ def test_the_targets_cover_what_the_readiness_check_requires():
             assert any(path == target or path.startswith(target + "/") or target.startswith(path + "/") for target in covered), (task, path)
 
 
+def test_the_readiness_check_names_every_sct_model():
+    import model_preflight
+    for task in model_preflight.SCT_TASKS:
+        targets = {f"{target}/source.json" for name in CATALOG["models"][task]["files"] for target in CATALOG["files"][name]["targets"]}
+        models = {path for path in model_preflight.REQUIREMENTS[task] if "/deepseg_models/" in path}
+        assert models and targets <= models, task
+
+
 def test_the_page_is_current():
     done = subprocess.run([sys.executable, str(ROOT / "scripts/build_download_docs.py"), "--check"], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr

@@ -33,7 +33,7 @@ def main() -> int:
         if check is None:
             errors.append(f"{name}: runnable entry has no preflight definition")
             continue
-        if check["ready"] and check["orientation_ready"]:
+        if check["ready"] and check["orientation_ready"] and not details.get("blocked_status"):
             accepted.append(name)
             continue
         if not details.get("blocked_status"):

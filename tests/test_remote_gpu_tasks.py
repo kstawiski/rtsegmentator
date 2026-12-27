@@ -28,6 +28,9 @@ def job_at(portal, models):
     return job
 
 
+VERSION_FILE = (ROOT / 'rtseg_version.py').read_text()
+
+
 def draft(job):
     write_report(job / 'output/report', dict(status='not_generated', reason='Synthetic refusal',
                  coverage={}, regions=[], segmentation_summary=[]))
@@ -68,7 +71,7 @@ def test_transfer_and_task_scoped_retrieval_cleanup(portal, monkeypatch):
     def run(command, **kwargs):
         calls.append(command)
         if command[0] == 'scp': draft(job)
-        return SimpleNamespace(returncode=0)
+        return SimpleNamespace(returncode=0, stdout=VERSION_FILE)
     monkeypatch.setattr(portal.subprocess, 'run', run)
     monkeypatch.setattr(portal, 'transfer_to_worker', lambda *args: calls.append(['transfer', args[2]]))
     monkeypatch.setattr(portal, 'run_worker_task', lambda *args: calls.append(['inference', args[2]]))
@@ -132,16 +135,16 @@ def test_ssh_command_quotes_paths_and_times_out_with_remote_stop(portal, monkeyp
     assert calls[1][1] == ('/jobs/example', TASK)
 
 
-def preflight_mock(portal, monkeypatch, remote_value=None, remote_error=None):
+def preflight_mock(portal, monkeypatch, remote_value=None, remote_error=None, version=None):
     calls = []
     def run(command, **kwargs):
         calls.append(command)
         if command[0] == 'ssh':
             if remote_error: raise remote_error
-            return SimpleNamespace(stdout=json.dumps(remote_value), returncode=0)
+            return SimpleNamespace(stdout=json.dumps({'@version': version or portal.__version__, **remote_value}), returncode=0)
         if any('model_preflight.py' in x for x in command):
             # Local acceptance must have no effect on the routed report's gate.
-            value = {TASK: {'ready':True,'acceptance_ready':True, 'orientation_ready':True}}
+            value = {'@version': portal.__version__, TASK: {'ready':True,'acceptance_ready':True, 'orientation_ready':True}}
         else: value = {'tasks':['total'], 'licensed':[]}
         return SimpleNamespace(stdout=json.dumps(value), returncode=0)
     monkeypatch.setattr(portal.subprocess, 'run', run)
@@ -231,7 +234,7 @@ def test_auto_colab_fallback_finishes_before_remote_report(portal, monkeypatch, 
     monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', {TASK})
     monkeypatch.setattr(portal, 'GPU_RELEASE_COMMAND', '')
     job = job_at(portal, ['total',TASK])
-    if resuming: portal.save_metadata(job, fallback_reason='gpu_oom')
+    if resuming: portal.save_metadata(job, fallback_reason='gpu_oom', app_version=portal.__version__)
     calls = []
     def oom(*args): calls.append('local'); raise RuntimeError('CUDA out of memory')
     def colab(job, tasks, finalize):
@@ -371,7 +374,7 @@ def test_routed_gtrc_petct_task_retrieves_rtstruct_and_prefixed_sidecars(portal,
         if command[0] == 'scp':
             for suffix in ('', '.lesions.json', '.provenance.json', '.ttb_mask.nii.gz'):
                 (job / 'output' / f'{task_name}_RTSTRUCT.dcm{suffix}').write_bytes(b'gtrc-out')
-        return SimpleNamespace(returncode=0)
+        return SimpleNamespace(returncode=0, stdout=VERSION_FILE)
     monkeypatch.setattr(portal.subprocess, 'run', run)
     monkeypatch.setattr(portal, 'transfer_to_worker', lambda *args: calls.append(['transfer', args[2]]))
     monkeypatch.setattr(portal, 'run_worker_task', lambda *args: calls.append(['inference', args[2]]))
@@ -565,7 +568,7 @@ def test_failed_colab_fallback_keeps_the_requested_models_for_retry(portal, monk
 def test_resumed_colab_fallback_sends_only_unfinished_models(portal, monkeypatch):
     job = job_at(portal, ['total', 'lung_vessels', 'body'])
     (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'finished on the worker')
-    portal.save_metadata(job, fallback_reason='gpu_oom', completed_models=['total', 'lung_vessels'])
+    portal.save_metadata(job, fallback_reason='gpu_oom', completed_models=['total', 'lung_vessels'], app_version=portal.__version__)
     monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
     sent = []
     monkeypatch.setattr(portal, 'run_colab_job_on_nfs_worker', lambda job, tasks, finalize: sent.extend(tasks) or
@@ -573,6 +576,221 @@ def test_resumed_colab_fallback_sends_only_unfinished_models(portal, monkeypatch
     portal.process(job)
     assert sent == ['body']
     assert portal.metadata(job)['no_structures_found'] == ['lung_vessels']
+
+
+def test_a_failure_after_the_fallback_keeps_what_colab_brought(portal, monkeypatch):
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', {TASK})
+    monkeypatch.setattr(portal, 'GPU_RELEASE_COMMAND', '')
+    job = job_at(portal, ['total', TASK])
+    def oom(*args): raise RuntimeError('CUDA out of memory')
+    def report(*args): raise RuntimeError('Synthetic failure of the report')
+    monkeypatch.setattr(portal, 'run_local_task', oom)
+    monkeypatch.setattr(portal, 'run_colab_job_on_nfs_worker', lambda job, tasks, finalize:
+                        (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'colab'))
+    monkeypatch.setattr(portal, 'run_remote_gpu_task', report)
+    portal.process(job)
+    record = portal.metadata(job)
+    assert record['status'] == 'failed' and record['partial_results']
+    assert record['completed_models'] == ['total']
+    assert (job / 'output/total_RTSTRUCT.dcm').read_bytes() == b'colab'
+
+
+@pytest.mark.parametrize('finished', [True, False])
+def test_a_second_transfer_can_save_a_finished_model(portal, monkeypatch, finished):
+    job = job_at(portal, ['total'])
+    transfers = []
+    def run(*args):
+        if not finished: raise RuntimeError('The model failed')
+    def recover(*args):
+        transfers.append(args)
+        if finished and len(transfers) == 1: raise OSError('connection lost')
+    monkeypatch.setattr(portal, 'reset_task_output', lambda *args: None)
+    monkeypatch.setattr(portal, 'prepare_worker_job', lambda *args: None)
+    monkeypatch.setattr(portal, 'run_worker_task', run)
+    monkeypatch.setattr(portal, 'recover_remote_results', recover)
+    if finished:
+        portal.run_remote_gpu_task(job, 'total', 1, 1)
+        assert len(transfers) == 2
+    else:
+        with pytest.raises(RuntimeError, match='The model failed'):
+            portal.run_remote_gpu_task(job, 'total', 1, 1)
+
+
+def test_a_worker_with_other_program_files_offers_no_models(portal, monkeypatch):
+    ready = {TASK: {'ready': True, 'acceptance_ready': True, 'orientation_ready': True}}
+    preflight_mock(portal, monkeypatch, ready, version='1.2.0')
+    items = {x['name']: x for x in portal.refresh_catalog()['tasks']}
+    assert not items[TASK]['enabled'] and items['total']['enabled']
+    assert 'version 1.2.0' in items[TASK]['remote_preflight_error']
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
+    items = {x['name']: x for x in portal.refresh_catalog()['tasks']}
+    assert not any(item['enabled'] for item in items.values())
+    assert items['total']['status'] == 'worker_has_another_version'
+    # Versions before 1.3 did not print their version.
+    with pytest.raises(portal.WorkerVersionError, match='before 1.3.0'):
+        portal.read_preflight('{"total": {"ready": true}}')
+
+
+def old_job(portal, models, modality='CT', **changes):
+    job = job_at(portal, models)
+    portal.save_metadata(job, status='failed', series={'modality': modality}, **changes)
+    return job
+
+
+def test_a_job_of_an_earlier_version_runs_completely_again(portal, monkeypatch):
+    job = old_job(portal, ['total', 'body'], completed_models=['total'], empty_models=['body'], app_version='1.2.0', remote_results_retained=True, remote_task_active='body')
+    (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'old')
+    ran = []
+    def run(job, task, *args):
+        ran.append(task); (job / 'output' / f'{task}_RTSTRUCT.dcm').write_bytes(b'new')
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda *args: None)
+    monkeypatch.setattr(portal, 'run_local_task', run)
+    portal.retry_job(job.name); portal.process(job)
+    record = portal.metadata(job)
+    assert ran == ['total', 'body'] and record['status'] == 'complete' and record['no_structures_found'] == []
+    assert record['app_version'] == portal.__version__ and not record['remote_results_retained'] and record['remote_cleanup_pending']
+
+
+@pytest.mark.parametrize('way', ['cancelled in the queue', 'retried and cancelled', 'interrupted too often', 'not fetched'])
+def test_old_contours_never_get_into_a_package_of_this_version(portal, monkeypatch, way):
+    job = old_job(portal, ['total', TASK], completed_models=['total'], app_version='1.2.0')
+    (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'old')
+    monkeypatch.setattr(portal, 'enqueue_jobs', lambda jobs, **kwargs: portal.pending_jobs.extend((job, 1) for job in jobs))
+    monkeypatch.setattr(portal, 'update_queue_details', lambda: None)
+    monkeypatch.setattr(portal, 'stop_remote_task', lambda *args: None)
+    def fetch(*args): raise OSError('no connection')
+    monkeypatch.setattr(portal, 'recover_remote_results', fetch)
+    if way == 'interrupted too often':
+        portal.save_metadata(job, status='processing', recovery_count=3)
+        portal.recover_interrupted_jobs()
+    elif way == 'not fetched':
+        portal.save_metadata(job, status='processing', remote_task_active=TASK)
+        portal.recover_interrupted_jobs()
+    else:
+        if way == 'retried and cancelled': portal.retry_job(job.name)
+        else:
+            portal.save_metadata(job, status='queued')
+            portal.pending_jobs.append((job, 1))
+        portal.cancel_job(job.name)
+    record = portal.metadata(job)
+    assert record['status'] == ('cancelled' if 'cancelled' in way else 'failed'), record
+    assert not record.get('partial_results') and record['completed_models'] == []
+    assert not (job / 'rtstruct-results.zip').exists() and not (job / 'output/total_RTSTRUCT.dcm').exists()
+
+
+def test_auto_mode_checks_the_program_files_that_it_runs(portal, monkeypatch, tmp_path):
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
+    monkeypatch.setattr(portal, 'REMOTE_APP_ROOT', str(tmp_path))
+    ran = []
+    def run(command, **kwargs):
+        ran.append(command)
+        return SimpleNamespace(stdout=json.dumps({'tasks': ['total'], 'licensed': []}), returncode=0)
+    monkeypatch.setattr(portal.subprocess, 'run', run)
+    assert not any(item['enabled'] for item in portal.build_catalog()['tasks'])
+    assert [portal.REMOTE_PYTHON, str(tmp_path / 'model_preflight.py')] in ran
+    # A job that waited during the update does not pass the model list.
+    monkeypatch.setattr(portal, 'run_local_task', lambda *args: pytest.fail('The model ran'))
+    job = job_at(portal, ['total'])
+    for version, message in ((None, 'a version before 1.3.0'), ('1.2.0', 'version 1.2.0')):
+        if version: (tmp_path / 'rtseg_version.py').write_text(f'"""Version."""\n\n__version__ = "{version}"\n')
+        portal.process(job)
+        assert portal.metadata(job)['status'] == 'failed' and message in portal.metadata(job)['error']
+        with pytest.raises(portal.WorkerVersionError, match=message):
+            portal.run_colab_job_on_nfs_worker(job)
+
+
+def test_auto_mode_runs_the_program_files_that_it_checks(portal, monkeypatch):
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    monkeypatch.setenv('RTSEG_APP_ROOT', '/files/of/another/version')
+    seen = []
+    monkeypatch.setattr(portal, 'run_monitored_task', lambda *args, environment: seen.append(environment))
+    portal.run_local_task(job_at(portal, ['total']), 'total', 1, 1)
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, env=None, **kwargs: seen.append(env) or SimpleNamespace(stdout='{}', returncode=0))
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
+    portal.build_catalog()
+    assert [env['RTSEG_APP_ROOT'] for env in (seen[0], seen[-1])] == [portal.REMOTE_APP_ROOT] * 2
+
+
+def test_a_job_is_not_sent_to_a_worker_with_other_program_files(portal, monkeypatch):
+    job = job_at(portal, ['total'])
+    # An older file, no such file, and a lost connection: ssh itself ends with 255.
+    for status, text, error, message in ((0, '__version__ = "1.2.0"\n', portal.WorkerVersionError, 'version 1.2.0'),
+                                         (1, '', portal.WorkerVersionError, 'a version before 1.3.0'),
+                                         (255, '', RuntimeError, 'connection to the worker failed')):
+        calls = []
+        monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs:
+                            calls.append(command) or SimpleNamespace(returncode=status, stdout=text))
+        with pytest.raises(error, match=message):
+            portal.prepare_worker_job(job, '/jobs/test', ['total'])
+        assert len(calls) == 1 and calls[0][-1].endswith('/rtseg_version.py')
+    # The runner can lie outside the folder of the other program files.
+    monkeypatch.setattr(portal, 'REMOTE_RUNNER', '/old/run_task.py')
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs: SimpleNamespace(
+        returncode=0, stdout='__version__ = "1.2.0"\n' if command[-1].endswith('/old/rtseg_version.py') else VERSION_FILE))
+    with pytest.raises(portal.WorkerVersionError, match='version 1.2.0.*/old'):
+        portal.prepare_worker_job(job, '/jobs/test', ['total'])
+    portal.require_worker_version()  # Colab does not start it.
+
+
+def test_the_folder_of_the_runner_is_read_with_both_kinds_of_separators(portal, monkeypatch):
+    monkeypatch.setattr(portal, 'REMOTE_APP_ROOT', 'C:\\rtseg\\')
+    for runner, folders in (('C:\\rtseg\\run_task.py', ['C:/rtseg']), ('C:\\old\\run_task.py', ['C:/rtseg', 'C:/old'])):
+        monkeypatch.setattr(portal, 'REMOTE_RUNNER', runner)
+        assert list(portal.program_folders(True)) == folders and list(portal.program_folders(False)) == ['C:/rtseg']
+    portal.check_version_file(VERSION_FILE)  # The file of this version passes.
+
+
+def test_direct_colab_lists_the_models_of_its_own_runtime(portal, monkeypatch):
+    """It has no worker to ask, and a licensed model would fail there."""
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'colab')
+    monkeypatch.setattr(portal, 'COLAB_ORCHESTRATOR', 'direct')
+    def unreachable(*args, **kwargs): raise subprocess.CalledProcessError(255, 'ssh')
+    monkeypatch.setattr(portal.subprocess, 'run', unreachable)
+    tasks = {item['name']: item for item in portal.build_catalog()['tasks']}
+    assert tasks['teeth']['enabled'] and tasks['total']['enabled']
+    assert not tasks['heartchambers_highres']['enabled'] and tasks['heartchambers_highres']['licensed']
+
+
+def test_colab_replaces_the_notes_of_an_earlier_attempt(portal, monkeypatch, tmp_path):
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'auto')
+    job = job_at(portal, ['total', 'body'])
+    note = lambda task, name: "RTSTRUCT_CONVERSION_NOTE " + json.dumps({'output': f'{task}_RTSTRUCT.dcm', 'omitted_rois': [
+        {'name': name, 'voxels': 0, 'reason': 'empty'}]}) + "\n"
+    (job / 'total.log').write_text(note('total', 'spleen')); (job / 'body.log').write_text(note('body', 'skin'))
+    class Orchestrator:
+        returncode = 0
+        def __init__(self, command, **kwargs): (job / 'colab.log').write_text(note('total', 'liver'))
+        def poll(self): return 0
+    monkeypatch.setattr(portal.subprocess, 'Popen', Orchestrator)
+    portal.run_colab_job_on_nfs_worker(job, tasks=['total'], finalize=False)
+    assert {model: found[1] for model, found in portal.converter_log(job).items()} == {'total': ['liver'], 'body': ['skin']}
+
+    # Without an orchestrator on a worker Colab runs all models of the job.
+    for name in ('colab-models', 'colab-orchestrator'): (job / f'{name}.log').write_text(note('body', 'skin'))
+    def no_session(*args, **kwargs): raise OSError('no session')
+    monkeypatch.setattr(portal.subprocess, 'run', no_session)
+    for run in (portal.run_colab_job, portal.run_colab_job_via_worker):
+        (job / 'total.log').write_text(note('total', 'spleen'))
+        monkeypatch.setattr(portal, 'require_worker_version', lambda: None)
+        with pytest.raises(OSError, match='no session'): run(job)
+        assert portal.converter_log(job) == {}
+
+
+@pytest.mark.parametrize('model,modality', [('synthseg_v1_brain', 'CT'), ('monai_whole_brain_unest_mr', 'MR')])
+def test_a_withdrawn_model_cannot_come_back_with_an_old_job(portal, monkeypatch, model, modality):
+    job = old_job(portal, [model], modality)
+    before = (job / 'job.json').read_bytes()
+    response = TestClient(portal.app).post(f'/api/v1/jobs/{job.name}/retry')
+    assert response.status_code == 409 and model in response.json()['detail']
+    assert (job / 'job.json').read_bytes() == before
+    # A job that was waiting during the update does not pass the retry route.
+    monkeypatch.setattr(portal, 'run_local_task', lambda *args: pytest.fail('The model ran'))
+    portal.process(job)
+    record = portal.metadata(job)
+    assert record['status'] == 'failed' and model in record['error']
 
 
 def test_colab_orchestrator_packs_the_subset_without_changing_the_job(portal, tmp_path):
@@ -593,6 +811,33 @@ sys.exit('exec' in ' '.join(sys.argv))
     assert (job / 'job.json').read_bytes() == before
 
 
+def test_a_colab_session_that_does_not_stop_keeps_the_results(portal, tmp_path):
+    job = job_at(portal, ['total'])
+    source = (ROOT / 'run_colab_remote.py').read_text()
+    end = source[source.rindex('finally:\n'):]  # The end of the program, run alone after a finished retrieval.
+    colab = write_program(tmp_path / 'colab', 'import time\ntime.sleep(30)\n')
+    (tmp_path / 'work').mkdir(); (tmp_path / 'progress').mkdir()  # A folder cannot be deleted like a file.
+    script = tmp_path / 'end.py'
+    script.write_text('import shutil, subprocess\nfrom pathlib import Path\nfrom types import SimpleNamespace\n'
+                      f'a = SimpleNamespace(colab={str(colab)!r}, session="s")\n'
+                      f'work, progress_file = Path({str(tmp_path / "work")!r}), Path({str(tmp_path / "progress")!r})\n'
+                      'try:\n    print("results are here")\n' + end.replace('timeout=60', 'timeout=1'))
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+    assert 'may still run' in result.stdout and 'Could not delete' in result.stdout and not (tmp_path / 'work').exists()
+
+
+@pytest.mark.parametrize('orchestrator', ['direct', 'worker'])
+def test_direct_colab_does_not_depend_on_the_files_of_a_worker(portal, monkeypatch, orchestrator):
+    monkeypatch.setattr(portal, 'WORKER_MODE', 'colab')
+    monkeypatch.setattr(portal, 'COLAB_ORCHESTRATOR', orchestrator)
+    monkeypatch.setattr(portal, 'REMOTE_GPU_TASKS', set())
+    monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs: SimpleNamespace(
+        stdout=json.dumps({'tasks': ['total'], 'licensed': []}), returncode=0))
+    total = next(item for item in portal.build_catalog()['tasks'] if item['name'] == 'total')
+    assert total['enabled'] is (orchestrator == 'direct')
+
+
 @pytest.mark.parametrize('worker', ['worker@[::1]', 'worker@::1'])
 def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monkeypatch, worker):
     monkeypatch.setenv('SEGMENTATION_WORKER', worker)
@@ -602,7 +847,7 @@ def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monke
     monkeypatch.setattr(portal, 'REMOTE_PYTHON', '~/venv/bin/python')
     monkeypatch.setattr(portal, 'transfer_to_worker', lambda *args: None)
     monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs:
-                        commands.append(command) or SimpleNamespace(returncode=0))
+                        commands.append(command) or SimpleNamespace(returncode=0, stdout=VERSION_FILE))
     class Orchestrator:
         returncode = 0
         def __init__(self, command, **kwargs): commands.append(command)
@@ -616,8 +861,8 @@ def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monke
     monkeypatch.setattr(portal, 'WORKER_MODE', 'ssh')
     monkeypatch.setattr(portal, 'enqueue_jobs', lambda *args, **kwargs: None)
     portal.recover_interrupted_jobs()
-    ssh = [command for command in commands if command[0] == 'ssh']
-    assert len(ssh) == 7 and all(command[-2] == 'worker@::1' for command in ssh)
+    ssh = [command for command in commands if command[0] == 'ssh' and 'rtseg_version.py' not in command[-1]]
+    assert len(ssh) == len([command for command in commands if command[0] == 'ssh']) - 1 == 7 and all(command[-2] == 'worker@::1' for command in ssh)
     for command in ssh:
         # The shell, not the program, sees ~/; everything after it stays one word.
         assert "~/'jobs; touch pwned/remote-test" in command[-1]
@@ -626,6 +871,8 @@ def test_remote_commands_quote_arguments_and_reach_an_ipv6_worker(request, monke
     assert shlex.split(probe[-1])[-1] == f'{remote}/output/total_RTSTRUCT.dcm*'
     copies = [command for command in commands if command[0] == 'scp']
     assert copies[0][3] == f'worker@[::1]:{remote}/output/total_RTSTRUCT.dcm*'
+    # Without this log the user would not see which structures need a check.
+    assert ['scp', '-q', f'worker@[::1]:{remote}/colab.log', str(job / 'colab-models.log')] in copies
     assert portal.worker_rsync_command('a.tar', '/jobs/a.tar')[-1] == 'worker@[::1]:/jobs/a.tar'
 
 

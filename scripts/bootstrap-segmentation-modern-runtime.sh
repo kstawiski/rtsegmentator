@@ -26,14 +26,12 @@ uv pip install --python "$runtime/bin/python" \
   -r "$project_dir/requirements-segmentation-modern.txt"
 
 "$runtime/bin/python" - <<'PY'
-import kornia
 import lungmask
-import moosez
 import mrisegmentator
-import mrsegmentator
 import nnunetv2
 import torch
 import totalspineseg
+import TPTBox
 print("CUDA available:", torch.cuda.is_available())
-print("torch:", torch.__version__, "kornia:", kornia.__version__)
+print("torch:", torch.__version__)
 PY

@@ -1,5 +1,183 @@
 # Changelog
 
+## 1.3.0 — 2026-12-27
+
+This release corrects models that gave wrong contours in versions 1.0.0 to 1.2.0. The next
+section lists them. The portal now also warns if a model exchanges left and right, uploads
+faster to network drives, and runs many models in their newest versions.
+
+RTsegmentator is research software. Review every contour, target volume and report draft
+against the source images. The export checks do not show that a contour is anatomically
+or clinically correct.
+
+### Do not use these earlier results
+
+We compared how the portal prepares the images for each model with the program of its authors.
+Then we tested the old and the new version on public images. **The models below could give wrong
+contours in versions 1.0.0, 1.1.0 and 1.2.0.** The jobs ended without an error. Do not use such
+contours. Run the job again with this version, unless the text says that the model is no longer
+offered. The numbers are the overlap with reference contours (Dice: 0 is none, 1 is complete).
+The [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) describes each test.
+
+- **MOOSE lung lobes (`moose_clin_ct_lungs`):** the left and right lobes were exchanged. The error
+  was in version 3.2.2 of the MOOSE program. The task now needs moosez 4.0.1 in the environment
+  `envs/moose` and refuses version 3. The other MOOSE tasks did not have this error.
+- **MedSAM2 (`medsam2_ct_lesion_prompted`) on CT that is not 512 x 512 pixels:** the contour was in
+  the wrong place. In our test, 15 of 16 contours did not touch the target. The overlap is now 0.78
+  in CTs of 768 x 768 pixels and 0.61 in CTs cut to 400 x 352 pixels. In CT of 512 x 512 pixels the
+  place was right, but the portal kept only the largest part of the result. The lesion at the prompt
+  could therefore be missing.
+- **Medical-SAM2 (`medical_sam2_prompted_ct`):** the model received a wrong grey scale, and the
+  portal could keep a wrong part of the result. With a box around an organ the overlap rose from
+  0.41 to 0.81. Results with one click (0.41) and in tumours and lymph nodes are still poor. Use a
+  box around one organ, and use another model for tumours and nodes. If the model draws nothing at
+  the box or the points, the job now stops with a message.
+- **Head and neck nodes on MRI (`cerr_mr_hn_nodule_smit`):** the model received a wrong grey scale.
+  The overlap rose from 0.02 to 0.50 in ten patients.
+- **Vertebrae (`myeloma_spine_verse20_early_ct`, `_stable_ct` and `_mm_ct`) on sagittal or coronal
+  CT:** the contours were not usable. In our sagittal test images, the overlap rose from at most 0.08
+  to at least 0.88. Axial CT was not affected.
+- **Lymphoma target models (`isrt_ct_resunet`, `isrt_ct_segresnet` and `isrt_ct_swinunetr`):** they
+  received the CT with a wrong voxel size, and only a box around the lungs. In three public CTs of
+  children, 1% to 73% of the lymphoma lay inside their contours. Now it is 82% to 99%. On a CT with
+  slices of 5 mm, the contours also included 165 to 1018 mL of breast tissue, and now none. The
+  models now need a graphics card with 16 GB of memory instead of 24 GB.
+- **Lymphoma in children (`pediatric_thoracic_lymphoma`):** the model received only a box around the
+  lungs, so it could not draw disease in the neck or the abdomen. It now receives the whole CT.
+- **Prostate zones from MONAI (`monai_prostate_anatomy_mr`):** the central gland could lie outside
+  the prostate. In 32 MR images its mean overlap rose from 0.78 to 0.81, and in one of them from
+  0.01 to 0.74. The peripheral zone stayed at 0.67.
+- **FastSurfer (`fastsurfervinn_t1_mr`) on slices of 3 mm and more:** most structures were missing or
+  wrong. All were drawn in our three test images, but coarsely. The overlap rose from 0.13 to 0.83
+  for slices of 3 mm. In images longer than 256 mm in one direction, a part of the brain could also be
+  missing, for example the lower cerebellum. The portal now cuts such images around the brain.
+- **RANO 2.0 assist (`rano2_assist_t1c_mr`) on thick slices:** with slices of 5 mm, most of a tumour
+  could be labelled as a resection cavity. The portal now aligns the head to the atlas first, as the
+  authors require. The overlap of the enhancing tumour rose from 0.51 to 0.83.
+- **MARS brainstem (`mars_brainstem_t1_mr`) on sagittal T1 images:** the medulla oblongata could be
+  missing. Sagittal images now give the same contours as axial images.
+- **SynthSeg (`synthseg_v1_brain`) on CT:** almost all structures were missing. With a repair, large
+  parts were still missing in three of six CTs, so the portal now offers this model for MRI only.
+- **MedLSAM (`medlsam_structseg_han_oars`):** the model received a wrong grey scale. After the
+  repair, the spinal cord (mean overlap at most 0.17) and the mandible (at most 0.42) were still
+  clearly wrong in eight CTs. The task is no longer offered.
+- **MONAI whole brain (`monai_whole_brain_unest_mr`):** it drew labels in the air around the head. It
+  needs a head that is aligned to a template, and the portal does not do this. The task is no longer
+  offered.
+
+### New checks of the results
+
+- The portal compares the position of structures that have a left and a right partner. If a
+  pair looks exchanged, the job page, the viewer and the result files say so. Nothing is
+  deleted. [Validation](https://kstawiski.github.io/rtsegmentator/validation/) explains the
+  rule and which structures it cannot check.
+- Structures under 0.05 mL are now named with their volume. They can be false or real, so
+  check them on the images.
+- If one model of a job fails, you can now view and download the results of the models that had
+  finished. Before, the job offered no results.
+- If you retry a job from an earlier version, all its models run again, so no old contour stays in
+  the result. A job with a model that is no longer offered for its images cannot be retried.
+- The portal compares its version with the program files on a GPU worker. If they differ, it offers
+  no model of that worker, sends it no waiting job and says what to do.
+- The error of a failed job starts with the reason. Before, it could show only progress bars.
+- Before a job starts, the page warns about missing slices and uneven slice distances, also in
+  a paired CT or another input series. The job can still run.
+
+### CT with a negative slice spacing
+
+- Some CT, for example from Philips scanners, store the distance between slices as a negative
+  number (tag 0018,0088). Earlier versions turned such an image upside down. Contouring jobs then
+  stopped with an error at the end, so no wrong contours were saved. These images now work.
+- The draft CT report did not have this check. If you made a report draft from such a CT with an
+  earlier version, do not use it.
+
+### Uploads and downloads
+
+- Uploads to a data folder on a network drive are much faster. In our test, 179 CT images took
+  39 seconds instead of about 6 minutes.
+- An interrupted download of TotalSegmentator weights keeps the parts that are complete.
+- Error messages for uploads and jobs use plain words.
+
+### Models
+
+- The portal now checks many more files of each model before it shows the model as ready. Before, a
+  job could stop with an error after it had started.
+  Some models combine several trained networks. If one of them is missing, the model is not
+  ready. Before, it ran with the others and gave another result without a warning.
+- The nnU-Net version 1 models, HD-BET and HippUnfold did not find the files that
+  `rtseg-models` had downloaded for them. This is corrected.
+- New task `urinary_oars_t2_mr` for T2 MRI: bladder, prostate, rectum, ureters, bladder
+  trigone, bladder neck and three parts of the urethra. The trigone, the bladder neck and the
+  part of the urethra inside the prostate overlap the whole bladder and prostate.
+- New task `nninteractive_v2_prompted` with nnInteractive v2.0. It takes points or a box, as
+  version 1.0 does. Each prompt corrects the mask of the prompts before it. In a large organ,
+  one point can select only a vessel or a small part. The weights are for non-commercial use.
+  `nninteractive_v1_prompted` still runs version 1.0.
+- The four LN-Seg-FM models for visible lymph nodes in the head and neck can be downloaded.
+  On a CT that also shows the chest and head, two of them marked places outside the neck.
+  Delete such contours.
+- The MONAI models use the newest versions of their files. The weights are the same, and
+  our tests gave the same contours.
+- VoxTell uses version 0.1.2 of its program. The weights are the same.
+- Other model programs are at their newest versions: nnU-Net 2.8.1, lungmask 0.2.22,
+  TotalSpineSeg 20261119, TPTBox 1.1.1 and GOUHFI 2.0.1. On public images, the models that we
+  compared gave almost the same contours as before.
+- The Spinal Cord Toolbox models use version 7.4. The spinal canal is now drawn completely on T1
+  images. In one lumbar test image, version 7.3 named the vertebrae two levels too low, so check
+  the level names in contours that you made with `sct_spine` before.
+- The spinal cord and canal models can draw a small false contour on an image without a spinal
+  cord, such as a prostate MRI. This was so with the earlier version too.
+- The MOOSE tasks and DentalSegmentator now also run on virtual GPUs.
+- Use DentalSegmentator only on images of the head. On a CT with the shoulders, it marked
+  shoulder bones and the couch as skull, and parts of the clavicle as teeth. The portal now says so.
+- LungTumorMask (`lungtumormask_ct`) now prepares the CT with the publisher's own functions. In ten
+  public CTs the mean overlap was 0.56 before and 0.58 now: seven contours became better and three
+  worse, and one tumour is now missed. Its result is a list of places to check, not a target volume.
+  If the CT shows no lung, the job stops with an error. Before, it gave an empty result.
+- The CERR rectal tumour model (`cerr_mr_rectum_gtv_smit`) now keeps only the largest part of its
+  result, as the publisher does. Before, it could also mark parts of other organs.
+- The heart model for cine MRI (`mnms_cardiac_cine_mr`) now runs all ten networks of its publisher.
+  Before, it ran five. The mean overlap in ten patients rose from 0.87 to 0.89. Download the model
+  again.
+- The CERR lung organ model (`cerr_ct_lung_oar_mrrn`) now prepares and cleans the images as its
+  publisher does. The overlap rose from 0.71 to 0.78 for the spinal cord and from 0.73 to 0.74 for
+  the esophagus in six CTs.
+- The CERR head and neck model (`cerr_ct_hn_smit`) now names its 16 structures. Before, they had
+  numbers.
+- MRAnnotator (`mrannotator_pelvis_prostate_mr`) named two structures wrongly. `FemoralHeads` is now
+  `Femora_Upper`, and `Ilium` is now `Bone_Pelvic`. The contours are the same.
+- SAT3D starts again. The files from `rtseg-models` did not work with version 1.2.0. With one click
+  its results are weak: the mean overlap was 0.43 in four tumours and lymph nodes on CT. It now takes
+  only CT, because its contours on MRI were not usable and PET was not tested. If the positive points
+  lie too far apart for the part of the image that the model sees, the job stops with a message.
+- MedSAM (`medsam_vit_b_box_2d`) uses the grey scale of its publisher. The mean overlap in four
+  tumours and lymph nodes on CT rose from 0.74 to 0.84. In organs it did not change.
+- The Raidionics models run with raidionicsseg 1.5.2.
+- Medical-SAM3 stays on checkpoint 5. In our test on public images, the newer checkpoint 8 was
+  better in large organs, but worse in lesions and lymph nodes.
+- Two structures of `cads_open_557_brain_tissues` have the publisher's corrected names:
+  `head_vessels` (before: `blood`) and `rectus_eye_muscles` (before: `head_muscles`). In
+  `cads_research_557_brain_tissues`, the new names are `head vessels` and `rectus eye muscles`, with
+  spaces.
+- TotalSegmentator stays at version 2.18.0, the newest release. Version 3 is not released yet.
+  We compared its preliminary version on public CT and MR images. The
+  [model ledger](https://kstawiski.github.io/rtsegmentator/external-models/) gives the results.
+
+### Windows and macOS apps
+
+- Every build now installs the last public version, updates it, removes it and checks that jobs
+  and settings stay.
+- The guide explains how to update the portable version.
+- A release becomes public only when all its files are attached.
+- The files still have no commercial certificate, so Windows and macOS warn at the first start.
+
+### Installation
+
+- [Upgrade notes for 1.3.0](https://kstawiski.github.io/rtsegmentator/DEPLOYMENT/#from-120-to-130)
+  list the folders to move and the models that need a new acceptance test on your worker.
+- The Compose file for the compute server names the image
+  `ghcr.io/kstawiski/rtsegmentator:1.3`.
+
 ## 1.2.0 — 2026-12-24
 
 RTsegmentator is now also an app for Windows and macOS. It runs the TotalSegmentator

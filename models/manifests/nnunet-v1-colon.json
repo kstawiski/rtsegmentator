@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task010_Colon",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task010_Colon.zip",
   "archive_bytes": 5003911923,
   "archive_md5": "ffa6a2ee13a41cdbde3addc151d3c773",

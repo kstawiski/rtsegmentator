@@ -61,6 +61,8 @@ for task, source_rt in sorted(artifacts.items()):
     if marker.exists(): continue
     try:
         ds=pydicom.dcmread(source_rt)
+        if str(ds.get("InstanceCreationDate") or "99999999") > "20260812":
+            raise RuntimeError("not a legacy artifact: the conversion no longer reflects contours")
         referenced=[]
         for roi in getattr(ds,"ROIContourSequence",[]):
             for contour in getattr(roi,"ContourSequence",[]):

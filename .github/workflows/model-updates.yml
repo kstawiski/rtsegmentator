@@ -1,7 +1,8 @@
 name: model-updates
 
 # TotalSegmentator brings newer models only with a newer version. The first check opens one issue when PyPI
-# has a newer version than the one that RTsegmentator pins. Nothing is updated without tests.
+# has a newer version than the one that RTsegmentator pins. Nothing is updated without tests. Tags on GitHub do not
+# count: v3.0.0 and v3.0.1 were never on PyPI.
 # The second check opens or updates one issue when a publisher has removed or changed a file of another model.
 on:
   schedule:
@@ -30,9 +31,10 @@ jobs:
           [ "$(gh issue list --state all --search "\"$title\" in:title" --json title --jq length)" = 0 ] || exit 0
           gh issue create --title "$title" --body "RTsegmentator uses TotalSegmentator $pinned.
 
-          1. Read the [changes](https://github.com/wasserth/TotalSegmentator/blob/master/CHANGELOG.md) and compare the task and weight tables.
-          2. Update \`requirements-worker.txt\` and \`requirements-local/requirements.in\`, then run \`scripts/lock_local_runtime.py\`.
-          3. Run the tests and one job for each changed model before a release."
+          1. Read the [changes](https://github.com/wasserth/TotalSegmentator/blob/master/CHANGELOG.md) and compare the task and weight tables. A task can keep its name and get another model with other structures.
+          2. For version 3, follow the section \"TotalSegmentator 3\" in [EXTERNAL_MODELS.md](https://github.com/$GITHUB_REPOSITORY/blob/main/EXTERNAL_MODELS.md).
+          3. Update \`requirements-worker.txt\` and \`requirements-local/requirements.in\`, then run \`scripts/lock_local_runtime.py\` and \`scripts/build_structure_catalog.py\`.
+          4. Run the tests and one job for each changed model before a release."
 
   model-files:
     runs-on: ubuntu-24.04

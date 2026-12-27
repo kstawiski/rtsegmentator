@@ -34,7 +34,7 @@ Segmentation, export and jobs:
 - Package every result with `rtsegmentator_manifest.json`: the source series, each model's outcome and exact ROI names, the catalog's licence and limitation text where recorded, and a SHA-256 checksum for every file ([result manifest](docs/result-manifest.md), JSON Schema in `schemas/`).
 - Submit series in batch and verify downloaded packages with `rtseg_client.py`, a standard-library Python client and command-line tool ([client](docs/client.md)).
 
-The committed metadata describes 279 tasks ([model catalog](docs/models.md)). One captured deployment catalog contained 253 tasks, 182 enabled. These are snapshot counts, not guarantees for a fresh installation. The installed TotalSegmentator version, model assets, enabled list and orientation markers determine `/api/v1/models`. Disabled models remain visible with their restrictions.
+The committed metadata describes 280 tasks ([model catalog](docs/models.md)). One captured deployment catalog contained 253 tasks, 182 enabled. These are snapshot counts, not guarantees for a fresh installation. The installed TotalSegmentator version, model assets, enabled list and orientation markers determine `/api/v1/models`. Disabled models remain visible with their restrictions.
 
 ## Desktop app for Windows and macOS
 

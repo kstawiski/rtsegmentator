@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task027_ACDC",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task027_ACDC.zip",
   "archive_bytes": 1830026265,
   "archive_md5": "70723b2d5dd7237e38461128b5d5c601",

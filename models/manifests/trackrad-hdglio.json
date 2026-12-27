@@ -4,7 +4,7 @@
       "name": "TrackRAD Track'n'Treat",
       "repository": "https://github.com/DIAGNijmegen/TrackRAD25_submission",
       "source_commit": "bc94b8322ac272a2bc25c3ac2e9bd6ec008efd65",
-      "checkpoint_url": "https://zenodo.org/records/20664496",
+      "checkpoint_url": "https://zenodo.org/records/22110707",
       "checkpoint_file": "modelA/rank_weighted_average.pt",
       "archive_bytes": 427135152,
       "archive_md5": "708e38578a1f81738dab7e1e1b55d195",

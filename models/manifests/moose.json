@@ -1,6 +1,6 @@
 {
   "family": "MOOSE",
-  "package_version": "3.2.2",
+  "package_version": "4.0.1",
   "repository": "https://github.com/ENHANCE-PET/MOOSE",
   "license": "Apache-2.0 package; model-specific terms must also be reviewed",
   "verified_at": "2026-08-10",
@@ -18,6 +18,8 @@
     "clin_ct_body_composition": {"dataset": "Dataset778_Body_composition", "checkpoint_tree_sha256": "8a10dcfae54d771203ca78c3e135330d3eed95748cf5e31a96d254c44e3a35a5", "dependency": "Dataset112_FastVertebrae"}
   },
   "acceptance": {
+    "package_version": "3.2.2",
+    "correction": "Version 3.2.2 exchanged the left and right lung lobes of clin_ct_lungs. Version 4.0.1 names them correctly.",
     "fixture": "735-slice whole-body CT; lungs additionally checked on 179-slice thoracic CT",
     "validator": "convert_validate_rtstruct.py",
     "results": {
@@ -31,6 +33,25 @@
       "clin_ct_ribs": {"nonempty_rois": 25, "referenced_images": 179, "rtstruct_bytes": 2791728, "result": "passed"},
       "clin_ct_vertebrae": {"nonempty_rois": 27, "referenced_images": 537, "rtstruct_bytes": 5591462, "result": "passed"},
       "clin_ct_body_composition": {"nonempty_rois": 3, "referenced_images": 42, "rtstruct_bytes": 5429846, "result": "passed"}
+    }
+  },
+  "comparison_with_3_2_2": {
+    "date": "2026-12-26",
+    "fixtures": {
+      "LCTSC test case 101": "doi 10.7937/K9/TCIA.2017.3r3fvz08, CC BY 3.0",
+      "CMB-CRC MSB-03725": "The Cancer Imaging Archive, collection CMB-CRC, CC BY 4.0"
+    },
+    "mean_dice": {
+      "clin_ct_lungs": {"fixture": "LCTSC test case 101", "rois": 5, "mean": 0.0, "reason": "sides corrected in 4.0.1"},
+      "clin_ct_organs": {"fixture": "CMB-CRC MSB-03725", "rois": 17, "mean": 0.963, "min": 0.884},
+      "clin_ct_vertebrae": {"fixture": "CMB-CRC MSB-03725", "rois": 22, "mean": 0.934, "min": 0.901},
+      "clin_ct_ribs": {"fixture": "CMB-CRC MSB-03725", "rois": 25, "mean": 0.899, "min": 0.863},
+      "clin_ct_cardiac": {"fixture": "CMB-CRC MSB-03725", "rois": 13, "mean": 0.948, "min": 0.885},
+      "clin_ct_digestive": {"fixture": "CMB-CRC MSB-03725", "rois": 4, "mean": 0.958, "min": 0.933},
+      "clin_ct_muscles": {"fixture": "CMB-CRC MSB-03725", "rois": 10, "mean": 0.971, "min": 0.945},
+      "clin_ct_peripheral_bones": {"fixture": "CMB-CRC MSB-03725", "rois": 8, "mean": 0.959, "min": 0.931},
+      "clin_ct_body": {"fixture": "CMB-CRC MSB-03725", "rois": 3, "mean": 0.973, "min": 0.945},
+      "clin_ct_body_composition": {"fixture": "CMB-CRC MSB-03725", "rois": 3, "mean": 0.958, "min": 0.932}
     }
   }
 }

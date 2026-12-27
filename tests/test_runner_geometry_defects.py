@@ -10,6 +10,7 @@ import zipfile
 
 import nibabel as nib
 import numpy as np
+import pydicom
 import pytest
 from fastapi.testclient import TestClient
 
@@ -20,6 +21,28 @@ from test_readonly_bundle import mirror_function
 from test_remote_gpu_tasks import job_at
 from test_rtstruct_geometry import ROOT, convert, inputs
 from test_viewer import make_mask, make_series
+
+
+def test_overlapping_nnunet_v2_labels_become_separate_masks(monkeypatch, tmp_path):
+    import run_nnunet_v2
+    masks = json.loads((ROOT / "catalog/nnunet-v2.json").read_text())["urinary_oars_t2_mr"]["masks"]
+    model, output, written = tmp_path / "model", tmp_path / "output", tmp_path / "masks.json"
+    (model / "fold_all").mkdir(parents=True)
+    output.mkdir()
+    labels = (np.arange(12, dtype=np.uint8) % 11).reshape(3, 2, 2)
+    monkeypatch.setattr(run_nnunet_v2.subprocess, "run", lambda *_, **__: nib.save(
+        nib.Nifti1Image(labels, np.eye(4)), output / "case.nii.gz"))
+    monkeypatch.setattr(sys, "argv", ["run_nnunet_v2.py", "--input-dir", str(tmp_path), "--output-dir", str(output),
+                                      "--model-folder", str(model), "--labels", str(written), "--masks", json.dumps(masks)])
+    run_nnunet_v2.main()
+    found = {name: np.asarray(nib.load(path).dataobj) > 0 for name, path in json.loads(written.read_text()).items()}
+    assert {name: np.unique(labels[mask]).tolist() for name, mask in found.items()} == masks
+    assert ((found["Bladder_Trigone"] & found["Bladder_Neck"]) == (labels == 10)).all()
+    # The publisher cuts these parts out of the organ. The exported organ is whole.
+    for part, organ in (("Bladder_Trigone", "Bladder"), ("Bladder_Neck", "Bladder"), ("Intraprostatic_Urethra", "Prostate")):
+        assert not (found[part] & ~found[organ]).any()
+    assert not (found["Bladder"] & found["Prostate"]).any()
+    assert (np.any(list(found.values()), axis=0) == (labels > 0)).all()
 
 
 @pytest.mark.parametrize("independent", [False, True])
@@ -149,6 +172,38 @@ def test_missing_sct_mask_is_reported_on_the_job(portal, synthetic_ct, tmp_path,
     note, = portal.metadata(job)["conversion_notes"]
     missing, = set(namespace["names"].values()) - {"Spinal_Cord"}
     assert output.is_file() and note == f"{task}: the model wrote no mask for {missing}."
+
+
+def test_the_crop_box_of_sct_is_not_drawn(portal, synthetic_ct, tmp_path):
+    source = tmp_path / "source"
+    make_series(synthetic_ct, source)
+    job = job_at(portal, ["sct_spinalcord"])
+    shutil.rmtree(job / "input", ignore_errors=True)
+    shutil.copytree(source, job / "input")
+    output = job / "output/sct_spinalcord_RTSTRUCT.dcm"
+    branch = next(node for node in ast.walk(ast.parse((ROOT / "run_task.py").read_text()))
+                  if isinstance(node, ast.If) and ast.unparse(node.test) == "task in SCT_TASKS")
+    def run(command, env=None):
+        if "sct_deepseg" in command[1]:
+            work = job / "external/sct_spinalcord"
+            image = nib.load(work / "input.nii.gz")
+            mask = make_mask().transpose(1, 0, 2).astype(np.uint8)
+            nib.save(nib.Nifti1Image(mask, image.affine), work / "prediction.nii.gz")
+            nib.save(nib.Nifti1Image(np.ones_like(mask), image.affine), work / "prediction_cropbox.nii.gz")
+        else:
+            subprocess.run(command, check=True)
+    namespace = dict(job=job, task="sct_spinalcord", output=output, APP_ROOT=ROOT, MODEL_ROOT=tmp_path, os=os, sys=sys,
+                     shutil=shutil, json=json, Path=Path, run=run, sct_matched_name=structure_labels.sct_matched_name,
+                     sct_output_name=structure_labels.sct_output_name,
+                     SCT_TASKS=json.loads((ROOT / "catalog/sct.json").read_text()))
+    exec(compile(ast.Module(body=branch.body, type_ignores=[]), "run_task.py", "exec"), namespace)
+    drawn = pydicom.dcmread(output)
+    assert [str(roi.ROIName) for roi in drawn.StructureSetROISequence] == ["Spinal_Cord"]
+    log = tmp_path / "sct.log"  # The end of the log of SCT 7.4 for a prostate image.
+    log.write_text("Cropping the image (sc-crop)...\nTraceback (most recent call last):\n"
+                   "RuntimeError: No spinal cord detected: the image could not be cropped.\n"
+                   "\x1b[0mTotal runtime; 73.643 seconds.\x1b[0m\n")
+    assert portal.is_empty_prediction(RuntimeError(portal.log_error(log, "sct_spinalcord", 1)))
 
 
 @pytest.mark.skipif(os.name == "nt", reason="HD-CTBET runs in its own Linux environment")

@@ -30,7 +30,7 @@ def job_at(portal, synthetic_ct, models, completed=()):
     (job / 'output').mkdir(parents=True)
     shutil.copytree(synthetic_ct, job / 'input')
     (job / 'job.json').write_text(json.dumps({'id': job.name, 'status': 'failed', 'models': models,
-        'completed_models': list(completed), 'input_manifest': {'input': portal.directory_manifest(job / 'input')}}))
+        'completed_models': list(completed), 'app_version': portal.__version__, 'input_manifest': {'input': portal.directory_manifest(job / 'input')}}))
     return job
 
 
@@ -109,7 +109,7 @@ def test_kill_after_save_cannot_publish_or_package(portal, synthetic_ct, tmp_pat
         cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
         deadline = time.monotonic() + 20
-        while not marker.exists() and proc.poll() is None and time.monotonic() < deadline:
+        while not (marker.exists() and marker.read_text()) and proc.poll() is None and time.monotonic() < deadline:
             time.sleep(.01)
         assert marker.exists(), f'converter exited {proc.poll()} before saved-file validation'
         partial = Path(marker.read_text())
@@ -403,6 +403,7 @@ def test_conversion_notes_come_from_the_last_attempt(portal, synthetic_ct):
     (job / 'total.log').write_text(note('total', 'liver') + retry.format('total'))
     (job / 'body.log').write_text(note('body', 'skin') + retry.format('body') + note('body', 'trunk'))
     assert portal.conversion_notes(job) == ([], ['body: not present in the prediction: trunk.'])
+    assert portal.conversion_notes(job, ['body']) == ([], [])  # Its log is from an earlier attempt.
     (job / 'body.log').write_text(note('body', 'trunk').replace('empty input label', 'the model wrote no mask'))
     assert portal.conversion_notes(job) == (['body: the model wrote no mask for trunk.'], [])
 

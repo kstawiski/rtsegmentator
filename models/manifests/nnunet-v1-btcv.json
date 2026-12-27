@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task017_AbdominalOrganSegmentation",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task017_AbdominalOrganSegmentation.zip",
   "archive_bytes": 4987156551,
   "archive_md5": "017e463a292b396882302dfa643f62f8",

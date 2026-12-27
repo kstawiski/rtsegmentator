@@ -93,6 +93,7 @@ jobs:
           docker exec compute /opt/rtsegmentator/venv/bin/python -c "
           from totalsegmentator.map_tasks_config import TASK_ID_WEIGHTS_CONFIGS as table
           assert len(table) > 30 and all(entry['foldername'] for entry in table.values())"
+          docker exec compute /opt/rtsegmentator/venv/bin/python run_totalsegmentator.py --help > /dev/null
       - name: List the models that can be downloaded
         run: |
           docker run --rm rtsegmentator:test rtseg-models list > models.txt

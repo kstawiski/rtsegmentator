@@ -32,9 +32,9 @@ if(new URLSearchParams(location.search).has('mri')){
   const mr=(key,description,extra={})=>({key,series_uid:key,modality:'MR',study_uid:'synthetic-study',frame_uid:'synthetic-frame',
     description,slices:24,rows:320,columns:320,dimensions:[320,320,24],study_date:'20000101',acquisition_time:'121314',...extra});
   fixtureSeries.splice(0,fixtureSeries.length,mr('synthetic-t2','Synthetic axial T2W'),
-    mr('synthetic-adc','Synthetic ADC map',{is_adc:true}),
+    mr('synthetic-adc','Synthetic ADC map',{is_adc:true,spacing_warning:'Synthetic gap in the ADC map.'}),
     mr('synthetic-hbv','Synthetic diffusion series',{slices:48,dimensions:[160,160,48],rows:160,columns:160,frame_uid:'synthetic-diffusion-frame',b_values:[800,1400],b_value_sources:['(0018,9087)'],hbv_options:[
-      {b_value:1400,b_value_source:'(0018,9087)',dimensions:[160,160,24]},
+      {b_value:1400,b_value_source:'(0018,9087)',dimensions:[160,160,24],spacing_warning:'Synthetic gap at b=1400.'},
       {b_value:800,b_value_source:'(0018,9087)',dimensions:[160,160,24]}]}),
     mr('synthetic-adc-repeat','Synthetic ADC repeat',{is_adc:true}));
 }

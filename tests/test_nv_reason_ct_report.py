@@ -299,7 +299,7 @@ def test_catalog_report_gate(tmp_path, monkeypatch):
     load_app(tmp_path); mod = sys.modules['app']
     def run(cmd, **kwargs):
         if any('model_preflight.py' in str(x) for x in cmd):
-            return SimpleNamespace(stdout=json.dumps({TASK: {'ready': True, 'acceptance_ready': True,
+            return SimpleNamespace(stdout=json.dumps({'@version': mod.__version__, TASK: {'ready': True, 'acceptance_ready': True,
                                                             'orientation_ready': False}}))
         return SimpleNamespace(stdout=json.dumps({'tasks': ['total'], 'licensed': []}))
     monkeypatch.setattr(mod.subprocess, 'run', run)
@@ -380,14 +380,22 @@ def test_ssh_report_crash_retrieves_existing_results(tmp_path, monkeypatch):
     (job / 'job.json').write_text(json.dumps({'id': job.name, 'models': ['total', TASK]}))
     monkeypatch.setattr(mod, 'WORKER_MODE', 'ssh')
     commands = []
-    monkeypatch.setattr(mod.subprocess, 'run', lambda command, **kw: commands.append(command))
+    def command_runs(command, **kw):
+        commands.append(command)
+        if command[0] == 'scp': Path(command[-1], 'total_RTSTRUCT.dcm').write_bytes(b'finished')
+        return SimpleNamespace(returncode=0, stdout=f'__version__ = "{mod.__version__}"')
+    monkeypatch.setattr(mod.subprocess, 'run', command_runs)
     monkeypatch.setattr(mod, 'transfer_to_worker', lambda *a: None)
     def run(job, remote, task, *args):
         if task == TASK: raise RuntimeError('report crashed')
     monkeypatch.setattr(mod, 'run_worker_task', run)
     mod.process(job)
-    assert mod.metadata(job)['status'] == 'failed'
-    assert mod.metadata(job)['completed_models'] == ['total']
+    data = mod.metadata(job)
+    assert (data['status'], data['error'], data['report_status']) == ('failed', 'report crashed', 'failed')
+    assert data['completed_models'] == ['total'] and data['partial_results']
+    with zipfile.ZipFile(job / 'rtstruct-results.zip') as package:
+        report = json.loads(package.read(mod.result_manifest.MANIFEST_NAME))['models'][1]
+    assert (report['name'], report['outcome'], report['finished']) == (TASK, 'no_rtstruct', False)
     retrieval = next(i for i,c in enumerate(commands) if c[0] == 'scp')
     deletion = next(i for i,c in enumerate(commands) if c[0] == 'ssh' and 'rm -rf' in c[-1]
                     and c[-1].endswith('/remote-crash'))
@@ -401,7 +409,7 @@ def test_retry_report_preserves_finished_segmentation(tmp_path, monkeypatch):
     (job / 'output/total_RTSTRUCT.dcm').write_bytes(b'finished')
     # A job from this version records its complete input; retry checks it before requeueing.
     (job / 'job.json').write_text(json.dumps({'id':job.name,'status':'failed','models':['total',TASK],
-                                            'completed_models':['total'],
+                                            'completed_models':['total'], 'app_version': mod.__version__,
                                             'input_manifest': mod.job_input_manifest(job)}))
     with TestClient(api) as client:
         assert client.post('/api/v1/jobs/retry-report/retry').status_code == 202
@@ -414,6 +422,7 @@ def test_report_acceptance_does_not_bypass_segmentation_gate(tmp_path, monkeypat
     def run(cmd, **kwargs):
         if any('model_preflight.py' in str(x) for x in cmd):
             return SimpleNamespace(stdout=json.dumps({
+                '@version': mod.__version__,
                 TASK: {'ready': True, 'acceptance_ready': False, 'orientation_ready': True},
                 'lungtumormask_ct': {'ready': True, 'orientation_ready': False}}))
         return SimpleNamespace(stdout=json.dumps({'tasks':['total'],'licensed':[]}))

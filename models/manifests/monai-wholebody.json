@@ -1,9 +1,9 @@
 {
   "family": "MONAI Model Zoo",
   "bundle": "wholeBody_ct_segmentation",
-  "bundle_version": "0.2.7",
+  "bundle_version": "0.2.9",
   "source": "https://huggingface.co/MONAI/wholeBody_ct_segmentation",
-  "bundle_tree_sha256_excluding_cache": "9dc544113f41fedb225a2d8ea62f5a56b991a59e5dbd1a2fe290133d7c55c20b",
+  "source_commit": "4688842179cfeba0b084f2aaf4fe5495d9c18052",
   "model_highres_sha256": "80b429fb4b080df11c9ed0b0bdaa8a615ff083921bb213a512cf285afbc4e3fe",
   "model_lowres_sha256": "c3ab55eb979785fdcb30690872c210bbeee73d79a170c32fdaa1eca117779f90",
   "selected_checkpoint": "model_lowres.pt",
@@ -11,6 +11,7 @@
   "runtime": {"monai": "1.6.0", "pytorch_ignite": "0.4.11"},
   "verified_at": "2026-08-11",
   "acceptance": {
+    "bundle_version": "0.2.7",
     "input": "735-slice whole-body CT acceptance fixture",
     "nonempty_rois": 102,
     "empty_checkpoint_labels": ["face", "gallbladder"],

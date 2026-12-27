@@ -43,7 +43,7 @@ from cads_variants import TASK_IDS as CADS_RESEARCH_IDS
 from prostate_models import TASKS as PROSTATE_TASKS, run_task as run_prostate_task
 from gtrc_models import TASKS as GTRC_TASKS, run_task as run_gtrc_task
 from structure_labels import spec_labels, repo_label_path, INLINE_LABELS, sct_matched_name, sct_output_name
-from monai_bundle import compatible_config, bundle_command
+from monai_bundle import compatible_config, bundle_command, center_crop_bounds
 from task_progress import Progress, command_stage
 from platform_support import WINDOWS, replace_file, stop_group
 from ct_padding import CT_PADDING_TASKS, CT_AIR_HU, acquired_ct_model_input
@@ -63,11 +63,11 @@ if CADS_RESEARCH_AUDIT and task not in CADS_RESEARCH_IDS:
     raise SystemExit('CADS research acceptance audit accepts only the nine CADS research tasks')
 child = None
 APP_ROOT = Path(os.environ.get("RTSEG_APP_ROOT", Path(__file__).resolve().parent))
-MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models"))
+MODEL_ROOT = Path(os.environ.get("RTSEG_MODEL_ROOT", "/models")).absolute()  # Links to it lie in other folders.
 RUNTIME_ROOT = Path(os.environ.get("RTSEG_RUNTIME_ROOT", MODEL_ROOT))
 _venv_totalsegmentator = Path(sys.executable).parent / ("TotalSegmentator.exe" if WINDOWS else "TotalSegmentator")
-TOTAL_SEGMENTATOR = (str(_venv_totalsegmentator) if _venv_totalsegmentator.is_file()
-                     else shutil.which("TotalSegmentator") or str(_venv_totalsegmentator))
+TOTAL_SEGMENTATOR = ([sys.executable, str(APP_ROOT / "run_totalsegmentator.py")] if _venv_totalsegmentator.is_file()
+                     else [shutil.which("TotalSegmentator") or str(_venv_totalsegmentator)])
 DEVICE = os.environ.get("RTSEG_DEVICE") or "gpu"  # Used by the TotalSegmentator tasks.
 if DEVICE not in {"gpu", "mps", "cpu"}: raise SystemExit("RTSEG_DEVICE must be gpu, mps or cpu")
 logger = logging.getLogger(__name__)
@@ -174,6 +174,13 @@ def stop_child(*_):
     if child is not None and child.poll() is None:
         stop_group(child, 20)
     raise SystemExit(143)
+
+def link_checkpoint(link: Path, checkpoint: Path) -> None:
+    """Point the program of ISRT to the weights of the next fold. Without the file it would go on with an untrained network."""
+    if not checkpoint.is_file():
+        raise SystemExit(f"The model file {checkpoint.relative_to(MODEL_ROOT)} is missing. Please download the model again.")
+    link.unlink(missing_ok=True)
+    link.symlink_to(checkpoint)
 
 def writable_mirror(source: Path, target: Path) -> Path:
     """Mirror immutable files with symlinks, but materialize every directory.
@@ -462,11 +469,11 @@ try:
         work.mkdir(parents=True, exist_ok=True)
         nifti, prediction, labels = work / "input.nii.gz", work / "combined.nii.gz", work / "labels.json"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
-        sct_root = Path(os.environ.get("RTSEG_SCT_ROOT", MODEL_ROOT / "runtime-homes/sct/sct_7.3"))
+        sct_root = Path(os.environ.get("RTSEG_SCT_ROOT", MODEL_ROOT / "runtime-homes/sct/sct_7.4"))
         # SCT's relocatable install leaves console-script shebangs pointing at
         # the staging prefix. Invoke the bundled interpreter explicitly and
         # provide its relocated package/binary roots.
-        sct_python = sct_root / "python/envs/venv_sct/bin/python3.10"
+        sct_python = sct_root / "python/envs/venv_sct/bin/python3.11"
         command = [str(sct_python), str(sct_root / "bin/sct_deepseg"),
                    spec["sct_task"], "-i", str(nifti),
                    "-o", str(work / "prediction.nii.gz")]
@@ -476,6 +483,8 @@ try:
                    PYTHONPATH=str(sct_root),
                    PATH=f"{sct_root / 'bin'}:{sct_root / 'python/envs/venv_sct/bin'}:{env.get('PATH', '')}")
         run(command, env=env)
+        # SCT 7.4 writes the box that it cropped beside the masks. It is not a structure.
+        (work / "prediction_cropbox.nii.gz").unlink(missing_ok=True)
         written = list(work.glob(spec.get("output_glob", "prediction*.nii.gz")))
         if written and not (spec.get("multiclass_labels") or spec.get("labels_file")):
             names = spec["output_names"]
@@ -545,7 +554,7 @@ try:
              str(APP_ROOT / "run_lungtumormask.py"), "--input", str(nifti),
              "--lung-mask", str(lungs), "--checkpoint",
              str(MODEL_ROOT / "weights/lungtumormask/dc_student.pth"),
-             "--output", str(prediction)])
+             "--source", str(MODEL_ROOT / "sources/LungTumorMask"), "--output", str(prediction)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
@@ -734,15 +743,19 @@ try:
         input_dir, prediction_dir = work / "input", work / "prediction"
         input_dir.mkdir(parents=True, exist_ok=True)
         prediction_dir.mkdir(parents=True, exist_ok=True)
-        nifti = input_dir / "case_0000.nii.gz"
+        model_input = input_dir / "case_0000.nii.gz"
+        # nnU-Net v1 sees the stored array, so a model that needs one axis order gets it here.
+        nifti = work / "original.nii.gz" if spec.get("input_axcodes") else model_input
         labels = work / "labels.json"
         labels.write_text(json.dumps(spec_labels(spec, APP_ROOT, MODEL_ROOT), indent=2, sort_keys=True) + "\n")
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
+        if spec.get("input_axcodes"):
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(nifti), str(model_input),
+                 spec["input_axcodes"]])
         env = os.environ.copy()
         results = work / "nnunet-results"
-        configuration = Path("nnUNet") / spec["configuration"]
-        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / configuration
+        source = MODEL_ROOT / "weights/nnunet-v1/model-zoo" / spec["configuration"]
         task_name = str(spec["task"])
         if task_name.isdigit():
             candidates = [p.name for p in source.iterdir()
@@ -751,17 +764,33 @@ try:
                 raise ValueError(f"Expected one nnU-Net task for {task_name}: {candidates}")
             task_name = candidates[0]
         shutil.rmtree(results, ignore_errors=True)
-        writable_mirror(source / task_name, results / configuration / task_name)
+        configurations = spec.get("ensemble", [spec["configuration"]])
+        for configuration in configurations:
+            writable_mirror(source.parent / configuration / task_name,
+                            results / "nnUNet" / configuration / task_name)
         env["RESULTS_FOLDER"] = str(results)
         command = [str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
-                   "-i", str(input_dir), "-o", str(prediction_dir), "-t", spec["task"],
-                   "-m", spec["configuration"], "-tr", spec["trainer"], "-p", spec["plans"],
+                   "-i", str(input_dir), "-t", spec["task"],
+                   "-tr", spec["trainer"], "-p", spec["plans"],
                    "-chk", "model_final_checkpoint", "--num_threads_preprocessing", "1",
                    "--num_threads_nifti_save", "1"]
         if spec.get("disable_tta"):
             command.append("--disable_tta")
-        run(command, env=env)
+        if len(configurations) == 1:
+            run([*command, "-m", *configurations, "-o", str(prediction_dir)], env=env)
+        else:
+            # The publisher averages the probabilities of these configurations.
+            members = [work / configuration for configuration in configurations]
+            for member in members:
+                run([*command, "-m", member.name, "-o", str(member), "--save_npz"], env=env)
+            run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_ensemble"),
+                 "-f", *map(str, members), "-o", str(prediction_dir)], env=env)
         prediction = prediction_dir / "case.nii.gz"
+        if spec.get("input_axcodes"):
+            restored = work / "prediction-on-input.nii.gz"
+            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
+                 str(prediction), str(nifti), str(restored)])
+            prediction = restored
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
@@ -788,12 +817,17 @@ try:
             model_input = work / "model" / "input.nii.gz"
             run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(nifti), str(model_input),
                  spec["input_axcodes"]])
+        if spec.get("center_crop"):
+            # The publisher trained on images without their outer part and asks for the same crop.
+            model_input = work / "model" / "input.nii.gz"
+            run([sys.executable, str(APP_ROOT / "crop_nifti_indices.py"), str(nifti), str(model_input),
+                 *map(str, center_crop_bounds(nifti, spec["center_crop"]))])
         run(bundle_command(RUNTIME_ROOT / "envs/lnq/bin/python", bundle, spec,
                            bundle_config, model_input, inference_output))
         prediction = inference_output / spec.get("output_relative", "input/input_trans.nii.gz")
         if not prediction.exists():
             raise SystemExit(f"MONAI bundle did not create {prediction}")
-        if spec.get("input_axcodes"):
+        if model_input != nifti:
             restored = work / "prediction-on-input.nii.gz"
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(nifti), str(restored)])
@@ -860,7 +894,8 @@ try:
         run([str(RUNTIME_ROOT / "envs/rano2/bin/python"), str(APP_ROOT / "run_rano2.py"),
              "--input", str(nifti), "--work", str(work / "pipeline"), "--output", str(prediction),
              "--source", str(source), "--task-dir", str(task_dir),
-             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")])
+             "--hd-bet", str(RUNTIME_ROOT / "envs/segmentation-modern/bin/hd-bet")],
+            env={**os.environ, "HOME": str(MODEL_ROOT / "runtime-homes/hd-bet")})
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
@@ -913,8 +948,13 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         original_nifti = work / "original.nii.gz"
         labels = work / "labels.json"
+        reference_nifti = original_nifti if spec.get("preprocessing") or spec.get("input_axcodes") else nifti
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
-             str(job / "input"), str(original_nifti if spec.get("preprocessing") else nifti)])
+             str(job / "input"), str(reference_nifti)])
+        if spec.get("input_axcodes"):
+            # nnU-Net predicts on the stored array. Give the model the storage of its training images.
+            run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(original_nifti), str(nifti),
+                 spec["input_axcodes"]])
         if spec.get("preprocessing") == "hd_bet_percentile":
             bet = work / "brain.nii.gz"
             env = os.environ.copy()
@@ -933,21 +973,26 @@ try:
              "--checkpoint", spec.get("checkpoint", "checkpoint_final.pth"),
              *(["--keep-label", str(spec["keep_label"]), "--keep-name", spec["keep_name"]]
                if "keep_label" in spec else []),
+             *(["--masks", json.dumps(spec["masks"])] if "masks" in spec else []),
              *(["--lowres-model-folder", str(MODEL_ROOT / spec["lowres_model_folder"])]
                if "lowres_model_folder" in spec else [])])
         prediction = prediction_dir / "case.nii.gz"
         if not prediction.is_file():
             raise SystemExit(f"{task} did not create case.nii.gz")
-        reference_nifti = original_nifti if spec.get("preprocessing") else nifti
-        if spec.get("preprocessing"):
+        if reference_nifti != nifti:
             restored = work / "restored.nii.gz"
             run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
                  str(prediction), str(reference_nifti), str(restored)])
             prediction = restored
-        run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
-             "--prediction", str(prediction), "--model-input", str(reference_nifti),
-             "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(labels)])
+        if "masks" in spec:
+            run([sys.executable, str(APP_ROOT / "convert_masks_validate_rtstruct.py"),
+                 "--masks-json", str(labels), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output)])
+        else:
+            run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
+                 "--prediction", str(prediction), "--model-input", str(reference_nifti),
+                 "--dicom", str(job / "input"), "--output", str(output),
+                 "--labels", str(labels)])
         shutil.rmtree(work, ignore_errors=True)
     elif task.startswith("moose_") or task == "dentalsegmentator":
         work = job / "external" / task
@@ -1098,13 +1143,16 @@ try:
              "--dicom", str(job / "input"), "--output", str(output), "--labels", str(labels)])
         if os.environ.get("RTSEG_BIOMEDPARSE_ACCEPTANCE_AUDIT") != "1":
             shutil.rmtree(work, ignore_errors=True)
-    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
+    elif task in {"pam_prompted", "sam_med2d_prompted", "sam_med3d_turbo_prompted", "medsam_vit_b_box_2d", "medical_sam3_3d_prompted", "medsam2_ct_lesion_prompted", "medical_sam2_prompted_ct", "sat3d_prompted", "nninteractive_v1_prompted", "nninteractive_v2_prompted", "vista3d_prompted_ct", "voxtell_v1_1_text_prompted", "segvol_prompted_ct"}:
         root = MODEL_ROOT
         work = job / "external" / task
         work.mkdir(parents=True, exist_ok=True)
         nifti = work / "input.nii.gz"
         prediction = work / "prediction.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(nifti)])
+        from dicom_series import ordered_dicom_files
+        # Modality comes from the staged DICOM, never browser-supplied metadata.
+        modality = str(pydicom.dcmread(ordered_dicom_files(job / "input")[0], stop_before_pixels=True).Modality)
         model_prompt = work / "prompt.json"
         run([sys.executable, str(APP_ROOT / "orientation_contract.py"),
              "--prompt", str(job / "prompt.json"), "--model-input", str(nifti),
@@ -1122,7 +1170,7 @@ try:
         elif task == "medsam_vit_b_box_2d":
             run([str(RUNTIME_ROOT / "envs/pam/bin/python"),
                  str(APP_ROOT / "run_medsam.py"),
-                 "--input", str(nifti), "--output", str(prediction),
+                 "--input", str(nifti), "--output", str(prediction), "--modality", modality,
                  "--prompt", str(model_prompt),
                  "--source", str(MODEL_ROOT / "sources/MedSAM"),
                  "--checkpoint", str(MODEL_ROOT / "weights/medlsam/medsam_vit_b.pth")])
@@ -1170,14 +1218,16 @@ try:
                  "--checkpoint", str(MODEL_ROOT / "weights/vista3d/NV-Segment-CT/model.pt"),
                  "--runtime-python", str(RUNTIME_ROOT / "envs/lnq/bin/python"),
                  "--work", str(work / "pipeline")])
-        elif task == "nninteractive_v1_prompted":
+        elif task in {"nninteractive_v1_prompted", "nninteractive_v2_prompted"}:
+            latest = task == "nninteractive_v2_prompted"
             run([str(RUNTIME_ROOT / "envs/segmentation-modern/bin/python"),
                  str(APP_ROOT / "run_nninteractive.py"),
                  "--input", str(nifti), "--output", str(prediction),
                  "--prompt", str(model_prompt),
-                 "--model-dir", str(MODEL_ROOT / "weights/nninteractive/nnInteractive_v1.0"),
-                 "--source", str(MODEL_ROOT / "sources/nnInteractive"),
-                 "--site-packages", str(MODEL_ROOT / "runtime-homes/nninteractive-site")])
+                 "--model-dir", str(MODEL_ROOT / ("weights/nninteractive/nnInteractive_v2.0" if latest else "weights/nninteractive/nnInteractive_v1.0")),
+                 "--source", str(MODEL_ROOT / ("sources/nnInteractive-2.9.0" if latest else "sources/nnInteractive")),
+                 "--site-packages", str(MODEL_ROOT / ("runtime-homes/nninteractive-2.9.0-site" if latest else "runtime-homes/nninteractive-site")),
+                 *(["--slice-first", "--predict-each"] if latest else [])])
         elif task == "pam_prompted":
             modality = json.loads(model_prompt.read_text()).get("modality")
             if modality not in {"CT", "MR", "PT"}:
@@ -1193,7 +1243,7 @@ try:
                  "--prompt", str(model_prompt)])
         else:
             run([str(RUNTIME_ROOT / "envs/pam/bin/python"), str(APP_ROOT / "run_sat3d.py"),
-                 "--input", str(nifti), "--output", str(prediction),
+                 "--input", str(nifti), "--output", str(prediction), "--modality", modality,
                  "--prompt", str(model_prompt)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
@@ -1308,7 +1358,7 @@ try:
         nifti = input_dir / "case_0000.nii.gz"
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(full_nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(full_nifti), "-o", str(lung_dir), "--roi_subset",
              "lung_lower_lobe_left", "lung_upper_lobe_left", "lung_lower_lobe_right",
              "lung_upper_lobe_right", "lung_middle_lobe_right"])
@@ -1390,9 +1440,7 @@ try:
         probabilities = []
         checkpoint_link = checkpoint_dir / "model.pt"
         for fold in range(1, 4):
-            checkpoint_link.unlink(missing_ok=True)
-            checkpoint_link.symlink_to(
-                root / "weights/isrt" / weight_family / fusion / f"model_{fold}.pt")
+            link_checkpoint(checkpoint_link, root / "weights/isrt" / weight_family / fusion / f"model_{fold}.pt")
             shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
             run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                  f"--config_file={config}"], cwd=str(source))
@@ -1444,6 +1492,8 @@ try:
                 str(root / "results/ln-seg-fm/nnunet251"),
                 env.get("PYTHONPATH", ""),
             ])
+            # nnU-Net 2.5.1 opens its own checkpoint without this option, which PyTorch 2.6 or later refuses.
+            env["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
         run([str(RUNTIME_ROOT / "envs/lnq/bin/nnUNetv2_predict_from_modelfolder"),
              "-i", str(input_dir), "-o", str(prediction_dir), "-m", str(model),
              "-f", "0", "-chk", "checkpoint_final.pth", "-npp", "1", "-nps", "1"], env=env)
@@ -1453,9 +1503,9 @@ try:
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
              "--prediction", str(prediction), "--model-input", str(nifti),
              "--dicom", str(job / "input"), "--output", str(output),
-             "--labels", str(root / "results/ln-seg-fm/labels.json")])
+             "--labels", str(repo_label_path(task, APP_ROOT))])
         shutil.rmtree(work, ignore_errors=True)
-    elif task in {"raidionics_mediastinal_lymphnodes", "pediatric_thoracic_lymphoma", *isrt_tasks}:
+    elif task == "raidionics_mediastinal_lymphnodes":
         root = MODEL_ROOT
         work = job / "external" / task
         nifti_dir = work / "input"
@@ -1479,32 +1529,58 @@ reconstruction_method=thresholding
 reconstruction_order=resample_first
 test_time_augmentation_iteration=0
 """
+
+        def raidionics_model(name):
+            # raidionicsseg 1.4 and later read the network from the folder "0" and need deep_supervision=True.
+            # The publisher changed only these two things for the same networks in v1.3.0-rc.
+            folder = work / "models" / name / "hr"
+            shutil.rmtree(folder, ignore_errors=True)
+            writable_mirror(root / "weights/raidionics/lymphnodes" / name / "hr", folder)
+            if not (folder / "0").exists():
+                (folder / "0").mkdir()
+                (folder / "0/model.onnx").symlink_to((folder / "model.onnx").resolve())
+            settings = (folder / "pre_processing.ini").read_text()
+            (folder / "pre_processing.ini").unlink()
+            (folder / "pre_processing.ini").write_text(
+                settings.replace("deep_supervision=False", "deep_supervision=True"))
+            return folder
+
         lungs_config = work / "lungs.ini"
         lungs_config.write_text(common.format(
-            inputs=nifti_dir, outputs=lungs_dir,
-            model=root / "weights/raidionics/lymphnodes/CT_Lungs/hr"))
+            inputs=nifti_dir, outputs=lungs_dir, model=raidionics_model("CT_Lungs")))
         raidionics = str(RUNTIME_ROOT / "envs/raidionics/bin/raidionicsseg")
         run([raidionics, str(lungs_config)])
         lungs_mask = lungs_dir / "labels_Lungs.nii.gz"
         if not lungs_mask.exists():
             raise SystemExit("Raidionics lung prerequisite did not create its expected mask")
-        if task == "raidionics_mediastinal_lymphnodes":
-            nodes_config = work / "nodes.ini"
-            nodes_config.write_text(common.format(
-                inputs=nifti_dir, outputs=nodes_dir,
-                model=root / "weights/raidionics/lymphnodes/CT_LymphNodes/hr")
-                + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
-            run([raidionics, str(nodes_config)])
-            prediction = nodes_dir / "labels_LymphNodes.nii.gz"
-            if not prediction.exists():
-                raise SystemExit("Raidionics lymph-node inference did not create its expected mask")
-            labels = repo_label_path(task, APP_ROOT)
-        elif task == "pediatric_thoracic_lymphoma":
-            cropped_input = work / "lymphoma-input" / "case_0000.nii.gz"
-            cropped_output = work / "lymphoma-output"
-            cropped_output.mkdir(parents=True, exist_ok=True)
-            run([sys.executable, str(APP_ROOT / "crop_to_mask.py"), str(nifti),
-                 str(lungs_dir / "labels_Lungs.nii.gz"), str(cropped_input), "32", "32", "16"])
+        nodes_config = work / "nodes.ini"
+        nodes_config.write_text(common.format(
+            inputs=nifti_dir, outputs=nodes_dir,
+            model=raidionics_model("CT_LymphNodes"))
+            + f"\n[Mediastinum]\nlungs_segmentation_filename={lungs_dir / 'labels_Lungs.nii.gz'}\n")
+        run([raidionics, str(nodes_config)])
+        prediction = nodes_dir / "labels_LymphNodes.nii.gz"
+        if not prediction.exists():
+            raise SystemExit("Raidionics lymph-node inference did not create its expected mask")
+        labels = repo_label_path(task, APP_ROOT)
+        run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
+             "--prediction", str(prediction), "--model-input", str(nifti),
+             "--dicom", str(job / "input"), "--output", str(output),
+             "--labels", str(labels)])
+        shutil.rmtree(work, ignore_errors=True)
+    elif task == "pediatric_thoracic_lymphoma" or task in isrt_tasks:
+        root = MODEL_ROOT
+        work = job / "external" / task
+        nifti_dir = work / "input"
+        nifti_dir.mkdir(parents=True, exist_ok=True)
+        original = work / "original.nii.gz"
+        nifti = nifti_dir / "case_0000.nii.gz"
+        run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"), str(job / "input"), str(original)])
+        # The networks and the 1 x 1 x 2.5 mm of ISRT expect the slices on the last axis, also for a sagittal series.
+        run([sys.executable, str(APP_ROOT / "reorient_nifti.py"), str(original), str(nifti), "LPS"])
+        if task == "pediatric_thoracic_lymphoma":
+            prediction_dir = work / "prediction"
+            prediction_dir.mkdir(exist_ok=True)
             nn_env = os.environ.copy()
             results = work / "nnunet-results"
             shutil.rmtree(results, ignore_errors=True)
@@ -1512,30 +1588,25 @@ test_time_augmentation_iteration=0
             writable_mirror(root / "weights/lymphoma/results" / relative, results / relative)
             nn_env["RESULTS_FOLDER"] = str(results)
             run([str(RUNTIME_ROOT / "envs/nnunet-v1/bin/nnUNet_predict"),
-                 "-i", str(cropped_input.parent), "-o", str(cropped_output),
+                 "-i", str(nifti_dir), "-o", str(prediction_dir),
                  "-t", "Task066_Lymphoma", "-m", "3d_fullres",
                  "-chk", "model_final_checkpoint"], env=nn_env)
-            if not (cropped_output / "case.nii.gz").exists():
+            prediction = prediction_dir / "case.nii.gz"
+            if not prediction.exists():
                 raise SystemExit("Lymphoma inference did not create its expected mask")
-            prediction = work / "lymphoma-full.nii.gz"
-            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
-                 str(cropped_output / "case.nii.gz"), str(nifti), str(prediction)])
             labels = repo_label_path(task, APP_ROOT)
         else:
             architecture, source_name = isrt_tasks[task]
-            cropped_input = work / "isrt-data" / "case.nii.gz"
-            run([sys.executable, str(APP_ROOT / "crop_to_mask.py"), str(nifti),
-                 str(lungs_mask), str(cropped_input), "32", "32", "16"])
-            datalist = work / "isrt-data" / "datalist.json"
+            datalist = nifti_dir / "datalist.json"
             datalist.write_text(json.dumps({
                 "labels": {"0": "background", "1": "CTV"},
                 "modality": {"image": "CT"},
-                "testing": [{"image": "case.nii.gz"}], "training": []}))
+                "testing": [{"image": nifti.name}], "training": []}))
             bundle = work / "bundle"
             checkpoint_dir = bundle / "ckpt_f1"
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
             template = (APP_ROOT / f"isrt_ct_{architecture}.yaml").read_text()
-            template = template.replace("__DATA_ROOT__", str(cropped_input.parent))
+            template = template.replace("__DATA_ROOT__", str(nifti_dir))
             template = template.replace("__BUNDLE_ROOT__", str(bundle))
             config = work / "config.yaml"
             config.write_text(template)
@@ -1544,12 +1615,11 @@ test_time_augmentation_iteration=0
             probabilities = []
             checkpoint_link = checkpoint_dir / "model.pt"
             for fold in range(1, 4):
-                checkpoint_link.unlink(missing_ok=True)
-                checkpoint_link.symlink_to(root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
+                link_checkpoint(checkpoint_link, root / "weights/isrt/CT_only" / weight_dir_name / f"model_{fold}.pt")
                 shutil.rmtree(bundle / "prediction_f1", ignore_errors=True)
                 run([str(RUNTIME_ROOT / "envs/lnq/bin/python"), "run.py",
                      f"--config_file={config}"], cwd=str(source))
-                generated = bundle / "prediction_f1" / "case.nii.gz"
+                generated = bundle / "prediction_f1" / nifti.name
                 if not generated.exists():
                     raise SystemExit(f"ISRT {architecture} fold {fold} did not create its probability map")
                 saved = work / f"fold-{fold}-prob.nii.gz"
@@ -1558,15 +1628,15 @@ test_time_augmentation_iteration=0
             probability = work / "ensemble-prob.nii.gz"
             run([sys.executable, str(APP_ROOT / "average_probabilities.py"), str(probability),
                  *map(str, probabilities)])
-            cropped_label = work / "ensemble-label.nii.gz"
+            prediction = work / "ensemble-label.nii.gz"
             run([sys.executable, str(APP_ROOT / "threshold_probability.py"),
-                 str(probability), str(cropped_label), "0.5"])
-            prediction = work / "ensemble-full.nii.gz"
-            run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
-                 str(cropped_label), str(nifti), str(prediction)])
+                 str(probability), str(prediction), "0.5"])
             labels = repo_label_path(task, APP_ROOT)
+        restored = work / "restored.nii.gz"
+        run([sys.executable, str(APP_ROOT / "resample_label_to_reference.py"),
+             str(prediction), str(original), str(restored)])
         run([sys.executable, str(APP_ROOT / "convert_validate_rtstruct.py"),
-             "--prediction", str(prediction), "--model-input", str(nifti),
+             "--prediction", str(restored), "--model-input", str(original),
              "--dicom", str(job / "input"), "--output", str(output),
              "--labels", str(labels)])
         shutil.rmtree(work, ignore_errors=True)
@@ -1585,7 +1655,7 @@ test_time_augmentation_iteration=0
         labels.write_text(json.dumps({str(k): v for k, v in class_map[task].items()}, indent=2))
         run([sys.executable, str(APP_ROOT / "dicom_series_to_nifti.py"),
              str(job / "input"), str(nifti)])
-        run([TOTAL_SEGMENTATOR,
+        run([*TOTAL_SEGMENTATOR,
              "-i", str(nifti), "-o", str(prediction), "--task", task,
              "--ml", "--device", DEVICE, "--nr_thr_saving", "1"])
         # TotalSegmentator strips auxiliary training labels only for tasks with a "<task>_auxiliary" class map;

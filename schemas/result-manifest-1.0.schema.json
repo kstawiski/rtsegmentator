@@ -82,6 +82,19 @@
               "error": {"type": "string"}
             }
           },
+          "small_structures": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["name", "volume_ml", "at_scan_end"],
+              "properties": {"name": {"type": "string"}, "volume_ml": {"type": "number", "exclusiveMinimum": 0},
+                             "at_scan_end": {"type": "boolean"}}
+            }
+          },
+          "exchanged_sides": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "object", "required": ["left", "right"],
+                      "properties": {"left": {"type": "string"}, "right": {"type": "string"}}}
+          },
           "sidecars": {"type": "array", "items": {"type": "string"}},
           "requested": {"type": "boolean"},
           "execution_backend": {"enum": ["local", "server", "colab"]},

@@ -561,8 +561,9 @@ def test_real_plans_fit_default_limit(real_job, live_portal, tmp_path):
             build = completed(lambda name, args: invoke(s, name, args), ids)
             assert build == invoke(s, "build_status", ids)
             assert build["state"] == "complete", build.get("detail")
-            assert started["plan"] == build["plan"]
-            assert build["plan"] == compact and build["plan_token"] == result["plan_token"]
+            for later in (compact, started["plan"], build["plan"]):  # At midnight the age changes, but not the token.
+                later["currency"].pop("age_days")
+            assert compact == started["plan"] == build["plan"] and build["plan_token"] == result["plan_token"]
             assert len(encode(build)) <= 60000 and "cut" not in build
             assert all(q["values"] == values[k] for k, q in compact["unknown_facts"].items())
             if answers:

@@ -4,15 +4,18 @@
 from __future__ import annotations
 
 import argparse
+import sys
+from functools import partial
 from pathlib import Path
+from types import ModuleType
 
+import monai.transforms
 import nibabel as nib
 import numpy as np
 import torch
 from monai.networks.blocks import Convolution
 from monai.networks.layers.factories import Act, Norm
 from monai.networks.layers.simplelayers import SkipConnection
-from scipy.ndimage import binary_closing, zoom
 from torch import nn
 
 
@@ -56,30 +59,16 @@ class DoubleUNet(nn.Module):
         return self.activation(self.model1(value))
 
 
-def bounds(mask: np.ndarray, value: int):
-    points = np.argwhere(mask == value)
-    if not len(points):
-        return None
-    lo = points.min(axis=0)
-    hi = points.max(axis=0) + 1
-    return tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
-
-
-def infer_crop(model: nn.Module, image: np.ndarray, region, spacing, device):
-    crop = np.clip(image[region], -1024, 1000).astype(np.float32)
-    std = float(crop.std())
-    crop = (crop - float(crop.mean())) / (std if std > 1e-8 else 1.0)
-    factors = tuple(float(s) / target for s, target in zip(spacing, (1.0, 1.0, 1.5)))
-    resized = zoom(crop, factors, order=1)
-    pads = tuple((0, (-size) % 16) for size in resized.shape)
-    padded = np.pad(resized, pads)
-    tensor = torch.from_numpy(padded[None, None]).to(device)
-    with torch.inference_mode():
-        probability = model(tensor).squeeze().cpu().numpy()
-    probability = probability[tuple(slice(0, size) for size in resized.shape)]
-    restored = zoom(probability,
-                    tuple(a / b for a, b in zip(crop.shape, probability.shape)), order=1)
-    return restored[tuple(slice(0, size) for size in crop.shape)]
+def publisher_functions(source: Path):
+    """Import the publisher's own preparation and restoration, which were written for MONAI 0.8."""
+    lungmask = ModuleType("lungmask")
+    lungmask.mask = None  # run_task.py has segmented the lungs with the same network before this program.
+    sys.modules["lungmask"] = lungmask
+    monai.transforms.AddChanneld = partial(monai.transforms.EnsureChannelFirstd, channel_dim="no_channel")
+    sys.path.insert(0, str(source))
+    from lungtumormask import dataprocessing
+    dataprocessing.Resize = lambda size, mode: lambda image: np.asarray(monai.transforms.Resize(size, mode=mode)(image))
+    return dataprocessing
 
 
 def main() -> None:
@@ -87,15 +76,21 @@ def main() -> None:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--lung-mask", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--threshold", type=float, default=0.5)
     args = parser.parse_args()
 
+    publisher = publisher_functions(args.source)
     source = nib.load(args.input)
-    image = np.asarray(source.dataobj)
     lungs = np.asarray(nib.load(args.lung_mask).dataobj).astype(np.uint8)
-    if image.shape != lungs.shape:
-        raise SystemExit(f"Input/lung-mask shape mismatch: {image.shape} != {lungs.shape}")
+    if source.shape != lungs.shape:
+        raise SystemExit(f"Input/lung-mask shape mismatch: {source.shape} != {lungs.shape}")
+
+    boxes = [publisher.calculate_extremes(lungs, label) for label in (1, 2)]
+    boxes = [box for box in boxes if all(start < stop for start, stop in box)]
+    if not boxes:  # An empty result would say that the lungs hold no tumour.
+        raise SystemExit("No lung was found in this CT, so the model could not look for tumours.")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = DoubleUNet().to(device)
@@ -103,17 +98,17 @@ def main() -> None:
     model.load_state_dict(state)
     model.eval()
 
-    probability = np.zeros(image.shape, dtype=np.float32)
-    for label in (1, 2):
-        region = bounds(lungs, label)
-        if region is None:
-            continue
-        predicted = infer_crop(model, image, region, source.header.get_zooms()[:3], device)
-        probability[region] = np.maximum(probability[region], predicted)
-    result = probability >= args.threshold
-    result[lungs == 0] = False
-    structure = np.ones((3, 3, 1), dtype=bool)
-    result = binary_closing(result, structure=structure).astype(np.uint8)
+    result = np.zeros(source.shape, dtype=np.float32)
+    for extremes in boxes:
+        lung, _ = publisher.process_lung_scan({"image": str(args.input), "image_meta_dict": {"affine": None}}, extremes)
+        with torch.inference_mode():
+            probability = model(torch.as_tensor(np.asarray(lung))[None].to(device)).squeeze().cpu().numpy()
+        probability = publisher.voxel_space(publisher.remove_pad(probability, np.asarray(lung)[0]), extremes)
+        tumor = publisher.stitch(source.shape, (probability >= args.threshold).astype(int), extremes)
+        result = np.maximum(result, tumor)
+    for index in range(result.shape[-1]):
+        result[..., index] = publisher.binary_closing(result[..., index], footprint=publisher.disk(radius=1))
+    result = result.astype(np.uint8)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     nib.save(nib.Nifti1Image(result, source.affine, source.header), args.output)
 

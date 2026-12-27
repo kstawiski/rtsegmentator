@@ -398,10 +398,14 @@ def test_colab_and_download_archive_retain_orientation_record(tmp_path, portal, 
                 with zipfile.ZipFile(target, 'w') as archive:
                     archive.writestr(name, b'synthetic result')
                     archive.writestr(name + '.orientation.json', record)
+        if 'stop' in command: raise subprocess.TimeoutExpired(command, 60)  # Must not discard the results.
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(portal.subprocess, 'run', remote)
-    portal.run_colab_job(job)
+    def locked(path, **kwargs): raise PermissionError(f'{path.name} is open in another program')
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'unlink', locked)  # Must not discard them either.
+        portal.run_colab_job(job)
     assert (job / 'output' / (name + '.orientation.json')).read_text() == record
     with zipfile.ZipFile(job / 'rtstruct-results.zip') as archive:
         assert archive.read(name + '.orientation.json').decode() == record

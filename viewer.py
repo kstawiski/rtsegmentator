@@ -557,6 +557,15 @@ class ViewerService:
             raise HTTPException(422, "Invalid RTSTRUCT geometry or metadata") from exc
 
     @staticmethod
+    def mark_doubts(sets, data):
+        """The indexed structure sets are shared, so a structure that needs a check is marked in a copy."""
+        found = {(model, roi["name"]): {"small": {key: roi[key] for key in ("volume_ml", "at_scan_end")}}
+                 for model, rois in (data.get("small_structures") or {}).items() for roi in rois}
+        found |= {(model, name): {"exchanged": True} for model, pairs in (data.get("exchanged_sides") or {}).items()
+                  for pair in pairs for name in pair.values()}  # A very small structure is in no pair.
+        return [{**s, "rois": [roi | found.get((s["model"], roi["name"]), {}) for roi in s["rois"]]} for s in sets]
+
+    @staticmethod
     def building(response):
         response.status_code = 202
         response.headers.update({**PRIVATE_HEADERS, "Retry-After": "1"})
@@ -612,7 +621,8 @@ class ViewerService:
                 state, error = "failed", exc.detail
             response.headers.update(PRIVATE_HEADERS)
             report = contained(root, root / "output/report" / (self.portal["REPORT_TASK"] + ".json"))
-            return {"series": series.info, "structure_sets": result[0] if result is not None else [],
+            sets = self.mark_doubts(result[0], data) if result is not None else []
+            return {"series": series.info, "structure_sets": sets,
                     "contours_ready": state == "ready", "contours_state": state, "contours_error": error,
                     "report": data.get("status") == "complete" and report.is_file()}
 

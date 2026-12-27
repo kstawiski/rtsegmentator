@@ -54,7 +54,7 @@ The synthetic checks verify software geometry. GPU inference on these variants r
 Prompt coordinates are `[column, row, slice]` on the selected series, sorted along the DICOM slice normal. The upload preview and viewer APIs share this order and the stored pixel grid. Standard orientation changes the display only; prompt clicks map back to stored coordinates. Recreate prompts saved with the older raw-z preview for flipped or non-axial series. Keep prompt data with its source series. The catalog describes the required prompt type and supported modality for each model.
 
 - PAM propagates a positive point or axial box through a volume.
-- SAT3D needs a positive 3D point and supports negative points within its prompt-centred ROI.
+- SAT3D takes CT only. It needs a positive 3D point and supports negative points within its prompt-centred ROI.
 - SAM-Med2D is slice-wise; prompt every intended slice.
 - MedSAM, SAM-Med3D, MedSAM2/Medical-SAM2, Medical-SAM3, SegVol, nnInteractive, VISTA3D and VoxTell have separate prompt, license and field-of-view restrictions. Read their catalog entries and the model ledger before selecting them.
 - BiomedParse v2 weights are available. `biomedparse_prompted` remains gated by final runtime installation and per-device GPU reference, repeatability and DICOM acceptance.
@@ -90,6 +90,8 @@ Jobs run under one worker lock. Local and SSH inference use a default 12-hour pe
 ## Public audit fixtures and private evidence
 
 `catalog/orientation-audit-fixtures.json` contains public fixtures from MSD, KiTS19, TotalSegmentator MRI, TemplateFlow and other named releases. Missing private-case entries are intentional. Supply a complete external JSON task-to-fixture map with `RTSEG_ORIENTATION_FIXTURES`; values resolve under the model bundle's `testdata`. `RTSEG_ORIENTATION_PROMPTS` can select an external prompt map. Absolute prompt paths are supported by the existing path resolution.
+
+`audit_rtstruct_orientation.py` also fails when a left structure lies on the right of its counterpart, and records the number of compared pairs as `side_pairs_checked`. Zero means that the sides of this task were not checked. Records from versions before 1.3 do not have this field. They stay valid, but repeat the audit for tasks with left and right structures: `run-orientation-audit.py --force TASK` runs the model again, and `audit_rtstruct_orientation.py` alone checks an RTSTRUCT that you kept. The script leaves out the `cads_research_*` tasks. Run `run_task.py JOB TASK --cads-research-acceptance-audit` for them, then `audit_rtstruct_orientation.py` on the result.
 
 Historical acceptance metadata retains measured counts and model limitations. Private fixture names, job identifiers and private artifact hashes are withheld; a public fixture has not been substituted into those historical results. Revalidation aliases can be supplied with `RTSEG_LEGACY_ARTIFACT_ALIASES`, and `RTSEG_RAIDIONICS_RESULT_DIR` selects the legacy result directory. These configurations belong outside Git.
 

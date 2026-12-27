@@ -55,7 +55,7 @@
     "mrisegmentator": {
       "title": "Body organs · MRISegmentator",
       "group": "whole",
-      "purpose": "Thoracic and abdominal anatomy on T1-weighted MR."
+      "purpose": "Organs, vessels, muscles and bones on T1-weighted MR of the abdomen."
     },
     "vibesegmentator": {
       "title": "Torso anatomy · VIBESegmentator",
@@ -95,7 +95,7 @@
     "medlsam_structseg_han_oars": {
       "title": "Head and neck OARs · MedLSAM",
       "group": "oar",
-      "purpose": "22 organs at risk. Held-out accuracy varied substantially by structure."
+      "purpose": "22 organs at risk. Not offered, because the spinal cord and the mandible were clearly wrong on public CTs."
     },
     "cervix_cbct": {
       "title": "Cervical target and pelvic organs · CBCT",
@@ -187,9 +187,9 @@
       "group": "tumour"
     },
     "cerr_ct_hn_smit": {
-      "title": "Head and neck classes · CERR SMIT",
+      "title": "Head and neck OARs · CERR SMIT",
       "group": "oar",
-      "purpose": "Sixteen numeric classes; anatomical names are not published."
+      "purpose": "For planning CT in head-first supine position. The publisher warns of poorer results on diagnostic CT. The spinal canal is drawn, not the cord."
     },
     "cerr_ct_hn_oars": {
       "title": "Head and neck OARs · CERR",
@@ -202,7 +202,8 @@
     },
     "cerr_mr_hn_nodule_smit": {
       "title": "Head and neck lesion · CERR SMIT (MR)",
-      "group": "tumour"
+      "group": "tumour",
+      "purpose": "Lymph nodes and other nodules on axial T2-weighted MR. Often misses the primary tumour."
     },
     "cerr_mr_brainmets_smitplus": {
       "title": "Brain metastases · CERR SMIT+",
@@ -284,7 +285,7 @@
       "group": "interactive"
     },
     "sat3d_prompted": {
-      "title": "SAT3D · tumour from a point",
+      "title": "SAT3D · CT tumour from a point",
       "group": "interactive"
     },
     "sam_med2d_prompted": {
@@ -311,8 +312,12 @@
       "title": "Medical-SAM2 · ImprintLab CT propagation",
       "group": "interactive"
     },
+    "nninteractive_v2_prompted": {
+      "title": "nnInteractive v2 · 3D object",
+      "group": "interactive"
+    },
     "nninteractive_v1_prompted": {
-      "title": "nnInteractive · 3D object",
+      "title": "nnInteractive v1 · 3D object, earlier version",
       "group": "interactive"
     },
     "vista3d_prompted_ct": {
@@ -349,22 +354,22 @@
     "isrt_pet1_early_deform": {
       "title": "Hodgkin lymphoma CTV · PET/CT · early fusion, deformable weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_early_rigid": {
       "title": "Hodgkin lymphoma CTV · PET/CT · early fusion, rigid weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_late_deform": {
       "title": "Hodgkin lymphoma CTV · PET/CT · late fusion, deformable weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "isrt_pet1_late_rigid": {
       "title": "Hodgkin lymphoma CTV · PET/CT · late fusion, rigid weights",
       "group": "ctv",
-      "purpose": "Paediatric Hodgkin ISRT CTV. Planning/acquisition CT channels and PET registration remain unresolved; excluded from presets."
+      "purpose": "Paediatric Hodgkin lymphoma ISRT CTV from one CT and the PET before chemotherapy. PET and CT must match already, because they are not registered here."
     },
     "lnsegfm_nnunet": {
       "title": "Head and neck lymph-node candidates · nnU-Net",
@@ -603,6 +608,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -672,13 +678,14 @@
               "isrt_pet1_late_deform",
               "isrt_pet1_late_rigid"
             ],
-            "note": "Paediatric Hodgkin lymphoma. PET variants are excluded from presets because channel semantics and registration remain unresolved."
+            "note": "Paediatric Hodgkin lymphoma. The PET models are not in the presets, because RTsegmentator does not register PET and CT."
           },
           {
             "id": "interactive",
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -732,6 +739,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -787,6 +795,7 @@
             "title": "Interactive / prompted",
             "models": [
               "voxtell_v1_1_text_prompted",
+              "nninteractive_v2_prompted",
               "nninteractive_v1_prompted",
               "segvol_prompted_ct",
               "medical_sam3_3d_prompted",
@@ -989,16 +998,17 @@
     },
     "experimental_label": "experimental: no published accuracy for this term",
     "guidance": {
-      "nninteractive_v1_prompted": "nnInteractive: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+      "nninteractive_v2_prompted": "nnInteractive v2: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
+      "nninteractive_v1_prompted": "nnInteractive v1, the earlier version: place a positive point inside one node; use negatives to exclude adjacent vessels. One structure per prompt; repeat for other nodes.",
       "segvol_prompted_ct": "SegVol: use points or a tight 3D box around one node. Do not combine points and a box. No verified nodal text vocabulary.",
       "voxtell_v1_1_text_prompted": "VoxTell: one text target per job. Points and boxes are ignored. Cached terms do not prove elective-region accuracy.",
       "medical_sam3_3d_prompted": "Medical-SAM3: text and one box; eight adjacent axial slices only, with zero output outside the window. Points are ignored. Exact nodal training wording is unverified.",
       "pam_prompted": "PAM: one seed slice. Positive points become disks and a box becomes a filled rectangle; negative points are ignored. Mask/scribble input and the published Box2Mask workflow are not implemented.",
-      "sat3d_prompted": "SAT3D: points select one local object within a 128³ native-voxel crop; output outside the crop is zero.",
+      "sat3d_prompted": "SAT3D, CT only: points select one local object within a 128³ native-voxel crop. Output outside the crop is zero. The job stops if a positive point lies outside the crop.",
       "vista3d_prompted_ct": "VISTA3D: at least one positive CT point; negatives can exclude adjacent tissue. No text contract.",
       "sam_med3d_turbo_prompted": "SAM-Med3D Turbo: a positive point selects one local object. Points take precedence over a box. The box centre is used only when no positive or negative points are given; a box is not a spatial boundary. The crop is 128³ at 1.5 mm.",
-      "medsam2_ct_lesion_prompted": "MedSAM2: points or a box on one axial slice. A box overrides points; only the largest 3D component is retained.",
-      "medical_sam2_prompted_ct": "Medical-SAM2: points or a box on one axial slice; box overrides points. Only the largest 3D component is retained. The checkpoint was trained on organs.",
+      "medsam2_ct_lesion_prompted": "MedSAM2: points or a box on one axial slice. A box overrides points. All parts of the result are kept, so check for contours elsewhere.",
+      "medical_sam2_prompted_ct": "Medical-SAM2: a box or points on one axial slice; box overrides points. Only the part at the prompt is retained. The checkpoint was trained on organs. Results in tumours and lymph nodes were poor: use another model.",
       "sam_med2d_prompted": "SAM-Med2D: prompt every intended slice; no propagation to other slices.",
       "medsam_vit_b_box_2d": "MedSAM ViT-B: one box on one slice; no volume propagation.",
       "biomedparse_prompted": "BiomedParse v2: one supported CT, MR or PET target. An empty result can mean object not detected."

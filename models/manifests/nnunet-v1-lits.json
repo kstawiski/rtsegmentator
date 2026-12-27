@@ -1,7 +1,7 @@
 {
   "family": "nnU-Net v1 pretrained model zoo",
   "task": "Task029_LITS",
-  "record": "https://zenodo.org/records/4003545",
+  "record": "https://zenodo.org/records/4485926",
   "archive": "Task029_LITS.zip",
   "archive_bytes": 5051274279,
   "archive_md5": "d31bcdee55c7216b18780e334e3f1724",

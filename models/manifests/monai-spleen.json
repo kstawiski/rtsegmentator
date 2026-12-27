@@ -1,9 +1,9 @@
 {
   "family": "MONAI Model Zoo",
   "bundle": "spleen_ct_segmentation",
-  "bundle_version": "0.6.1",
+  "bundle_version": "0.6.2",
   "source": "https://huggingface.co/MONAI/spleen_ct_segmentation",
-  "bundle_tree_sha256_excluding_cache": "b5e6a4b7d7cb7bd33923a585638c4a64c7d2b8fc17e8bd563e33e25e10462e53",
+  "source_commit": "111e69feaa31d8735328363a64846c1eae4fccdc",
   "model_pt_sha256": "502c312893994ec071a85c4f2e7d83a43f7789969faa73dae62f1291177f50fe",
   "model_ts_sha256": "d8d7b04a24b1a6016aa32c662913b907dab4fb91cd88a91cb7e0a8f11eeafec0",
   "runtime": {
@@ -12,6 +12,7 @@
   },
   "verified_at": "2026-08-10",
   "acceptance": {
+    "bundle_version": "0.6.1",
     "input": "Medical Segmentation Decathlon spleen_19, 51-slice research DICOM",
     "nonempty_rois": 1,
     "nonempty_labels": ["Spleen"],

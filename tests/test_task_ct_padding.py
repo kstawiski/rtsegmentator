@@ -27,8 +27,8 @@ EXPECTED = {
     'bamf_liver_lesions_ct', 'lnctvseg_nnunet_v1', 'medical_sam3_3d_prompted',
     'medsam_vit_b_box_2d', 'monai_whole_body_ct', 'myeloma_spine_verse20_early_ct',
     'myeloma_spine_verse20_mm_ct', 'myeloma_spine_verse20_stable_ct',
-    'nninteractive_v1_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
-    'voxtell_v1_1_text_prompted', 'mrsegmentator', 'siam_v3_head_mr_ct', 'synthseg_v1_brain',
+    'nninteractive_v1_prompted', 'nninteractive_v2_prompted', 'sam_med2d_prompted', 'segvol_prompted_ct',
+    'voxtell_v1_1_text_prompted', 'mrsegmentator', 'siam_v3_head_mr_ct',
     'totalspineseg', 'teeth', 'thigh_shoulder_muscles',
 }
 TOTAL = {'teeth', 'thigh_shoulder_muscles'}
@@ -94,6 +94,13 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
                 seen.update(path=path, sidecar=sidecar, stat=path.stat())
             elif cmd[1] == str(ROOT / 'orientation_contract.py'):
                 assert cmd[cmd.index('--model-input') + 1] == str(seen['path'])
+            elif cmd[1] == str(ROOT / 'reorient_nifti.py'):  # The same voxels in the storage of the training images.
+                assert cmd[2] == str(seen['path'])
+                image = nib.load(cmd[2])
+                assert np.array_equal(np.asanyarray(image.dataobj), expected)
+                assert padded or seen['path'].read_bytes() == original_bytes
+                seen['model'] = cmd
+                raise ModelReached
             else:
                 if '--input-dir' in cmd:
                     path = Path(cmd[cmd.index('--input-dir') + 1]) / 'case_0000.nii.gz'
@@ -145,6 +152,10 @@ def test_dispatch_model_receives_only_exterior_replacement(tmp_path, monkeypatch
     assert records == [{'task': task, 'ct_padding_replaced_voxels': int(exterior.sum()) if padded else 0,
                         'ct_padding_residual_low_voxels': 0, 'ct_padding_fill_hu': -1024}]
     assert 'model' in seen
+    for option in ('--slice-first', '--predict-each'):  # v1.0 keeps its axis order and its one prediction
+        assert (option in seen['model']) == (task == 'nninteractive_v2_prompted')
+    if task == 'medsam_vit_b_box_2d':
+        assert seen['model'][seen['model'].index('--modality') + 1] == 'CT'
     assert source.read_bytes() == b'synthetic source sentinel'
     assert fixture.read_bytes() == original_bytes
 

@@ -16,7 +16,7 @@ async function runNodalBrowserChecks(frame) {
   assert(group()&&group().open,'Lymph-node group is initially open');
   assert(group().querySelectorAll('[data-nodal-region]').length===4,'Four region views are available');
   assert(row('choi_tmli').querySelector('input').disabled&&row('choi_tmli').textContent.includes('ontology_review_required'),'Choi remains visible and disabled without Show unavailable');
-  assert(row('clnet_235').textContent.includes('nodal_decoders_unavailable'),'CL-Net exact blocker is shown');
+  assert(row('clnet_235').textContent.includes('Nodal decoders unavailable'),'CL-Net exact blocker is shown');
   assert(row('uwlair_hntsmrg_pre_t2').querySelector('input').disabled&&row('uwlair_hntsmrg_pre_t2').textContent.includes('Requires MR'),'MR GTV model stays visible with modality reason on CT');
   assert(group().textContent.includes('20 exported elective structures'),'HNLNL combined and unsided label summary is visible');
   assert(row('lnctvseg_nnunet_v1').textContent.includes('IV+Vb+Vc')&&row('lnctvseg_nnunet_v1').textContent.includes('abbreviate the lower-neck pair to IV–Vb'),'LNCTVSeg shows Vc coverage and abbreviated export names');

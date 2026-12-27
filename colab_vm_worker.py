@@ -189,7 +189,7 @@ class Worker:
                     TOTALSEG_HOME_DIR=str(home), PYTHONUNBUFFERED="1")
 
     def run_task(self, task, environment):
-        from job_progress import TaskActivity
+        from job_progress import TaskActivity, log_error
         record = self.state["tasks"][task]
         log, now = self.root / "logs" / f"{task}.log", time.time()
         activity = TaskActivity(now)
@@ -216,9 +216,7 @@ class Worker:
             if code in (-9, 137):
                 with log.open("ab") as output:
                     output.write(f"\nThe {self.machine} ran out of memory.\n".encode())
-            with log.open("rb") as source:
-                source.seek(max(0, log.stat().st_size - 24000))
-                record["error"] = source.read().decode("utf-8", errors="replace")[-6000:]
+            record["error"] = log_error(log, task, code)
             record["status"] = "failed"
         else:
             record["files"] = [self.publish(task, index, path) for index, path in enumerate(

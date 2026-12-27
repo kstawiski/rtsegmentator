@@ -35,6 +35,7 @@ import zipfile
 from pathlib import Path
 
 from platform_support import WINDOWS, group_options, replace_file, stop_group
+from run_totalsegmentator import COMPLETE, UNPACKING
 
 logger = logging.getLogger(__name__)
 # docs/local-inference.md gives the source of each limit.
@@ -548,11 +549,13 @@ class LocalRuntime:
                 if (path.name.removesuffix(".part") not in pinned
                         or path.stat().st_mtime < time.time() - KEEP_DOWNLOADS_SECONDS):
                     delete(path)
-            delete(self.root / "weights" / "tmp_download_file.zip")
+            delete(self.root / "weights" / "tmp_download_file.zip")  # of versions before 1.3
+            delete(self.root / "weights" / UNPACKING)
             for folder in self._children("weights"):
                 checkpoints = list(folder.rglob("*.pth"))
-                # TotalSegmentator takes an existing folder for a complete one. A cut-off checkpoint is no ZIP file.
-                if folder.is_dir() and not (checkpoints and all(map(zipfile.is_zipfile, checkpoints))):
+                # Versions before 1.3 did not mark a complete folder. A cut-off checkpoint is no ZIP file.
+                if folder.is_dir() and not (folder / COMPLETE).is_file() and not (
+                        checkpoints and all(map(zipfile.is_zipfile, checkpoints))):
                     delete(folder)
         except Exception:
             logger.exception("tidying the local model environment failed")
