@@ -139,6 +139,13 @@ def test_fastsurfer_gets_a_window_of_256_mm_around_the_brain(tmp_path, rows, low
     assert np.abs(found - expected).max() <= 1.01
 
 
+def test_fastsurfer_keeps_a_brain_that_just_fits_into_the_window(tmp_path):
+    expected = head(tmp_path, 'sagittal', rows=160, low=17, high=143)  # One empty row at both ends
+    fastsurfer(tmp_path)
+    program(tmp_path / 'models/sources/FastSurfer/FastSurferCNN/run_prediction.py', FASTSURFER.replace('= 16  #', '= 0  #'))
+    assert np.abs(box(run_task(tmp_path, 'fastsurfervinn_t1_mr')) - expected).max() <= 1.01
+
+
 def test_fastsurfer_stops_when_the_labels_reach_both_ends_of_the_window(tmp_path):
     head(tmp_path, 'sagittal', rows=160, low=10, high=150)
     fastsurfer(tmp_path)

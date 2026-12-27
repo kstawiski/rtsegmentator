@@ -169,10 +169,11 @@ def test_a_batch_keeps_the_checks_of_single_files(portal, monkeypatch):
     assert send(batch((0, "a.dcm", b"abcd"))).status_code == 400
     with monkeypatch.context() as patch:
         patch.setattr(portal, "MAX_BYTES", 5)
-        assert send(batch((2, "c.dcm", b"abc"))).status_code == 413
+        assert send(batch((0, "a.dcm", b"abc"), (2, "c.dcm", b"abc"))).status_code == 413
         patch.setattr(portal, "MAX_REQUEST_BYTES", 10)
         assert send(batch((2, "c.dcm", b"abc"))).status_code == 413
     assert record()["received_bytes"] == 3 and len(record()["files"]) == 2
+    assert not any("replacing" in item for item in record()["files"].values())
     # A large file in slices and a batch can share a session.
     for offset, part in ((0, b"de"), (2, b"fg")):
         assert client.put(url + "/files/2", params={"name": "c.zip", "offset": offset, "size": 4}, content=part).status_code == 200

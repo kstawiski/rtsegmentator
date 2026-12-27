@@ -20,7 +20,7 @@ import tarfile
 import zipfile
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, wait
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from threading import Event, current_thread
 
 import pydicom
@@ -1005,25 +1005,27 @@ def worker_archive_members(job, tasks):
     return members
 
 
-def require_worker_version():
+def require_worker_version(runner=False):
     """A job that waited during an update did not pass the model list, so the version is compared again before it runs."""
-    for folder in program_folders():
+    for folder in program_folders(runner):
         cp = subprocess.run(remote_command("cat", f"{folder}/rtseg_version.py"), capture_output=True, text=True, timeout=30)
         if cp.returncode == 255:  # The status of ssh itself. Any other failure means that the worker has no such file.
             raise RuntimeError("The connection to the worker failed, so the job was not sent. Try again.")
-        check_version_file(cp.stdout)
+        check_version_file(cp.stdout, folder)
 
 
-def program_folders():
-    """REMOTE_RUNNER can be set to a program outside REMOTE_APP_ROOT, for example one that an update left behind."""
-    return list(dict.fromkeys([str(PurePosixPath(REMOTE_APP_ROOT)), str(PurePosixPath(REMOTE_RUNNER).parent)]))
+def program_folders(runner):
+    """REMOTE_APP_ROOT, and for a job that starts REMOTE_RUNNER also its folder: an update can leave an old one behind.
+    Colab does not use REMOTE_RUNNER."""
+    folders = [PureWindowsPath(REMOTE_APP_ROOT), *([PureWindowsPath(REMOTE_RUNNER).parent] if runner else [])]
+    return dict.fromkeys(folder.as_posix() for folder in folders)  # Accepts both kinds of separators.
 
 
-def require_shared_app_version():
+def require_shared_app_version(runner=False):
     """Automatic mode and Colab over NFS run the program files of REMOTE_APP_ROOT on this computer."""
-    for folder in program_folders():
+    for folder in program_folders(runner):
         path = Path(folder) / "rtseg_version.py"
-        check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "")
+        check_version_file(path.read_text(encoding="utf-8") if path.is_file() else "", folder)
 
 
 def remove_temporary(*paths):
@@ -1035,7 +1037,7 @@ def remove_temporary(*paths):
 
 def retire_model_logs(job, tasks=None):
     """Colab replaces what an earlier attempt reported about these models, by default about all models of the job."""
-    for name in tasks or [*metadata(job)["models"], "colab", "colab-models"]:
+    for name in tasks or [*metadata(job)["models"], "colab", "colab-models", "colab-orchestrator"]:
         if (job / f"{name}.log").is_file(): os.replace(job / f"{name}.log", job / f"{name}.log.earlier")
 
 
@@ -1044,7 +1046,7 @@ def prepare_worker_job(job, remote, tasks):
     if data.get('input_roles') and not input_manifest_complete(job, data):
         raise ValueError(INPUT_PREPARATION_ERROR)
     save_metadata(job, status="transferring", detail="Preparing selected DICOM series", progress=0)
-    require_worker_version()
+    require_worker_version(runner=True)
     subprocess.run(remote_command("mkdir", "-p", f"{remote}/input", f"{remote}/output"), check=True, timeout=30)
     archive = job / "selected-series.tar"
     try:
@@ -2316,7 +2318,7 @@ def process(job: Path):
             return True
 
         if WORKER_MODE == "auto":
-            if not all(map(task_uses_remote, tasks_to_run)): require_shared_app_version()
+            if not all(map(task_uses_remote, tasks_to_run)): require_shared_app_version(runner=True)
             prior = metadata(job)
             if prior.get("fallback_reason") == "gpu_oom":
                 # The worker GPU settled some tasks before it ran out of memory; one of these without a file was empty.
@@ -2501,16 +2503,16 @@ def tasks():
 
 class WorkerVersionError(RuntimeError):
     """The worker runs the program files of another version."""
-    def __init__(self, version):
+    def __init__(self, version, folder=None):
         # An older worker makes contours with the faults that this version corrected.
         super().__init__(f"The program files on the worker are from {'version ' + version if version else 'a version before 1.3.0'}, "
-                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker "
-                         f"({', '.join(program_folders())}).")
+                         f"and the portal has version {__version__}. Copy the program files of the portal to the worker"
+                         f"{f' ({folder})' if folder else ''}.")
 
 
-def check_version_file(text):
+def check_version_file(text, folder=None):
     found = re.search(r'^__version__ = "([^"]+)"', text or "", re.M)
-    if not found or found[1] != __version__: raise WorkerVersionError(found and found[1])
+    if not found or found[1] != __version__: raise WorkerVersionError(found and found[1], folder)
 
 
 def read_preflight(output):
@@ -2827,26 +2829,26 @@ def incoming_files(session: Path, contents: dict):
 
 def commit_whole_files(session_id: str, names: dict, contents: dict):
     """Store complete files. Sending them again replaces them, so a lost reply is safe to retry."""
-    def files_sent_again(data):
+    def check(data):
+        """The files that the session has already, and its size with the new content."""
         if data["status"] != "receiving": raise HTTPException(409, "Upload session is no longer receiving")
         again = [key for key in contents if key in data["files"]]
         if any((data["files"][key]["size"], data["files"][key]["name"]) != (len(contents[key]), names[key]) for key in again):
             raise HTTPException(400, "File name and size must stay the same")
-        return again
+        total = data["received_bytes"] + sum(map(len, contents.values())) - sum(data["files"][key]["received"] for key in again)
+        if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
+        return again, total
     # A file that is sent again is marked before its new content is written until all files are in place,
     # so that after an interruption no earlier one stays between the new ones.
     with upload_session(session_id) as (session, data):
-        again = files_sent_again(data)
+        again, _ = check(data)
         for key in again: data["files"][key]["replacing"] = True
         if again: save_session(session, data)
     with incoming_files(BASE / session_id, contents) as paths, upload_session(session_id) as (session, data):
-        total, again = data["received_bytes"], files_sent_again(data)
+        again, data["received_bytes"] = check(data)
         for key, content in contents.items():
-            total += len(content) - (data["files"][key]["received"] if key in again else 0)
             data["files"][key] = {"name":names[key], "size":len(content), "received":len(content),
                                   "zip":zipfile.is_zipfile(io.BytesIO(content))}
-        if total > MAX_BYTES: raise HTTPException(413, f"Upload exceeds the configured limit of {MAX_BYTES / 1024**3:.3g} GiB")
-        data["received_bytes"] = total
         # Record first: after an interruption a recorded file without content is noticed, an unrecorded one is not.
         for key in again: data["files"][key]["replacing"] = True
         save_session(session, data)
@@ -2854,7 +2856,7 @@ def commit_whole_files(session_id: str, names: dict, contents: dict):
         for key, path in paths.items(): replace_file(path, session / "files" / key)
         for key in again: del data["files"][key]["replacing"]
         if again: save_session(session, data)
-        return {"files":len(contents), "received_bytes":total}
+        return {"files":len(contents), "received_bytes":data["received_bytes"]}
 
 
 def commit_upload_chunk(session_id: str, file_index: int, name: str, offset: int, size: int, body: bytes):

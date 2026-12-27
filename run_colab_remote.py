@@ -261,4 +261,5 @@ finally:
     except (OSError, subprocess.SubprocessError) as exc:  # Must not discard results that are already here.
         print(f"The Colab session {a.session} may still run: {exc}", flush=True)
     shutil.rmtree(work, ignore_errors=True)
-    progress_file.unlink(missing_ok=True)
+    try: progress_file.unlink(missing_ok=True)
+    except OSError as exc: print(f"Could not delete {progress_file}: {exc}", flush=True)

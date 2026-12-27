@@ -730,8 +730,16 @@ def test_a_job_is_not_sent_to_a_worker_with_other_program_files(portal, monkeypa
     monkeypatch.setattr(portal, 'REMOTE_RUNNER', '/old/run_task.py')
     monkeypatch.setattr(portal.subprocess, 'run', lambda command, **kwargs: SimpleNamespace(
         returncode=0, stdout='__version__ = "1.2.0"\n' if command[-1].endswith('/old/rtseg_version.py') else VERSION_FILE))
-    with pytest.raises(portal.WorkerVersionError, match='version 1.2.0.*, /old'):
+    with pytest.raises(portal.WorkerVersionError, match='version 1.2.0.*/old'):
         portal.prepare_worker_job(job, '/jobs/test', ['total'])
+    portal.require_worker_version()  # Colab does not start it.
+
+
+def test_the_folder_of_the_runner_is_read_with_both_kinds_of_separators(portal, monkeypatch):
+    monkeypatch.setattr(portal, 'REMOTE_APP_ROOT', 'C:\\rtseg\\')
+    for runner, folders in (('C:\\rtseg\\run_task.py', ['C:/rtseg']), ('C:\\old\\run_task.py', ['C:/rtseg', 'C:/old'])):
+        monkeypatch.setattr(portal, 'REMOTE_RUNNER', runner)
+        assert list(portal.program_folders(True)) == folders and list(portal.program_folders(False)) == ['C:/rtseg']
     portal.check_version_file(VERSION_FILE)  # The file of this version passes.
 
 
@@ -761,7 +769,7 @@ def test_colab_replaces_the_notes_of_an_earlier_attempt(portal, monkeypatch, tmp
     assert {model: found[1] for model, found in portal.converter_log(job).items()} == {'total': ['liver'], 'body': ['skin']}
 
     # Without an orchestrator on a worker Colab runs all models of the job.
-    (job / 'colab-models.log').write_text(note('body', 'skin'))
+    for name in ('colab-models', 'colab-orchestrator'): (job / f'{name}.log').write_text(note('body', 'skin'))
     def no_session(*args, **kwargs): raise OSError('no session')
     monkeypatch.setattr(portal.subprocess, 'run', no_session)
     for run in (portal.run_colab_job, portal.run_colab_job_via_worker):
@@ -808,7 +816,7 @@ def test_a_colab_session_that_does_not_stop_keeps_the_results(portal, tmp_path):
     source = (ROOT / 'run_colab_remote.py').read_text()
     end = source[source.rindex('finally:\n'):]  # The end of the program, run alone after a finished retrieval.
     colab = write_program(tmp_path / 'colab', 'import time\ntime.sleep(30)\n')
-    (tmp_path / 'work').mkdir()
+    (tmp_path / 'work').mkdir(); (tmp_path / 'progress').mkdir()  # A folder cannot be deleted like a file.
     script = tmp_path / 'end.py'
     script.write_text('import shutil, subprocess\nfrom pathlib import Path\nfrom types import SimpleNamespace\n'
                       f'a = SimpleNamespace(colab={str(colab)!r}, session="s")\n'
@@ -816,7 +824,7 @@ def test_a_colab_session_that_does_not_stop_keeps_the_results(portal, tmp_path):
                       'try:\n    print("results are here")\n' + end.replace('timeout=60', 'timeout=1'))
     result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr
-    assert 'may still run' in result.stdout and not (tmp_path / 'work').exists()
+    assert 'may still run' in result.stdout and 'Could not delete' in result.stdout and not (tmp_path / 'work').exists()
 
 
 @pytest.mark.parametrize('orchestrator', ['direct', 'worker'])

@@ -79,7 +79,7 @@ for run in range(1, 6):
     if room >= 20 or (centred == start).all():
         break
     start = centred
-if (size < shape).any() and room < spacing.max():  # The labels reach a cut.
+if (size < shape).any() and room < min(image.header.get_zooms()[:3]):  # The labels reach a cut.
     raise SystemExit("FastSurfer could not find a window of 256 mm that holds the whole brain.")
 # SimpleITK does not ship MGZ ImageIO in the portal environment. Nibabel
 # preserves FastSurfer's affine and discrete values while writing portable NIfTI.
